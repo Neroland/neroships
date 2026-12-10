@@ -1,0 +1,133 @@
+# NeroShips — agent guide
+
+> Distribution: uploads go to CurseForge and GitHub Releases only. Do not add references to any other mod-hosting platform.
+
+NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**. A player builds a ship out of
+ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
+steered by the server.
+
+**Status: 0.0.1-alpha.1 — empty scaffold** (`mod_version`; Core pin 1.31.1). One entry class per loader, common
+init, the creative tab, config and opt-out telemetry. No content, no store, no network payloads yet.
+
+## Repository layout
+
+| Path | What lives there |
+|------|------------------|
+| `common/src/main/java/za/co/neroland/neroships/` | Loader-agnostic code (vanilla + Core APIs only, no loader imports) |
+| `common/src/main/resources/` | Shared assets, lang, `neroships-common.mixins.json`, `META-INF/accesstransformer.cfg`, `pack.mcmeta`, mod-list logo |
+| `common/src/test/java/` | Plain-JVM JUnit 5 tests (wired into the NeoForge cell) |
+| `fabric/`, `forge/`, `neoforge/` | One branch per loader: entry points, `PlatformInfo` implementation, manifest templates |
+| `fabric/src/main/resources/neroships.accesswidener` | Fabric access widener (header only for now) |
+| `neoforge/src/gametest/` | Server GameTests, dev-only mod `neroships_gametest` (never packaged) |
+| `fabric/src/gametest/` | Client game test, dev-only mod `neroships_clientgametest` (never packaged) |
+| `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), the Gradle MCP server |
+| `art/` | Logo outputs |
+| `wiki/` | Player-facing wiki pages, published to the public GitHub wiki |
+
+Common packages so far:
+
+| Package | What lives there |
+|---------|------------------|
+| (root) | `NeroShipsCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
+| `platform` | `PlatformInfo` (loader facts) and `Services` (resolved once during init) |
+| `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`; only `telemetryEnabled` so far) |
+| `telemetry` | `NeroShipsTelemetry` (opt-out Sentry, placeholder DSN), `SentryLogAppender`, `ForeignMixinFailure` |
+| `registry` | `ModCreativeTab` (id `neroships`, title `itemGroup.neroships`, through Core's `RegistrationProvider`) |
+
+## Build
+
+NeroShips targets **Minecraft 26.4 only** (`mc_versions=26.4`), on NeoForge, Forge and Fabric: three cells,
+`:neoforge:26.4`, `:forge:26.4` and `:fabric:26.4`. **NeoForge 26.4 is the development cell.** Java 25. Mappings are
+the official Mojang names (26.x ships de-obfuscated). The Stonecutter vcsVersion is 26.4; when an older line is
+added, its code goes in `//?` blocks and `legacyRenames` in `stonecutter.gradle.kts`, with the source kept in the
+26.4 state.
+
+Every build script is Kotlin DSL: `settings.gradle.kts`, `stonecutter.gradle.kts` (the real root script; there is no
+root `build.gradle.kts`), `common/build.gradle.kts` and each loader's `build.gradle.kts`, which is the central script
+for all of its nodes.
+
+The scripts apply the `za.co.neroland.*` convention plugins from
+[neroland-gradle](https://github.com/Neroland/neroland-gradle) (`settings`, `controller`, `neoforge`, `forge`, `fabric`)
+and hold only what this mod does differently, through the `neroland { }` extension. Change shared build behaviour in
+neroland-gradle, not here; plugin and loader-tool versions are pinned there.
+
+Never run a plain `build`: the root `:fabric`, `:forge` and `:neoforge` projects are vestigial containers. Build
+the cells explicitly:
+
+```text
+./gradlew :neoforge:26.4:build :fabric:26.4:build :forge:26.4:build
+./gradlew :fabric:26.4:ecjCheck
+```
+
+All three cells must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
+analyzer with `tools/ecj.prefs` (the same settings VS Code uses) and fails only on errors. The unit tests in
+`common/src/test/java` run as part of `:neoforge:26.4:build` (`:neoforge:26.4:test` alone). Server GameTests run with
+`./gradlew :neoforge:26.4:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
+`test_instance` JSON); the client game test runs with `./gradlew :fabric:26.4:runClientGameTest` (opens a game
+window). Neither is part of `build`.
+
+Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-CORE.md](USING-CORE.md).
+
+## Design rules
+
+- **Ships are live blocks.** A ship is the blocks it was built from, drawn and collided at a moving position. It is
+  never flattened into an entity model or an image, and its blocks keep their states and contents.
+- **Yaw only.** A ship turns about the vertical axis. Never pitch or roll.
+- **Movement is steered, not simulated.** The server decides where a ship is each tick from its steering; there is
+  no physical simulation of forces, buoyancy or collisions between ships.
+- **No native or physics library.** Plain Java, vanilla and Core only.
+- **A ship's position is location data.** It is shown only to the ship's owner and crew, and is never logged or put
+  in telemetry, an alert, a notification or a threshold-event scope.
+
+## Ground rules
+
+- **POPIA/GDPR.** This version stores no player data. Any store that arrives keeps the minimum, registers with
+  Core's `PlayerDataErasure`, and lands with its export, retention and `PRIVACY.md` entry in the same change. Logs,
+  telemetry, alerts and pushes carry no personal data: no UUIDs, names, coordinates or free text.
+- **Neroland Core is the only hard dependency.** No sibling mod in any manifest and no reflection into a sibling.
+  Sibling features are reached through Core's APIs and buses, optional tags (`"required": false`) and, only where
+  nothing else works, `isModLoaded` plus a `compat/*` façade guarded against `LinkageError`.
+- **Server-authoritative everything.** Steering, ownership, crew and every ship outcome resolve on the server.
+  Never use nearest-player lookups for ownership or recipients. Every client-to-server payload is validated against
+  the sender and rate-limited.
+- **English only for new text**, and every string lives in the lang file. No datagen: JSON is hand-authored or
+  produced by Python tools in `tools/`.
+
+## Conventions
+
+- **Core floor is derived, never hardcoded.** `nerolandcore_version_range: "[${nerolandcoreVersion},2.0)"` in the
+  NeoForge and Forge builds, `">=${nerolandcore_version} <2.0.0"` in `fabric.mod.json`. Pin `nerolandcore_version`
+  to a tagged Core release.
+- **Every `SavedData` goes through Core's `SavedDataRecovery`.** A corrupt `.dat` must never become a repeating
+  crash. Use Core's guard, never a local copy.
+- **Player data routes through Core's `PlayerDataErasure`** (POPIA/GDPR): minimise it, set retention limits,
+  support export, erasure and opt-out.
+- **Own network channel `neroships:main`** when payloads arrive; never add to Core's network registry.
+- **Platform seam.** Loader facts come from `Services.PLATFORM`, resolved during init and never lazily on a tick
+  path. Keep `common/` free of `net.neoforged.*`, `net.fabricmc.*` and `net.minecraftforge.*` imports.
+- **Numbered init.** `NeroShipsCommon.init()` runs fixed, numbered steps; new work fills the reserved slot.
+- **`MenuOpener` for every GUI** once screens arrive. Never call `Player#openMenu` directly.
+- **On-screen notices go through Core's shared HUD notification stack** (`NeroNotifications.post`, `reserve` for a
+  steady corner panel). Never add a toast or corner card of NeroShips' own.
+- **Config through Core's `ConfigSchema`** (`config/neroships.properties`).
+- **Opt-out Sentry telemetry** with no personal data. The DSN is a compile-time constant in `NeroShipsTelemetry`; it
+  is still the placeholder, so the build sends nothing. Keep the placeholder guard so a fork stays silent.
+- **Mixins and access.** `neroships-common.mixins.json` (common, empty) and `neroships.mixins.json` (Fabric, empty)
+  are wired in every manifest. A widened member goes in both `META-INF/accesstransformer.cfg` and
+  `neroships.accesswidener`.
+- **`publish.yml` rules.** Direct-curl CurseForge upload with `max-parallel: 1` and the 4-attempt 5xx retry loop, a
+  narrow per-cell dependency cache and a per-cell timeout. The CurseForge project id is the `CURSEFORGE_PROJECT_ID`
+  secret (not created yet). Pushing a new `mod_version` to `main` publishes a release.
+- **Own creative tab** (`registry/ModCreativeTab`, id `neroships`, title `itemGroup.neroships`). Never add items to
+  Core's tab.
+- **Gallery.** When the first block or item arrives, add an operator-only `/neroships gallery` (and `clear`) that
+  shows it, and update the gallery in the same change as every later block, item or ship feature.
+- **Never commit, tag or push.** Leave version control to the owner.
+- **The wiki is public.** Everything under `wiki/` is published as is; keep private planning material out of it and
+  out of the repository. `wiki.yml` runs a guard that fails on such references.
+- **`CLAUDE.md` and `AGENTS.md` stay byte-identical.** Update `wiki/`, `CHANGELOG.md` and `PRIVACY.md` in the same
+  change as the feature.
+
+## Translation workflow
+
+English is the source language for new and changed text. Community translations are intended to be contributed through Weblate; other-language translations are not required when implementing a feature. Preserve existing translations. This supersedes older instructions that require translating every change.

@@ -1,0 +1,45 @@
+{
+	"//": "Debug for the FLATTENED cross-loader build (Stonecutter nodes :fabric/:neoforge/:forge x 26.4). Pick a 'Debug: <cell>' config and press F5 — its preLaunchTask runs that cell's client suspended on :5005, and VS Code attaches once the JVM is listening. To RUN without a debugger, use the 'ML: Run ...' entries in tasks.json. Project names come from './gradlew eclipse' (re-run after dependency changes, then reload).",
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "java",
+			"request": "attach",
+			"name": "Debug: NeoForge 26.4",
+			"projectName": "neroships-neoforge-26.4",
+			"hostName": "localhost",
+			"port": 5005,
+			"preLaunchTask": "ML: Debug NeoForge Client - 26.4",
+			"presentation": {
+				"group": "NeroShips",
+				"order": 2
+			}
+		},
+		{
+			"type": "java",
+			"request": "attach",
+			"name": "Debug: Forge 26.4",
+			"projectName": "neroships-forge-26.4",
+			"hostName": "localhost",
+			"port": 5005,
+			"preLaunchTask": "ML: Debug Forge Client - 26.4",
+			"presentation": {
+				"group": "NeroShips",
+				"order": 5
+			}
+		},
+		{
+			"type": "java",
+			"request": "attach",
+			"name": "Debug: Fabric 26.4",
+			"projectName": "neroships-fabric-26.4",
+			"hostName": "localhost",
+			"port": 5005,
+			"preLaunchTask": "ML: Debug Fabric Client - 26.4",
+			"presentation": {
+				"group": "NeroShips",
+				"order": 8
+			}
+		}
+	]
+}

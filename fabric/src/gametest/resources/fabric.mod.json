@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "neroships_clientgametest",
+  "version": "1.0.0",
+  "name": "NeroShips client game test (never shipped)",
+  "description": "Starts a singleplayer world with NeroShips loaded. Test source set only.",
+  "license": "All Rights Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "za.co.neroland.neroships.gametest.NeroShipsClientGameTest"
+    ]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "fabric-client-gametest-api-v1": "*",
+    "neroships": "*"
+  }
+}

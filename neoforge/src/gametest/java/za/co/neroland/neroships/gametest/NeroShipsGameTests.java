@@ -1,0 +1,42 @@
+package za.co.neroland.neroships.gametest;
+
+import java.util.function.Consumer;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import za.co.neroland.neroships.NeroShipsCommon;
+
+/**
+ * Development-only server GameTests for NeroShips (26.4 NeoForge cell). Each test is a vanilla
+ * {@code test_function} paired with a data-driven {@code test_instance} under
+ * {@code data/neroships_gametest/test_instance}. Run with {@code gradlew :neoforge:26.4:runGameTestServer}.
+ */
+@Mod(NeroShipsGameTests.MOD_ID)
+public final class NeroShipsGameTests {
+
+    public static final String MOD_ID = "neroships_gametest";
+
+    private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, MOD_ID);
+
+    static {
+        FUNCTIONS.register("creative_tab_registered", () -> NeroShipsGameTests::creativeTabRegistered);
+    }
+
+    public NeroShipsGameTests(IEventBus modEventBus) {
+        FUNCTIONS.register(modEventBus);
+    }
+
+    /** The mod loaded and its creative tab reached the registry. */
+    static void creativeTabRegistered(GameTestHelper helper) {
+        Identifier tab = Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, NeroShipsCommon.MOD_ID);
+        helper.assertTrue(BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(tab), "creative tab " + tab + " is missing");
+        helper.succeed();
+    }
+}

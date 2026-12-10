@@ -1,0 +1,44 @@
+# NeroShips
+
+![NeroShips logo](art/logo/neroships_logo_400.png)
+
+**NeroShips** is the ship mod of the Neroland mod family. You build a ship out of ordinary blocks, and it sails as
+those same live blocks: drawn and collided where the ship is, steered by the server.
+
+> **Status: 0.0.1-alpha.1 — scaffold only.** This build registers the mod, its (empty) creative tab, its config and
+> its crash-reporting opt-out. It has no ships yet.
+
+## Requirements
+
+- Minecraft 26.4
+- Fabric (with Fabric API), NeoForge or Forge
+- [Neroland Core](https://github.com/Neroland/neroland-core) 1.31.1 or newer (below 2.0)
+
+NeroShips depends on Neroland Core and nothing else.
+
+## Privacy
+
+This version stores no player data. See [PRIVACY.md](PRIVACY.md) for what later versions will store and how to
+export or erase it.
+
+## Building
+
+```text
+./gradlew :neoforge:26.4:build :fabric:26.4:build :forge:26.4:build
+./gradlew :fabric:26.4:ecjCheck
+```
+
+Build each cell explicitly (`:<loader>:<minecraft>:build`); a plain `build` is not supported. Neroland Core is
+resolved from `mavenLocal()` or GitHub Packages, see [USING-CORE.md](USING-CORE.md).
+
+Tests:
+
+```text
+./gradlew :neoforge:26.4:test               # plain JUnit (also part of :neoforge:26.4:build)
+./gradlew :neoforge:26.4:runGameTestServer  # server GameTests (development only)
+./gradlew :fabric:26.4:runClientGameTest    # client game test (opens a game window)
+```
+
+## License
+
+All Rights Reserved; modpacks allowed. See [LICENSE](LICENSE).
