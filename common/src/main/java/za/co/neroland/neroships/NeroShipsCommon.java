@@ -3,9 +3,19 @@ package za.co.neroland.neroships;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.mojang.brigadier.CommandDispatcher;
+
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
+
+import za.co.neroland.neroships.command.ShipCommands;
 import za.co.neroland.neroships.config.NeroShipsConfig;
+import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.platform.Services;
+import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.registry.ModCreativeTab;
+import za.co.neroland.neroships.registry.ModItems;
+import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.telemetry.NeroShipsTelemetry;
 
 /**
@@ -38,17 +48,47 @@ public final class NeroShipsCommon {
 
         // 2. Anonymous, NeroShips-only crash reporting. Follows the config registration and precedes the rest
         //    of init so early failures are still reported. On by default (opt-out via telemetryEnabled=false);
-        //    a build whose DSN is the placeholder stays inert (see NeroShipsTelemetry's PLACEHOLDER_DSN guard).
+        //    a fork whose DSN is the placeholder stays inert (see NeroShipsTelemetry's PLACEHOLDER_DSN guard).
         NeroShipsTelemetry.init();
 
-        // 3. Content registries. NeroShips' own creative tab comes last, after every contributor has queued
-        //    its items. 0.0.1 registers no items yet, only the tab.
+        // 3. Content registries: blocks, then their items, then NeroShips' own creative tab, after every
+        //    contributor has queued its items.
+        ModBlocks.init();
+        ModItems.init();
         ModCreativeTab.init();
 
         // 4. Player-data erasure registration (reserved): every player-keyed store registers with Core's
-        //    PlayerDataErasure here, before any store can exist. 0.0.1 stores nothing.
+        //    PlayerDataErasure here, before any store can exist. The ship store (ship/storage/ShipStore) holds no
+        //    player data, so nothing registers yet.
 
-        // 5. Compat detection (reserved). 6. Network payloads on NeroShips' own channel, neroships:main (reserved).
-        // 7. Server hooks (reserved). 8. The NeroLink module goes last and swallows its own failures (reserved).
+        // 5. Compat detection (reserved).
+
+        // 6. Network payloads on NeroShips' own channel, neroships:main, declared once before any loader builds
+        //    its channel (each loader registers them right after this init returns).
+        ShipNetwork.init();
+
+        // 7. Server hooks: each loader calls registerCommands, onServerStarted, onServerTick and onServerStopping
+        //    from its own events.
+        // 8. The NeroLink module goes last and swallows its own failures (reserved).
+    }
+
+    /** Registers {@code /neroships}. Each loader calls this from its command-registration event. */
+    public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        ShipCommands.register(dispatcher);
+    }
+
+    /** Each loader calls this once the server has started (journal recovery, plot tickets). */
+    public static void onServerStarted(MinecraftServer server) {
+        ShipServer.onServerStarted(server);
+    }
+
+    /** Each loader calls this at the end of every server tick (pilots, ship motion, ship tracking). */
+    public static void onServerTick(MinecraftServer server) {
+        ShipServer.onServerTick(server);
+    }
+
+    /** Each loader calls this when the server is stopping (moving ships' poses are written). */
+    public static void onServerStopping(MinecraftServer server) {
+        ShipServer.onServerStopping(server);
     }
 }

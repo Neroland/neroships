@@ -3,7 +3,7 @@
   "id": "${mod_id}",
   "version": "${mod_version}",
   "name": "${mod_name}",
-  "description": "Ships for the Neroland mod family: sail the ships you build. Early scaffold with no content yet.",
+  "description": "Ships for the Neroland mod family: sail the ships you build. Launch a hull with the Ship Helm, sail it on water and moor it again.",
   "authors": ["${mod_authors}"],
   "license": "${mod_license}",
   "icon": "neroships_logo.png",

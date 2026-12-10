@@ -8,7 +8,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
@@ -21,8 +20,7 @@ import za.co.neroland.neroships.NeroShipsCommon;
  * the vanilla {@code CREATIVE_MODE_TAB} registry. Every Nero mod owns its tab; nothing is added to Core's
  * "Neroland" tab, which lists Core's own items only.
  *
- * <p>0.0.1 registers no items, so the tab is empty (and vanilla hides an empty tab). The icon is the vanilla
- * oak boat until NeroShips has an item of its own (the Ship Helm).
+ * <p>Its icon is the Ship Helm.
  */
 public final class ModCreativeTab {
 
@@ -37,7 +35,7 @@ public final class ModCreativeTab {
     public static final RegistryEntry<CreativeModeTab> NEROSHIPS = TABS.register("neroships",
             key -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                     .title(Component.translatable("itemGroup.neroships"))
-                    .icon(() -> new ItemStack(Items.OAK_BOAT))
+                    .icon(() -> new ItemStack(ModItems.SHIP_HELM.get()))
                     .displayItems((params, output) -> CONTENTS.forEach(s -> output.accept(s.get())))
                     .build());
 
@@ -49,7 +47,7 @@ public final class ModCreativeTab {
         CONTENTS.add(item);
     }
 
-    /** Forces the tab registration (common init step 3, last). Items queue themselves with {@link #add}. */
+    /** Forces the tab registration (common init step 3, after the items). Items queue themselves with {@link #add}. */
     public static void init() {
         NeroShipsCommon.LOGGER.debug("[NeroShips] creative tab registered ({} item(s))", CONTENTS.size());
     }

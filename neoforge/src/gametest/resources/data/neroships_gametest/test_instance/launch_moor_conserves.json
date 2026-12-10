@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:launch_moor_conserves",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:workboat_bay",
+  "max_ticks": 100
+}

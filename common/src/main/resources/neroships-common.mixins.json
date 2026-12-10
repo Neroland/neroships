@@ -3,8 +3,22 @@
   "minVersion": "0.8",
   "package": "za.co.neroland.neroships.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
-  "client": [],
+  "mixins": [
+    "BlockItemMixin",
+    "ChunkMapMixin",
+    "ContainerOpenersCounterMixin",
+    "EntityMixin",
+    "ItemStackMixin",
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerLevelMixin",
+    "ServerPlayerGameModeMixin"
+  ],
+  "client": [
+    "client.ClientChunkCacheMixin",
+    "client.LevelRendererMixin",
+    "client.LocalPlayerMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

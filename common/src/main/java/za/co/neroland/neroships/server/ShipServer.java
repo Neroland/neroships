@@ -1,0 +1,79 @@
+package za.co.neroland.neroships.server;
+
+import java.util.List;
+
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+
+import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.ship.ShipLifecycle;
+import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.pose.ShipPose;
+
+import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+
+/** Server lifecycle hooks, called from each loader's own server events. */
+public final class ShipServer {
+
+    private ShipServer() {
+    }
+
+    /**
+     * On server start: finish a transfer the last session left open (completed or rolled back from its journal entry,
+     * so one copy of every block remains), then make sure every afloat ship's plot is held loaded.
+     */
+    public static void onServerStarted(MinecraftServer server) {
+        clearSession();
+        ShipTransfer.recover(server);
+        ShipTransfer.holdAfloatPlots(server);
+        ServerShipBodies.refresh(server);
+    }
+
+    /**
+     * Each server tick, after the world has ticked: pilots, then motion (carrying what rides each ship), then the
+     * ships entities collide with next tick, then what each player is sent.
+     */
+    public static void onServerTick(MinecraftServer server) {
+        ShipPilots.tick(server);
+        ShipSailing.tick(server);
+        ShipSailing.prune(ShipStore.get(server));
+        ServerShipBodies.refresh(server);
+        ShipTracking.tick(server);
+    }
+
+    /** When the server stops: write every moving ship's pose, then forget all session memory. */
+    public static void onServerStopping(MinecraftServer server) {
+        ShipSailing.settleAll(server);
+        clearSession();
+    }
+
+    /**
+     * Moors a ship at its live pose: its motion is settled into its record first, then {@link ShipTransfer#moor}. What
+     * rode the ship (players aside, whose clients place them) is carried to the moored pose, snapped to the grid and the
+     * nearest quarter turn like the blocks.
+     */
+    public static ShipTransfer.Result moor(MinecraftServer server, int shipId) {
+        ShipSailing.settle(server, shipId);
+        ShipRecord ship = ShipStore.get(server).ship(shipId).filter(r -> r.state() == ShipLifecycle.AFLOAT)
+                .orElse(null);
+        ServerLevel level = ship == null ? null : ShipTransfer.levelOf(server, ship.dimension());
+        List<Entity> riders = level == null ? List.of() : ShipCarry.aboard(level, ship, ship.pose());
+        ShipTransfer.Result result = ShipTransfer.moor(server, shipId);
+        if (result.ok() && !riders.isEmpty()) {
+            ShipPose from = ship.pose();
+            ShipPose moored = ShipPose.atCellCentre((int) Math.floor(from.x()), (int) Math.floor(from.y()),
+                    (int) Math.floor(from.z()), from.nearestQuarterTurns());
+            ShipCarry.move(riders, ship, from, moored);
+        }
+        return result;
+    }
+
+    private static void clearSession() {
+        ShipBodies.clearSide(false);
+        ShipPilots.clear();
+        ShipSailing.clear();
+        ShipTracking.clear();
+    }
+}

@@ -5,14 +5,15 @@
 **NeroShips** is the ship mod of the Neroland mod family. You build a ship out of ordinary blocks, and it sails as
 those same live blocks: drawn and collided where the ship is, steered by the server.
 
-> **Status: 0.0.1-alpha.1 — scaffold only.** This build registers the mod, its (empty) creative tab, its config and
-> its crash-reporting opt-out. It has no ships yet.
+> **Status: 0.1.0-alpha.1 — first steps.** The Ship Helm launches a hull into ship storage; operators can sail it
+> on water with the movement keys and moor it back, turned to any of the four headings, with every block and item
+> kept. Players, mobs and items stand on the deck and are carried with the ship. See the [wiki](wiki/Home.md).
 
 ## Requirements
 
 - Minecraft 26.4
 - Fabric (with Fabric API), NeoForge or Forge
-- [Neroland Core](https://github.com/Neroland/neroland-core) 1.31.1 or newer (below 2.0)
+- [Neroland Core](https://github.com/Neroland/neroland-core) 1.32.0 or newer (below 2.0)
 
 NeroShips depends on Neroland Core and nothing else.
 

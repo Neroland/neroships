@@ -1,0 +1,180 @@
+package za.co.neroland.neroships.ship.storage;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import za.co.neroland.nerolandcore.data.SavedDataCompat;
+import za.co.neroland.nerolandcore.data.SavedDataRecovery;
+
+import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.ship.ShipLifecycle;
+import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.transfer.ShipJournal;
+
+/**
+ * NeroShips' one store (schema {@value #SCHEMA}): every ship record, the open transfer's journal entry (at most one),
+ * and where the gallery fixture stands. World data only: no owner, no player id, no name. Kept on the overworld and
+ * read through Neroland Core's {@link SavedDataRecovery}, so a corrupt file never becomes a repeating crash.
+ * Server thread only.
+ */
+public final class ShipStore extends SavedData {
+
+    public static final int SCHEMA = 1;
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, "ships");
+    private static final String NAME = ID.toString();
+
+    /**
+     * Where the gallery was built and the ship it launched ({@code 0} when it launched none), so
+     * {@code gallery clear} moors that ship back and removes exactly the gallery.
+     */
+    public record GallerySite(String dimension, Cell origin, int ship) {
+        public static final Codec<GallerySite> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("dimension").forGetter(GallerySite::dimension),
+                Cell.CODEC.fieldOf("origin").forGetter(GallerySite::origin),
+                Codec.INT.optionalFieldOf("ship", 0).forGetter(GallerySite::ship)).apply(i, GallerySite::new));
+    }
+
+    public static final Codec<ShipStore> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.INT.optionalFieldOf("schema", SCHEMA).forGetter(s -> SCHEMA),
+            Codec.INT.optionalFieldOf("next_id", 1).forGetter(s -> s.nextId),
+            ShipRecord.CODEC.listOf().optionalFieldOf("ships", List.of()).forGetter(s -> List.copyOf(s.ships.values())),
+            ShipJournal.CODEC.optionalFieldOf("journal").forGetter(s -> Optional.ofNullable(s.journal)),
+            GallerySite.CODEC.optionalFieldOf("gallery").forGetter(s -> Optional.ofNullable(s.gallery)))
+            .apply(i, ShipStore::new));
+
+    private int nextId = 1;
+    private final Map<Integer, ShipRecord> ships = new TreeMap<>();
+    private ShipJournal journal;
+    private GallerySite gallery;
+
+    public ShipStore() {
+    }
+
+    private ShipStore(int schema, int nextId, List<ShipRecord> ships, Optional<ShipJournal> journal,
+            Optional<GallerySite> gallery) {
+        this.nextId = Math.max(1, nextId);
+        for (ShipRecord r : ships) {
+            this.ships.put(r.id(), r);
+            this.nextId = Math.max(this.nextId, r.id() + 1);
+        }
+        this.journal = journal.orElse(null);
+        this.gallery = gallery.orElse(null);
+    }
+
+    /** The store, created lazily on the overworld and read through Core's recovery guard. */
+    public static ShipStore get(MinecraftServer server) {
+        return SavedDataRecovery.get(server.overworld(), type(), ShipStore::new, NAME);
+    }
+
+    /** Writes every changed store on the overworld to disk now (the journal's durability points). */
+    public static void saveNow(MinecraftServer server) {
+        SavedDataCompat.saveNow(server.overworld());
+    }
+
+    /** The saved-data type (held in a nested class so plain-JVM tests never build it). */
+    public static SavedDataType<ShipStore> type() {
+        return Types.TYPE;
+    }
+
+    private static final class Types {
+        static final SavedDataType<ShipStore> TYPE = SavedDataCompat.type(ID, ShipStore::new, CODEC);
+    }
+
+    // ---- ships ------------------------------------------------------------------------------------------------
+
+    /** A fresh opaque id. */
+    public int claimId() {
+        setDirty();
+        return nextId++;
+    }
+
+    public Optional<ShipRecord> ship(int id) {
+        return Optional.ofNullable(ships.get(id));
+    }
+
+    public Collection<ShipRecord> ships() {
+        return Collections.unmodifiableCollection(ships.values());
+    }
+
+    /** The afloat ship with the lowest id (the proof sails one ship at a time). */
+    public Optional<ShipRecord> firstAfloat() {
+        return ships.values().stream().filter(r -> r.state() == ShipLifecycle.AFLOAT).findFirst();
+    }
+
+    public void put(ShipRecord record) {
+        ships.put(record.id(), record);
+        setDirty();
+    }
+
+    public void remove(int id) {
+        if (ships.remove(id) != null) {
+            setDirty();
+        }
+    }
+
+    /** The lowest plot index no record in {@code dimension} uses. */
+    public int freePlotIndex(String dimension) {
+        Set<Integer> used = new HashSet<>();
+        for (ShipRecord r : ships.values()) {
+            if (r.dimension().equals(dimension)) {
+                used.add(r.plotIndex());
+            }
+        }
+        if (journal != null && journal.ship().dimension().equals(dimension)) {
+            used.add(journal.ship().plotIndex());
+        }
+        int i = 0;
+        while (used.contains(i)) {
+            i++;
+        }
+        return i;
+    }
+
+    // ---- journal ----------------------------------------------------------------------------------------------
+
+    public Optional<ShipJournal> journal() {
+        return Optional.ofNullable(journal);
+    }
+
+    public void setJournal(ShipJournal entry) {
+        this.journal = entry;
+        setDirty();
+    }
+
+    public void clearJournal() {
+        this.journal = null;
+        setDirty();
+    }
+
+    // ---- gallery ----------------------------------------------------------------------------------------------
+
+    public Optional<GallerySite> gallery() {
+        return Optional.ofNullable(gallery);
+    }
+
+    public void setGallery(GallerySite site) {
+        this.gallery = site;
+        setDirty();
+    }
+
+    /** Every record, copied (for iteration while records change). */
+    public List<ShipRecord> snapshot() {
+        return new ArrayList<>(ships.values());
+    }
+}

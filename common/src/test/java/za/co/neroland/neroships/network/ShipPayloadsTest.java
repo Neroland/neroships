@@ -1,0 +1,49 @@
+package za.co.neroland.neroships.network;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import org.junit.jupiter.api.Test;
+
+import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.pose.ShipPose;
+
+class ShipPayloadsTest {
+
+    private static <T> T roundTrip(StreamCodec<FriendlyByteBuf, T> codec, T value) {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        codec.encode(buf, value);
+        T back = codec.decode(buf);
+        assertEquals(0, buf.readableBytes(), "every byte read");
+        return back;
+    }
+
+    @Test
+    void trackRoundTrips() {
+        ShipPayloads.ShipTrack t = new ShipPayloads.ShipTrack(7, new Cell(30000016, 8, -48), new Cell(11, 5, 5),
+                new Cell(5, 1, 2), new ShipPose(-123.25, 63.5, 4567.75, 271.5));
+        assertEquals(t, roundTrip(ShipPayloads.ShipTrack.STREAM_CODEC, t));
+    }
+
+    @Test
+    void smallPayloadsRoundTrip() {
+        ShipPayloads.ShipMove m = new ShipPayloads.ShipMove(3, new ShipPose(1, 2, 3, 359.999));
+        assertEquals(m, roundTrip(ShipPayloads.ShipMove.STREAM_CODEC, m));
+        assertEquals(new ShipPayloads.ShipForget(9),
+                roundTrip(ShipPayloads.ShipForget.STREAM_CODEC, new ShipPayloads.ShipForget(9)));
+        assertEquals(new ShipPayloads.PilotState(0),
+                roundTrip(ShipPayloads.PilotState.STREAM_CODEC, new ShipPayloads.PilotState(0)));
+        assertEquals(new ShipPayloads.ShipReady(12),
+                roundTrip(ShipPayloads.ShipReady.STREAM_CODEC, new ShipPayloads.ShipReady(12)));
+        assertEquals(new ShipPayloads.PilotInput(31),
+                roundTrip(ShipPayloads.PilotInput.STREAM_CODEC, new ShipPayloads.PilotInput(31)));
+    }
+
+    @Test
+    void typesAreOnTheModNamespace() {
+        assertEquals("neroships", ShipPayloads.ShipTrack.TYPE.id().getNamespace());
+        assertEquals("ship_track", ShipPayloads.ShipTrack.TYPE.id().getPath());
+    }
+}

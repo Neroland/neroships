@@ -27,6 +27,14 @@ public final class NeroShipsGameTests {
 
     static {
         FUNCTIONS.register("creative_tab_registered", () -> NeroShipsGameTests::creativeTabRegistered);
+        FUNCTIONS.register("launch_moor_conserves", () -> ShipTransferTests::launchMoorConserves);
+        FUNCTIONS.register("blocked_mooring_changes_nothing", () -> ShipTransferTests::blockedMooringChangesNothing);
+        FUNCTIONS.register("unfinished_journal_leaves_one_copy",
+                () -> ShipTransferTests::unfinishedJournalLeavesOneCopy);
+        FUNCTIONS.register("sail_stops_at_wall_then_moors", () -> ShipSailingTests::sailStopsAtWallThenMoors);
+        FUNCTIONS.register("deck_carries_riders", () -> ShipDeckTests::deckCarriesRiders);
+        FUNCTIONS.register("use_ship_blocks_aboard", () -> ShipUseTests::useShipBlocksAboard);
+        FUNCTIONS.register("gallery_builds_and_clears", () -> GalleryTests::galleryBuildsAndClears);
     }
 
     public NeroShipsGameTests(IEventBus modEventBus) {

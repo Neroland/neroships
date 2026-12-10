@@ -4,6 +4,87 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-alpha.1]
+
+First steps towards sailing: a hull can be lifted out of the world into ship storage, sailed on water as its own
+live blocks, and set back down, turned to any of the four headings, with every block, block state and container
+kept. Players, mobs and items can stand on a ship's deck and are carried along as it sails and turns, and the
+blocks aboard can be used, broken and placed as on land.
+
+### Added
+
+- Anonymous crash reports: NeroShips now reports its own errors to its Sentry project (EU servers), with no
+  personal data: never an IP address, username, UUID, position, world data or chat. On by default; set
+  `telemetryEnabled=false` in `config/neroships.properties` to turn it off. See `PRIVACY.md`.
+- The NeroShips logo: a ship built of blocks, carrying the Neroland core-prism on its sail, in front of a ship's
+  wheel. It is the mod-list icon, and `art/` now holds the website and CurseForge descriptions.
+- The **Ship Helm** block, in the NeroShips creative tab (no recipe yet). Right-click it to launch the hull it
+  stands in: every block connected to the helm face to face, at most 512 blocks within 16 by 16 by 16. A larger
+  hull, or one reaching into an unloaded area, is refused with a chat message.
+- Ship storage: a launched hull's blocks move, unchanged, into a plot in a reserved region of the same dimension
+  (by default from X 20,000,000, Z 20,000,000, Y 200; settable with `plotOriginX`, `plotOriginZ` and `plotBaseY`
+  in `config/neroships.properties`). A plot's chunks stay loaded while its ship is afloat.
+- Mooring: the hull goes back into the world at the ship's position, snapped to the block grid and turned to the
+  nearest of the four headings, with each block turned to match. Mooring is refused, naming the cell and the
+  block in the way, when any destination cell is not empty.
+- A transfer journal: a launch or mooring is written down before the first block moves. If the server stops part
+  way, the next start finishes or undoes it, so exactly one copy of the ship exists.
+- Operator commands: `/neroships moor [ship]`, `/neroships debug pose <x> <y> <z> <quarterTurns> [ship]`,
+  `/neroships gallery` and `/neroships gallery clear`.
+- The gallery (creative mode, operators): `/neroships gallery` builds a lit stone harbour north of you with two
+  workboats on its water, each with a Ship Helm, a chest, a furnace, a lever and a redstone lamp. One stays moored,
+  ready to launch with its helm; the other is launched straight away and turned to face north, so a ship afloat
+  can be seen next to the blocks it is built from, and its chest, furnace and lever can be used from its deck. The build replaces everything in its footprint (31 by 26 blocks,
+  from 4 below your feet to 7 above). `/neroships gallery clear` moors the gallery's ship back into its place and
+  empties the whole footprint; nothing drops. Building again elsewhere clears the last gallery first.
+- `/nshipsgallery capture [time]`, a client command that rebuilds the gallery where you stand, pins the time and
+  weather, hides the HUD and saves a fixed set of screenshots to `screenshots/neroships/`.
+- Sailing: an operator takes a ship's helm with `/neroships pilot [ship]` and steers it with the movement keys
+  (forward and back for ahead and astern, left and right to turn, jump to stop); `/neroships pilot release` lets
+  go, and so do logging out, dying, changing dimension and mooring. The ship speeds up and slows down gently and
+  turns about its helm. Top speed (`shipTopSpeed`, 0.15 blocks a tick), turn rate (`shipTurnRate`, 1.5 degrees a
+  tick) and the water a ship needs under its lowest layer (`minWaterDepth`, 1 block) are server settings in
+  `config/neroships.properties`.
+- World collision: every hull block is tested, turned to the ship's heading, against the blocks around it (water
+  and lava do not block). A move into a block, into water too shallow or into an area that is not loaded is not
+  made; the ship tries the move without the turn, the turn without the move, then each direction alone, so it
+  slides along a wall it meets at an angle. No chunk is ever loaded for a ship's move. A moving ship's position is
+  written to its record when it stops and every 100 ticks, and `/neroships moor` moors it where it has sailed to.
+- Drawing: players within view distance of an afloat ship in their dimension receive its blocks and block entities
+  and see them where the ship is, turned to its heading and moving smoothly between ticks, lit by the ship's own
+  light. Players further away receive nothing about the ship.
+- Standing on the deck: players, mobs, armour stands and dropped items stand, walk, jump and land on a ship's
+  blocks wherever the ship is, at any heading, with steps, slabs and stairs climbed as on land and falls ending on
+  the deck. A sneaking player stops at a deck's edge. At a heading between the four quarter turns each block
+  collides as the box enclosing it, slightly wider than the block; the deck's height is always exact.
+- Carrying: whatever stands on a deck, or is in the air up to 3 blocks above it, moves and turns with the ship
+  about its helm, so it keeps its place on board. The server carries mobs, armour stands and items; each player's
+  own game carries them, and the server accepts a player standing on a ship (no "moved wrongly" correction and no
+  flying kick for it). When a ship moors, the entities on board are set down at the same place on the moored deck.
+  Entities never stop a ship.
+- Using blocks aboard: look at a ship's block and its outline appears at the ship's heading; right-click opens its
+  chests and furnaces and works its doors, levers and buttons, mining breaks it, and pick-block copies it. The game's
+  own packets carry the block, so no new network traffic is added. How far you can reach is measured from your eyes
+  to the block where the ship really is, decided by the server, and an open chest closes once the ship has sailed
+  out of reach.
+- Building aboard: a block placed against a ship becomes part of it and faces the way you look on board, whatever
+  the ship's heading. A ship keeps the size it was launched with: a block (or the second half of a door, tall plant
+  or bed) that would stand outside that box is refused with a message.
+- Drops and experience from a ship's blocks appear at the ship, where the block was broken.
+- The Ship Helm of an afloat ship cannot be broken, and right-clicking it does not launch the ship a second time.
+- NeroShips' own network channel, `neroships:main`.
+- Unit tests for the pose maths, the four headings, hull scanning limits, plot layout, the journal, the steering
+  integrator, the collision and water-depth rules, the tracking range, the network payloads, the deck geometry and the
+  standing and aboard rules, reach, picking and placing on a ship, and server GameTests for launching and mooring, a blocked mooring, journal recovery,
+  sailing into a wall and mooring, riders carried through a turn and set down on mooring, using, placing and breaking blocks on a moved and
+  turned ship, and building and clearing the gallery.
+
+### Changed
+
+- Needs Neroland Core 1.32.0: the command arguments use Core's `CommandArguments`, as Minecraft 26.4 accepts only
+  its own argument types and stops world loading on a raw Brigadier one.
+- The creative tab's icon is now the Ship Helm.
+
 ## [0.0.1-alpha.1]
 
 Project scaffold.
