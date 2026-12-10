@@ -28,7 +28,7 @@ kept. Players, mobs and items stand on a ship's deck and are carried with it.
 
 | Key | Default | What it does |
 |-----|---------|--------------|
-| `telemetryEnabled` | `true` | Anonymous NeroShips-only crash reports. Set `false` to opt out (takes effect on restart). This build sends nothing. |
+| `telemetryEnabled` | `true` | Anonymous NeroShips-only crash reports. Set `false` to opt out (takes effect on restart). |
 | `plotOriginX` | `20000000` | Block X where ship storage starts. Server setting. Changing it affects new launches only. |
 | `plotOriginZ` | `20000000` | Block Z where ship storage starts. Server setting. Changing it affects new launches only. |
 | `plotBaseY` | `200` | Lowest Y of a stored hull. Server setting. Each plot uses the 18 blocks from one below this, so it must fit the dimension's build height. |

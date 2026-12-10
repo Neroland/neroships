@@ -48,7 +48,7 @@ public final class NeroShipsCommon {
 
         // 2. Anonymous, NeroShips-only crash reporting. Follows the config registration and precedes the rest
         //    of init so early failures are still reported. On by default (opt-out via telemetryEnabled=false);
-        //    a build whose DSN is the placeholder stays inert (see NeroShipsTelemetry's PLACEHOLDER_DSN guard).
+        //    a fork whose DSN is the placeholder stays inert (see NeroShipsTelemetry's PLACEHOLDER_DSN guard).
         NeroShipsTelemetry.init();
 
         // 3. Content registries: blocks, then their items, then NeroShips' own creative tab, after every

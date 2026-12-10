@@ -46,7 +46,7 @@ Common packages so far:
 | `platform` | `PlatformInfo` (loader facts), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
 | `network` | `ShipNetwork` (channel `neroships:main`, payloads declared once, loaders register them), `ShipPayloads` (clientbound `ShipTrack`, `ShipMove`, `ShipForget`, `PilotState`; serverbound `ShipReady`, `PilotInput`), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
 | `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`: `telemetryEnabled`, and the server keys `plotOriginX`, `plotOriginZ`, `plotBaseY`, `shipTopSpeed`, `shipTurnRate`, `minWaterDepth`) |
-| `telemetry` | `NeroShipsTelemetry` (opt-out Sentry, placeholder DSN), `SentryLogAppender`, `ForeignMixinFailure` |
+| `telemetry` | `NeroShipsTelemetry` (opt-out Sentry, EU DSN), `SentryLogAppender`, `ForeignMixinFailure` |
 | `registry` | `ModCreativeTab` (id `neroships`, title `itemGroup.neroships`, through Core's `RegistrationProvider`), `ModBlocks`, `ModItems` (the Ship Helm) |
 | `block` | `ShipHelmBlock` (facing = bow; right-click launches on the server) |
 | `ship` | `ShipRecord` (id, dimension, plot index and origin, size, helm cell, pose, bow, lifecycle; no owner), `ShipLifecycle` (LAUNCHING, AFLOAT, MOORING), `Heading`, `ShipBlocks` (Cell/BlockPos/Direction/Rotation adapters) |
@@ -158,8 +158,8 @@ entries (both files are header only).
 - **On-screen notices go through Core's shared HUD notification stack** (`NeroNotifications.post`, `reserve` for a
   steady corner panel). Never add a toast or corner card of NeroShips' own.
 - **Config through Core's `ConfigSchema`** (`config/neroships.properties`).
-- **Opt-out Sentry telemetry** with no personal data. The DSN is a compile-time constant in `NeroShipsTelemetry`; it
-  is still the placeholder, so the build sends nothing. Keep the placeholder guard so a fork stays silent.
+- **Opt-out Sentry telemetry** with no personal data. The DSN is a compile-time constant in `NeroShipsTelemetry` (the
+  NeroShips EU project). Keep the placeholder guard so a fork that blanks the DSN stays silent.
 - **Mixins and access.** `neroships-common.mixins.json` (common) and `neroships.mixins.json` (Fabric, empty) are
   wired in every manifest. A widened member goes in both `META-INF/accesstransformer.cfg` and
   `neroships.accesswidener`. Every mixin and widening is listed in "Mixins and access" below.

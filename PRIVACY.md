@@ -45,8 +45,7 @@ coordinates or free text.
 
 ## Crash reports (telemetry)
 
-NeroShips can send anonymous crash reports about its own errors to Sentry (EU servers). In this build no reporting
-project is configured, so **nothing is sent**. When reporting is switched on in a later build:
+NeroShips can send anonymous crash reports about its own errors to Sentry (EU servers):
 
 - It is on by default and you can turn it off: set `telemetryEnabled=false` in `config/neroships.properties`
   (takes effect on restart). This setting is yours; a server cannot change it.
@@ -54,6 +53,8 @@ project is configured, so **nothing is sent**. When reporting is switched on in 
   ids and versions of your other installed mods.
 - It never holds your IP address, username, UUID, position, world data or chat. File paths are scrubbed of your
   account name. Only errors from NeroShips code are sent, at most ten per session.
+- NeroShips reports through its own Sentry client, never a shared one, so another mod's crash reporter cannot receive
+  or silence NeroShips' reports.
 
 ## Contact
 

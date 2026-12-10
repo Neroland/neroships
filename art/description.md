@@ -49,7 +49,7 @@ Plans change as the mod grows; the [changelog](https://github.com/Neroland/neros
 
 This version stores **no player data at all**. Ship storage records a ship's number, where its blocks are kept and where it is; nothing in it names or identifies a player. Who pilots a ship is kept in memory only while they pilot it. When ownership and crews arrive, they will be exportable and erasable through Neroland Core's `/neroland data eraseme`, and a ship's position will be shown only to its owner and crew.
 
-> **Telemetry notice:** NeroShips includes opt-out, anonymous crash reporting via Sentry, with no personal data — never IPs, usernames, UUIDs, positions, world data or chat. It is not switched on in this release: this build sends nothing. Opt out in advance by setting `telemetryEnabled=false` in `config/neroships.properties`. Full details: [PRIVACY.md](https://github.com/Neroland/neroships/blob/main/PRIVACY.md).
+> **Telemetry notice:** NeroShips includes opt-out, anonymous crash reporting via Sentry, with no personal data — never IPs, usernames, UUIDs, positions, world data or chat. Opt out by setting `telemetryEnabled=false` in `config/neroships.properties`. Full details: [PRIVACY.md](https://github.com/Neroland/neroships/blob/main/PRIVACY.md).
 
 ## Why it fits the ecosystem
 

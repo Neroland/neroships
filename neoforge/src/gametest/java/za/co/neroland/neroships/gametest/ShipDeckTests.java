@@ -79,6 +79,10 @@ final class ShipDeckTests {
         Point3 dropFrom = launchedAt.toWorld(dropPlace);
         ArmorStand standing = new ArmorStand(level, standAt.x(), standAt.y(), standAt.z());
         ArmorStand dropped = new ArmorStand(level, dropFrom.x(), dropFrom.y() + 2.5, dropFrom.z());
+        // A new living entity faces a random way; face both along the launch heading (ship yaw 0), so after sailing
+        // their yaw must equal the ship's.
+        standing.snapTo(standAt.x(), standAt.y(), standAt.z(), 0.0F, 0.0F);
+        dropped.snapTo(dropFrom.x(), dropFrom.y() + 2.5, dropFrom.z(), 0.0F, 0.0F);
         level.addFreshEntity(standing);
         level.addFreshEntity(dropped);
         ServerPlayer pilot = helper.makeMockServerPlayerInLevel();

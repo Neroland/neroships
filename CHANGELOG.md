@@ -12,6 +12,9 @@ kept. Players, mobs and items can stand on a ship's deck and are carried along a
 
 ### Added
 
+- Anonymous crash reports: NeroShips now reports its own errors to its Sentry project (EU servers), with no
+  personal data: never an IP address, username, UUID, position, world data or chat. On by default; set
+  `telemetryEnabled=false` in `config/neroships.properties` to turn it off. See `PRIVACY.md`.
 - The NeroShips logo: a ship built of blocks, carrying the Neroland core-prism on its sail, in front of a ship's
   wheel. It is the mod-list icon, and `art/` now holds the website and CurseForge descriptions.
 - The **Ship Helm** block, in the NeroShips creative tab (no recipe yet). Right-click it to launch the hull it
