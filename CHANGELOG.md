@@ -12,6 +12,8 @@ kept. Ships do not carry anyone yet.
 
 ### Added
 
+- The NeroShips logo: a ship built of blocks, carrying the Neroland core-prism on its sail, in front of a ship's
+  wheel. It is the mod-list icon, and `art/` now holds the website and CurseForge descriptions.
 - The **Ship Helm** block, in the NeroShips creative tab (no recipe yet). Right-click it to launch the hull it
   stands in: every block connected to the helm face to face, at most 512 blocks within 16 by 16 by 16. A larger
   hull, or one reaching into an unloaded area, is refused with a chat message.

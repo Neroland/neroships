@@ -31,7 +31,7 @@ interpolated pose. Ships carry nobody yet; no player data is stored (the pilot a
 | `neoforge/src/gametest/.../GalleryTests` | `/neroships gallery` builds the harbour, launches and turns its ship; `clear` moors it back and leaves the footprint empty with no labels or drops (structure `gallery_yard`, empty 33x14x28) |
 | `fabric/src/gametest/` | Client game test, dev-only mod `neroships_clientgametest` (never packaged) |
 | `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), the Gradle MCP server |
-| `art/` | Logo outputs |
+| `art/` | Logo outputs (the block-built ship emblem, from `tools/gen_logo.py`) and the website / CurseForge descriptions |
 | `wiki/` | Player-facing wiki pages, published to the public GitHub wiki |
 
 Common packages so far:

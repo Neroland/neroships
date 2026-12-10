@@ -4,10 +4,12 @@ Generate the NEROSHIPS mod logo (square), in the shared Neroland family style: a
 starfield with two nebula glows and the family faceted hexagonal core-prism with a glowing centre
 node + specular sparkle.
 
-Stand-in art carried over from the family template: the family core-prism stands as the exhibit on a
-three-step plinth inside a violet (#a77bff) ring of marks, with four studs on the plinth, all
-standing on the family perspective grid. Replace the exhibit with a ship emblem when NeroShips has one. The wordmark and tagline are drawn in a built-in 5x7 pixel font (no system font needed, so
-the output is identical on every OS). Renders supersampled, then downsamples.
+NeroShips is the ship mod, and its ships are the blocks they were built from, so the emblem is a ship
+built of blocks: a stepped hull with an azure (#409cff) rail, a mast and a square sail that carries the
+family core-prism, a glowing Ship Helm block on the stern and a lantern at the bow. It rides the family
+perspective grid as its sea, with neon wake lines along the waterline, in front of a ship's-wheel ring.
+The wordmark and tagline are drawn in a built-in 5x7 pixel font (no system font needed, so the output is
+identical on every OS). Renders supersampled, then downsamples.
 
 Outputs:
   art/logo/neroships_logo.png       (1024x1024 master)
@@ -20,16 +22,19 @@ SEED = 61
 MOD = 'neroships'
 NAME = 'NEROSHIPS'
 TAG = 'BUILD · HELM · SAIL'
-ACCENT = (167, 123, 255)         # family colour #a77bff (violet)
-ACCENT_BRIGHT = (211, 190, 255)
-BRIGHT = (244, 238, 255)
-NEBULA = (74, 56, 120)
-STAR_TINT = (226, 214, 255)
-TAG_COL = (226, 214, 255)
-METAL_LT = (142, 152, 164)       # plinth metal, light and dark
-METAL_DK = (44, 49, 55)
-GLASS = (11, 17, 25)             # nameplate glass
-TIER_STUDS = [(208, 138, 82), (201, 211, 223), (255, 213, 74), ((47, 230, 200), (155, 107, 255))]
+ACCENT = (64, 156, 255)          # family colour #409cff (sea azure)
+ACCENT_BRIGHT = (168, 212, 255)
+BRIGHT = (236, 246, 255)
+NEBULA = (36, 70, 132)
+STAR_TINT = (208, 228, 255)
+TAG_COL = (208, 228, 255)
+HULL_LT = (74, 96, 134)        # hull blocks, light and dark courses
+HULL_DK = (48, 64, 96)
+KEEL = (32, 42, 66)
+MAST = (150, 162, 176)
+SAIL = (226, 238, 250)
+SAIL_SHADE = (184, 204, 228)
+LANTERN = (255, 206, 96)
 
 import math, os, random
 import numpy as np
@@ -110,7 +115,7 @@ def background():
 
     glow(R * 0.22, R * 0.26, R * 0.55, (20, 80, 84), 0.42)   # family teal nebula
     glow(R * 0.80, R * 0.40, R * 0.55, NEBULA, 0.50)         # mod accent nebula
-    glow(R * 0.5, R * 0.36, R * 0.40, (52, 38, 92), 0.30)    # glow behind the exhibit
+    glow(R * 0.5, R * 0.36, R * 0.40, (24, 50, 104), 0.30)   # glow behind the exhibit
 
     d = np.sqrt((X - R / 2) ** 2 + (Y - R / 2) ** 2) / (R * 0.72)
     vig = np.clip(1 - (d ** 2) * 0.85, 0.25, 1)
@@ -209,87 +214,119 @@ def pixels(d, cells, ox, oy, px, fill, inset=0.12):
 
 
 # ---- the exhibit ---------------------------------------------------------------------------------
-def exhibit(base):
+# The ship, side view, bow to the right, one character per block:
+#   o porthole   M mast   S sail   s sail (shaded edge)   R rail   H hull   h hull (dark course)   K keel
+#   W the Ship Helm block   L lantern   P pennant   B bowsprit
+SHIP = [
+    ".........PP..........",
+    ".........M...........",
+    ".....sSSSMSSSS.......",
+    ".....sSSSMSSSSS......",
+    ".....sSSSMSSSSS......",
+    ".....sSSSMSSSSS......",
+    ".....sSSSMSSSS.......",
+    ".........M...........",
+    ".W.......M.......L...",
+    "RRRR.....M......RRRBB",
+    "HHHHRRRRRRRRRRRRHHHH.",
+    "hhohhhohhhohhhohhhh..",
+    ".HHHHHHHHHHHHHHHH....",
+    "..KKKKKKKKKKKKK......",
+]
+BLOCK_COLS = {'M': MAST, 'S': SAIL, 's': SAIL_SHADE, 'H': HULL_LT, 'h': HULL_DK, 'K': KEEL, 'B': MAST}
+
+
+def block(d, x, y, u, col):
+    """One bevelled block: lit top edge, shaded bottom and right edges."""
+    g = u * 0.04
+    d.rectangle([x + g, y + g, x + u - g, y + u - g], fill=col + (255,))
+    hi = tuple(min(255, int(v + (255 - v) * 0.45)) for v in col)
+    lo = tuple(int(v * 0.66) for v in col)
+    d.rectangle([x + g, y + g, x + u - g, y + g + u * 0.16], fill=hi + (255,))
+    d.rectangle([x + g, y + u - g - u * 0.14, x + u - g, y + u - g], fill=lo + (255,))
+    d.rectangle([x + u - g - u * 0.10, y + g + u * 0.16, x + u - g, y + u - g], fill=lo + (255,))
+
+
+def exhibit(base, horizon):
     cx = R / 2
-    pcy, prad = R * 0.30, int(R * 0.115)       # the prism: centre and radius
+    u = R * 0.0265                                  # one block
+    cols, rows = len(SHIP[0]), len(SHIP)
+    ox = cx - cols * u / 2
+    oy = horizon + u * 0.30 - rows * u              # the keel sits just under the waterline
+    wcx, wcy, wr = cx, oy + u * 4.5, R * 0.235   # the wheel ring, centred on the sail
+
     # halo
-    base.alpha_composite(soft(lambda dr: dr.ellipse([cx - R * 0.30, R * 0.06, cx + R * 0.30, R * 0.62],
-                                                     fill=ACCENT + (120,)), 50 * SS))
+    base.alpha_composite(soft(lambda dr: dr.ellipse([wcx - R * 0.30, wcy - R * 0.30, wcx + R * 0.30, wcy + R * 0.30],
+                                                     fill=ACCENT + (95,)), 50 * SS))
 
-    # laurel ring: stepped leaf marks on a circle about the prism, open at the bottom where the plinth stands
-    ring, gap, leaves = R * 0.21, 70.0, 14
-    for k in range(leaves):
-        side = -1 if k < leaves // 2 else 1                     # left arm, then right arm
-        n = k if side < 0 else leaves - 1 - k                    # 0 at the bottom of each arm, rising
-        sweep = (180.0 - gap / 2) * (n + 0.5) / (leaves // 2)    # degrees up from the gap edge
-        a = math.radians(90 + side * (gap / 2 + sweep))
-        lx, ly = cx + math.cos(a) * ring, pcy + math.sin(a) * ring
-        length = R * (0.040 if n % 2 == 0 else 0.030)
-        width = R * (0.015 if n % 2 == 0 else 0.011)
-        # the leaf's long axis: the tangent pointing up the arm, turned 32 degrees outward, so the marks
-        # splay like a wreath instead of chaining into a dashed circle
-        tx, ty = -math.sin(a) * side, math.cos(a) * side
-        rx, ry = math.cos(a), math.sin(a)
-        turn = math.radians(32)
-        ax, ay = tx * math.cos(turn) + rx * math.sin(turn), ty * math.cos(turn) + ry * math.sin(turn)
-        bx, by = rx * math.cos(turn) - tx * math.sin(turn), ry * math.cos(turn) - ty * math.sin(turn)
-        skew = width * 0.9                                      # a parallelogram, raked along its axis
-        leaf = [(lx - ax * length / 2 - bx * width / 2, ly - ay * length / 2 - by * width / 2),
-                (lx + ax * length / 2 - bx * width / 2, ly + ay * length / 2 - by * width / 2),
-                (lx + ax * (length / 2 + skew) + bx * width / 2, ly + ay * (length / 2 + skew) + by * width / 2),
-                (lx - ax * (length / 2 - skew) + bx * width / 2, ly - ay * (length / 2 - skew) + by * width / 2)]
-        neon(base, lambda dr, leaf=leaf: dr.polygon(leaf, fill=ACCENT_BRIGHT + (255,)), 8)
+    # ship's wheel behind the ship: rim, inner rim, eight spokes and eight handles
+    def wheel(dr):
+        dr.ellipse([wcx - wr, wcy - wr, wcx + wr, wcy + wr], outline=ACCENT_BRIGHT + (235,), width=SS * 5)
+        ri = wr * 0.86
+        dr.ellipse([wcx - ri, wcy - ri, wcx + ri, wcy + ri], outline=ACCENT + (200,), width=SS * 2)
+        for k in range(8):
+            a = math.radians(45 * k + 22.5)
+            ca, sa = math.cos(a), math.sin(a)
+            dr.line([(wcx + ca * wr * 0.30, wcy + sa * wr * 0.30), (wcx + ca * wr, wcy + sa * wr)],
+                    fill=ACCENT + (120,), width=SS * 3)
+            dr.line([(wcx + ca * wr, wcy + sa * wr), (wcx + ca * wr * 1.15, wcy + sa * wr * 1.15)],
+                    fill=ACCENT_BRIGHT + (245,), width=SS * 9)
+    neon(base, wheel, 10)
+    # the horizon line again, over the wheel, so the wheel sets into the sea
+    below = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+    ImageDraw.Draw(below).rectangle([0, horizon + SS * 2, R, horizon + R * 0.09], fill=(8, 12, 20, 150))
+    base.alpha_composite(below.filter(ImageFilter.GaussianBlur(6 * SS)))
 
-    def shaded_polygon(pts, light, dark):
-        """A polygon with a left-to-right metallic gradient."""
-        layer = Image.new("RGBA", (R, R), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).polygon(pts, fill=(255, 255, 255, 255))
-        xs = np.linspace(0, 1, R)[None, :]
-        band = 0.5 + 0.5 * np.cos((xs - 0.42) * math.pi * 3.2)
-        rgb = np.zeros((R, R, 3))
-        for c in range(3):
-            rgb[:, :, c] = dark[c] + (light[c] - dark[c]) * band
-        a = np.array(layer.split()[3])
-        out = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a]).astype(np.uint8), "RGBA")
-        base.alpha_composite(out)
+    # the blocks
+    layer = Image.new("RGBA", (R, R), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    glows = []
+    for r, row in enumerate(SHIP):
+        for c, ch in enumerate(row):
+            x, y = ox + c * u, oy + r * u
+            if ch in BLOCK_COLS:
+                block(d, x, y, u, BLOCK_COLS[ch])
+            elif ch == 'R':
+                block(d, x, y, u, HULL_LT)
+                d.rectangle([x, y, x + u, y + u * 0.30], fill=ACCENT_BRIGHT + (255,))
+                glows.append(([x, y, x + u, y + u * 0.30], ACCENT))
+            elif ch == 'o':
+                block(d, x, y, u, HULL_DK)
+                q = u * 0.32
+                d.rectangle([x + q, y + q, x + u - q, y + u - q], fill=LANTERN + (255,))
+                glows.append(([x + q, y + q, x + u - q, y + u - q], LANTERN))
+            elif ch == 'P':
+                d.rectangle([x, y + u * 0.25, x + u, y + u * 0.80], fill=ACCENT_BRIGHT + (255,))
+                glows.append(([x, y + u * 0.25, x + u, y + u * 0.80], ACCENT))
+            elif ch == 'W':
+                block(d, x, y, u, HULL_DK)
+                q = u * 0.24
+                d.rectangle([x + q, y + q, x + u - q, y + u - q], fill=ACCENT_BRIGHT + (255,))
+                glows.append(([x - u * 0.1, y - u * 0.1, x + u * 1.1, y + u * 1.1], ACCENT))
+            elif ch == 'L':
+                d.rectangle([x + u * 0.42, y + u * 0.75, x + u * 0.58, y + u], fill=MAST + (255,))
+                d.rectangle([x + u * 0.2, y + u * 0.1, x + u * 0.8, y + u * 0.75], fill=LANTERN + (255,))
+                glows.append(([x - u * 0.2, y - u * 0.3, x + u * 1.2, y + u * 1.0], LANTERN))
+    for box, col in glows:
+        base.alpha_composite(soft(lambda dr, box=box, col=col: dr.rectangle(box, fill=col + (230,)), 9 * SS))
+    base.alpha_composite(layer)
 
-    # three-step plinth, narrowing upward: (half-width, top, bottom)
-    d = ImageDraw.Draw(base)
-    edge = R * 0.008
-    steps = [(R * 0.15, R * 0.52, R * 0.585), (R * 0.12, R * 0.48, R * 0.52), (R * 0.09, R * 0.445, R * 0.48)]
-    for i, (hw, y0, y1) in enumerate(steps):
-        shaded_polygon([(cx - hw, y0), (cx + hw, y0), (cx + hw, y1), (cx - hw, y1)], METAL_LT, METAL_DK)
-        if i == 0:                                                # the lowest step keeps the dark front face
-            d.rectangle([cx - hw, y0 + edge, cx + hw, y1], fill=(34, 30, 40, 255))
-        d.rectangle([cx - hw, y0, cx + hw, y0 + edge], fill=ACCENT_BRIGHT + (255,))
+    # the family core-prism, carried on the sail
+    draw_core_prism(base, ox + 10.0 * u, oy + 4.5 * u, int(u * 2.15))
 
-    # four tier studs on the middle step: bronze, silver, gold, prism (split teal / violet)
-    s, pitch, sy = R * 0.014, R * 0.035, R * 0.504
-    for i, col in enumerate(TIER_STUDS):
-        x0 = cx + (i - 1.5) * pitch - s / 2
-        box = [x0, sy - s / 2, x0 + s, sy + s / 2]
-        if isinstance(col[0], tuple):
-            d.polygon([(box[0], box[1]), (box[2], box[1]), (box[0], box[3])], fill=col[0] + (255,))
-            d.polygon([(box[2], box[1]), (box[2], box[3]), (box[0], box[3])], fill=col[1] + (255,))
-        else:
-            d.rectangle(box, fill=col + (255,))
-
-    # name plate on the lowest step: dark glass with the blank ornament (the logo names nobody)
-    neon(base, lambda dr: dr.rectangle([cx - R * 0.08, R * 0.540, cx + R * 0.08, R * 0.568],
-                                       fill=GLASS + (255,), outline=ACCENT_BRIGHT + (255,), width=SS * 2), 6)
-    py, ph = R * 0.554, R * 0.0025
-    d.rectangle([cx - R * 0.040, py - ph, cx - R * 0.014, py + ph], fill=ACCENT_BRIGHT + (255,))
-    d.rectangle([cx + R * 0.014, py - ph, cx + R * 0.040, py + ph], fill=ACCENT_BRIGHT + (255,))
-    d.rectangle([cx - R * 0.005, py - R * 0.005, cx + R * 0.005, py + R * 0.005], fill=ACCENT_BRIGHT + (255,))
-
-    # the mount pin that carries the prism on the top step
-    shaded_polygon([(cx - R * 0.012, pcy + prad - R * 0.004), (cx + R * 0.012, pcy + prad - R * 0.004),
-                    (cx + R * 0.020, R * 0.445), (cx - R * 0.020, R * 0.445)], METAL_LT, METAL_DK)
-    # the family core-prism, standing on the top step as the exhibit
-    draw_core_prism(base, cx, pcy, prad)
-    # floor glow under the plinth
-    base.alpha_composite(soft(lambda dr: dr.ellipse([cx - R * 0.24, R * 0.585, cx + R * 0.24, R * 0.635],
+    # the sea: the hull's reflection glow and three neon wake lines along the waterline
+    base.alpha_composite(soft(lambda dr: dr.ellipse([cx - R * 0.27, horizon - R * 0.012, cx + R * 0.27, horizon + R * 0.05],
                                                      fill=ACCENT + (150,)), 14 * SS))
+    for i, (half, dy, alpha) in enumerate([(0.285, 0.004, 255), (0.215, 0.020, 200), (0.135, 0.038, 150)]):
+        y = horizon + R * dy
+        def wave(dr, half=half, y=y, alpha=alpha, i=i):
+            n = 9 - 2 * i
+            seg = 2 * R * half / n
+            for k in range(n):
+                x0 = cx - R * half + k * seg
+                yy = y + (SS * 4 if (k + i) % 2 else -SS * 4)
+                dr.line([(x0 + seg * 0.12, yy), (x0 + seg * 0.88, yy)], fill=ACCENT_BRIGHT + (alpha,), width=SS * 3)
+        neon(base, wave, 7)
 
 
 # ---- pixel wordmark -----------------------------------------------------------------------------
@@ -335,7 +372,7 @@ def main():
     img = add_stars(img)
     horizon = R * 0.60
     grid_floor(img, horizon)
-    exhibit(img)
+    exhibit(img, horizon)
     # dark band behind the wordmark so it reads over the grid
     img.alpha_composite(soft(lambda dr: dr.rectangle([0, R * 0.665, R, R * 0.935], fill=(6, 8, 14, 205)), 30 * SS))
     pixel_text(img, NAME, R * 0.755, R * 0.90, R * 0.016, BRIGHT, ACCENT, ACCENT, extrude=0.55)
