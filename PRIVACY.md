@@ -3,9 +3,19 @@
 NeroShips follows the Neroland family's privacy rules (POPIA and GDPR): store as little as possible, keep it no
 longer than needed, and let every player export, erase and opt out.
 
-## What 0.0.1-alpha.1 stores
+## What 0.1.0-alpha.1 stores
 
-**Nothing.** This version keeps no data about any player and writes no world data at all.
+**No player data.** This version keeps no data about any player.
+
+It writes one piece of world data, `data/neroships/ships.dat` (inside the world save, guarded by Neroland Core's
+saved-data recovery): for each launched ship, its number, its dimension, where its blocks are kept in ship storage,
+its size, where it will moor and which way it faces; the journal of a launch or mooring in progress (the blocks
+being moved and their contents, cleared as soon as the transfer ends); and where the operator's gallery workboat
+was built. None of it names, identifies or is linked to a player, so there is nothing to export or erase for a
+player. It is removed with the world.
+
+The server log records only a ship's number and its block count when it is launched or moored, never a position,
+a name or a UUID.
 
 ## What later versions will store
 

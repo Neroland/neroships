@@ -10,7 +10,7 @@ authors = "${mod_authors}"
 # NeoForge 26.x: logoFile is deprecated; the square logo is the mod-list icon.
 iconFile = "neroships_logo.png"
 description = '''
-Ships for the Neroland mod family: sail the ships you build. Early scaffold with no content yet.
+Ships for the Neroland mod family: sail the ships you build. First step: launch and moor a hull with the Ship Helm; ships do not move yet.
 '''
 
 [[mixins]]

@@ -1,3 +1,25 @@
 {
-  "itemGroup.neroships": "NeroShips"
+  "itemGroup.neroships": "NeroShips",
+  "block.neroships.ship_helm": "Ship Helm",
+  "neroships.transfer.busy": "Another ship is being launched or moored. Try again in a moment.",
+  "neroships.launch.no_helm": "That is not a Ship Helm.",
+  "neroships.launch.too_many": "This hull has too many blocks. A ship can have at most %s.",
+  "neroships.launch.too_large": "This hull is too large. A ship must fit in %1$s by %1$s by %1$s blocks.",
+  "neroships.launch.unloaded": "Part of this hull is in an area that is not loaded.",
+  "neroships.launch.no_plot": "Ships cannot be launched in this dimension: its build height has no room for ship storage.",
+  "neroships.launch.launched": "Ship %s launched (%s blocks).",
+  "neroships.launch.rolled_back": "Launch of ship %s undone (%s blocks back in place).",
+  "neroships.moor.moored": "Ship %s moored (%s blocks).",
+  "neroships.moor.rolled_back": "Mooring of ship %s undone (%s blocks still afloat).",
+  "neroships.moor.blocked": "Cannot moor: %4$s is in the way at %1$s %2$s %3$s.",
+  "neroships.moor.unloaded": "Cannot moor: the area at %s %s %s is not loaded.",
+  "neroships.moor.outside": "Cannot moor: %s %s %s is outside the world's build height.",
+  "neroships.moor.in_plot": "Cannot moor: %s %s %s is inside the ship's own storage.",
+  "neroships.moor.no_dimension": "Cannot moor: the ship's dimension is not loaded.",
+  "neroships.command.no_ship": "No ship is afloat.",
+  "neroships.command.pose_set": "Ship %s will moor with its helm at %s %s %s, turned %s quarter turn(s) clockwise from its launch heading.",
+  "neroships.gallery.built": "Workboat built. Use its Ship Helm to launch it.",
+  "neroships.gallery.blocked": "Cannot build the workboat: something is in the way at %s %s %s.",
+  "neroships.gallery.none": "There is no gallery workboat to clear.",
+  "neroships.gallery.cleared": "Gallery workboat cleared."
 }

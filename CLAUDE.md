@@ -6,8 +6,12 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.0.1-alpha.1 — empty scaffold** (`mod_version`; Core pin 1.31.1). One entry class per loader, common
-init, the creative tab, config and opt-out telemetry. No content, no store, no network payloads yet.
+**Status: 0.1.0-alpha.1 — launch and mooring** (`mod_version`; Core pin 1.31.1). The Ship Helm launches a hull
+(face-connected, at most 512 blocks within 16x16x16) into a plot of ship storage in the same dimension, and
+`/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
+`rotate`. Every transfer is journalled before the first block moves and resolved (completed or rolled back) on
+server start, so exactly one copy exists. Ships do not move, draw or carry anyone yet; no network payloads, no client
+code, no player data.
 
 ## Repository layout
 
@@ -19,6 +23,7 @@ init, the creative tab, config and opt-out telemetry. No content, no store, no n
 | `fabric/`, `forge/`, `neoforge/` | One branch per loader: entry points, `PlatformInfo` implementation, manifest templates |
 | `fabric/src/main/resources/neroships.accesswidener` | Fabric access widener (header only for now) |
 | `neoforge/src/gametest/` | Server GameTests, dev-only mod `neroships_gametest` (never packaged) |
+| `neoforge/src/gametest/.../ShipTransferTests` | Launch/moor conservation through four headings, blocked mooring, journal recovery at every phase (structure `workboat_bay`) |
 | `fabric/src/gametest/` | Client game test, dev-only mod `neroships_clientgametest` (never packaged) |
 | `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), the Gradle MCP server |
 | `art/` | Logo outputs |
@@ -30,9 +35,17 @@ Common packages so far:
 |---------|------------------|
 | (root) | `NeroShipsCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
 | `platform` | `PlatformInfo` (loader facts) and `Services` (resolved once during init) |
-| `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`; only `telemetryEnabled` so far) |
+| `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`: `telemetryEnabled`, and the server keys `plotOriginX`, `plotOriginZ`, `plotBaseY`) |
 | `telemetry` | `NeroShipsTelemetry` (opt-out Sentry, placeholder DSN), `SentryLogAppender`, `ForeignMixinFailure` |
-| `registry` | `ModCreativeTab` (id `neroships`, title `itemGroup.neroships`, through Core's `RegistrationProvider`) |
+| `registry` | `ModCreativeTab` (id `neroships`, title `itemGroup.neroships`, through Core's `RegistrationProvider`), `ModBlocks`, `ModItems` (the Ship Helm) |
+| `block` | `ShipHelmBlock` (facing = bow; right-click launches on the server) |
+| `ship` | `ShipRecord` (id, dimension, plot index and origin, size, helm cell, pose, bow, lifecycle; no owner), `ShipLifecycle` (LAUNCHING, AFLOAT, MOORING), `Heading`, `ShipBlocks` (Cell/BlockPos/Direction/Rotation adapters) |
+| `ship.hull` | Pure: `Cell`, `HullProbe` (HULL/OUTSIDE/UNLOADED), `HullScanner` (face flood fill, `PROOF_LIMITS` 16 span / 512 blocks) |
+| `ship.pose` | Pure: `ShipPose` (position + yaw, clockwise degrees from the launch heading), `ShipTransform` (world to ship space and back for points, vectors and boxes; yaw only), `GridRotation` (cells through the four headings), `Point3`, `Box3` |
+| `ship.storage` | `PlotLayout` (pure: 3x3-chunk plots on a 4-chunk stride, 64 per row), `PlotChunks` (forces the centre chunk, clears a plot), `ShipStore` (the one `SavedData`, `neroships:ships`, via Core's `SavedDataRecovery`: records, the open journal entry, the gallery site) |
+| `ship.transfer` | `JournalMachine` (pure: PREPARED, COPIED, CLEARED; rollback before CLEARED, completion after), `ShipJournal` (the entry: every block's from/to cell, states, prior state, block-entity tag), `BlockMoves` (flags `UPDATE_CLIENTS` + `UPDATE_SKIP_ALL_SIDEEFFECTS`, containers emptied first, neighbours settled once at the end), `LevelHullProbe`, `ShipTransfer` (launch, moor, setPose, recover) |
+| `command` | `ShipCommands` (`/neroships moor`, `debug pose`, `gallery`, `gallery clear`; game master level), `Workboat` (the 11x5 gallery fixture, also used by the GameTests) |
+| `server` | `ShipServer` (server started: journal recovery, then the afloat plots' chunk tickets) |
 
 ## Build
 
@@ -76,6 +89,8 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 - **Movement is steered, not simulated.** The server decides where a ship is each tick from its steering; there is
   no physical simulation of forces, buoyancy or collisions between ships.
 - **No native or physics library.** Plain Java, vanilla and Core only.
+- **Transfers are journalled.** Write the journal entry (and save) before the first block moves, advance it only
+  through `JournalMachine`, and keep the old copy until the new one is written. One transfer at a time.
 - **A ship's position is location data.** It is shown only to the ship's owner and crew, and is never logged or put
   in telemetry, an alert, a notification or a threshold-event scope.
 

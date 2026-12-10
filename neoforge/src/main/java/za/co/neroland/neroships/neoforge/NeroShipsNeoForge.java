@@ -3,6 +3,9 @@ package za.co.neroland.neroships.neoforge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 
@@ -18,5 +21,9 @@ public final class NeroShipsNeoForge {
         // Common init created NeroShips' deferred registers through Core's registration seam; this attaches them
         // to our mod event bus.
         RegistrationProvider.attach(modEventBus);
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
+                NeroShipsCommon.registerCommands(event.getDispatcher()));
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) ->
+                NeroShipsCommon.onServerStarted(event.getServer()));
     }
 }

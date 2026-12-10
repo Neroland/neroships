@@ -27,7 +27,36 @@ public final class NeroShipsConfig {
                     + "are scrubbed of your account name. Set false to opt out of all of it (takes effect "
                     + "on restart). See PRIVACY.md");
 
+    private static final ConfigValue<Integer> PLOT_ORIGIN_X = SCHEMA.intRange(
+            "plotOriginX", 20_000_000, -29_000_000, 29_000_000, true,
+            "block X where the ship storage region starts. Ships' blocks are kept in plots on a grid from here, in "
+                    + "the same dimension as the ship, far from any build. Changing it affects new launches only");
+
+    private static final ConfigValue<Integer> PLOT_ORIGIN_Z = SCHEMA.intRange(
+            "plotOriginZ", 20_000_000, -29_000_000, 29_000_000, true,
+            "block Z where the ship storage region starts (see plotOriginX)");
+
+    private static final ConfigValue<Integer> PLOT_BASE_Y = SCHEMA.intRange(
+            "plotBaseY", 200, -2_000, 2_000, true,
+            "lowest Y of a stored hull. Each plot uses 18 blocks from one below this; it must fit inside the "
+                    + "dimension's build height or launching there is refused");
+
     private NeroShipsConfig() {
+    }
+
+    /** Block X of the ship storage region. */
+    public static int plotOriginX() {
+        return PLOT_ORIGIN_X.get();
+    }
+
+    /** Block Z of the ship storage region. */
+    public static int plotOriginZ() {
+        return PLOT_ORIGIN_Z.get();
+    }
+
+    /** Lowest Y of a stored hull. */
+    public static int plotBaseY() {
+        return PLOT_BASE_Y.get();
     }
 
     /**

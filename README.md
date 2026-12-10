@@ -5,8 +5,9 @@
 **NeroShips** is the ship mod of the Neroland mod family. You build a ship out of ordinary blocks, and it sails as
 those same live blocks: drawn and collided where the ship is, steered by the server.
 
-> **Status: 0.0.1-alpha.1 — scaffold only.** This build registers the mod, its (empty) creative tab, its config and
-> its crash-reporting opt-out. It has no ships yet.
+> **Status: 0.1.0-alpha.1 — first step.** The Ship Helm launches a hull into ship storage and operators can moor it
+> back, turned to any of the four headings, with every block and item kept. Ships do not move or show yet. See the
+> [wiki](wiki/Home.md).
 
 ## Requirements
 
