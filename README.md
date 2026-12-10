@@ -13,7 +13,7 @@ those same live blocks: drawn and collided where the ship is, steered by the ser
 
 - Minecraft 26.4
 - Fabric (with Fabric API), NeoForge or Forge
-- [Neroland Core](https://github.com/Neroland/neroland-core) 1.31.1 or newer (below 2.0)
+- [Neroland Core](https://github.com/Neroland/neroland-core) 1.32.0 or newer (below 2.0)
 
 NeroShips depends on Neroland Core and nothing else.
 

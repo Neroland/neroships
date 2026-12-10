@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 
+import za.co.neroland.nerolandcore.command.CommandArguments;
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.storage.ShipStore;
@@ -39,14 +40,14 @@ public final class ShipCommands {
                 .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("moor")
                         .executes(c -> moor(c, null))
-                        .then(Commands.argument("ship", IntegerArgumentType.integer(1))
+                        .then(Commands.argument("ship", CommandArguments.integer(1))
                                 .executes(c -> moor(c, IntegerArgumentType.getInteger(c, "ship")))))
                 .then(Commands.literal("debug")
                         .then(Commands.literal("pose")
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                        .then(Commands.argument("quarterTurns", IntegerArgumentType.integer(0, 3))
+                                        .then(Commands.argument("quarterTurns", CommandArguments.integer(0, 3))
                                                 .executes(c -> pose(c, null))
-                                                .then(Commands.argument("ship", IntegerArgumentType.integer(1))
+                                                .then(Commands.argument("ship", CommandArguments.integer(1))
                                                         .executes(c -> pose(c,
                                                                 IntegerArgumentType.getInteger(c, "ship"))))))))
                 .then(Commands.literal("gallery")

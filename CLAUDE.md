@@ -6,7 +6,7 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-alpha.1 — launch and mooring** (`mod_version`; Core pin 1.31.1). The Ship Helm launches a hull
+**Status: 0.1.0-alpha.1 — launch and mooring** (`mod_version`; Core pin 1.32.0). The Ship Helm launches a hull
 (face-connected, at most 512 blocks within 16x16x16) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
 `rotate`. Every transfer is journalled before the first block moves and resolved (completed or rolled back) on

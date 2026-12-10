@@ -18,7 +18,7 @@ Ships do not move, show or carry anyone yet.
 
 - Minecraft 26.4
 - Fabric (with Fabric API), NeoForge or Forge
-- Neroland Core 1.31.1 or newer
+- Neroland Core 1.32.0 or newer
 
 ## Configuration
 

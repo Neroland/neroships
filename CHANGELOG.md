@@ -31,6 +31,8 @@ anyone yet.
 
 ### Changed
 
+- Needs Neroland Core 1.32.0: the command arguments use Core's `CommandArguments`, as Minecraft 26.4 accepts only
+  its own argument types and stops world loading on a raw Brigadier one.
 - The creative tab's icon is now the Ship Helm.
 
 ## [0.0.1-alpha.1]
