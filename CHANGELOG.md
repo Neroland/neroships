@@ -6,9 +6,9 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [0.1.0-alpha.1]
 
-First step towards sailing: a hull can be lifted out of the world into ship storage and set back down, turned to
-any of the four headings, with every block, block state and container kept. Ships do not move, draw or carry
-anyone yet.
+First steps towards sailing: a hull can be lifted out of the world into ship storage, sailed on water as its own
+live blocks, and set back down, turned to any of the four headings, with every block, block state and container
+kept. Ships do not carry anyone yet.
 
 ### Added
 
@@ -26,8 +26,24 @@ anyone yet.
 - Operator commands: `/neroships moor [ship]`, `/neroships debug pose <x> <y> <z> <quarterTurns> [ship]`,
   `/neroships gallery` and `/neroships gallery clear` (a small workboat with a chest, a furnace, a lever and a
   redstone lamp, ready to launch).
-- Unit tests for the pose maths, the four headings, hull scanning limits, plot layout and the journal, and server
-  GameTests for launching and mooring, a blocked mooring and journal recovery.
+- Sailing: an operator takes a ship's helm with `/neroships pilot [ship]` and steers it with the movement keys
+  (forward and back for ahead and astern, left and right to turn, jump to stop); `/neroships pilot release` lets
+  go, and so do logging out, dying, changing dimension and mooring. The ship speeds up and slows down gently and
+  turns about its helm. Top speed (`shipTopSpeed`, 0.15 blocks a tick), turn rate (`shipTurnRate`, 1.5 degrees a
+  tick) and the water a ship needs under its lowest layer (`minWaterDepth`, 1 block) are server settings in
+  `config/neroships.properties`.
+- World collision: every hull block is tested, turned to the ship's heading, against the blocks around it (water
+  and lava do not block). A move into a block, into water too shallow or into an area that is not loaded is not
+  made; the ship tries the move without the turn, the turn without the move, then each direction alone, so it
+  slides along a wall it meets at an angle. No chunk is ever loaded for a ship's move. A moving ship's position is
+  written to its record when it stops and every 100 ticks, and `/neroships moor` moors it where it has sailed to.
+- Drawing: players within view distance of an afloat ship in their dimension receive its blocks and block entities
+  and see them where the ship is, turned to its heading and moving smoothly between ticks, lit by the ship's own
+  light. Players further away receive nothing about the ship.
+- NeroShips' own network channel, `neroships:main`.
+- Unit tests for the pose maths, the four headings, hull scanning limits, plot layout, the journal, the steering
+  integrator, the collision and water-depth rules, the tracking range and the network payloads, and server
+  GameTests for launching and mooring, a blocked mooring, journal recovery and sailing into a wall and mooring.
 
 ### Changed
 

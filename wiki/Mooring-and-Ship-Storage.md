@@ -15,8 +15,9 @@ meant to be empty, far from any base.
 
 Mooring puts the hull back into the world at the ship's current position, snapped to the block grid and turned to
 the nearest of the four headings; each block turns with it (a chest facing north on a ship turned a quarter turn
-clockwise faces east). In this version a ship's position is set with `/neroships debug pose` and mooring is started
-with `/neroships moor` (see [Commands](Commands.md)).
+clockwise faces east). A ship is moored where it has [sailed](Sailing.md) to, or where `/neroships debug pose` put
+it; mooring is started with `/neroships moor` (see [Commands](Commands.md)). Mooring snaps the helm to the block it
+is over, so a ship stopped against a wall moors against it.
 
 Mooring is refused, and nothing moves, when any cell the hull would fill is not empty (water is fine), is outside
 the world's build height, is not loaded, or is inside the ship's own storage. The message names the cell, and for a

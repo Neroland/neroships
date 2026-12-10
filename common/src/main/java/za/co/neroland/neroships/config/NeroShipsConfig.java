@@ -41,6 +41,19 @@ public final class NeroShipsConfig {
             "lowest Y of a stored hull. Each plot uses 18 blocks from one below this; it must fit inside the "
                     + "dimension's build height or launching there is refused");
 
+    private static final ConfigValue<Double> SHIP_TOP_SPEED = SCHEMA.doubleRange(
+            "shipTopSpeed", 0.15, 0.0, 1.0, true,
+            "a ship's top speed ahead, in blocks per tick (astern is half of it). Ships speed up and slow down gently");
+
+    private static final ConfigValue<Double> SHIP_TURN_RATE = SCHEMA.doubleRange(
+            "shipTurnRate", 1.5, 0.0, 10.0, true,
+            "how fast a ship turns at most, in degrees per tick");
+
+    private static final ConfigValue<Integer> MIN_WATER_DEPTH = SCHEMA.intRange(
+            "minWaterDepth", 1, 0, 16, true,
+            "water blocks a ship needs straight below every block of its lowest layer to move; 0 lets a ship move "
+                    + "over dry land");
+
     private NeroShipsConfig() {
     }
 
@@ -57,6 +70,21 @@ public final class NeroShipsConfig {
     /** Lowest Y of a stored hull. */
     public static int plotBaseY() {
         return PLOT_BASE_Y.get();
+    }
+
+    /** A ship's top speed ahead, in blocks per tick. */
+    public static double shipTopSpeed() {
+        return SHIP_TOP_SPEED.get();
+    }
+
+    /** A ship's top turn rate, in degrees per tick. */
+    public static double shipTurnRate() {
+        return SHIP_TURN_RATE.get();
+    }
+
+    /** Water blocks a ship needs below its lowest layer to move. */
+    public static int minWaterDepth() {
+        return MIN_WATER_DEPTH.get();
     }
 
     /**

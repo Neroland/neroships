@@ -17,13 +17,24 @@ player. It is removed with the world.
 The server log records only a ship's number and its block count when it is launched or moored, never a position,
 a name or a UUID.
 
+### Kept in memory only
+
+- **Who pilots a ship**, and the movement keys they hold: kept while they pilot it, forgotten when they let go, log
+  out, die, change dimension or the server stops. Never saved, exported or logged.
+- **Which ships each online player is being sent**: kept while the player is near the ship and online, forgotten
+  when they move away, change dimension, log out or the server stops. Never saved or logged.
+
+A ship's position and blocks are sent only to players in its dimension within their view distance of it, the same
+players who would see any build there. Nothing about another player is sent to anyone.
+
 ## What later versions will store
 
 This section is a placeholder. It will be completed, with retention periods and the exact export and erasure
 steps, in the same release that adds a store.
 
-A ship's position is location data. When ships arrive, a ship's position is shown only to its owner and crew, and
-it is never written to a log, a crash report, an alert or a notification. Any store that links a ship to a player
+A ship's position is location data. When ships have owners and crews, a ship's position is shown on maps and in
+companion apps only to its owner and crew (players near the ship still see the ship itself, as they would any
+build), and it is never written to a log, a crash report, an alert or a notification. Any store that links a ship to a player
 will register with Neroland Core's data-erasure hook, so one request (`/neroland data eraseme` or an operator's
 erase) removes the player from NeroShips along with every other Nero mod.
 

@@ -3,8 +3,13 @@
   "minVersion": "0.8",
   "package": "za.co.neroland.neroships.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
-  "client": [],
+  "mixins": [
+    "ChunkMapMixin"
+  ],
+  "client": [
+    "client.ClientChunkCacheMixin",
+    "client.LevelRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -192,7 +192,7 @@ final class ShipTransferTests {
 
     // ---- helpers ------------------------------------------------------------------------------------------------
 
-    private static boolean preflight(GameTestHelper helper, MinecraftServer server) {
+    static boolean preflight(GameTestHelper helper, MinecraftServer server) {
         if (ShipStore.get(server).journal().isPresent()) {
             helper.fail("a journal entry was already open");
             return false;
@@ -204,13 +204,13 @@ final class ShipTransferTests {
         return ShipTransfer.recover(server).orElse(null);
     }
 
-    private static void assertIdle(GameTestHelper helper, MinecraftServer server, int id) {
+    static void assertIdle(GameTestHelper helper, MinecraftServer server, int id) {
         ShipStore store = ShipStore.get(server);
         helper.assertTrue(store.journal().isEmpty(), "the journal entry must be cleared");
         helper.assertTrue(store.ship(id).isEmpty(), "ship " + id + " must have no record once moored");
     }
 
-    private static void assertNoDrops(GameTestHelper helper, ServerLevel level) {
+    static void assertNoDrops(GameTestHelper helper, ServerLevel level) {
         List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, helper.getBoundsWithPadding());
         helper.assertTrue(drops.isEmpty(), drops.size() + " item(s) dropped");
     }
@@ -234,7 +234,7 @@ final class ShipTransferTests {
     }
 
     /** The fixture's block states and container contents, keyed by offset from the helm. */
-    private record Snapshot(Map<Cell, BlockState> states, Map<Cell, List<ItemStack>> items) {
+    record Snapshot(Map<Cell, BlockState> states, Map<Cell, List<ItemStack>> items) {
 
         static Snapshot around(ServerLevel level, BlockPos helm) {
             Map<Cell, BlockState> states = new HashMap<>();

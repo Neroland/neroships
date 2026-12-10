@@ -1,14 +1,16 @@
 package za.co.neroland.neroships.neoforge;
 
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
-
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
-
 import za.co.neroland.neroships.NeroShipsCommon;
 
 /** NeoForge entry point for NeroShips. */
@@ -21,9 +23,18 @@ public final class NeroShipsNeoForge {
         // Common init created NeroShips' deferred registers through Core's registration seam; this attaches them
         // to our mod event bus.
         RegistrationProvider.attach(modEventBus);
+        NeoForgeShipNetwork.register(modEventBus);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
                 NeroShipsCommon.registerCommands(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) ->
                 NeroShipsCommon.onServerStarted(event.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) ->
+                NeroShipsCommon.onServerTick(event.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) ->
+                NeroShipsCommon.onServerStopping(event.getServer()));
+        // Client-only wiring; never loaded on a dedicated server.
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            NeoForgeClientSetup.init();
+        }
     }
 }

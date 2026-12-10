@@ -31,6 +31,7 @@ public final class NeroShipsGameTests {
         FUNCTIONS.register("blocked_mooring_changes_nothing", () -> ShipTransferTests::blockedMooringChangesNothing);
         FUNCTIONS.register("unfinished_journal_leaves_one_copy",
                 () -> ShipTransferTests::unfinishedJournalLeavesOneCopy);
+        FUNCTIONS.register("sail_stops_at_wall_then_moors", () -> ShipSailingTests::sailStopsAtWallThenMoors);
     }
 
     public NeroShipsGameTests(IEventBus modEventBus) {

@@ -6,12 +6,15 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-alpha.1 — launch and mooring** (`mod_version`; Core pin 1.32.0). The Ship Helm launches a hull
-(face-connected, at most 512 blocks within 16x16x16) into a plot of ship storage in the same dimension, and
+**Status: 0.1.0-alpha.1 — launch, mooring and sailing** (`mod_version`; Core pin 1.32.0). The Ship Helm launches a
+hull (face-connected, at most 512 blocks within 16x16x16) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
 `rotate`. Every transfer is journalled before the first block moves and resolved (completed or rolled back) on
-server start, so exactly one copy exists. Ships do not move, draw or carry anyone yet; no network payloads, no client
-code, no player data.
+server start, so exactly one copy exists. An operator pilots an afloat ship (`/neroships pilot`) with the movement
+keys; the server steers it (`ship.motion.Steering`) and tests every next pose against world collision and water
+depth (`ship.motion.MoveRule`, loaded chunks only, slide fallbacks). Players within view distance receive the ship's
+plot chunk as a real client chunk (handshake `ShipTrack` → `ShipReady` → chunk packet) and draw it at the
+interpolated pose. Ships carry nobody yet; no player data is stored (the pilot and tracking are session memory).
 
 ## Repository layout
 
@@ -24,6 +27,7 @@ code, no player data.
 | `fabric/src/main/resources/neroships.accesswidener` | Fabric access widener (header only for now) |
 | `neoforge/src/gametest/` | Server GameTests, dev-only mod `neroships_gametest` (never packaged) |
 | `neoforge/src/gametest/.../ShipTransferTests` | Launch/moor conservation through four headings, blocked mooring, journal recovery at every phase (structure `workboat_bay`) |
+| `neoforge/src/gametest/.../ShipSailingTests` | A piloted workboat sails east under the server tick, stops at a wall, then moors with every block and item (structure `sailing_basin`: water three deep, a stone wall at x 22) |
 | `fabric/src/gametest/` | Client game test, dev-only mod `neroships_clientgametest` (never packaged) |
 | `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), the Gradle MCP server |
 | `art/` | Logo outputs |
@@ -34,8 +38,9 @@ Common packages so far:
 | Package | What lives there |
 |---------|------------------|
 | (root) | `NeroShipsCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
-| `platform` | `PlatformInfo` (loader facts) and `Services` (resolved once during init) |
-| `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`: `telemetryEnabled`, and the server keys `plotOriginX`, `plotOriginZ`, `plotBaseY`) |
+| `platform` | `PlatformInfo` (loader facts), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
+| `network` | `ShipNetwork` (channel `neroships:main`, payloads declared once, loaders register them), `ShipPayloads` (clientbound `ShipTrack`, `ShipMove`, `ShipForget`, `PilotState`; serverbound `ShipReady`, `PilotInput`), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
+| `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`: `telemetryEnabled`, and the server keys `plotOriginX`, `plotOriginZ`, `plotBaseY`, `shipTopSpeed`, `shipTurnRate`, `minWaterDepth`) |
 | `telemetry` | `NeroShipsTelemetry` (opt-out Sentry, placeholder DSN), `SentryLogAppender`, `ForeignMixinFailure` |
 | `registry` | `ModCreativeTab` (id `neroships`, title `itemGroup.neroships`, through Core's `RegistrationProvider`), `ModBlocks`, `ModItems` (the Ship Helm) |
 | `block` | `ShipHelmBlock` (facing = bow; right-click launches on the server) |
@@ -44,8 +49,11 @@ Common packages so far:
 | `ship.pose` | Pure: `ShipPose` (position + yaw, clockwise degrees from the launch heading), `ShipTransform` (world to ship space and back for points, vectors and boxes; yaw only), `GridRotation` (cells through the four headings), `Point3`, `Box3` |
 | `ship.storage` | `PlotLayout` (pure: 3x3-chunk plots on a 4-chunk stride, 64 per row), `PlotChunks` (forces the centre chunk, clears a plot), `ShipStore` (the one `SavedData`, `neroships:ships`, via Core's `SavedDataRecovery`: records, the open journal entry, the gallery site) |
 | `ship.transfer` | `JournalMachine` (pure: PREPARED, COPIED, CLEARED; rollback before CLEARED, completion after), `ShipJournal` (the entry: every block's from/to cell, states, prior state, block-entity tag), `BlockMoves` (flags `UPDATE_CLIENTS` + `UPDATE_SKIP_ALL_SIDEEFFECTS`, containers emptied first, neighbours settled once at the end), `LevelHullProbe`, `ShipTransfer` (launch, moor, setPose, recover) |
-| `command` | `ShipCommands` (`/neroships moor`, `debug pose`, `gallery`, `gallery clear`; game master level), `Workboat` (the 11x5 gallery fixture, also used by the GameTests) |
-| `server` | `ShipServer` (server started: journal recovery, then the afloat plots' chunk tickets) |
+| `command` | `ShipCommands` (`/neroships moor`, `pilot [ship]`, `pilot release`, `debug pose`, `gallery`, `gallery clear`; game master level), `Workboat` (the 11x5 gallery fixture, also used by the GameTests) |
+| `ship.motion` | Pure: `Steering` (input flags, gentle acceleration/coast/brake, `advance` along the bow), `MoveRule` (a pose is CLEAR, BLOCKED, SHALLOW or UNLOADED: turned unit boxes against collision boxes by separating axes, water depth under the lowest layer; `resolve` tries full, translate, rotate, slide X, slide Z), `MoveProbe` (the world seam), `TrackingRange` (view distance plus 8 blocks of hysteresis) |
+| `server` | `ShipServer` (server started: journal recovery, then the afloat plots' chunk tickets; each tick: pilots, sailing, tracking; stopping: settle poses), `ShipPilots` (one pilot per ship, session only, input validated against the sender, 20/s), `ShipSailing` (live poses, steering + `MoveRule` per tick, pose written at rest and every 100 ticks), `ShipTracking` (who is sent which ship; the plot chunk is sent after the client's `ShipReady`; `receives` answers `ChunkMapMixin`), `LevelMoveProbe` (`getChunkNow` only) |
+| `client` | Client only, reached from the loader client entries and the client mixins: `ShipClient` (the `ClientSink`, pilot keys → `PilotInput` on change), `ClientShips` (tracked ships, expected plot chunks, pose interpolation), `ShipRenderer` (blocks through `submitMovingBlock`, block entities through their renderers with a plot-space camera) |
+| `mixin` | `ChunkMapMixin`; `mixin.client`: `ClientChunkCacheMixin`, `LevelRendererMixin` (see "Mixins and access") |
 
 ## Build
 
@@ -81,6 +89,18 @@ window). Neither is part of `build`.
 
 Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-CORE.md](USING-CORE.md).
 
+## Mixins and access
+
+The same three mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
+the 26.4 jars with full descriptors). There are no loader-specific mixins and no access transformer or access widener
+entries (both files are header only).
+
+| Mixin | Side | Target | Why |
+|-------|------|--------|-----|
+| `mixin.ChunkMapMixin` | both (server logic) | `ChunkMap.isChunkTracked(ServerPlayer, int, int)` HEAD, cancellable | Answers true for a plot chunk `ShipTracking` has delivered to that player, so vanilla keeps sending its block, block-entity and light updates to them. |
+| `mixin.client.ClientChunkCacheMixin` | client | `ClientChunkCache.replaceWithPacketData` (HEAD, and the out-of-range `Logger.warn` call, cancellable), `getChunk(int, int, ChunkStatus, boolean)` RETURN, `drop(ChunkPos)` HEAD | Keeps a plot chunk the client was told to expect (`ClientShips.expectsChunk`) in a side map when it is outside the view area, instead of dropping it; returns it from `getChunk`; unloads it on drop. |
+| `mixin.client.LevelRendererMixin` | client | `LevelRenderer.submitFeatures(LevelRenderState, SubmitNodeCollector, boolean)` HEAD | Submits every tracked ship's blocks and block entities at its interpolated pose (`ShipRenderer`). |
+
 ## Design rules
 
 - **Ships are live blocks.** A ship is the blocks it was built from, drawn and collided at a moving position. It is
@@ -91,8 +111,9 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 - **No native or physics library.** Plain Java, vanilla and Core only.
 - **Transfers are journalled.** Write the journal entry (and save) before the first block moves, advance it only
   through `JournalMachine`, and keep the old copy until the new one is written. One transfer at a time.
-- **A ship's position is location data.** It is shown only to the ship's owner and crew, and is never logged or put
-  in telemetry, an alert, a notification or a threshold-event scope.
+- **A ship's position is location data.** In the world a ship is seen by players within range of it, like any
+  build, and its pose is sent only to them. On a map, in the companion app or in any list it is shown only to the
+  ship's owner and crew. It is never logged or put in telemetry, an alert, a notification or a threshold-event scope.
 
 ## Ground rules
 
@@ -117,7 +138,9 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
   crash. Use Core's guard, never a local copy.
 - **Player data routes through Core's `PlayerDataErasure`** (POPIA/GDPR): minimise it, set retention limits,
   support export, erasure and opt-out.
-- **Own network channel `neroships:main`** when payloads arrive; never add to Core's network registry.
+- **Own network channel `neroships:main`** (`network/ShipNetwork`); never add to Core's network registry. Each loader
+  registers the declared payloads (`NeoForgeShipNetwork`, `ForgeShipNetwork`, `FabricShipNetwork`) and sends through
+  `Services.NETWORK`. Every serverbound payload is validated against the sender and rate-limited.
 - **Platform seam.** Loader facts come from `Services.PLATFORM`, resolved during init and never lazily on a tick
   path. Keep `common/` free of `net.neoforged.*`, `net.fabricmc.*` and `net.minecraftforge.*` imports.
 - **Numbered init.** `NeroShipsCommon.init()` runs fixed, numbered steps; new work fills the reserved slot.
@@ -127,9 +150,9 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 - **Config through Core's `ConfigSchema`** (`config/neroships.properties`).
 - **Opt-out Sentry telemetry** with no personal data. The DSN is a compile-time constant in `NeroShipsTelemetry`; it
   is still the placeholder, so the build sends nothing. Keep the placeholder guard so a fork stays silent.
-- **Mixins and access.** `neroships-common.mixins.json` (common, empty) and `neroships.mixins.json` (Fabric, empty)
-  are wired in every manifest. A widened member goes in both `META-INF/accesstransformer.cfg` and
-  `neroships.accesswidener`.
+- **Mixins and access.** `neroships-common.mixins.json` (common) and `neroships.mixins.json` (Fabric, empty) are
+  wired in every manifest. A widened member goes in both `META-INF/accesstransformer.cfg` and
+  `neroships.accesswidener`. Every mixin and widening is listed in "Mixins and access" below.
 - **`publish.yml` rules.** Direct-curl CurseForge upload with `max-parallel: 1` and the 4-attempt 5xx retry loop, a
   narrow per-cell dependency cache and a per-cell timeout. The CurseForge project id is the `CURSEFORGE_PROJECT_ID`
   secret (not created yet). Pushing a new `mod_version` to `main` publishes a release.

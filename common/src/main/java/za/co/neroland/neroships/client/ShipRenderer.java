@@ -1,0 +1,139 @@
+package za.co.neroland.neroships.client;
+
+import java.util.List;
+import java.util.Map;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
+
+import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.pose.Point3;
+import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.pose.ShipTransform;
+
+/**
+ * Submits each tracked ship's blocks and block entities at the ship's pose, turned about its pivot (the helm cell's
+ * centre) and interpolated between client ticks. Blocks go through vanilla's moving-block path (the one falling blocks
+ * use); block entities through their own renderers, asked as if the camera stood where it stands relative to the ship,
+ * but in the plot. Lighting is the plot's own light (the ship's blocks lit as they stand in storage: sky light by day,
+ * dark by night, their own light sources), and tints use the biome under the ship.
+ */
+public final class ShipRenderer {
+
+    private ShipRenderer() {
+    }
+
+    /** Called from the level renderer each frame (see {@code LevelRendererMixin}). */
+    public static void submit(LevelRenderer levelRenderer, LevelRenderState state, SubmitNodeCollector collector) {
+        if (ClientShips.ships().isEmpty()) {
+            return;
+        }
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || state.cameraRenderState == null || state.cameraRenderState.pos == null) {
+            return;
+        }
+        Vec3 camera = state.cameraRenderState.pos;
+        float partialTick = state.worldPartialTicks;
+        BlockEntityRenderDispatcher blockEntities = levelRenderer.blockEntityRenderDispatcher();
+        PoseStack poseStack = new PoseStack();
+        for (ClientShips.Ship ship : ClientShips.ships()) {
+            if (ship.blockPositions.isEmpty()) {
+                continue;
+            }
+            ShipPose pose = ship.pose(partialTick);
+            Point3 pivot = ship.pivot();
+            Cell origin = ship.plotOrigin();
+            poseStack.pushPose();
+            poseStack.translate(pose.x() - camera.x, pose.y() - camera.y, pose.z() - camera.z);
+            // Ship yaw is clockwise from above; a Y-axis rotation by -yaw maps +X towards +Z the same way.
+            poseStack.rotateDegrees(Axis.YP, (float) -pose.yaw());
+            Holder<Biome> biome = level.getBiome(BlockPos.containing(pose.x(), pose.y(), pose.z()));
+            List<BlockPos> positions = ship.blockPositions;
+            List<BlockState> states = ship.blockStates;
+            for (int i = 0; i < positions.size(); i++) {
+                BlockPos pos = positions.get(i);
+                MovingBlockRenderState block = new MovingBlockRenderState();
+                block.randomSeedPos = pos;
+                block.blockPos = pos;
+                block.blockState = states.get(i);
+                block.biome = biome;
+                block.cardinalLighting = level.cardinalLighting();
+                block.lightEngine = level.getLightEngine();
+                poseStack.pushPose();
+                poseStack.translate(pos.getX() - origin.x() - pivot.x(), pos.getY() - origin.y() - pivot.y(),
+                        pos.getZ() - origin.z() - pivot.z());
+                collector.submitMovingBlock(poseStack, block, 0);
+                poseStack.popPose();
+            }
+            submitBlockEntities(level, ship, pose, camera, partialTick, blockEntities, poseStack, collector, state);
+            poseStack.popPose();
+        }
+    }
+
+    private static void submitBlockEntities(ClientLevel level, ClientShips.Ship ship, ShipPose pose, Vec3 camera,
+            float partialTick, BlockEntityRenderDispatcher dispatcher, PoseStack poseStack,
+            SubmitNodeCollector collector, LevelRenderState state) {
+        LevelChunk chunk = level.getChunkSource().getChunk(ChunkPos.getX(ship.chunk), ChunkPos.getZ(ship.chunk),
+                false);
+        if (chunk == null) {
+            return;
+        }
+        Map<BlockPos, BlockEntity> found = chunk.getBlockEntities();
+        if (found.isEmpty()) {
+            return;
+        }
+        Cell origin = ship.plotOrigin();
+        Point3 pivot = ship.pivot();
+        Point3 local = new ShipTransform(pose, pivot).toShip(new Point3(camera.x, camera.y, camera.z));
+        Vec3 plotCamera = new Vec3(origin.x() + local.x(), origin.y() + local.y(), origin.z() + local.z());
+        for (BlockEntity be : found.values()) {
+            BlockPos pos = be.getBlockPos();
+            int x = pos.getX() - origin.x();
+            int y = pos.getY() - origin.y();
+            int z = pos.getZ() - origin.z();
+            if (x < 0 || y < 0 || z < 0 || x >= ship.size().x() || y >= ship.size().y() || z >= ship.size().z()) {
+                continue;
+            }
+            BlockEntityRenderState renderState = extract(dispatcher, be, partialTick, plotCamera);
+            if (renderState == null) {
+                continue;
+            }
+            poseStack.pushPose();
+            poseStack.translate(x - pivot.x(), y - pivot.y(), z - pivot.z());
+            dispatcher.submit(renderState, poseStack, collector, state.cameraRenderState);
+            poseStack.popPose();
+        }
+    }
+
+    /** The block entity's render state as seen from {@code plotCamera}, or null when it draws nothing. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static BlockEntityRenderState extract(BlockEntityRenderDispatcher dispatcher, BlockEntity be,
+            float partialTick, Vec3 plotCamera) {
+        BlockEntityRenderer renderer = dispatcher.getRenderer(be);
+        if (renderer == null || !be.hasLevel() || !be.getType().isValid(be.getBlockState())
+                || !renderer.shouldRender(be, plotCamera)) {
+            return null;
+        }
+        BlockEntityRenderState renderState = (BlockEntityRenderState) renderer.createRenderState();
+        renderer.extractRenderState(be, renderState, partialTick, plotCamera, null);
+        return renderState;
+    }
+}
