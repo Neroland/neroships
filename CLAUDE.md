@@ -156,7 +156,7 @@ entries (both files are header only).
   `neroships.accesswidener`. Every mixin and widening is listed in "Mixins and access" below.
 - **`publish.yml` rules.** Direct-curl CurseForge upload with `max-parallel: 1` and the 4-attempt 5xx retry loop, a
   narrow per-cell dependency cache and a per-cell timeout. The CurseForge project id is the `CURSEFORGE_PROJECT_ID`
-  secret (not created yet). Pushing a new `mod_version` to `main` publishes a release.
+  secret (project 1866415). Pushing a new `mod_version` to `main` publishes a release.
 - **Own creative tab** (`registry/ModCreativeTab`, id `neroships`, title `itemGroup.neroships`). Never add items to
   Core's tab.
 - **Gallery.** When the first block or item arrives, add an operator-only `/neroships gallery` (and `clear`) that
