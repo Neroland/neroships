@@ -10,7 +10,7 @@ Project scaffold.
 
 ### Added
 
-- One entry point per loader (Fabric, NeoForge, Forge) for Minecraft 26.3.
+- One entry point per loader (Fabric, NeoForge, Forge) for Minecraft 26.4.
 - Hard dependency on Neroland Core 1.31.1 (accepts any Core from 1.31.1 below 2.0).
 - The NeroShips creative tab (empty for now).
 - `config/neroships.properties` with the `telemetryEnabled` opt-out.

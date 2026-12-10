@@ -36,11 +36,11 @@ Common packages so far:
 
 ## Build
 
-NeroShips targets **Minecraft 26.3 only** (`mc_versions=26.3`), on NeoForge, Forge and Fabric: three cells,
-`:neoforge:26.3`, `:forge:26.3` and `:fabric:26.3`. **NeoForge 26.3 is the development cell.** Java 25. Mappings are
-the official Mojang names (26.x ships de-obfuscated). The Stonecutter vcsVersion is 26.3; when an older line is
+NeroShips targets **Minecraft 26.4 only** (`mc_versions=26.4`), on NeoForge, Forge and Fabric: three cells,
+`:neoforge:26.4`, `:forge:26.4` and `:fabric:26.4`. **NeoForge 26.4 is the development cell.** Java 25. Mappings are
+the official Mojang names (26.x ships de-obfuscated). The Stonecutter vcsVersion is 26.4; when an older line is
 added, its code goes in `//?` blocks and `legacyRenames` in `stonecutter.gradle.kts`, with the source kept in the
-26.3 state.
+26.4 state.
 
 Every build script is Kotlin DSL: `settings.gradle.kts`, `stonecutter.gradle.kts` (the real root script; there is no
 root `build.gradle.kts`), `common/build.gradle.kts` and each loader's `build.gradle.kts`, which is the central script
@@ -55,15 +55,15 @@ Never run a plain `build`: the root `:fabric`, `:forge` and `:neoforge` projects
 the cells explicitly:
 
 ```text
-./gradlew :neoforge:26.3:build :fabric:26.3:build :forge:26.3:build
-./gradlew :fabric:26.3:ecjCheck
+./gradlew :neoforge:26.4:build :fabric:26.4:build :forge:26.4:build
+./gradlew :fabric:26.4:ecjCheck
 ```
 
-All three cells must build and `:fabric:26.3:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
+All three cells must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
 analyzer with `tools/ecj.prefs` (the same settings VS Code uses) and fails only on errors. The unit tests in
-`common/src/test/java` run as part of `:neoforge:26.3:build` (`:neoforge:26.3:test` alone). Server GameTests run with
-`./gradlew :neoforge:26.3:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
-`test_instance` JSON); the client game test runs with `./gradlew :fabric:26.3:runClientGameTest` (opens a game
+`common/src/test/java` run as part of `:neoforge:26.4:build` (`:neoforge:26.4:test` alone). Server GameTests run with
+`./gradlew :neoforge:26.4:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
+`test_instance` JSON); the client game test runs with `./gradlew :fabric:26.4:runClientGameTest` (opens a game
 window). Neither is part of `build`.
 
 Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-CORE.md](USING-CORE.md).

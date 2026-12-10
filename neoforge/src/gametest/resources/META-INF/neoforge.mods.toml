@@ -1,4 +1,4 @@
-# Dev-only GameTest mod for NeroShips (never packaged). Loaded only by the 26.3 gameTestServer run.
+# Dev-only GameTest mod for NeroShips (never packaged). Loaded only by the 26.4 gameTestServer run.
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "All Rights Reserved"

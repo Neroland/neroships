@@ -8,7 +8,7 @@ config file, and does nothing else yet.
 
 ## Requirements
 
-- Minecraft 26.3
+- Minecraft 26.4
 - Fabric (with Fabric API), NeoForge or Forge
 - Neroland Core 1.31.1 or newer
 

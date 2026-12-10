@@ -8,8 +8,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import za.co.neroland.neroships.NeroShipsCommon;
 
 /**
- * Smoke test for the 26.3 Fabric client: NeroShips is loaded and a singleplayer world starts with it.
- * Run with {@code gradlew :fabric:26.3:runClientGameTest} (opens a game window). Test-only; writes no player data.
+ * Smoke test for the 26.4 Fabric client: NeroShips is loaded and a singleplayer world starts with it.
+ * Run with {@code gradlew :fabric:26.4:runClientGameTest} (opens a game window). Test-only; writes no player data.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class NeroShipsClientGameTest implements FabricClientGameTest {

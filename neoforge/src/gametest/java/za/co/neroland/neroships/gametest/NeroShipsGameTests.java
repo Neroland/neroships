@@ -13,9 +13,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import za.co.neroland.neroships.NeroShipsCommon;
 
 /**
- * Development-only server GameTests for NeroShips (26.3 NeoForge cell). Each test is a vanilla
+ * Development-only server GameTests for NeroShips (26.4 NeoForge cell). Each test is a vanilla
  * {@code test_function} paired with a data-driven {@code test_instance} under
- * {@code data/neroships_gametest/test_instance}. Run with {@code gradlew :neoforge:26.3:runGameTestServer}.
+ * {@code data/neroships_gametest/test_instance}. Run with {@code gradlew :neoforge:26.4:runGameTestServer}.
  */
 @Mod(NeroShipsGameTests.MOD_ID)
 public final class NeroShipsGameTests {

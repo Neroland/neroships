@@ -36,5 +36,5 @@ plugins {
 rootProject.name = "neroships"
 
 neroland {
-    vcsVersion = "26.3"   // reset point for commits / default checkout
+    vcsVersion = "26.4"   // reset point for commits / default checkout
 }

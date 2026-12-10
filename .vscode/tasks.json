@@ -3,14 +3,14 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "ML: Run NeoForge Client - 26.3",
+			"label": "ML: Run NeoForge Client - 26.4",
 			"type": "process",
 			"command": "${workspaceFolder}/gradlew",
 			"windows": {
 				"command": "${workspaceFolder}/gradlew.bat"
 			},
 			"args": [
-				":neoforge:26.3:runClient"
+				":neoforge:26.4:runClient"
 			],
 			"presentation": {
 				"reveal": "always",
@@ -20,14 +20,14 @@
 			"problemMatcher": []
 		},
 		{
-			"label": "ML: Run Fabric Client - 26.3",
+			"label": "ML: Run Fabric Client - 26.4",
 			"type": "process",
 			"command": "${workspaceFolder}/gradlew",
 			"windows": {
 				"command": "${workspaceFolder}/gradlew.bat"
 			},
 			"args": [
-				":fabric:26.3:runClient"
+				":fabric:26.4:runClient"
 			],
 			"presentation": {
 				"reveal": "always",
@@ -37,14 +37,14 @@
 			"problemMatcher": []
 		},
 		{
-			"label": "ML: Run Forge Client - 26.3",
+			"label": "ML: Run Forge Client - 26.4",
 			"type": "process",
 			"command": "${workspaceFolder}/gradlew",
 			"windows": {
 				"command": "${workspaceFolder}/gradlew.bat"
 			},
 			"args": [
-				":forge:26.3:runClient"
+				":forge:26.4:runClient"
 			],
 			"presentation": {
 				"reveal": "always",
@@ -54,14 +54,14 @@
 			"problemMatcher": []
 		},
 		{
-			"label": "ML: Debug NeoForge Client - 26.3",
+			"label": "ML: Debug NeoForge Client - 26.4",
 			"type": "process",
 			"command": "${workspaceFolder}/gradlew",
 			"windows": {
 				"command": "${workspaceFolder}/gradlew.bat"
 			},
 			"args": [
-				":neoforge:26.3:runClient",
+				":neoforge:26.4:runClient",
 				"-PneroshipsDebug"
 			],
 			"isBackground": true,
@@ -86,14 +86,14 @@
 			}
 		},
 		{
-			"label": "ML: Debug Fabric Client - 26.3",
+			"label": "ML: Debug Fabric Client - 26.4",
 			"type": "process",
 			"command": "${workspaceFolder}/gradlew",
 			"windows": {
 				"command": "${workspaceFolder}/gradlew.bat"
 			},
 			"args": [
-				":fabric:26.3:runClient",
+				":fabric:26.4:runClient",
 				"--debug-jvm"
 			],
 			"isBackground": true,
@@ -118,14 +118,14 @@
 			}
 		},
 		{
-			"label": "ML: Debug Forge Client - 26.3",
+			"label": "ML: Debug Forge Client - 26.4",
 			"type": "process",
 			"command": "${workspaceFolder}/gradlew",
 			"windows": {
 				"command": "${workspaceFolder}/gradlew.bat"
 			},
 			"args": [
-				":forge:26.3:runClient",
+				":forge:26.4:runClient",
 				"-PneroshipsDebug"
 			],
 			"isBackground": true,
@@ -174,9 +174,9 @@
 				"command": "${workspaceFolder}/gradlew.bat"
 			},
 			"args": [
-				":neoforge:26.3:build",
-				":forge:26.3:build",
-				":fabric:26.3:build"
+				":neoforge:26.4:build",
+				":forge:26.4:build",
+				":fabric:26.4:build"
 			],
 			"group": "build",
 			"presentation": {
@@ -210,9 +210,9 @@
 			"type": "pickString",
 			"description": "Minecraft version",
 			"options": [
-				"26.3"
+				"26.4"
 			],
-			"default": "26.3"
+			"default": "26.4"
 		},
 		{
 			"id": "mlLoader",

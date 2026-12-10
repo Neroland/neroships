@@ -10,7 +10,7 @@ those same live blocks: drawn and collided where the ship is, steered by the ser
 
 ## Requirements
 
-- Minecraft 26.3
+- Minecraft 26.4
 - Fabric (with Fabric API), NeoForge or Forge
 - [Neroland Core](https://github.com/Neroland/neroland-core) 1.31.1 or newer (below 2.0)
 
@@ -24,8 +24,8 @@ export or erase it.
 ## Building
 
 ```text
-./gradlew :neoforge:26.3:build :fabric:26.3:build :forge:26.3:build
-./gradlew :fabric:26.3:ecjCheck
+./gradlew :neoforge:26.4:build :fabric:26.4:build :forge:26.4:build
+./gradlew :fabric:26.4:ecjCheck
 ```
 
 Build each cell explicitly (`:<loader>:<minecraft>:build`); a plain `build` is not supported. Neroland Core is
@@ -34,9 +34,9 @@ resolved from `mavenLocal()` or GitHub Packages, see [USING-CORE.md](USING-CORE.
 Tests:
 
 ```text
-./gradlew :neoforge:26.3:test               # plain JUnit (also part of :neoforge:26.3:build)
-./gradlew :neoforge:26.3:runGameTestServer  # server GameTests (development only)
-./gradlew :fabric:26.3:runClientGameTest    # client game test (opens a game window)
+./gradlew :neoforge:26.4:test               # plain JUnit (also part of :neoforge:26.4:build)
+./gradlew :neoforge:26.4:runGameTestServer  # server GameTests (development only)
+./gradlew :fabric:26.4:runClientGameTest    # client game test (opens a game window)
 ```
 
 ## License

@@ -72,9 +72,9 @@ jobs:
         run: |
           matrix="$(jq -c . <<'CELLS'
           {"include":[
-            {"loader": "fabric", "mc": "26.3", "games": "26.3", "label": "Fabric", "suffix": ""},
-            {"loader": "neoforge", "mc": "26.3", "games": "26.3", "label": "NeoForge", "suffix": ""},
-            {"loader": "forge", "mc": "26.3", "games": "26.3", "label": "Forge", "suffix": "-all"}
+            {"loader": "fabric", "mc": "26.4", "games": "26.4", "label": "Fabric", "suffix": ""},
+            {"loader": "neoforge", "mc": "26.4", "games": "26.4", "label": "NeoForge", "suffix": ""},
+            {"loader": "forge", "mc": "26.4", "games": "26.4", "label": "Forge", "suffix": "-all"}
           ]}
           CELLS
           )"
