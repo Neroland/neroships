@@ -2,7 +2,7 @@
 
 > 📱 **The NeroLink App — your Neroland world on your phone.** Check energy, alerts and machines live, claim quest rewards and search your storage without logging in. **[Get the app at nerolandmc.net →](https://nerolandmc.net/nerolink/)**
 >
-> 🌌 **Explore the Neroland ecosystem.** See how NeroShips fits together with the rest of the Nero mods — every mod, wiki and changelog in one place. **[View the ecosystem at nerolandmc.net →](https://nerolandmc.net/ecosystem/)**
+> 🌌 **Explore the Neroland ecosystem.** See how NeroShips fits together with the rest of the Nero mods — every mod, wiki and changelog in one place. **[View the ecosystem at nerolandmc.net →](https://nerolandmc.net/ecosystem/)** · [NeroShips on the website](https://nerolandmc.net/mods/neroships/)
 
 ---
 
