@@ -24,8 +24,15 @@ kept. Ships do not carry anyone yet.
 - A transfer journal: a launch or mooring is written down before the first block moves. If the server stops part
   way, the next start finishes or undoes it, so exactly one copy of the ship exists.
 - Operator commands: `/neroships moor [ship]`, `/neroships debug pose <x> <y> <z> <quarterTurns> [ship]`,
-  `/neroships gallery` and `/neroships gallery clear` (a small workboat with a chest, a furnace, a lever and a
-  redstone lamp, ready to launch).
+  `/neroships gallery` and `/neroships gallery clear`.
+- The gallery (creative mode, operators): `/neroships gallery` builds a lit stone harbour north of you with two
+  workboats on its water, each with a Ship Helm, a chest, a furnace, a lever and a redstone lamp. One stays moored,
+  ready to launch with its helm; the other is launched straight away and turned to face north, so a ship afloat
+  can be seen next to the blocks it is built from. The build replaces everything in its footprint (31 by 26 blocks,
+  from 4 below your feet to 7 above). `/neroships gallery clear` moors the gallery's ship back into its place and
+  empties the whole footprint; nothing drops. Building again elsewhere clears the last gallery first.
+- `/nshipsgallery capture [time]`, a client command that rebuilds the gallery where you stand, pins the time and
+  weather, hides the HUD and saves a fixed set of screenshots to `screenshots/neroships/`.
 - Sailing: an operator takes a ship's helm with `/neroships pilot [ship]` and steers it with the movement keys
   (forward and back for ahead and astern, left and right to turn, jump to stop); `/neroships pilot release` lets
   go, and so do logging out, dying, changing dimension and mooring. The ship speeds up and slows down gently and
@@ -43,7 +50,8 @@ kept. Ships do not carry anyone yet.
 - NeroShips' own network channel, `neroships:main`.
 - Unit tests for the pose maths, the four headings, hull scanning limits, plot layout, the journal, the steering
   integrator, the collision and water-depth rules, the tracking range and the network payloads, and server
-  GameTests for launching and mooring, a blocked mooring, journal recovery and sailing into a wall and mooring.
+  GameTests for launching and mooring, a blocked mooring, journal recovery, sailing into a wall and mooring, and
+  building and clearing the gallery.
 
 ### Changed
 

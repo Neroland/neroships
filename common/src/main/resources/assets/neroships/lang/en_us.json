@@ -22,8 +22,18 @@
   "neroships.pilot.released": "You are no longer piloting a ship.",
   "neroships.pilot.none": "You are not piloting a ship.",
   "neroships.pilot.other_dimension": "Ship %s is in another dimension.",
-  "neroships.gallery.built": "Workboat built. Use its Ship Helm to launch it.",
-  "neroships.gallery.blocked": "Cannot build the workboat: something is in the way at %s %s %s.",
-  "neroships.gallery.none": "There is no gallery workboat to clear.",
-  "neroships.gallery.cleared": "Gallery workboat cleared."
+  "neroships.gallery.built": "Gallery built: a harbour with a moored workboat to launch with its Ship Helm, and ship %s afloat beside it. /neroships gallery clear removes it all.",
+  "neroships.gallery.launch_failed": "The gallery was built, but its second workboat could not be launched: %s",
+  "neroships.gallery.none": "There is no gallery to clear.",
+  "neroships.gallery.cleared": "Gallery cleared.",
+  "neroships.gallery.ship_busy": "Cannot clear the gallery yet: ship %s is being launched or moored.",
+  "neroships.gallery.ship_stuck": "Cannot clear the gallery: ship %s could not be moored back into its place (%s). Move what is in the way and try again.",
+  "neroships.gallery.players_only": "Only a player can use the gallery.",
+  "neroships.gallery.creative_only": "The gallery is for creative mode only.",
+  "neroships.gallery.label.title": "NeroShips",
+  "neroships.gallery.label.moored": "Workboat: launch it with its Ship Helm",
+  "neroships.gallery.label.afloat": "A ship afloat, turned to face north",
+  "neroships.gallery.capture.running": "A gallery capture is already running.",
+  "neroships.gallery.capture.started": "Capturing the gallery at %s: %s shots.",
+  "neroships.gallery.capture.done": "Gallery capture finished."
 }

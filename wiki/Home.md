@@ -13,7 +13,8 @@ kept. Ships do not carry anyone yet.
 - [Mooring and Ship Storage](Mooring-and-Ship-Storage.md): where a launched ship's blocks go, how mooring works and
   what happens if a server stops part way.
 - [Sailing](Sailing.md): piloting a ship, how it moves, what stops it and who sees it.
-- [Commands](Commands.md): the operator commands, including the gallery workboat.
+- [Commands](Commands.md): the operator commands.
+- [Gallery](Gallery.md): the creative showcase harbour and its screenshot command.
 
 ## Requirements
 

@@ -2,7 +2,6 @@ package za.co.neroland.neroships.command;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +42,8 @@ public final class Workboat {
     public static final BlockPos LEVER = new BlockPos(8, 1, 1);
     public static final BlockPos DUST = new BlockPos(8, 1, 2);
     public static final BlockPos LAMP = new BlockPos(8, 1, 3);
+    /** Every fitting standing on the deck. */
+    public static final List<BlockPos> FITTINGS = List.of(HELM, CHEST, FURNACE, LEVER, DUST, LAMP);
 
     private Workboat() {
     }
@@ -60,24 +61,6 @@ public final class Workboat {
 
     /** One container slot and what goes in it. */
     public record Slot(int index, ItemStack stack) {
-    }
-
-    /**
-     * The first cell in or around the fixture's footprint that is not air: the footprint plus a one-block margin on
-     * every side and below, so the hull touches nothing else. Empty when the place is clear.
-     */
-    public static Optional<BlockPos> firstObstacle(ServerLevel level, BlockPos origin) {
-        for (int x = -1; x <= LENGTH; x++) {
-            for (int y = -1; y <= HEIGHT; y++) {
-                for (int z = -1; z <= WIDTH; z++) {
-                    BlockPos p = origin.offset(x, y, z);
-                    if (!level.getBlockState(p).isAir()) {
-                        return Optional.of(p);
-                    }
-                }
-            }
-        }
-        return Optional.empty();
     }
 
     /** Builds the fixture with its deck's north-west corner at {@code origin}. Returns every cell it placed. */

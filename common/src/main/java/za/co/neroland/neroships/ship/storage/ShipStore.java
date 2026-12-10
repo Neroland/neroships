@@ -39,11 +39,15 @@ public final class ShipStore extends SavedData {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, "ships");
     private static final String NAME = ID.toString();
 
-    /** Where the gallery workboat was built, so {@code gallery clear} removes exactly that. */
-    public record GallerySite(String dimension, Cell origin) {
+    /**
+     * Where the gallery was built and the ship it launched ({@code 0} when it launched none), so
+     * {@code gallery clear} moors that ship back and removes exactly the gallery.
+     */
+    public record GallerySite(String dimension, Cell origin, int ship) {
         public static final Codec<GallerySite> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("dimension").forGetter(GallerySite::dimension),
-                Cell.CODEC.fieldOf("origin").forGetter(GallerySite::origin)).apply(i, GallerySite::new));
+                Cell.CODEC.fieldOf("origin").forGetter(GallerySite::origin),
+                Codec.INT.optionalFieldOf("ship", 0).forGetter(GallerySite::ship)).apply(i, GallerySite::new));
     }
 
     public static final Codec<ShipStore> CODEC = RecordCodecBuilder.create(i -> i.group(

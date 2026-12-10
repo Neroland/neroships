@@ -32,6 +32,7 @@ public final class NeroShipsGameTests {
         FUNCTIONS.register("unfinished_journal_leaves_one_copy",
                 () -> ShipTransferTests::unfinishedJournalLeavesOneCopy);
         FUNCTIONS.register("sail_stops_at_wall_then_moors", () -> ShipSailingTests::sailStopsAtWallThenMoors);
+        FUNCTIONS.register("gallery_builds_and_clears", () -> GalleryTests::galleryBuildsAndClears);
     }
 
     public NeroShipsGameTests(IEventBus modEventBus) {
