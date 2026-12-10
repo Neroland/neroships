@@ -8,15 +8,20 @@ import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -34,7 +39,8 @@ import za.co.neroland.neroships.ship.pose.ShipTransform;
  * centre) and interpolated between client ticks. Blocks go through vanilla's moving-block path (the one falling blocks
  * use); block entities through their own renderers, asked as if the camera stood where it stands relative to the ship,
  * but in the plot. Lighting is the plot's own light (the ship's blocks lit as they stand in storage: sky light by day,
- * dark by night, their own light sources), and tints use the biome under the ship.
+ * dark by night, their own light sources), and tints use the biome under the ship. The block outline of a ship block
+ * under the crosshair is drawn the same way, at the ship.
  */
 public final class ShipRenderer {
 
@@ -86,6 +92,49 @@ public final class ShipRenderer {
             submitBlockEntities(level, ship, pose, camera, partialTick, blockEntities, poseStack, collector, state);
             poseStack.popPose();
         }
+    }
+
+    /**
+     * Draws the block outline when the crosshair is on a ship block (see {@code ShipPick}): at the block where the ship
+     * shows it, turned with the ship, in vanilla's colours and line width. Returns false (vanilla draws it) for any
+     * other block.
+     */
+    public static boolean submitOutline(LevelRenderState state, SubmitNodeCollector collector) {
+        BlockOutlineRenderState outline = state.blockOutlineRenderState;
+        if (outline == null || state.cameraRenderState == null || state.cameraRenderState.pos == null) {
+            return false;
+        }
+        BlockPos pos = outline.pos();
+        ClientShips.Ship ship = ShipPick.shipAt(pos);
+        if (ship == null) {
+            return false;
+        }
+        Vec3 camera = state.cameraRenderState.pos;
+        ShipPose pose = ship.pose(state.worldPartialTicks);
+        Point3 pivot = ship.pivot();
+        Cell origin = ship.plotOrigin();
+        PoseStack poseStack = new PoseStack();
+        poseStack.translate(pose.x() - camera.x, pose.y() - camera.y, pose.z() - camera.z);
+        poseStack.rotateDegrees(Axis.YP, (float) -pose.yaw());
+        poseStack.translate(pos.getX() - origin.x() - pivot.x(), pos.getY() - origin.y() - pivot.y(),
+                pos.getZ() - origin.z() - pivot.z());
+        GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
+        if (outline.highContrast()) {
+            collector.submitShapeOutline(poseStack, outline.shape(), RenderTypes.lines(), -16777216, 7.0F,
+                    outline.isTranslucent());
+        }
+        int colour = outline.highContrast() ? -11010079 : ARGB.black(102);
+        RenderType type;
+        if (outline.highContrast()) {
+            type = RenderTypes.linesDepthBias();
+        } else if (gameRenderer.useImprovedTransparency()) {
+            type = RenderTypes.linesTranslucentNoDepthWrite();
+        } else {
+            type = RenderTypes.linesTranslucent();
+        }
+        collector.submitShapeOutline(poseStack, outline.shape(), type, colour,
+                gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, outline.isTranslucent());
+        return true;
     }
 
     private static void submitBlockEntities(ClientLevel level, ClientShips.Ship ship, ShipPose pose, Vec3 camera,

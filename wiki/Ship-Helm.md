@@ -30,3 +30,9 @@ A hull over a limit is refused with a chat message, and nothing moves.
 Launching moves blocks only: entities (players, mobs, item frames, armour stands and dropped items) stay where
 they are, and item frames and paintings do not come along. Once a ship is afloat, anything standing on its deck is
 carried as it is [sailed](Sailing.md).
+
+## While the ship is afloat
+
+The helm of an afloat ship cannot be broken, and right-clicking it does not launch the ship again: the chat names
+the ship and points to `/neroships pilot` and `/neroships moor`. The ship's other blocks can be used, broken and
+added to; see [Using a Ship](Using-a-Ship.md).

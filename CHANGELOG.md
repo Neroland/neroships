@@ -8,7 +8,8 @@ All notable changes to NeroShips are documented here. The format follows
 
 First steps towards sailing: a hull can be lifted out of the world into ship storage, sailed on water as its own
 live blocks, and set back down, turned to any of the four headings, with every block, block state and container
-kept. Players, mobs and items can stand on a ship's deck and are carried along as it sails and turns.
+kept. Players, mobs and items can stand on a ship's deck and are carried along as it sails and turns, and the
+blocks aboard can be used, broken and placed as on land.
 
 ### Added
 
@@ -33,7 +34,7 @@ kept. Players, mobs and items can stand on a ship's deck and are carried along a
 - The gallery (creative mode, operators): `/neroships gallery` builds a lit stone harbour north of you with two
   workboats on its water, each with a Ship Helm, a chest, a furnace, a lever and a redstone lamp. One stays moored,
   ready to launch with its helm; the other is launched straight away and turned to face north, so a ship afloat
-  can be seen next to the blocks it is built from. The build replaces everything in its footprint (31 by 26 blocks,
+  can be seen next to the blocks it is built from, and its chest, furnace and lever can be used from its deck. The build replaces everything in its footprint (31 by 26 blocks,
   from 4 below your feet to 7 above). `/neroships gallery clear` moors the gallery's ship back into its place and
   empties the whole footprint; nothing drops. Building again elsewhere clears the last gallery first.
 - `/nshipsgallery capture [time]`, a client command that rebuilds the gallery where you stand, pins the time and
@@ -61,12 +62,22 @@ kept. Players, mobs and items can stand on a ship's deck and are carried along a
   own game carries them, and the server accepts a player standing on a ship (no "moved wrongly" correction and no
   flying kick for it). When a ship moors, the entities on board are set down at the same place on the moored deck.
   Entities never stop a ship.
+- Using blocks aboard: look at a ship's block and its outline appears at the ship's heading; right-click opens its
+  chests and furnaces and works its doors, levers and buttons, mining breaks it, and pick-block copies it. The game's
+  own packets carry the block, so no new network traffic is added. How far you can reach is measured from your eyes
+  to the block where the ship really is, decided by the server, and an open chest closes once the ship has sailed
+  out of reach.
+- Building aboard: a block placed against a ship becomes part of it and faces the way you look on board, whatever
+  the ship's heading. A ship keeps the size it was launched with: a block (or the second half of a door, tall plant
+  or bed) that would stand outside that box is refused with a message.
+- Drops and experience from a ship's blocks appear at the ship, where the block was broken.
+- The Ship Helm of an afloat ship cannot be broken, and right-clicking it does not launch the ship a second time.
 - NeroShips' own network channel, `neroships:main`.
 - Unit tests for the pose maths, the four headings, hull scanning limits, plot layout, the journal, the steering
   integrator, the collision and water-depth rules, the tracking range, the network payloads, the deck geometry and the
-  standing and aboard rules, and server GameTests for launching and mooring, a blocked mooring, journal recovery,
-  sailing into a wall and mooring, riders carried through a turn and set down on mooring, and building and clearing
-  the gallery.
+  standing and aboard rules, reach, picking and placing on a ship, and server GameTests for launching and mooring, a blocked mooring, journal recovery,
+  sailing into a wall and mooring, riders carried through a turn and set down on mooring, using, placing and breaking blocks on a moved and
+  turned ship, and building and clearing the gallery.
 
 ### Changed
 

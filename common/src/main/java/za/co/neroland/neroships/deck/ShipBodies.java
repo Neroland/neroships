@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -19,6 +20,7 @@ import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Box3;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
+import za.co.neroland.neroships.ship.use.PlotSpace;
 
 /**
  * The ships each level's entities collide with: for every level, the afloat ships in it at the pose that level's side
@@ -80,6 +82,32 @@ public final class ShipBodies {
         }
         Body[] found = BY_LEVEL.get(level);
         return found == null ? NONE : found;
+    }
+
+    /**
+     * The ship of {@code level} whose plot box holds block {@code (x, y, z)} within {@code margin} blocks (0: one of the
+     * ship's own cells), or null. This is how using a block aboard tells a ship block from any other: a block position
+     * in an afloat ship's plot.
+     */
+    public static Body plotBodyAt(Level level, int x, int y, int z, int margin) {
+        if (!any || level == null) {
+            return null;
+        }
+        Body[] bodies = BY_LEVEL.get(level);
+        if (bodies == null) {
+            return null;
+        }
+        for (Body body : bodies) {
+            if (PlotSpace.nearHull(body.plotOrigin(), body.size(), x, y, z, margin)) {
+                return body;
+            }
+        }
+        return null;
+    }
+
+    /** {@link #plotBodyAt} for one of a ship's own cells. */
+    public static Body hullAt(Level level, BlockPos pos) {
+        return plotBodyAt(level, pos.getX(), pos.getY(), pos.getZ(), 0);
     }
 
     /**

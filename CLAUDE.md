@@ -6,8 +6,8 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-alpha.1 — launch, mooring and sailing** (`mod_version`; Core pin 1.32.0). The Ship Helm launches a
-hull (face-connected, at most 512 blocks within 16x16x16) into a plot of ship storage in the same dimension, and
+**Status: 0.1.0-alpha.1 — launch, mooring, sailing and using blocks aboard** (`mod_version`; Core pin 1.32.0).
+The Ship Helm launches a hull (face-connected, at most 512 blocks within 16x16x16) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
 `rotate`. Every transfer is journalled before the first block moves and resolved (completed or rolled back) on
 server start, so exactly one copy exists. An operator pilots an afloat ship (`/neroships pilot`) with the movement
@@ -16,7 +16,14 @@ depth (`ship.motion.MoveRule`, loaded chunks only, slide fallbacks). Players wit
 plot chunk as a real client chunk (handshake `ShipTrack` → `ShipReady` → chunk packet) and draw it at the
 interpolated pose. Entities stand, walk and land on the deck (`deck.ShipBodies` adds the ship's turned block boxes
 to vanilla's collider list) and are carried with it: the server carries non-player entities aboard, the client
-carries its own player, and the server's movement checks accept a player standing on a ship. No player data is
+carries its own player, and the server's movement checks accept a player standing on a ship. Blocks aboard are used
+through vanilla's own packets, which carry the block's plot position: the client's crosshair pick carries the eye ray
+into each nearby ship's plot (`client.ShipPick`) and draws the outline at the ship's pose, and one server rule
+(`Player.isWithinBlockInteractionRange`, `use.ShipUse.reaches`) measures reach to a ship block from the player's eyes
+carried into plot space, so use, break, place, pick-block and every menu's "still valid" test accept a player on
+board and refuse one far away. A placed block faces the way the player looks on board (the yaw is turned into plot
+space for the use), lands in the plot and must stay within the ship's recorded size; the hull never grows. The helm of
+an afloat ship cannot be broken or launched again. Drops from a ship block appear at the ship. No player data is
 stored (the pilot, tracking and who is aboard are session memory).
 
 ## Repository layout
@@ -32,6 +39,7 @@ stored (the pilot, tracking and who is aboard are session memory).
 | `neoforge/src/gametest/.../ShipTransferTests` | Launch/moor conservation through four headings, blocked mooring, journal recovery at every phase (structure `workboat_bay`) |
 | `neoforge/src/gametest/.../ShipSailingTests` | A piloted workboat sails east under the server tick, stops at a wall, then moors with every block and item (structure `sailing_basin`: water three deep, a stone wall at x 22) |
 | `neoforge/src/gametest/.../ShipDeckTests` | Two armour stands on a workboat (one standing, one dropped onto the deck) sail ahead and turn with it, stay at their ship-local places, and are set down on the moored deck (structure `sailing_basin`) |
+| `neoforge/src/gametest/.../ShipUseTests` | On a workboat moved and turned 60 degrees, a player on deck reaches and opens the chest (the menu stays valid until the ship moves away), pulls the lever, places a furnace that faces the way they look on board, is refused a block outside the ship's size and breaking the helm, and breaks the placed furnace; a far player reaches nothing; the afloat helm does not launch again (structure `sailing_basin`) |
 | `neoforge/src/gametest/.../GalleryTests` | `/neroships gallery` builds the harbour, launches and turns its ship; `clear` moors it back and leaves the footprint empty with no labels or drops (structure `gallery_yard`, empty 33x14x28) |
 | `fabric/src/gametest/` | Client game test, dev-only mod `neroships_clientgametest` (never packaged) |
 | `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), the Gradle MCP server |
@@ -57,10 +65,12 @@ Common packages so far:
 | `command` | `ShipCommands` (`/neroships moor`, `pilot [ship]`, `pilot release`, `debug pose`, `gallery`, `gallery clear`; game master level), `GalleryLayout` (pure: the gallery harbour's floor plan, boat slots, labels), `GalleryCommands` (creative only: build replaces the footprint, launches and turns the second workboat; clear moors it back and wipes the footprint), `Workboat` (the 11x5 fixture, also used by the GameTests) |
 | `ship.deck` | Pure: `DeckShapes` (the seam: collision boxes of a ship cell), `DeckGeometry` (a ship's block boxes in world space near a query box, as the box enclosing each turned box; the carry transform about the helm; yaw wrap), `DeckRule` (supported: a thin slab under the feet touches the ship; aboard: supported, or airborne within 3 blocks above the deck) |
 | `deck` | `ShipBodies` (per level, the afloat ships' transforms and bounds, refreshed each server tick and each client tick; `withShips` answers `EntityMixin`), `LevelDeckShapes` (a plot chunk's collision shapes, never loads a chunk), `PlotCollisionContext` (the entity's context with its feet in plot space), `DeckCarry` (moves and turns one entity by a pose step) |
+| `ship.use` | Pure: `PlotSpace` (world and plot space for points and yaw; in-hull and near-hull tests on the recorded size box), `ReachRule` (vanilla's block reach, from the eyes carried into plot space), `PickRule` (the look ray carried into plot space; the nearer of the ship and world hits wins), `PlaceRule` (a placement touching a ship must lie wholly within its size) |
+| `use` | `ShipUse` (both sides: the reach rule for `PlayerMixin`, the plot-space yaw around `ItemStack.useOn`, the placement and afloat-helm refusals, drops moved from the plot to the ship, the container-opener search box) |
 | `ship.motion` | Pure: `Steering` (input flags, gentle acceleration/coast/brake, `advance` along the bow), `MoveRule` (a pose is CLEAR, BLOCKED, SHALLOW or UNLOADED: turned unit boxes against collision boxes by separating axes, water depth under the lowest layer; `resolve` tries full, translate, rotate, slide X, slide Z), `MoveProbe` (the world seam), `TrackingRange` (view distance plus 8 blocks of hysteresis) |
 | `server` | `ShipServer` (server started: journal recovery, then the afloat plots' chunk tickets; each tick: pilots, sailing, tracking; stopping: settle poses), `ShipPilots` (one pilot per ship, session only, input validated against the sender, 20/s), `ShipSailing` (live poses, steering + `MoveRule` per tick, pose written at rest and every 100 ticks), `ShipTracking` (who is sent which ship; the plot chunk is sent after the client's `ShipReady`; `receives` answers `ChunkMapMixin`), `LevelMoveProbe` (`getChunkNow` only), `ShipCarry` (non-player entities aboard, carried by each pose step and on mooring), `ServerShipBodies` (refreshes `ShipBodies` from the store and the live poses) |
-| `client` | Client only, reached from the loader client entries and the client mixins: `ShipClient` (the `ClientSink`, pilot keys → `PilotInput` on change), `ClientShips` (tracked ships, expected plot chunks, pose interpolation, the client's `ShipBodies`, carrying the local player), `ShipRenderer` (blocks through `submitMovingBlock`, block entities through their renderers with a plot-space camera), `GalleryCaptureHarness` (client command `/nshipsgallery capture`: fixed screenshot pass over the gallery) |
-| `mixin` | `ChunkMapMixin`, `EntityMixin`, `PlayerMixin`, `ServerGamePacketListenerImplMixin`; `mixin.client`: `ClientChunkCacheMixin`, `LevelRendererMixin` (see "Mixins and access") |
+| `client` | Client only, reached from the loader client entries and the client mixins: `ShipClient` (the `ClientSink`, pilot keys → `PilotInput` on change), `ClientShips` (tracked ships, expected plot chunks, pose interpolation, the client's `ShipBodies`, carrying the local player), `ShipRenderer` (blocks through `submitMovingBlock`, block entities through their renderers with a plot-space camera, the block outline at the ship's pose), `ShipPick` (the crosshair pick against nearby ships' plots; the hit carries the plot position), `GalleryCaptureHarness` (client command `/nshipsgallery capture`: fixed screenshot pass over the gallery) |
+| `mixin` | `BlockItemMixin`, `ChunkMapMixin`, `ContainerOpenersCounterMixin`, `EntityMixin`, `ItemStackMixin`, `PlayerMixin`, `ServerGamePacketListenerImplMixin`, `ServerLevelMixin`, `ServerPlayerGameModeMixin`; `mixin.client`: `ClientChunkCacheMixin`, `LevelRendererMixin`, `LocalPlayerMixin` (see "Mixins and access") |
 
 ## Build
 
@@ -98,7 +108,7 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 
 ## Mixins and access
 
-The same six mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
+The same twelve mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
 the 26.4 jars with full descriptors). There are no loader-specific mixins and no access transformer or access widener
 entries (both files are header only).
 
@@ -106,10 +116,16 @@ entries (both files are header only).
 |-------|------|--------|-----|
 | `mixin.ChunkMapMixin` | both (server logic) | `ChunkMap.isChunkTracked(ServerPlayer, int, int)` HEAD, cancellable | Answers true for a plot chunk `ShipTracking` has delivered to that player, so vanilla keeps sending its block, block-entity and light updates to them. |
 | `mixin.EntityMixin` | both | `Entity.collectCollidersIgnoringWorldBorder(Entity, Level, List, AABB)` (static) RETURN, cancellable | Appends the turned block boxes of every ship near the query box (`ShipBodies.withShips`), so vanilla's own collide, step-up, ground and fall-damage logic treats a deck as ground. Skipped for a `ServerPlayer` on the server, whose movement the client simulates. |
-| `mixin.PlayerMixin` | both | `Player.canFallAtLeast(double, double, double)` HEAD, cancellable | Answers false over a ship block, so a sneaking player stops at a deck's edge. |
+| `mixin.PlayerMixin` | both | `Player.canFallAtLeast(double, double, double)` HEAD, cancellable; `Player.isWithinBlockInteractionRange(BlockPos, double)` RETURN, cancellable | Answers false over a ship block, so a sneaking player stops at a deck's edge. When vanilla says a block is out of reach and it is an afloat ship's block, measures again from the eyes carried into plot space (`ShipUse.reaches`): the one reach rule behind use, break, pick-block and every menu's "still valid" test. |
+| `mixin.ItemStackMixin` | both | `ItemStack.useOn(UseOnContext)` HEAD and RETURN | While an item is used on a ship block, the player's yaw is the plot-space yaw, so a placed block faces the way the player looks on board; restored on return. |
+| `mixin.BlockItemMixin` | both | `BlockItem.place(BlockPlaceContext)` HEAD, cancellable | Refuses (FAIL, with an overlay message) a placement touching a ship whose cells (both halves of a door or tall plant, both of a bed) would not all lie within the ship's recorded size. |
+| `mixin.ServerPlayerGameModeMixin` | both (server logic) | `ServerPlayerGameMode.handleBlockBreakAction(BlockPos, ServerboundPlayerActionPacket.Action, Direction, int, int)` HEAD, cancellable | Refuses breaking the helm of an afloat ship (resends the block, overlay message). |
+| `mixin.ServerLevelMixin` | both (server logic) | `ServerLevel.addFreshEntity(Entity)` HEAD | Moves an item or experience orb spawned in a ship's plot to the matching place at the ship, its motion and yaw turned with it. |
+| `mixin.ContainerOpenersCounterMixin` | both (server logic) | `ContainerOpenersCounter.getEntitiesWithContainerOpen(Level, BlockPos)` HEAD, cancellable | For a ship container, looks for its openers around the ship rather than around the plot, so an open chest aboard stays open. |
 | `mixin.ServerGamePacketListenerImplMixin` | both (server logic) | `ServerGamePacketListenerImpl.noBlocksAround(Entity)` HEAD and `forceSendPlayerSupportBlocks()` HEAD, cancellable | A player standing on a ship is not flying (no floating kick), and is not treated as on ground with nothing below (vanilla logs the player's name and resends the blocks under them for that). |
 | `mixin.client.ClientChunkCacheMixin` | client | `ClientChunkCache.replaceWithPacketData` (HEAD, and the out-of-range `Logger.warn` call, cancellable), `getChunk(int, int, ChunkStatus, boolean)` RETURN, `drop(ChunkPos)` HEAD | Keeps a plot chunk the client was told to expect (`ClientShips.expectsChunk`) in a side map when it is outside the view area, instead of dropping it; returns it from `getChunk`; unloads it on drop. |
-| `mixin.client.LevelRendererMixin` | client | `LevelRenderer.submitFeatures(LevelRenderState, SubmitNodeCollector, boolean)` HEAD | Submits every tracked ship's blocks and block entities at its interpolated pose (`ShipRenderer`). |
+| `mixin.client.LevelRendererMixin` | client | `LevelRenderer.submitFeatures(LevelRenderState, SubmitNodeCollector, boolean)` HEAD; `LevelRenderer.submitBlockOutline(PoseStack, SubmitNodeCollector, LevelRenderState)` HEAD, cancellable | Submits every tracked ship's blocks and block entities at its interpolated pose (`ShipRenderer`); draws the outline of a targeted ship block at the ship's pose instead of in the plot. |
+| `mixin.client.LocalPlayerMixin` | client | `LocalPlayer.raycastHitResult(float, Entity)` RETURN, cancellable | Replaces the crosshair hit with a ship block's when it is nearer than the world's (`ShipPick`); the hit carries the plot position, so vanilla's use, break and place packets name the real block. |
 
 ## Design rules
 

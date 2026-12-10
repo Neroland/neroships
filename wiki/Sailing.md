@@ -51,6 +51,9 @@ of a block wider at each side than the block you see. The height of the deck is 
 
 When the ship moors, mobs, armour stands and items on board are set down at the same place on the moored deck.
 
+The ship's blocks work while it is afloat: open its chests, pull its levers, break and place blocks. See
+[Using a Ship](Using-a-Ship.md).
+
 ## Who sees a ship
 
 A player in the ship's dimension within their view distance of it is sent the ship's blocks and its position and

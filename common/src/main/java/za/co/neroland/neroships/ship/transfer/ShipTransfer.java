@@ -36,6 +36,7 @@ import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.PlotChunks;
 import za.co.neroland.neroships.ship.storage.PlotLayout;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.use.PlotSpace;
 
 /**
  * Launch (world to plot) and mooring (plot to world), each one journalled transfer, plus recovery of a transfer that
@@ -95,6 +96,14 @@ public final class ShipTransfer {
         BlockState helm = level.getBlockState(helmPos);
         if (!(helm.getBlock() instanceof ShipHelmBlock)) {
             return Result.fail("neroships.launch.no_helm");
+        }
+        String helmDimension = level.dimension().identifier().toString();
+        for (ShipRecord afloat : store.snapshot()) {
+            // A helm in a ship's own plot is that ship's helm, used aboard: the ship is already launched.
+            if (afloat.dimension().equals(helmDimension) && PlotSpace.inHull(afloat.plotOrigin(), afloat.size(),
+                    helmPos.getX(), helmPos.getY(), helmPos.getZ())) {
+                return Result.fail("neroships.launch.afloat", afloat.id());
+            }
         }
         HullScanner.Limits limits = HullScanner.PROOF_LIMITS;
         HullScanner.Result scan = HullScanner.scan(ShipBlocks.cell(helmPos), new LevelHullProbe(level), limits);

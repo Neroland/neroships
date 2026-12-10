@@ -5,7 +5,8 @@ live blocks.
 
 **Current version: 0.1.0-alpha.1.** A hull can be launched into ship storage with the Ship Helm, sailed on water
 by an operator, and moored back into the world, turned to any of the four headings, with every block and every item
-kept. Players, mobs and items stand on a ship's deck and are carried with it.
+kept. Players, mobs and items stand on a ship's deck and are carried with it, and the blocks aboard can be used,
+broken and placed as on land.
 
 ## Pages
 
@@ -13,6 +14,7 @@ kept. Players, mobs and items stand on a ship's deck and are carried with it.
 - [Mooring and Ship Storage](Mooring-and-Ship-Storage.md): where a launched ship's blocks go, how mooring works and
   what happens if a server stops part way.
 - [Sailing](Sailing.md): piloting a ship, how it moves, what stops it and who sees it.
+- [Using a Ship](Using-a-Ship.md): opening, breaking and placing blocks aboard, and the limits.
 - [Commands](Commands.md): the operator commands.
 - [Gallery](Gallery.md): the creative showcase harbour and its screenshot command.
 

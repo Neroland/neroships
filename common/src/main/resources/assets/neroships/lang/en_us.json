@@ -7,6 +7,7 @@
   "neroships.launch.too_large": "This hull is too large. A ship must fit in %1$s by %1$s by %1$s blocks.",
   "neroships.launch.unloaded": "Part of this hull is in an area that is not loaded.",
   "neroships.launch.no_plot": "Ships cannot be launched in this dimension: its build height has no room for ship storage.",
+  "neroships.launch.afloat": "This helm belongs to ship %s, which is already afloat. Steer it with /neroships pilot, or bring it in with /neroships moor.",
   "neroships.launch.launched": "Ship %s launched (%s blocks).",
   "neroships.launch.rolled_back": "Launch of ship %s undone (%s blocks back in place).",
   "neroships.moor.moored": "Ship %s moored (%s blocks).",
@@ -33,6 +34,9 @@
   "neroships.gallery.label.title": "NeroShips",
   "neroships.gallery.label.moored": "Workboat: launch it with its Ship Helm",
   "neroships.gallery.label.afloat": "A ship afloat, turned to face north",
+  "neroships.gallery.label.use": "Walk aboard: its chest, furnace and lever work as on land",
+  "neroships.use.outside_hull": "That block would stand outside the ship. Build only within the ship's own size.",
+  "neroships.use.helm_afloat": "The Ship Helm cannot be broken while its ship is afloat. Moor the ship first.",
   "neroships.gallery.capture.running": "A gallery capture is already running.",
   "neroships.gallery.capture.started": "Capturing the gallery at %s: %s shots.",
   "neroships.gallery.capture.done": "Gallery capture finished."

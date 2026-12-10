@@ -14,7 +14,8 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   it, and pilot it with `/neroships pilot`;
 - a **ship afloat** on the east side: the same workboat, launched by the gallery and turned to face north, drawn
   from ship storage like any ship that has sailed. Walk onto its deck from the quay and pilot it: you are carried
-  with it;
+  with it. Its chest, furnace and lever work as on land, and you can break and place blocks on it (see
+  [Using a Ship](Using-a-Ship.md));
 - floating labels over each.
 
 The footprint runs 15 blocks east and west of you, 24 blocks north and 1 block south, from 4 blocks below your feet
