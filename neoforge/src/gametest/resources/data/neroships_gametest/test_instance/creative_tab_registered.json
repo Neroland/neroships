@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:creative_tab_registered",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:empty",
+  "max_ticks": 20
+}
