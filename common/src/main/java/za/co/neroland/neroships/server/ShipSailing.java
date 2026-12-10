@@ -22,7 +22,8 @@ import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
  * Moves ships. Each server tick, a ship that is piloted or still under way gets one {@link Steering} step and one
- * {@link MoveRule} test against the world (loaded chunks only), and its live pose is updated. The live pose is written
+ * {@link MoveRule} test against the world (loaded chunks only), its live pose is updated, and whatever rides it is
+ * carried along ({@link ShipCarry}). The live pose is written
  * to the ship's record at a low rate: when the ship comes to rest, every {@value #SAVE_INTERVAL} ticks while it moves,
  * and before it moors or the server stops.
  */
@@ -96,8 +97,10 @@ public final class ShipSailing {
                     live.state = live.state.withTurn(0);
                 }
                 if (out.kind() != MoveRule.Kind.NONE) {
+                    ShipPose before = live.pose;
                     live.pose = out.pose();
                     live.unsaved = true;
+                    ShipCarry.carry(level, ship, before, live.pose);
                 }
             }
             live.sinceSave++;

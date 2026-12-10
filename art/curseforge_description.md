@@ -14,7 +14,7 @@ NeroShips is the **ship mod** of the Neroland ecosystem. A ship here is not a mo
 
 Built on **Neroland Core**, the only mod it requires.
 
-*(Alpha — 0.1.0-alpha.1, the first steps. This release is for trying the idea out: sailing is an operator tool for now, the Ship Helm has no recipe yet, and ships do not carry players. See "Where it is going" below.)*
+*(Alpha — 0.1.0-alpha.1, the first steps. This release is for trying the idea out: sailing is an operator tool for now, the Ship Helm has no recipe yet, and ships carry whoever stands on deck, but only an operator can steer. See "Where it is going" below.)*
 
 ---
 
@@ -22,7 +22,7 @@ Built on **Neroland Core**, the only mod it requires.
 
 1. **The Ship Helm.** Place it on your build, facing the way the bow should point, and right-click it. Every block joined to the helm face to face becomes the hull — up to **512 blocks** within **16 by 16 by 16** — and the hull is launched. Nothing drops, and a hull that is too big is refused with a message before anything moves.
 2. **Ships that stay live blocks.** Block states and block contents go with the ship unchanged: containers keep their items, machines keep their state. A lamp on deck lights the deck, and the ship's colours follow the biome it sails through.
-3. **Sailing.** Take the helm with `/neroships pilot` and steer with your movement keys: ahead, astern, turn, and jump to stop. The ship speeds up and slows down gently and turns about its helm.
+3. **Sailing.** Take the helm with `/neroships pilot` and steer with your movement keys: ahead, astern, turn, and jump to stop. The ship speeds up and slows down gently and turns about its helm. Its deck is solid: you, your animals and your dropped items stand and walk on it and are carried along as it sails and turns.
 4. **Honest collisions.** The server tests every move. A ship stops at a quay, slides along a wall it meets at an angle, and needs water under its hull — it will not sail up a beach.
 5. **Mooring.** `/neroships moor` sets the hull back into the world where the ship is, snapped to the block grid and turned to the nearest of the four headings, with every block turned to match. If something is in the way, mooring is refused and the message names the block.
 6. **Never two ships, never none.** Every launch and mooring is written down before the first block moves. If the server stops part way, the next start finishes or undoes the move, so exactly one copy of your ship exists, with all its blocks and items.

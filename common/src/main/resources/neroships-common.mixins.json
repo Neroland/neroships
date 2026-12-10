@@ -4,7 +4,10 @@
   "package": "za.co.neroland.neroships.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "ChunkMapMixin"
+    "ChunkMapMixin",
+    "EntityMixin",
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin"
   ],
   "client": [
     "client.ClientChunkCacheMixin",

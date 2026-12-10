@@ -8,7 +8,7 @@ All notable changes to NeroShips are documented here. The format follows
 
 First steps towards sailing: a hull can be lifted out of the world into ship storage, sailed on water as its own
 live blocks, and set back down, turned to any of the four headings, with every block, block state and container
-kept. Ships do not carry anyone yet.
+kept. Players, mobs and items can stand on a ship's deck and are carried along as it sails and turns.
 
 ### Added
 
@@ -49,11 +49,21 @@ kept. Ships do not carry anyone yet.
 - Drawing: players within view distance of an afloat ship in their dimension receive its blocks and block entities
   and see them where the ship is, turned to its heading and moving smoothly between ticks, lit by the ship's own
   light. Players further away receive nothing about the ship.
+- Standing on the deck: players, mobs, armour stands and dropped items stand, walk, jump and land on a ship's
+  blocks wherever the ship is, at any heading, with steps, slabs and stairs climbed as on land and falls ending on
+  the deck. A sneaking player stops at a deck's edge. At a heading between the four quarter turns each block
+  collides as the box enclosing it, slightly wider than the block; the deck's height is always exact.
+- Carrying: whatever stands on a deck, or is in the air up to 3 blocks above it, moves and turns with the ship
+  about its helm, so it keeps its place on board. The server carries mobs, armour stands and items; each player's
+  own game carries them, and the server accepts a player standing on a ship (no "moved wrongly" correction and no
+  flying kick for it). When a ship moors, the entities on board are set down at the same place on the moored deck.
+  Entities never stop a ship.
 - NeroShips' own network channel, `neroships:main`.
 - Unit tests for the pose maths, the four headings, hull scanning limits, plot layout, the journal, the steering
-  integrator, the collision and water-depth rules, the tracking range and the network payloads, and server
-  GameTests for launching and mooring, a blocked mooring, journal recovery, sailing into a wall and mooring, and
-  building and clearing the gallery.
+  integrator, the collision and water-depth rules, the tracking range, the network payloads, the deck geometry and the
+  standing and aboard rules, and server GameTests for launching and mooring, a blocked mooring, journal recovery,
+  sailing into a wall and mooring, riders carried through a turn and set down on mooring, and building and clearing
+  the gallery.
 
 ### Changed
 

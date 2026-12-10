@@ -2,7 +2,7 @@
 
 A launched ship sails as its own blocks: the hull stays in [ship storage](Mooring-and-Ship-Storage.md), and players
 near the ship see those blocks where the ship is, turned to its heading. In this version sailing is an operator
-tool and the ship carries nobody: a player on the deck stays behind.
+tool; anyone and anything standing on the deck is carried along.
 
 ## Piloting
 
@@ -36,10 +36,25 @@ launched on dry land stays put unless `minWaterDepth` is `0`.
 A sailing ship's position is saved when it stops and every five seconds while it moves, and before it moors or the
 server stops. `/neroships moor` moors the ship where it has sailed to.
 
+## On board
+
+A ship's blocks are solid wherever the ship is: players, mobs, armour stands and dropped items stand, walk, jump and
+land on its deck, climb its steps, slabs and stairs as they would on land, and take fall damage only as far as they
+fell onto it. Sneaking stops you at the deck's edge.
+
+Whatever stands on the deck, or is in the air no more than 3 blocks above it (in the middle of a jump, say), moves
+and turns with the ship about its helm, so it keeps its place on board. Standing on a roof or bridge above the
+deck does not carry you; standing on the ship's own roof does. Entities never stop a ship: it sails through them.
+
+At a heading between the four quarter turns, each block collides as the box that encloses it, up to about a fifth
+of a block wider at each side than the block you see. The height of the deck is always exact.
+
+When the ship moors, mobs, armour stands and items on board are set down at the same place on the moored deck.
+
 ## Who sees a ship
 
 A player in the ship's dimension within their view distance of it is sent the ship's blocks and its position and
 heading, and sees it move smoothly. A player further away, or in another dimension, is sent nothing about it. The
 ship is lit by its own light (a lamp on deck lights the deck), and its colours follow the biome under it.
 
-Who pilots a ship is kept in memory only while they pilot it; nothing about a player is saved.
+Who pilots a ship, and who is on board, is kept in memory only while it lasts; nothing about a player is saved.

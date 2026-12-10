@@ -27,6 +27,6 @@ A hull over a limit is refused with a chat message, and nothing moves.
 
 ## What does not come along yet
 
-Entities (players, mobs, item frames, armour stands and dropped items) stay where they are. A launched ship can be
-[sailed](Sailing.md) and moored with [operator commands](Commands.md), but it carries nobody in this version: a
-player standing on the deck stays behind.
+Launching moves blocks only: entities (players, mobs, item frames, armour stands and dropped items) stay where
+they are, and item frames and paintings do not come along. Once a ship is afloat, anything standing on its deck is
+carried as it is [sailed](Sailing.md).

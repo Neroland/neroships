@@ -26,6 +26,16 @@ public record Box3(double minX, double minY, double minZ, double maxX, double ma
         return new Point3(maxX, maxY, maxZ);
     }
 
+    /** Whether this box and {@code o} overlap by more than a touch (like {@code AABB.intersects}). */
+    public boolean intersects(Box3 o) {
+        return minX < o.maxX && maxX > o.minX && minY < o.maxY && maxY > o.minY && minZ < o.maxZ && maxZ > o.minZ;
+    }
+
+    /** This box moved by {@code (dx, dy, dz)}. */
+    public Box3 move(double dx, double dy, double dz) {
+        return new Box3(minX + dx, minY + dy, minZ + dz, maxX + dx, maxY + dy, maxZ + dz);
+    }
+
     public boolean near(Box3 o, double epsilon) {
         return min().near(o.min(), epsilon) && max().near(o.max(), epsilon);
     }

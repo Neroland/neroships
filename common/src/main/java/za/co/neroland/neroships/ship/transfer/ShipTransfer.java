@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.block.ShipHelmBlock;
 import za.co.neroland.neroships.config.NeroShipsConfig;
+import za.co.neroland.neroships.server.ServerShipBodies;
 import za.co.neroland.neroships.ship.Heading;
 import za.co.neroland.neroships.ship.ShipBlocks;
 import za.co.neroland.neroships.ship.ShipLifecycle;
@@ -252,6 +253,7 @@ public final class ShipTransfer {
             return Result.fail("neroships.command.no_ship");
         }
         store.put(ship.withPose(ShipPose.atCellCentre(helm.getX(), helm.getY(), helm.getZ(), quarterTurns)));
+        ServerShipBodies.refresh(server);
         return new Result(true, Component.translatable("neroships.command.pose_set", shipId, helm.getX(),
                 helm.getY(), helm.getZ(), GridRotation.normalise(quarterTurns)), shipId, Optional.empty());
     }
@@ -352,6 +354,7 @@ public final class ShipTransfer {
         }
         store.clearJournal();
         ShipStore.saveNow(server);
+        ServerShipBodies.refresh(server);
 
         String key = entry.kind() == JournalMachine.Kind.LAUNCH
                 ? (complete ? "neroships.launch.launched" : "neroships.launch.rolled_back")

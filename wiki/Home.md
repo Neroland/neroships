@@ -5,7 +5,7 @@ live blocks.
 
 **Current version: 0.1.0-alpha.1.** A hull can be launched into ship storage with the Ship Helm, sailed on water
 by an operator, and moored back into the world, turned to any of the four headings, with every block and every item
-kept. Ships do not carry anyone yet.
+kept. Players, mobs and items stand on a ship's deck and are carried with it.
 
 ## Pages
 

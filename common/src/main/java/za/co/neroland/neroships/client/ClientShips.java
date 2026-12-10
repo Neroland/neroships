@@ -12,21 +12,31 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+
+import za.co.neroland.neroships.deck.DeckCarry;
+import za.co.neroland.neroships.deck.LevelDeckShapes;
+import za.co.neroland.neroships.deck.ShipBodies;
 
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.platform.Services;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Point3;
+import za.co.neroland.neroships.ship.deck.DeckRule;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.pose.ShipTransform;
 
 /**
  * The ships this client tracks, as the server sent them: plot, size, helm and the last two poses (for interpolation).
- * Memory only, main thread only; emptied when the client's level changes or it disconnects.
+ * Each client tick it steps the poses, carries this client's player with the ship it rides, and hands the ships to
+ * {@link ShipBodies} so the player collides with them. Memory only, main thread only; emptied when the client's level
+ * changes or it disconnects.
  */
 public final class ClientShips {
 
@@ -144,11 +154,46 @@ public final class ClientShips {
         if (level == null) {
             return;
         }
+        LocalPlayer player = Minecraft.getInstance().player;
+        boolean carried = false;
+        List<ShipBodies.Body> bodies = new ArrayList<>(SHIPS.size());
         for (Ship ship : SHIPS.values()) {
+            ShipPose from = ship.current;
             ship.previous = ship.current;
             ship.current = ship.latest;
+            if (!carried && !samePose(from, ship.current)) {
+                carried = carry(level, player, ship, from, ship.current);
+            }
             refreshBlocks(level, ship);
+            bodies.add(ShipBodies.Body.of(ship.id, ship.plotOrigin, ship.size,
+                    new ShipTransform(ship.current, ship.pivot)));
         }
+        ShipBodies.set(level, bodies);
+    }
+
+    /**
+     * Carries this client's own player with a ship that moved from {@code from} to {@code to} this tick, when the player
+     * rides it ({@link DeckRule#aboard} at {@code from}). Done here, at the end of the client tick and with the same pose
+     * step the ship is drawn with, so the player and the deck move together frame by frame: the player's last-tick
+     * position and yaw are left as they were and vanilla's own interpolation carries the camera smoothly to the new
+     * ones, exactly as the ship's drawing goes from its previous pose to its current one. The server receives the
+     * result as the player's ordinary movement. Returns whether the player was carried.
+     */
+    private static boolean carry(ClientLevel level, LocalPlayer player, Ship ship, ShipPose from, ShipPose to) {
+        if (player == null || player.level() != level || player.isPassenger() || player.isSpectator()) {
+            return false;
+        }
+        ShipTransform t0 = new ShipTransform(from, ship.pivot);
+        LevelDeckShapes shapes = new LevelDeckShapes(level, ship.plotOrigin, CollisionContext.empty());
+        if (!DeckRule.aboard(player.onGround(), t0, ship.size, ShipBodies.box3(player.getBoundingBox()), shapes)) {
+            return false;
+        }
+        DeckCarry.carry(player, t0, new ShipTransform(to, ship.pivot));
+        return true;
+    }
+
+    private static boolean samePose(ShipPose a, ShipPose b) {
+        return a.x() == b.x() && a.y() == b.y() && a.z() == b.z() && a.yaw() == b.yaw();
     }
 
     private static void refreshBlocks(ClientLevel level, Ship ship) {
@@ -182,6 +227,7 @@ public final class ClientShips {
         if (level != seenLevel) {
             SHIPS.clear();
             EXPECTED.clear();
+            ShipBodies.clearSide(true);
             if (level == null) {
                 pilotShip = 0;
             }

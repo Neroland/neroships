@@ -21,6 +21,8 @@ a name or a UUID.
 
 - **Who pilots a ship**, and the movement keys they hold: kept while they pilot it, forgotten when they let go, log
   out, die, change dimension or the server stops. Never saved, exported or logged.
+- **Who is on board**: whether an entity or player stands on a ship is worked out each tick from where they are
+  and forgotten straight away. Never saved or logged.
 - **Which ships each online player is being sent**: kept while the player is near the ship and online, forgotten
   when they move away, change dimension, log out or the server stops. Never saved or logged.
 
