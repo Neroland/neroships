@@ -157,11 +157,13 @@ final class ShipUseTests {
             helper.assertTrue(level.getBlockState(plotHelm).getBlock() instanceof ShipHelmBlock,
                     "the helm of an afloat ship should not break");
 
-            // The afloat helm does not launch its ship a second time.
+            // The afloat helm does not launch its ship a second time. Other tests in the batch have ships afloat too,
+            // so count the records around the call rather than expecting exactly one.
+            int shipsBefore = store.snapshot().size();
             ShipTransfer.Result again = ShipTransfer.launch(level, plotHelm);
             helper.assertFalse(again.ok(), "an afloat ship's helm should not launch again");
-            helper.assertTrue(store.ship(id).isPresent() && store.snapshot().size() == 1,
-                    "there should still be exactly one ship");
+            helper.assertTrue(store.ship(id).isPresent() && store.snapshot().size() == shipsBefore,
+                    "a refused launch should not add a ship");
         } finally {
             server.getPlayerList().remove(aboard);
             server.getPlayerList().remove(far);
