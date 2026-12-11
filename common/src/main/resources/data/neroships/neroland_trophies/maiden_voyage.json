@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:sextant",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroships:first_voyage"
+  },
+  "hidden": false,
+  "title": "trophy.neroships.maiden_voyage.title",
+  "description": "trophy.neroships.maiden_voyage.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 20
+}

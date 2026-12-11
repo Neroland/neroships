@@ -11,6 +11,8 @@ import net.minecraft.server.MinecraftServer;
 import za.co.neroland.neroships.command.ShipCommands;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.data.ShipData;
+import za.co.neroland.neroships.fleet.FleetIntegrations;
+import za.co.neroland.neroships.link.ShipLinkModule;
 import za.co.neroland.neroships.menu.ModMenus;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.platform.Services;
@@ -76,7 +78,10 @@ public final class NeroShipsCommon {
 
         // 7. Server hooks: each loader calls registerCommands, onServerStarted, onServerTick and onServerStopping
         //    from its own events.
-        // 8. The NeroLink module goes last and swallows its own failures (reserved).
+        // 7b. Family integrations: Core map layers, the quest hook, record gates and the launch threshold channel.
+        FleetIntegrations.init();
+        // 8. The NeroLink module goes last and swallows its own failures.
+        ShipLinkModule.init();
     }
 
     /** Registers {@code /neroships}. Each loader calls this from its command-registration event. */
@@ -87,15 +92,18 @@ public final class NeroShipsCommon {
     /** Each loader calls this once the server has started (journal recovery, plot tickets). */
     public static void onServerStarted(MinecraftServer server) {
         ShipServer.onServerStarted(server);
+        FleetIntegrations.started(server);
     }
 
     /** Each loader calls this at the end of every server tick (pilots, ship motion, ship tracking). */
     public static void onServerTick(MinecraftServer server) {
         ShipServer.onServerTick(server);
+        FleetIntegrations.tick(server);
     }
 
     /** Each loader calls this when the server is stopping (moving ships' poses are written). */
     public static void onServerStopping(MinecraftServer server) {
+        FleetIntegrations.stopping(server);
         ShipServer.onServerStopping(server);
     }
 }

@@ -1,0 +1,113 @@
+{
+  "name": "blueprint.neroships.harbour_1",
+  "category": "farm",
+  "stage": "settled",
+  "priority": 47,
+  "max": 1,
+  "level": 1,
+  "upgrade_to": "neroships:harbour_2",
+  "roles": ["social"],
+  "unlocks": ["nerocolonies:fisher"],
+  "capacity": {"housing": 0, "storage": 0, "jobs": 2},
+  "palette": {
+    "#": "neroships:berth_marker",
+    "A": "neroships:bollard",
+    "B": "neroships:caulked_planks",
+    "C": "neroships:dark_deck_planking",
+    "D": "neroships:harbour_light[lit=true]",
+    "E": "neroships:mooring_post",
+    "F": "neroships:oiled_deck_planking",
+    "G": "neroships:pier_nameboard[facing=south]",
+    "_": "minecraft:air"
+  },
+  "layers": [
+    [
+      "CCCCCCCCCCC",
+      "FFFFFFFFFFF",
+      "FFFFFFFFFFF",
+      "FFFFFFFFFFF",
+      "FFFFFFFFFFF",
+      "FFFFFFFFFFF",
+      "FFFFFFFFFFF",
+      "FFFFFFFFFFF",
+      "FFFFFFFFFFF"
+    ],
+    [
+      "_A_E_#_E_AD",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "_________B_",
+      "_________B_",
+      "_G_________",
+      "___________"
+    ],
+    [
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "_________B_",
+      "___________",
+      "___________",
+      "___________"
+    ],
+    [
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________"
+    ],
+    [
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________",
+      "___________"
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "..........."
+    ]
+  ],
+  "materials": [
+    {"item": "neroships:oiled_deck_planking", "count": 40},
+    {"item": "neroships:dark_deck_planking", "count": 5},
+    {"item": "neroships:bollard", "count": 2},
+    {"item": "neroships:caulked_planks", "count": 2},
+    {"item": "neroships:mooring_post", "count": 2},
+    {"item": "neroships:berth_marker", "count": 1},
+    {"item": "neroships:harbour_light", "count": 1},
+    {"item": "neroships:pier_nameboard", "count": 1}
+  ],
+  "rotate": true
+}

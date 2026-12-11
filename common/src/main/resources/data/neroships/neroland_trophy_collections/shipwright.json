@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "icon": "neroships:brass_helm",
+  "title": "collection.neroships.shipwright.title",
+  "description": "collection.neroships.shipwright.description",
+  "trim": "laurel_copper",
+  "members": [
+    "neroships:cast_off",
+    "neroships:maiden_voyage",
+    "neroships:safe_harbour",
+    "neroships:ships_company",
+    "neroships:ship_of_the_line",
+    "neroships:heavy_hauler"
+  ],
+  "trophy": "neroships:old_salt",
+  "requires_mod": "neroships"
+}

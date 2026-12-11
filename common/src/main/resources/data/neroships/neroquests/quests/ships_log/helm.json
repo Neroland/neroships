@@ -1,0 +1,24 @@
+{
+  "title": "quest.neroships.ships_log.helm.title",
+  "description": "quest.neroships.ships_log.helm.desc",
+  "icon": "neroships:ship_helm",
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:ship_helm",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 50
+    },
+    {
+      "type": "neroquests:mod_hook",
+      "gate": "neroships:hook/starter_rigging"
+    }
+  ],
+  "scope": "player"
+}

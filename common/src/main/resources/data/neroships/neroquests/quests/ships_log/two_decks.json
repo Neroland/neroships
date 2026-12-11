@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.ships_log.two_decks.title",
+  "description": "quest.neroships.ships_log.two_decks.desc",
+  "icon": "neroships:deck_hatch",
+  "prerequisites": [
+    "neroships:ships_log/first_voyage"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:big_ship"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 300
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:canvas_bolt",
+      "count": 8
+    }
+  ],
+  "scope": "player"
+}

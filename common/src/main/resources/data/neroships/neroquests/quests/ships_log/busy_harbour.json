@@ -1,0 +1,24 @@
+{
+  "title": "quest.neroships.ships_log.busy_harbour.title",
+  "description": "quest.neroships.ships_log.busy_harbour.desc",
+  "icon": "neroships:pier_nameboard",
+  "prerequisites": [
+    "neroships:ships_log/harbour_light"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:custom_event",
+      "channel": "neroships:ships_launched",
+      "direction": "rising",
+      "min_value": 10,
+      "audience": "everyone"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 200
+    }
+  ],
+  "scope": "player"
+}

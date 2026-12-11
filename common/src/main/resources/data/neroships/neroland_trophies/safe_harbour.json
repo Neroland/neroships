@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:bollard",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroships:first_mooring"
+  },
+  "hidden": false,
+  "title": "trophy.neroships.safe_harbour.title",
+  "description": "trophy.neroships.safe_harbour.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 30
+}
