@@ -18,9 +18,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 //?}
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-//? if >=1.20.5 {
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-//?}
+//? if >=1.20.5 <26.4 {
+/*import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+*///?}
 import net.neoforged.neoforge.common.NeoForge;
 
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
@@ -67,7 +67,8 @@ final class NeoForgeClientSetup {
                         (MenuScreens.ScreenConstructor<?, ?>) helm)));
         modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.ENTITY_RENDERER,
                 helper -> helper.register(BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get()), seat)));
-        modEventBus.addListener((RegisterGuiLayersEvent event) ->
+        // NeoForge renamed gui layers to hud layers during the 26.4 beta (26.4.0.6-beta).
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) ->
                 event.registerAboveAll(PilotPanel.ID, graphics -> PilotPanel.render(graphics)));
         //?} else if >=1.20.5 {
         /*// Before 26.4 menu screens and entity renderers have their own NeoForge events, and a layer takes the delta.

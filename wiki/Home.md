@@ -46,7 +46,7 @@ Showcase:
 
 - Minecraft 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4 (NeoForge from 1.20.2, Forge on every line but 1.20.5)
 - Fabric (with Fabric API), NeoForge or Forge
-- Neroland Core 1.32.0 or newer
+- Neroland Core 1.32.1 or newer
 
 ## Configuration
 

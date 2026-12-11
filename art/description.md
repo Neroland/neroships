@@ -60,7 +60,7 @@ This version stores **no player data at all**. Ship storage records a ship's num
 
 ## Requirements & compatibility
 
-- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.32.0 or newer** — install it alongside NeroShips (it loads first).
+- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.32.1 or newer** — install it alongside NeroShips (it loads first).
 - **Minecraft** 26.4, on **NeoForge, Forge and Fabric** (Fabric also needs Fabric API).
 - **Modpacks are allowed and encouraged** — any platform, no need to ask. Use the official files and credit *NeroShips by Neroland* with links to this page and the [GitHub repository](https://github.com/Neroland/neroships). Full terms: [LICENSE](https://github.com/Neroland/neroships/blob/main/LICENSE).
 

@@ -102,8 +102,8 @@ them and rise and fall gently on the water.
 - The network protocol is now version 3: clients and servers must both run 0.1.0-alpha.2.
 - New ships are stored in larger plots (ten chunks square, 96 blocks tall), every chunk of the hull held loaded while
   afloat; ships launched earlier keep their old plots until they moor.
-- Built against NeoForge 26.4.0.5-beta, the newest NeoForge 26.4 that Neroland Core 1.32.0 loads on (6-beta renamed
-  the HUD layer event Core registers with).
+- Built against NeoForge 26.4.0.16-beta and Neroland Core 1.32.1: NeoForge renamed its gui layers to hud layers during
+  the 26.4 beta, and the pilot panel now registers through the new event, so the game starts on current NeoForge 26.4.
 - Ported to Minecraft 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8,
   1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2 and 26.3 as well as 26.4: the same 57 cells as the other Neroland mods
   (Fabric on every line, NeoForge from 1.20.2, Forge on every line but 1.20.5). On the older lines a few things
