@@ -202,6 +202,36 @@ public final class ShipBodies {
         return false;
     }
 
+    /**
+     * The plot position of the ship cell that holds world point {@code (x, y, z)} in {@code level}, or null when the
+     * point is in no afloat ship's box: how a question vanilla asks about "the block an entity is in" (a ladder to
+     * climb) is put to a ship's block instead.
+     */
+    public static BlockPos plotCellAt(Level level, double x, double y, double z) {
+        if (!any) {
+            return null;
+        }
+        Body[] bodies = BY_LEVEL.get(level);
+        if (bodies == null) {
+            return null;
+        }
+        for (Body body : bodies) {
+            if (!body.bounds().contains(x, y, z)) {
+                continue;
+            }
+            Point3 ship = body.transform().toShip(new Point3(x, y, z));
+            int cx = (int) Math.floor(ship.x());
+            int cy = (int) Math.floor(ship.y());
+            int cz = (int) Math.floor(ship.z());
+            if (cx >= 0 && cy >= 0 && cz >= 0 && cx < body.size().x() && cy < body.size().y()
+                    && cz < body.size().z()) {
+                return new BlockPos(body.plotOrigin().x() + cx, body.plotOrigin().y() + cy,
+                        body.plotOrigin().z() + cz);
+            }
+        }
+        return null;
+    }
+
     /** Whether {@code entity} stands on a ship's block (see {@link DeckRule#supported}). */
     public static boolean supported(Entity entity) {
         Box3 feet = DeckRule.feet(box3(entity.getBoundingBox()), DeckRule.SUPPORT_REACH);

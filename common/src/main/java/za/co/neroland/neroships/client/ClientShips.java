@@ -53,6 +53,9 @@ public final class ClientShips {
         ShipPose previous;
         ShipPose current;
         ShipPose latest;
+        /** Where the ship stood for collision (pose plus bob) after the last client tick and the one before it. */
+        ShipPose shown;
+        ShipPose shownBefore;
         /** The ship's drawable blocks (plot positions and states), rebuilt only when something aboard changed. */
         List<BlockPos> blockPositions = List.of();
         List<BlockState> blockStates = List.of();
@@ -76,6 +79,8 @@ public final class ClientShips {
             this.previous = p.pose();
             this.current = p.pose();
             this.latest = p.pose();
+            this.shown = p.pose();
+            this.shownBefore = p.pose();
         }
 
         public int id() {
@@ -101,16 +106,15 @@ public final class ClientShips {
         }
 
         /**
-         * The pose between the last two client ticks, {@code partialTick} of the way, raised by the ship's bob at the
-         * same moment: where the ship is drawn and picked.
+         * The pose between the last two client ticks, {@code partialTick} of the way: where the ship is drawn and
+         * picked. It runs between the two poses the ship last stood at for collision, bob included, so the deck that is
+         * drawn is the deck the player stands on.
          */
         public ShipPose pose(float partialTick) {
             double t = Math.min(1.0, Math.max(0.0, partialTick));
-            double yaw = previous.yaw() + Mth.wrapDegrees(current.yaw() - previous.yaw()) * t;
-            ClientLevel level = seenLevel;
-            double bob = level == null ? 0 : heave(level.getGameTime() - 1 + t);
-            return new ShipPose(Mth.lerp(t, previous.x(), current.x()), Mth.lerp(t, previous.y(), current.y()) + bob,
-                    Mth.lerp(t, previous.z(), current.z()), yaw);
+            double yaw = shownBefore.yaw() + Mth.wrapDegrees(shown.yaw() - shownBefore.yaw()) * t;
+            return new ShipPose(Mth.lerp(t, shownBefore.x(), shown.x()), Mth.lerp(t, shownBefore.y(), shown.y()),
+                    Mth.lerp(t, shownBefore.z(), shown.z()), yaw);
         }
 
         /**
@@ -235,10 +239,15 @@ public final class ClientShips {
         };
         List<ShipBodies.Body> bodies = new ArrayList<>(SHIPS.size());
         for (Ship ship : SHIPS.values()) {
-            ShipPose from = ship.heaved(ship.current, now - 1);
+            // From where the ship last stood for collision, not from a pose worked out again: the level's game time
+            // can jump (the server corrects it every second), and a step that differs from the one the deck really
+            // made would leave the player's feet inside the deck, to fall through it on the next tick.
+            ShipPose from = ship.shown;
             ship.previous = ship.current;
             ship.current = ship.latest;
             ShipPose to = ship.heaved(ship.current, now);
+            ship.shownBefore = from;
+            ship.shown = to;
             if (!carried && !samePose(from, to)) {
                 carried = carry(level, player, ship, from, to);
             }
