@@ -57,8 +57,8 @@ Showcase:
 | Key | Default | What it does |
 |-----|---------|--------------|
 | `telemetryEnabled` | `true` | Anonymous NeroShips-only crash reports. Set `false` to opt out (takes effect on restart). |
-| `plotOriginX` | `20000000` | Block X where ship storage starts. Server setting. Changing it affects new launches only. |
-| `plotOriginZ` | `20000000` | Block Z where ship storage starts. Server setting. Changing it affects new launches only. |
+| `plotOriginX` | `3000000` | Block X where ship storage starts, from -4000000 to 4000000. Server setting. Changing it affects new launches only. |
+| `plotOriginZ` | `3000000` | Block Z where ship storage starts, from -4000000 to 4000000. Server setting. Changing it affects new launches only. |
 | `plotBaseY` | `200` | Lowest Y of a stored hull. Server setting. A stored hull uses the blocks from one below this to its own height above it (at most 96), so it must fit the dimension's build height. |
 | `shipTopSpeed` | `0.15` | A ship's top speed ahead, in blocks per tick (astern is half of it). Server setting. |
 | `shipTurnRate` | `1.5` | A ship's fastest turn, in degrees per tick. Server setting. |

@@ -28,12 +28,14 @@ public final class NeroShipsConfig {
                     + "on restart). See PRIVACY.md");
 
     private static final ConfigValue<Integer> PLOT_ORIGIN_X = SCHEMA.intRange(
-            "plotOriginX", 20_000_000, -29_000_000, 29_000_000, true,
+            "plotOriginX", 3_000_000, -4_000_000, 4_000_000, true,
             "block X where the ship storage region starts. Ships' blocks are kept in plots on a grid from here, in "
-                    + "the same dimension as the ship, far from any build. Changing it affects new launches only");
+                    + "the same dimension as the ship, far from any build. Kept within 4,000,000 blocks of the centre: much further out the game's own "
+                    + "collision maths loses precision and a falling block there can stop the server. Changing it affects "
+                    + "new launches only");
 
     private static final ConfigValue<Integer> PLOT_ORIGIN_Z = SCHEMA.intRange(
-            "plotOriginZ", 20_000_000, -29_000_000, 29_000_000, true,
+            "plotOriginZ", 3_000_000, -4_000_000, 4_000_000, true,
             "block Z where the ship storage region starts (see plotOriginX)");
 
     private static final ConfigValue<Integer> PLOT_BASE_Y = SCHEMA.intRange(

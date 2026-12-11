@@ -111,6 +111,10 @@ them and rise and fall gently on the water.
 
 ### Fixed
 
+- The server no longer stops with a "Ticking entity" error shortly after ships are launched. Ship storage began
+  20,000,000 blocks out, where the game's own collision maths loses precision, and gravel falling in the freshly made
+  ground under the stored ships hit it. Storage now begins at X 3,000,000, Z 3,000,000, and `plotOriginX` and
+  `plotOriginZ` accept at most 4,000,000 either way. Ships already afloat stay where they are stored until moored.
 - A player no longer falls through the deck of a moving ship. The client carried its player by a step worked out from
   the game clock, which the server corrects every second; the step now comes from where the deck really stood, and the
   ship is drawn between the same two poses it is stood on.
@@ -161,7 +165,7 @@ blocks aboard can be used, broken and placed as on land.
   stands in: every block connected to the helm face to face, at most 512 blocks within 16 by 16 by 16. A larger
   hull, or one reaching into an unloaded area, is refused with a chat message.
 - Ship storage: a launched hull's blocks move, unchanged, into a plot in a reserved region of the same dimension
-  (by default from X 20,000,000, Z 20,000,000, Y 200; settable with `plotOriginX`, `plotOriginZ` and `plotBaseY`
+  (by default from X 3,000,000, Z 3,000,000, Y 200; settable with `plotOriginX`, `plotOriginZ` and `plotBaseY`
   in `config/neroships.properties`). A plot's chunks stay loaded while its ship is afloat.
 - Mooring: the hull goes back into the world at the ship's position, snapped to the block grid and turned to the
   nearest of the four headings, with each block turned to match. Mooring is refused, naming the cell and the
