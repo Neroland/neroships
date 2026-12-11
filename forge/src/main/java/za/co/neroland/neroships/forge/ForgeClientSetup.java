@@ -55,12 +55,17 @@ final class ForgeClientSetup {
         //?} else {
         /*// Before 1.21.6 Forge has one global event bus and one mod event bus.
         net.minecraftforge.eventbus.api.IEventBus modBus = context.getModEventBus();
-        *///? if >=1.20.4 {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) ->
+                GalleryCaptureHarness.registerClientCommands(event.getDispatcher()));
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(ForgeClientSetup::screens));
+        *///?}
+        // Separate blocks rather than nested ones: Stonecutter does not open a branch that holds a nested condition.
+        //? if >=1.20.4 <1.21.6 {
         /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> {
             ShipClient.tick();
             GalleryCaptureHarness.tick();
         });
-        *///?} else {
+        *///?} else if <1.20.4 {
         /*// Before 1.20.4 (Forge 49.0) the client tick is one event with a phase.
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
             if (event.phase == TickEvent.Phase.END) {
@@ -68,10 +73,6 @@ final class ForgeClientSetup {
                 GalleryCaptureHarness.tick();
             }
         });
-        *///?}
-        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) ->
-                GalleryCaptureHarness.registerClientCommands(event.getDispatcher()));
-        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(ForgeClientSetup::screens));
         *///?}
         //? if <26.4 {
         /*// Before 26.4 the seat's renderer goes through Forge's renderer event.

@@ -98,6 +98,8 @@ them and rise and fall gently on the water.
   the game clock, which the server corrects every second; the step now comes from where the deck really stood, and the
   ship is drawn between the same two poses it is stood on.
 - Ladders and rope ladders on a ship afloat can be climbed.
+- Forge for Minecraft 1.20 to 1.21.5 registers its commands, its server start and stop handling and its client
+  screens: version switches nested inside one another had left them out.
 
 ### Changed
 

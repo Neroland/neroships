@@ -331,19 +331,29 @@ public final class ShipRenderer {
             nx /= length;
             ny /= length;
             nz /= length;
-            *///? if >=1.21 {
-            /*consumer.addVertex(last, (float) x1, (float) y1, (float) z1).setColor(colour).setNormal(last, nx, ny, nz);
-            consumer.addVertex(last, (float) x2, (float) y2, (float) z2).setColor(colour).setNormal(last, nx, ny, nz);
-            *///?} else if >=1.20.5 {
-            /*consumer.vertex(last, (float) x1, (float) y1, (float) z1).color(colour).normal(last, nx, ny, nz).endVertex();
-            consumer.vertex(last, (float) x2, (float) y2, (float) z2).color(colour).normal(last, nx, ny, nz).endVertex();
-            *///?} else {
-            /*consumer.vertex(last.pose(), (float) x1, (float) y1, (float) z1).color(colour)
-                    .normal(last.normal(), nx, ny, nz).endVertex();
-            consumer.vertex(last.pose(), (float) x2, (float) y2, (float) z2).color(colour)
-                    .normal(last.normal(), nx, ny, nz).endVertex();
-            *///?}
-        /*});
+            edgeVertex(consumer, last, x1, y1, z1, colour, nx, ny, nz);
+            edgeVertex(consumer, last, x2, y2, z2, colour, nx, ny, nz);
+        });
+    }
+    *///?}
+
+    // One end of an outline edge. Separate blocks rather than nested ones: Stonecutter does not open a branch that
+    // holds a nested condition.
+    //? if >=1.21 <1.21.2 {
+    /*private static void edgeVertex(com.mojang.blaze3d.vertex.VertexConsumer consumer, PoseStack.Pose last,
+            double x, double y, double z, int colour, float nx, float ny, float nz) {
+        consumer.addVertex(last, (float) x, (float) y, (float) z).setColor(colour).setNormal(last, nx, ny, nz);
+    }
+    *///?} else if >=1.20.5 <1.21 {
+    /*private static void edgeVertex(com.mojang.blaze3d.vertex.VertexConsumer consumer, PoseStack.Pose last,
+            double x, double y, double z, int colour, float nx, float ny, float nz) {
+        consumer.vertex(last, (float) x, (float) y, (float) z).color(colour).normal(last, nx, ny, nz).endVertex();
+    }
+    *///?} else if <1.20.5 {
+    /*private static void edgeVertex(com.mojang.blaze3d.vertex.VertexConsumer consumer, PoseStack.Pose last,
+            double x, double y, double z, int colour, float nx, float ny, float nz) {
+        consumer.vertex(last.pose(), (float) x, (float) y, (float) z).color(colour)
+                .normal(last.normal(), nx, ny, nz).endVertex();
     }
     *///?}
 
@@ -447,28 +457,42 @@ public final class ShipRenderer {
             return;
         }
         int light = LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos());
-        *///? if >=1.21.5 {
-        /*renderer.render(be, partialTick, poseStack, buffers, light,
+        draw(renderer, be, partialTick, poseStack, buffers, light, plotCamera);
+    }
+    *///?}
+
+    // Separate blocks rather than nested ones: Stonecutter does not open a branch that holds a nested condition.
+    //? if >=1.21.5 <1.21.9 {
+    /*@SuppressWarnings({"unchecked", "rawtypes"})
+    private static void draw(BlockEntityRenderer renderer, BlockEntity be, float partialTick, PoseStack poseStack,
+            MultiBufferSource buffers, int light, Vec3 plotCamera) {
+        renderer.render(be, partialTick, poseStack, buffers, light,
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, plotCamera);
-        *///?} else {
-        /*renderer.render(be, partialTick, poseStack, buffers, light,
-                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
-        *///?}
-    /*}
+    }
 
     // One block's model at the pose, lit and tinted from its plot position (what a falling block does).
     private static void tesselate(net.minecraft.client.renderer.block.BlockRenderDispatcher blocks,
             ClientLevel level, BlockState block, BlockPos pos, PoseStack poseStack,
             com.mojang.blaze3d.vertex.VertexConsumer consumer) {
-        *///? if >=1.21.5 {
-        /*blocks.getModelRenderer().tesselateBlock(level,
+        blocks.getModelRenderer().tesselateBlock(level,
                 blocks.getBlockModel(block).collectParts(net.minecraft.util.RandomSource.create(block.getSeed(pos))),
                 block, pos, poseStack, consumer, false, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
-        *///?} else {
-        /*blocks.getModelRenderer().tesselateBlock(level, blocks.getBlockModel(block), block, pos, poseStack, consumer,
+    }
+    *///?} else if <1.21.5 {
+    /*@SuppressWarnings({"unchecked", "rawtypes"})
+    private static void draw(BlockEntityRenderer renderer, BlockEntity be, float partialTick, PoseStack poseStack,
+            MultiBufferSource buffers, int light, Vec3 plotCamera) {
+        renderer.render(be, partialTick, poseStack, buffers, light,
+                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+    }
+
+    // One block's model at the pose, lit and tinted from its plot position (what a falling block does).
+    private static void tesselate(net.minecraft.client.renderer.block.BlockRenderDispatcher blocks,
+            ClientLevel level, BlockState block, BlockPos pos, PoseStack poseStack,
+            com.mojang.blaze3d.vertex.VertexConsumer consumer) {
+        blocks.getModelRenderer().tesselateBlock(level, blocks.getBlockModel(block), block, pos, poseStack, consumer,
                 false, net.minecraft.util.RandomSource.create(), block.getSeed(pos),
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
-        *///?}
-    /*}
+    }
     *///?}
 }
