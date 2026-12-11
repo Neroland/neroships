@@ -24,9 +24,16 @@ import za.co.neroland.neroships.deck.ShipBodies;
 @Mixin(Entity.class)
 public abstract class EntityMixin {
 
+    // 26.2 renamed vanilla's collectColliders (same signature and body) to collectCollidersIgnoringWorldBorder.
+    //? if >=26.2 {
     @Inject(method = "collectCollidersIgnoringWorldBorder(Lnet/minecraft/world/entity/Entity;"
             + "Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
             at = @At("RETURN"), cancellable = true)
+    //?} else {
+    /*@Inject(method = "collectColliders(Lnet/minecraft/world/entity/Entity;"
+            + "Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
+            at = @At("RETURN"), cancellable = true)
+    *///?}
     private static void neroships$collideWithShips(Entity source, Level level, List<VoxelShape> entityColliders,
             AABB boundingBox, CallbackInfoReturnable<List<VoxelShape>> cir) {
         List<VoxelShape> vanilla = cir.getReturnValue();

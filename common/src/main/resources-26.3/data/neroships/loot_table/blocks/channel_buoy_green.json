@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "neroships:channel_buoy_green"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "neroships:blocks/channel_buoy_green"
+}

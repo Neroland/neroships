@@ -5,6 +5,8 @@ Writes, deterministically and idempotently:
   tools/content/manifest.json                      the machine-readable content list (the coder's source of truth)
   assets/neroships/blockstates, models/block, models/item, items
   data/neroships/loot_table/blocks, recipe, tags/{block,item}
+      (loot tables twice: the base copy in the format before Minecraft 26.3, and the 26.3+ format in the
+      ``resources-26.3`` overlay, which the build merges over the base for 26.3 and later)
   data/minecraft/tags (mineable, stairs, slabs, doors, trapdoors, climbable)
   data/neroland/tags/item/highlight/{tools,materials,machines}.json
   tools/lang/content.en_us.json                    names and tooltips, for merging into en_us.json
@@ -34,6 +36,7 @@ import gen_recipe_unlocks  # noqa: E402
 import gen_textures  # noqa: E402
 
 RES = REPO / "common" / "src" / "main" / "resources"
+RES_26_3 = REPO / "common" / "src" / "main" / "resources-26.3"      # merged over RES for Minecraft 26.3 and later
 ASSETS = RES / "assets" / "neroships"
 DATA = RES / "data"
 NS = "neroships"
@@ -172,6 +175,35 @@ def loot(e):
     return {"type": "minecraft:block", "pools": [pool], "random_sequence": "%s:blocks/%s" % (NS, e["id"])}
 
 
+def legacy_loot(e):
+    """The same loot table in the format before Minecraft 26.3: condition lists, "functions" with a "function" key,
+    the block_state_property predicate, float rolls and counts."""
+    def condition(c):
+        if c["type"] == "minecraft:match_block":
+            return {"block": c["blocks"], "condition": "minecraft:block_state_property", "properties": c["state"]}
+        return {"condition": c["type"]}
+
+    def walk(node):
+        out = {}
+        for k, v in node.items():
+            if k == "condition":
+                out["conditions"] = [condition(v)]
+            elif k == "modifier":
+                out["functions"] = [walk(dict(m, function=m["type"])) for m in v]
+            elif k == "entries":
+                out[k] = [walk(x) for x in v]
+            elif k == "rolls" or (k == "count" and "function" in node):
+                out[k] = float(v)
+            elif k == "type" and "function" in node:
+                continue
+            else:
+                out[k] = v
+        return dict(sorted(out.items()))
+
+    table = loot(e)
+    return {"type": table["type"], "pools": [walk(p) for p in table["pools"]], "random_sequence": table["random_sequence"]}
+
+
 def recipes(e):
     """{file name: recipe JSON} for one entry."""
     out = {}
@@ -250,7 +282,8 @@ def expected():
             state, extra = blockstate(e)
             block_models.update(extra)
             put(ASSETS / "blockstates" / (id_ + ".json"), state)
-            put(DATA / NS / "loot_table" / "blocks" / (id_ + ".json"), loot(e))
+            put(DATA / NS / "loot_table" / "blocks" / (id_ + ".json"), legacy_loot(e))
+            put(RES_26_3 / "data" / NS / "loot_table" / "blocks" / (id_ + ".json"), loot(e))
             add("minecraft/tags/block/mineable/" + e["tool"], id_)
             if e["mass"] not in design.MASS_CLASSES:
                 raise SystemExit("%s: unknown mass class %s" % (id_, e["mass"]))
@@ -310,7 +343,7 @@ def walk_models(node):
 
 OWNED_DIRS = [ASSETS / "blockstates", ASSETS / "models" / "block", ASSETS / "models" / "item", ASSETS / "items",
               DATA / NS / "loot_table", DATA / NS / "recipe", DATA / NS / "tags", DATA / "minecraft" / "tags",
-              DATA / "neroland" / "tags"]
+              DATA / "neroland" / "tags", RES_26_3 / "data" / NS / "loot_table"]
 
 
 def main():

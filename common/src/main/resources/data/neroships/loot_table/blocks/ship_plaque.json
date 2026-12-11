@@ -2,16 +2,18 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
-      "entries": [
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "neroships:ship_plaque"
+          "condition": "minecraft:survives_explosion"
         }
       ],
-      "rolls": 1
+      "entries": [
+        {
+          "name": "neroships:ship_plaque",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
     }
   ],
   "random_sequence": "neroships:blocks/ship_plaque"

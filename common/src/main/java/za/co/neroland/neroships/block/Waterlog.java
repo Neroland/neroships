@@ -51,7 +51,12 @@ public final class Waterlog {
         if (state == null || !has(state)) {
             return state;
         }
+        //? if >=26.4 {
         return state.setValue(BlockStateProperties.WATERLOGGED, context.getClickedFluidState().isSourceOfType(Fluids.WATER));
+        //?} else {
+        /*return state.setValue(BlockStateProperties.WATERLOGGED,
+                context.getLevel().getFluidState(context.getClickedPos()).isSourceOfType(Fluids.WATER));
+        *///?}
     }
 
     /** Keeps the water flowing on a shape update. */
@@ -63,6 +68,10 @@ public final class Waterlog {
 
     /** The fluid of a waterlogged state, or null to defer to the block. */
     public static FluidState fluid(BlockState state) {
+        //? if >=26.4 {
         return wet(state) ? Fluids.WATER.getSource() : null;
+        //?} else {
+        /*return wet(state) ? Fluids.WATER.getSource(false) : null;
+        *///?}
     }
 }

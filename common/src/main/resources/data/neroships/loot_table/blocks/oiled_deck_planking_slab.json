@@ -4,27 +4,29 @@
     {
       "entries": [
         {
-          "type": "minecraft:item",
-          "modifier": [
+          "functions": [
             {
-              "type": "minecraft:set_count",
-              "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "neroships:oiled_deck_planking_slab",
-                "state": {
-                  "type": "double"
+              "conditions": [
+                {
+                  "block": "neroships:oiled_deck_planking_slab",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "type": "double"
+                  }
                 }
-              },
-              "count": 2
+              ],
+              "count": 2.0,
+              "function": "minecraft:set_count"
             },
             {
-              "type": "minecraft:explosion_decay"
+              "function": "minecraft:explosion_decay"
             }
           ],
-          "name": "neroships:oiled_deck_planking_slab"
+          "name": "neroships:oiled_deck_planking_slab",
+          "type": "minecraft:item"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "neroships:blocks/oiled_deck_planking_slab"

@@ -2,16 +2,18 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
-      "entries": [
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "neroships:brass_helm"
+          "condition": "minecraft:survives_explosion"
         }
       ],
-      "rolls": 1
+      "entries": [
+        {
+          "name": "neroships:brass_helm",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
     }
   ],
   "random_sequence": "neroships:blocks/brass_helm"

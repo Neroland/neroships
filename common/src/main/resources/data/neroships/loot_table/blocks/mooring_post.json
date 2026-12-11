@@ -2,16 +2,18 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
-      "entries": [
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "name": "neroships:mooring_post"
+          "condition": "minecraft:survives_explosion"
         }
       ],
-      "rolls": 1
+      "entries": [
+        {
+          "name": "neroships:mooring_post",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
     }
   ],
   "random_sequence": "neroships:blocks/mooring_post"

@@ -2,23 +2,27 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
-      "entries": [
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "neroships:ships_door",
-            "state": {
-              "half": "lower"
-            }
-          },
-          "name": "neroships:ships_door"
+          "condition": "minecraft:survives_explosion"
         }
       ],
-      "rolls": 1
+      "entries": [
+        {
+          "conditions": [
+            {
+              "block": "neroships:ships_door",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ],
+          "name": "neroships:ships_door",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
     }
   ],
   "random_sequence": "neroships:blocks/ships_door"

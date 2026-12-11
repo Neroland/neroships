@@ -1,12 +1,16 @@
 package za.co.neroland.neroships.forge;
 
+//? if >=26.4 {
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+//?} else {
+/*import net.minecraftforge.client.event.EntityRenderersEvent;
+*///?}
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
@@ -43,6 +47,12 @@ final class ForgeClientSetup {
         RegisterClientCommandsEvent.BUS.addListener(event ->
                 GalleryCaptureHarness.registerClientCommands(event.getDispatcher()));
         FMLClientSetupEvent.getBus(modBusGroup).addListener(event -> event.enqueueWork(ForgeClientSetup::screens));
+        //? if <26.4 {
+        /*// Before 26.4 the seat's renderer goes through Forge's renderer event.
+        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
+        EntityRenderersEvent.RegisterRenderers.BUS.addListener(event ->
+                event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
+        *///?}
         try {
             Class.forName(ForgePilotHud.EVENT_CLASS, false, ForgeClientSetup.class.getClassLoader());
             ForgePilotHud.register();
@@ -54,12 +64,18 @@ final class ForgeClientSetup {
 
     private static void screens() {
         MenuScreens.ScreenConstructor<HelmMenu, HelmScreen> helm = HelmScreen::new;
+        //? if >=26.4 {
         registerClient(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.HELM.get()), helm);
         EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
         registerClient(BuiltInClientRegistries.ENTITY_RENDERER,
                 BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get()), seat);
+        //?} else {
+        /*// Before 26.4 there are no client registries: vanilla's screen map, opened by Forge's access transformer.
+        MenuScreens.register(ModMenus.HELM.get(), helm);
+        *///?}
     }
 
+    //? if >=26.4 {
     @SuppressWarnings("unchecked")
     private static <T> void registerClient(Registry<T> registry, net.minecraft.resources.Identifier id, T value) {
         MappedRegistry<T> mapped = (MappedRegistry<T>) registry;
@@ -70,4 +86,5 @@ final class ForgeClientSetup {
             mapped.freeze();
         }
     }
+    //?}
 }

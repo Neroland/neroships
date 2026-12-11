@@ -2,23 +2,27 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
-      "entries": [
+      "conditions": [
         {
-          "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "neroships:hammock",
-            "state": {
-              "part": "head"
-            }
-          },
-          "name": "neroships:hammock"
+          "condition": "minecraft:survives_explosion"
         }
       ],
-      "rolls": 1
+      "entries": [
+        {
+          "conditions": [
+            {
+              "block": "neroships:hammock",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "part": "head"
+              }
+            }
+          ],
+          "name": "neroships:hammock",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1.0
     }
   ],
   "random_sequence": "neroships:blocks/hammock"

@@ -11,8 +11,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+//? if >=26.4 {
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
+//?} else {
+/*import net.minecraft.world.level.block.SoundType;
+*///?}
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
@@ -174,6 +178,8 @@ public final class ModBlocks {
         return p;
     }
 
+    // 26.4 made block sounds a registry (BlockSoundSet keys); before it they are SoundType constants.
+    //? if >=26.4 {
     static ResourceKey<BlockSoundSet> sound(String name) {
         return switch (name) {
             case "WOOD" -> BlockSoundSets.WOOD;
@@ -187,6 +193,21 @@ public final class ModBlocks {
             default -> throw new IllegalArgumentException("unknown sound " + name);
         };
     }
+    //?} else {
+    /*static SoundType sound(String name) {
+        return switch (name) {
+            case "WOOD" -> SoundType.WOOD;
+            case "METAL" -> SoundType.METAL;
+            case "GLASS" -> SoundType.GLASS;
+            case "WOOL" -> SoundType.WOOL;
+            case "LADDER" -> SoundType.LADDER;
+            case "LANTERN" -> SoundType.LANTERN;
+            case "CHAIN" -> SoundType.CHAIN;
+            case "COPPER" -> SoundType.COPPER;
+            default -> throw new IllegalArgumentException("unknown sound " + name);
+        };
+    }
+    *///?}
 
     static MapColor mapColor(String name) {
         return switch (name) {

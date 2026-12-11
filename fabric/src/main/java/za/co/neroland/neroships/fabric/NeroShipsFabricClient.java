@@ -4,14 +4,18 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+//? if >=26.4 {
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.core.registries.ClientRegistries;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+//?} else {
+/*import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+*///?}
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
@@ -39,14 +43,21 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 GalleryCaptureHarness.registerClientCommands(dispatcher));
         MenuScreens.ScreenConstructor<HelmMenu, HelmScreen> helm = HelmScreen::new;
+        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
+        //? if >=26.4 {
         Registry.register(BuiltInClientRegistries.MENU_SCREEN,
                 ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.HELM.get())),
                 helm);
-        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
                 ResourceKey.create(ClientRegistries.ENTITY_RENDERER,
                         BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get())),
                 seat);
         HudElementRegistry.addLast(PilotPanel.ID, graphics -> PilotPanel.render(graphics));
+        //?} else {
+        /*// Before 26.4 there are no client registries: vanilla's maps, opened by Fabric API's transitive wideners.
+        MenuScreens.register(ModMenus.HELM.get(), helm);
+        EntityRendererRegistry.register(ModEntities.SEAT.get(), seat);
+        HudElementRegistry.addLast(PilotPanel.ID, (graphics, delta) -> PilotPanel.render(graphics));
+        *///?}
     }
 }

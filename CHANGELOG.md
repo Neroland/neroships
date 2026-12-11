@@ -91,6 +91,10 @@ them and rise and fall gently on the water.
 - New ships are stored in larger plots (ten chunks square, 96 blocks tall), every chunk of the hull held loaded while
   afloat; ships launched earlier keep their old plots until they moor.
 - Built against NeoForge 26.4.0.16-beta.
+- Builds for Minecraft 26.1, 26.1.1, 26.1.2, 26.2 and 26.3 as well as 26.4, on Fabric, Forge and NeoForge. The build
+  matrix now lists every line from 1.20 to 26.4 like the other Neroland mods; the 1.20 to 1.21.11 cells are not ported
+  yet and do not build. On the older 26.x lines a few things differ: below 26.3 the block outline on a ship is a plain
+  line and the server has no support-block resend to stop; below 26.2 ships are drawn after entities.
 
 ## [0.1.0-alpha.1]
 

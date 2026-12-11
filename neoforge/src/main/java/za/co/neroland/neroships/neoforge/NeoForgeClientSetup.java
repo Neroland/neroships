@@ -1,16 +1,21 @@
 package za.co.neroland.neroships.neoforge;
 
+//? if >=26.4 {
 import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+//?} else {
+/*import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+*///?}
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.registries.RegisterEvent;
 
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
@@ -38,14 +43,23 @@ final class NeoForgeClientSetup {
         });
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) ->
                 GalleryCaptureHarness.registerClientCommands(event.getDispatcher()));
+        MenuScreens.ScreenConstructor<za.co.neroland.neroships.menu.HelmMenu, HelmScreen> helm = HelmScreen::new;
+        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
+        //? if >=26.4 {
         modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.MENU_SCREEN,
                 helper -> helper.register(BuiltInRegistries.MENU.getKey(ModMenus.HELM.get()),
-                        (MenuScreens.ScreenConstructor<?, ?>) (MenuScreens.ScreenConstructor<
-                                za.co.neroland.neroships.menu.HelmMenu, HelmScreen>) HelmScreen::new)));
-        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
+                        (MenuScreens.ScreenConstructor<?, ?>) helm)));
         modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.ENTITY_RENDERER,
                 helper -> helper.register(BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get()), seat)));
         modEventBus.addListener((RegisterGuiLayersEvent event) ->
                 event.registerAboveAll(PilotPanel.ID, graphics -> PilotPanel.render(graphics)));
+        //?} else {
+        /*// Before 26.4 menu screens and entity renderers have their own NeoForge events, and a layer takes the delta.
+        modEventBus.addListener((RegisterMenuScreensEvent event) -> event.register(ModMenus.HELM.get(), helm));
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+                event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
+        modEventBus.addListener((RegisterGuiLayersEvent event) ->
+                event.registerAboveAll(PilotPanel.ID, (graphics, delta) -> PilotPanel.render(graphics)));
+        *///?}
     }
 }

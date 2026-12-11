@@ -35,11 +35,14 @@ public abstract class ServerGamePacketListenerImplMixin {
         }
     }
 
-    /** A player standing on a deck stands on a ship's block, not on air: there is nothing to resend. */
+    // Vanilla's support-block resend (forceSendPlayerSupportBlocks) arrived in 26.3; before it there is nothing to stop.
+    //? if >=26.3 {
+    // A player standing on a deck stands on a ship's block, not on air: there is nothing to resend.
     @Inject(method = "forceSendPlayerSupportBlocks()V", at = @At("HEAD"), cancellable = true)
     private void neroships$standsOnShip(CallbackInfo ci) {
         if (ShipBodies.supported(player)) {
             ci.cancel();
         }
     }
+    //?}
 }

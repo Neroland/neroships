@@ -40,7 +40,7 @@ Showcase:
 
 ## Requirements
 
-- Minecraft 26.4
+- Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4 (versions for Minecraft 1.20 to 1.21.11 are on the way)
 - Fabric (with Fabric API), NeoForge or Forge
 - Neroland Core 1.32.0 or newer
 

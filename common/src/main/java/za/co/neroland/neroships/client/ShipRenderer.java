@@ -10,6 +10,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+//? if <26.2 {
+/*import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.ShapeRenderer;
+*///?}
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -57,7 +61,7 @@ public final class ShipRenderer {
             return;
         }
         Vec3 camera = state.cameraRenderState.pos;
-        float partialTick = state.worldPartialTicks;
+        float partialTick = partialTicks(state);
         BlockEntityRenderDispatcher blockEntities = levelRenderer.blockEntityRenderDispatcher();
         PoseStack poseStack = new PoseStack();
         for (ClientShips.Ship ship : ClientShips.ships()) {
@@ -99,6 +103,7 @@ public final class ShipRenderer {
      * shows it, turned with the ship, in vanilla's colours and line width. Returns false (vanilla draws it) for any
      * other block.
      */
+    //? if >=26.2 {
     public static boolean submitOutline(LevelRenderState state, SubmitNodeCollector collector) {
         BlockOutlineRenderState outline = state.blockOutlineRenderState;
         if (outline == null || state.cameraRenderState == null || state.cameraRenderState.pos == null) {
@@ -110,7 +115,7 @@ public final class ShipRenderer {
             return false;
         }
         Vec3 camera = state.cameraRenderState.pos;
-        ShipPose pose = ship.pose(state.worldPartialTicks);
+        ShipPose pose = ship.pose(partialTicks(state));
         Point3 pivot = ship.pivot();
         Cell origin = ship.plotOrigin();
         PoseStack poseStack = new PoseStack();
@@ -120,11 +125,18 @@ public final class ShipRenderer {
                 pos.getZ() - origin.z() - pivot.z());
         GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
         if (outline.highContrast()) {
+            //? if >=26.3 {
             collector.submitShapeOutline(poseStack, outline.shape(), RenderTypes.lines(), -16777216, 7.0F,
                     outline.isTranslucent());
+            //?} else {
+            /*collector.submitShapeOutline(poseStack, outline.shape(), RenderTypes.secondaryBlockOutline(), -16777216,
+                    7.0F, outline.isTranslucent());
+            *///?}
         }
         int colour = outline.highContrast() ? -11010079 : ARGB.black(102);
         RenderType type;
+        // 26.3 added the depth-biased and translucent outline types; before it vanilla draws plain lines.
+        //? if >=26.3 {
         if (outline.highContrast()) {
             type = RenderTypes.linesDepthBias();
         } else if (gameRenderer.useImprovedTransparency()) {
@@ -132,9 +144,58 @@ public final class ShipRenderer {
         } else {
             type = RenderTypes.linesTranslucent();
         }
+        //?} else {
+        /*type = RenderTypes.lines();
+        *///?}
         collector.submitShapeOutline(poseStack, outline.shape(), type, colour,
                 gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth, outline.isTranslucent());
         return true;
+    }
+    //?} else {
+    /*public static boolean renderOutline(LevelRenderState state, MultiBufferSource.BufferSource buffers,
+            boolean translucentPass) {
+        BlockOutlineRenderState outline = state.blockOutlineRenderState;
+        if (outline == null || state.cameraRenderState == null || state.cameraRenderState.pos == null) {
+            return false;
+        }
+        BlockPos pos = outline.pos();
+        ClientShips.Ship ship = ShipPick.shipAt(pos);
+        if (ship == null) {
+            return false;
+        }
+        // Before 26.2 vanilla draws the outline twice (solid, then translucent pass); draw it in the pass vanilla
+        // would have used, and keep vanilla's own out of both.
+        if (outline.isTranslucent() != translucentPass) {
+            return true;
+        }
+        Vec3 camera = state.cameraRenderState.pos;
+        ShipPose pose = ship.pose(partialTicks(state));
+        Point3 pivot = ship.pivot();
+        Cell origin = ship.plotOrigin();
+        PoseStack poseStack = new PoseStack();
+        poseStack.translate(pose.x() - camera.x, pose.y() - camera.y, pose.z() - camera.z);
+        poseStack.rotateDegrees(Axis.YP, (float) -pose.yaw());
+        poseStack.translate(pos.getX() - origin.x() - pivot.x(), pos.getY() - origin.y() - pivot.y(),
+                pos.getZ() - origin.z() - pivot.z());
+        if (outline.highContrast()) {
+            ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.secondaryBlockOutline()),
+                    outline.shape(), 0, 0, 0, -16777216, 7.0F);
+        }
+        int colour = outline.highContrast() ? -11010079 : ARGB.black(102);
+        ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), outline.shape(), 0, 0, 0, colour,
+                Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth);
+        buffers.endLastBatch();
+        return true;
+    }
+    *///?}
+
+    /** The frame's partial tick for world interpolation (26.3 records it in the level render state). */
+    private static float partialTicks(LevelRenderState state) {
+        //? if >=26.3 {
+        return state.worldPartialTicks;
+        //?} else {
+        /*return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        *///?}
     }
 
     private static void submitBlockEntities(ClientLevel level, ClientShips.Ship ship, ShipPose pose, Vec3 camera,

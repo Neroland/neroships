@@ -132,11 +132,15 @@ Common packages so far:
 
 ## Build
 
-NeroShips targets **Minecraft 26.4 only** (`mc_versions=26.4`), on NeoForge, Forge and Fabric: three cells,
-`:neoforge:26.4`, `:forge:26.4` and `:fabric:26.4`. **NeoForge 26.4 is the development cell.** Java 25. Mappings are
-the official Mojang names (26.x ships de-obfuscated). The Stonecutter vcsVersion is 26.4; when an older line is
-added, its code goes in `//?` blocks and `legacyRenames` in `stonecutter.gradle.kts`, with the source kept in the
-26.4 state.
+NeroShips builds the same matrix as Neroland Core: `mc_versions` lists every line from 1.20 to 26.4; Fabric builds
+all of them, NeoForge the lines with a `neo_version_<mc>` pin (1.20.2 on) and Forge the lines with a
+`forge_version_<mc>` pin (all but 1.20.5): 57 cells. **NeoForge 26.4 is the development cell.** The Stonecutter
+vcsVersion is 26.4 (`neroland.vcsVersion` in `gradle.properties`): the source stays in the 26.4 state, and older lines
+use `//? if <26.x {` blocks, the `rename(...)` list in `stonecutter.gradle.kts` and `common/src/main/resources-<mc>/`
+overlays (`resources-26.3/` holds the 26.3+ loot table format; the base copy is the older one, both written by
+`tools/gen_resources.py`). The 26.1 to 26.4 lines are ported; the 1.20.x and 1.21.x cells do not build yet. Java 25 for
+26.x, Java 21 for 1.20.5 to 1.21.x, Java 17 for 1.20 to 1.20.4. Mappings are the official Mojang names (26.x ships
+de-obfuscated; the older Fabric lines are remapped and read `fabric/src/main/accesswidener/<mc>.accesswidener`).
 
 Every build script is Kotlin DSL: `settings.gradle.kts`, `stonecutter.gradle.kts` (the real root script; there is no
 root `build.gradle.kts`), `common/build.gradle.kts` and each loader's `build.gradle.kts`, which is the central script
@@ -151,11 +155,12 @@ Never run a plain `build`: the root `:fabric`, `:forge` and `:neoforge` projects
 the cells explicitly:
 
 ```text
-./gradlew :neoforge:26.4:build :fabric:26.4:build :forge:26.4:build
+./gradlew :neoforge:26.4:build :fabric:26.4:build :forge:26.4:build \
+          :neoforge:26.3:build :fabric:26.3:build :forge:26.3:build ...
 ./gradlew :fabric:26.4:ecjCheck
 ```
 
-All three cells must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
+Every ported cell (26.1 to 26.4) must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
 analyzer with `tools/ecj.prefs` (the same settings VS Code uses) and fails only on errors. The unit tests in
 `common/src/test/java` run as part of `:neoforge:26.4:build` (`:neoforge:26.4:test` alone). Server GameTests run with
 `./gradlew :neoforge:26.4:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
@@ -167,8 +172,12 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 ## Mixins and access
 
 The same fourteen mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
-the 26.4 jars with full descriptors). There are no loader-specific mixins and no access transformer or access widener
-entries (both files are header only).
+the 26.1 to 26.4 jars with full descriptors). There are no loader-specific mixins and no access transformer entries.
+The Fabric access widener opens `BlockEntityType`'s constructor, which is private on 26.1 to 26.1.2. Where a target
+differs on an older line, the mixin carries a `//?` block: `EntityMixin` targets `collectColliders` below 26.2;
+`ServerGamePacketListenerImplMixin` has no `forceSendPlayerSupportBlocks` hook below 26.3 (vanilla has no such resend
+there); `ClientChunkCacheMixin` targets the older `replaceWithPacketData(int, int, FriendlyByteBuf, Map, Consumer)`
+below 26.3; `LevelRendererMixin` targets `submitBlockEntities` and `renderBlockOutline` below 26.2.
 
 | Mixin | Side | Target | Why |
 |-------|------|--------|-----|

@@ -205,8 +205,13 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
     }
 
     @Override
+    //? if >=26.4 {
     public void extractBackground(GuiGraphicsExtractor graphics) {
         super.extractBackground(graphics);
+    //?} else {
+    /*public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    *///?}
         graphics.fill(leftPos, topPos, leftPos + W, topPos + H, PANEL);
         graphics.fill(leftPos, topPos, leftPos + W, topPos + 1, EDGE);
         graphics.fill(leftPos, topPos + H - 1, leftPos + W, topPos + H, EDGE);
@@ -216,7 +221,11 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
     }
 
     @Override
+    //? if >=26.4 {
     protected void extractLabels(GuiGraphicsExtractor graphics) {
+    //?} else {
+    /*protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    *///?}
         if (view == null) {
             graphics.text(font, Component.translatable("neroships.helm.loading"), 8, 8, SUBTLE, false);
             return;
