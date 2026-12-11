@@ -17,7 +17,8 @@ import za.co.neroland.neroships.ship.motion.Throttle;
 
 /**
  * The pilot panel: a steady card in the notification corner while this player has the wheel, with the bow's compass
- * point and bearing, the speed, the telegraph step and the anchor. Its room is reserved on Core's notification stack
+ * point and bearing, the speed, the telegraph step, the anchor, and the ship's weight and draft (or a warning when it
+ * is overloaded). Its room is reserved on Core's notification stack
  * ({@link NeroNotifications#reserve}), so notices stack below it instead of over it. Each loader draws it from one HUD
  * layer ({@link #render}). Client only; memory only.
  */
@@ -28,7 +29,7 @@ public final class PilotPanel {
     private static final int MARGIN = 4;
     private static final int WIDTH = 132;
     private static final int LINE = 10;
-    private static final int HEIGHT = 6 + 5 * LINE;
+    private static final int HEIGHT = 6 + 6 * LINE;
     /** Bottom of the vanilla status-effect icons in the top-right corner. */
     private static final int EFFECTS_BOTTOM = 52;
     private static final int PANEL = 0xFF0D1322;
@@ -103,5 +104,26 @@ public final class PilotPanel {
         };
         graphics.text(font, Component.translatable(anchorKey), tx, ty,
                 h.anchor() == ShipPayloads.PilotHud.UNDER_WAY ? SUBTLE : WARN, false);
+        ty += LINE;
+        ShipPayloads.ShipBuoy buoy = buoyOf(h.shipId());
+        if (buoy == null) {
+            graphics.text(font, Component.translatable("neroships.pilot.panel.weighing"), tx, ty, SUBTLE, false);
+        } else if (buoy.overloaded()) {
+            graphics.text(font, Component.translatable("neroships.pilot.panel.overloaded",
+                    String.format(Locale.ROOT, "%.0f", buoy.tonnes())), tx, ty, WARN, false);
+        } else {
+            graphics.text(font, Component.translatable("neroships.pilot.panel.weight",
+                    String.format(Locale.ROOT, "%.0f", buoy.tonnes()),
+                    String.format(Locale.ROOT, "%.1f", buoy.draft())), tx, ty, SUBTLE, false);
+        }
+    }
+
+    private static ShipPayloads.ShipBuoy buoyOf(int shipId) {
+        for (ClientShips.Ship ship : ClientShips.ships()) {
+            if (ship.id() == shipId) {
+                return ship.buoy();
+            }
+        }
+        return null;
     }
 }

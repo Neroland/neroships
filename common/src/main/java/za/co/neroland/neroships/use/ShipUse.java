@@ -35,6 +35,7 @@ import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Box3;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
+import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 import za.co.neroland.neroships.ship.use.PlaceRule;
 import za.co.neroland.neroships.ship.use.PlotSpace;
 import za.co.neroland.neroships.ship.use.ReachRule;
@@ -69,6 +70,9 @@ public final class ShipUse {
      * too, so a stranger without public boarding cannot build onto the hull.
      */
     public static String refusesUse(ServerPlayer player, Level level, BlockPos pos) {
+        if (ShipTransfer.locked(level, pos)) {
+            return "neroships.refuse.moving";
+        }
         if (!(level instanceof ServerLevel serverLevel) || ShipBodies.hullAt(level, pos) == null) {
             return null;
         }
@@ -87,6 +91,9 @@ public final class ShipUse {
 
     /** Whether {@code player} may not break the ship block at {@code pos} (server only): the reason, or null. */
     public static String refusesBreak(ServerPlayer player, Level level, BlockPos pos) {
+        if (ShipTransfer.locked(level, pos)) {
+            return "neroships.refuse.moving";
+        }
         if (!(level instanceof ServerLevel serverLevel) || ShipBodies.hullAt(level, pos) == null) {
             return null;
         }
@@ -161,6 +168,13 @@ public final class ShipUse {
      */
     public static boolean refusesPlacement(BlockPlaceContext context, Block block) {
         BlockPos at = context.getClickedPos();
+        if (ShipTransfer.locked(context.getLevel(), at)
+                || ShipTransfer.locked(context.getLevel(), at.relative(context.getClickedFace().getOpposite()))) {
+            if (context.getPlayer() instanceof ServerPlayer player) {
+                tellRefused(player, "neroships.refuse.moving");
+            }
+            return true;
+        }
         ShipBodies.Body body = ShipBodies.plotBodyAt(context.getLevel(), at.getX(), at.getY(), at.getZ(), 1);
         if (body == null) {
             return false;

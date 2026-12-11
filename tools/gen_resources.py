@@ -233,6 +233,8 @@ def expected():
     used_models, block_models = set(), dict(element_models)
     lang, tags = {}, {}
     add = lambda name, i: tags.setdefault(name, []).append(i)
+    for cls in design.MASS_CLASSES:
+        tags["neroships/tags/block/mass/" + cls] = []
 
     for e in entries:
         id_ = e["id"]
@@ -250,6 +252,9 @@ def expected():
             put(ASSETS / "blockstates" / (id_ + ".json"), state)
             put(DATA / NS / "loot_table" / "blocks" / (id_ + ".json"), loot(e))
             add("minecraft/tags/block/mineable/" + e["tool"], id_)
+            if e["mass"] not in design.MASS_CLASSES:
+                raise SystemExit("%s: unknown mass class %s" % (id_, e["mass"]))
+            add("neroships/tags/block/mass/" + e["mass"], id_)
             for t in e["tags"]:
                 add("neroships/tags/block/" + t, id_)
             for t in e["vanilla_tags"]:
@@ -283,7 +288,10 @@ def expected():
                     if name not in (gen_textures.BLOCK if kind == "block" else gen_textures.ITEM):
                         raise SystemExit("%s names an unpainted texture %s" % (path.name, value))
     for name, members in sorted(tags.items()):
-        put(DATA / (name + ".json"), tag(members))
+        t = tag(members)
+        if name.startswith("neroships/tags/block/mass/"):
+            t["values"] = design.VANILLA_MASS[name.rsplit("/", 1)[1]] + t["values"]
+        put(DATA / (name + ".json"), t)
     put(TOOLS / "lang" / "content.en_us.json", lang)
     put(TOOLS / "content" / "manifest.json", manifest(entries))
     return files

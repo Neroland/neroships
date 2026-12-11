@@ -42,14 +42,32 @@ public final class ShipStore extends SavedData {
     private static final String NAME = ID.toString();
 
     /**
-     * Where the gallery was built and the ship it launched ({@code 0} when it launched none), so
-     * {@code gallery clear} moors that ship back and removes exactly the gallery.
+     * Where the gallery was built, the ship it launched ({@code 0} when it launched none) and the ships of its fleet,
+     * so {@code gallery clear} moors that ship back, removes the fleet and removes exactly the gallery.
      */
-    public record GallerySite(String dimension, Cell origin, int ship) {
+    public record GallerySite(String dimension, Cell origin, int ship, List<Integer> fleet) {
         public static final Codec<GallerySite> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("dimension").forGetter(GallerySite::dimension),
                 Cell.CODEC.fieldOf("origin").forGetter(GallerySite::origin),
-                Codec.INT.optionalFieldOf("ship", 0).forGetter(GallerySite::ship)).apply(i, GallerySite::new));
+                Codec.INT.optionalFieldOf("ship", 0).forGetter(GallerySite::ship),
+                Codec.INT.listOf().optionalFieldOf("fleet", List.of()).forGetter(GallerySite::fleet))
+                .apply(i, GallerySite::new));
+
+        public GallerySite {
+            fleet = List.copyOf(fleet);
+        }
+
+        /** A site with no fleet ships (yet). */
+        public GallerySite(String dimension, Cell origin, int ship) {
+            this(dimension, origin, ship, List.of());
+        }
+
+        /** This site with fleet ship {@code id} added. */
+        public GallerySite withFleetShip(int id) {
+            List<Integer> next = new ArrayList<>(fleet);
+            next.add(id);
+            return new GallerySite(dimension, origin, ship, next);
+        }
     }
 
     public static final Codec<ShipStore> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -130,15 +148,20 @@ public final class ShipStore extends SavedData {
         }
     }
 
-    /** The lowest plot index no record in {@code dimension} uses. */
+    /** The lowest first-layout plot index no record in {@code dimension} uses. */
     public int freePlotIndex(String dimension) {
+        return freePlotIndex(dimension, PlotLayout.V1);
+    }
+
+    /** The lowest plot index of {@code layout} in {@code dimension} that no ship (or open transfer) uses. */
+    public int freePlotIndex(String dimension, int layout) {
         Set<Integer> used = new HashSet<>();
         for (ShipRecord r : ships.values()) {
-            if (r.dimension().equals(dimension)) {
+            if (r.dimension().equals(dimension) && r.layout() == layout) {
                 used.add(r.plotIndex());
             }
         }
-        if (journal != null && journal.ship().dimension().equals(dimension)) {
+        if (journal != null && journal.ship().dimension().equals(dimension) && journal.ship().layout() == layout) {
             used.add(journal.ship().plotIndex());
         }
         int i = 0;

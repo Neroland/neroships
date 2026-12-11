@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -14,6 +15,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.ship.deck.DeckGeometry;
 import za.co.neroland.neroships.ship.deck.DeckRule;
 import za.co.neroland.neroships.ship.hull.Cell;
@@ -55,6 +57,7 @@ public final class ShipBodies {
     private static final Body[] NONE = new Body[0];
     private static final Map<Level, Body[]> BY_LEVEL = new ConcurrentHashMap<>();
     private static volatile boolean any;
+    private static volatile BiConsumer<Level, Body> clientChanges = (level, body) -> { };
 
     private ShipBodies() {
     }
@@ -103,6 +106,32 @@ public final class ShipBodies {
             }
         }
         return null;
+    }
+
+    /**
+     * A block of {@code level} changed (the level mixin's call, after every successful {@code setBlock}). Returns at
+     * once unless the block is one of a ship's cells; then the server counts the ship's weight again
+     * ({@code ShipBuoyancy}) and the client rebuilds that ship's draw and collision cache (the listener
+     * {@link #onClientChange} installs).
+     */
+    public static void blockChanged(Level level, BlockPos pos) {
+        if (!any) {
+            return;
+        }
+        Body body = hullAt(level, pos);
+        if (body == null) {
+            return;
+        }
+        if (level.isClientSide()) {
+            clientChanges.accept(level, body);
+        } else {
+            ShipBuoyancy.blockChanged(level, pos);
+        }
+    }
+
+    /** Installs the client's listener for block changes aboard (client init only). */
+    public static void onClientChange(BiConsumer<Level, Body> listener) {
+        clientChanges = listener;
     }
 
     /** {@link #plotBodyAt} for one of a ship's own cells. */

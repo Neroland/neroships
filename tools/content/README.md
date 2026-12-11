@@ -10,6 +10,7 @@ manifest.json schema (version 1). Generated; never edit it by hand.
     shape          "full" | "vanilla" (the archetype's own shape) | [[x1,y1,z1,x2,y2,z2], ...] in 1/16, drawn facing north
     light          0..15, or {"<property>=<value>": level}
     sound, map_color   SoundType and MapColor constant names
+    mass           "light" | "medium" | "heavy" | "very_heavy": the neroships:mass/<class> block tag it goes in
     hardness, resistance, tool ("axe" | "pickaxe"), requires_tool (always false: every block drops by hand)
     occludes       true only for full opaque cubes
     waterloggable, block_entity (null | "container_27"), render_layer ("solid" | "cutout" | "translucent")

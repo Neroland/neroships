@@ -63,4 +63,29 @@ class ShipRecordTest {
         assertFalse(back.anchored());
         assertEquals(RECORD, back);
     }
+    @Test
+    void anOlderRecordReadsAsTheFirstLayoutWithNoWaterline() {
+        assertEquals(1, RECORD.layout(), "the old constructor is the first layout");
+        assertTrue(Double.isNaN(RECORD.waterline()));
+        JsonObject saved = ShipRecord.CODEC.encodeStart(JsonOps.INSTANCE, RECORD).getOrThrow().getAsJsonObject();
+        assertFalse(saved.has("waterline"), "an unknown waterline is not written");
+        saved.remove("layout");
+        ShipRecord back = ShipRecord.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+        assertEquals(1, back.layout());
+        assertTrue(Double.isNaN(back.waterline()));
+    }
+
+    @Test
+    void theLayoutAndWaterlineSurviveASave() {
+        ShipRecord r = new ShipRecord(9, "minecraft:overworld", 4, new Cell(16, 120, 65_552), new Cell(57, 30, 13),
+                new Cell(10, 12, 6), ShipPose.atCellCentre(5, 70, 5, 0), Heading.EAST, ShipLifecycle.AFLOAT,
+                ShipCrew.NONE, "", true, 2, 62.888);
+        JsonElement saved = ShipRecord.CODEC.encodeStart(JsonOps.INSTANCE, r).getOrThrow();
+        ShipRecord back = ShipRecord.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+        assertEquals(r, back);
+        assertEquals(2, back.layout());
+        assertEquals(62.888, back.waterline());
+        assertEquals(r.withPose(new ShipPose(1, 2, 3, 4)).waterline(), 62.888, "a pose change keeps the waterline");
+        assertEquals(61.0, r.withWaterline(61.0).waterline());
+    }
 }

@@ -29,8 +29,10 @@ The ship's speed is set by a telegraph with six steps:
 | Jump (hold) | Telegraph to Stop, and brake hard: a halt in half a second from top speed. |
 | Sneak | Leave the wheel. |
 
-The ship gathers way gently, reaching top speed in two seconds from rest, and eases off over four seconds when you
-ring a slower step; turning about (ahead to astern) brakes first. Astern tops out at half speed. Your own character
+A ship of up to 40 tonnes gathers way gently, reaching top speed in two seconds from rest, and eases off over four
+seconds when you ring a slower step; turning about (ahead to astern) brakes first. Astern tops out at half speed. A
+heavier ship is slower to gather way, to stop and to turn, and has a lower top speed: see
+[Weight and Draft](Weight-and-Draft.md). Your own character
 still walks with the same keys; the wheel does not hold you in place.
 
 ## At anchor
@@ -47,18 +49,21 @@ across a server restart.
 ## The pilot panel
 
 While you have the wheel, a small panel in the corner of the screen shows the ship's heading (compass point and
-degrees), its speed in blocks a second, the telegraph step, and whether it is under way, anchoring or at anchor. It
+degrees), its speed in blocks a second, the telegraph step, whether it is under way, anchoring or at anchor, and its
+weight and draft (with a warning when it is overloaded). It
 sits with Neroland Core's notifications, which also show NeroShips' short messages (anchor down, something in the
 way, water too shallow, and so on).
 
-The ship's top speed, its turn rate and the water it needs are server settings: `shipTopSpeed`, `shipTurnRate` and
-`minWaterDepth` (see the configuration on the [home page](Home.md)).
+The ship's top speed, its turn rate and the water it needs are server settings: `shipTopSpeed`, `shipTurnRate`,
+`minWaterDepth` and `keelClearance` (see the configuration on the [home page](Home.md)).
 
 ## What stops a ship
 
 Every tick the server tests where the ship would be next. Each hull block, turned to the ship's heading, must not
 overlap a block in the world (water and lava do not count, and a block only touching the hull is fine), and under
-every block of the hull's lowest layer there must be at least `minWaterDepth` blocks of water. A move that fails is
+every block of the hull's lowest layer there must be water from the ship's waterline down to its draft plus
+`keelClearance` blocks, and at least `minWaterDepth` blocks of it (see [Weight and Draft](Weight-and-Draft.md)). A
+ship many decks tall is tested deck by deck, so a bridge or ledge stops it only where it meets its blocks. A move that fails is
 not made. The ship then tries the move without the turn, the turn without the move, and the move along each
 direction alone, so a ship meeting a wall at an angle slides along it, and one turning beside a quay keeps moving.
 
@@ -67,6 +72,13 @@ launched on dry land stays put unless `minWaterDepth` is `0`.
 
 A sailing ship's position is saved when it stops and every five seconds while it moves, and before it moors or the
 server stops. `/neroships moor` moors the ship where it has sailed to.
+
+## Rising and falling
+
+A ship afloat floats as deep as its weight makes it, and rises and falls gently on the water: a light ship about an
+eighth of a block, a heavy one less and more slowly. Everything on the deck rises and falls with it. The server
+setting `shipBobbing` scales the bob, and 0 holds ships still. A ship sailing at speed throws up spray at its bow and
+stern. See [Weight and Draft](Weight-and-Draft.md).
 
 ## On board
 
@@ -88,8 +100,8 @@ The ship's blocks work while it is afloat: open its chests, pull its levers, bre
 
 ## Who sees a ship
 
-A player in the ship's dimension within their view distance of it is sent the ship's blocks and its position and
-heading, and sees it move smoothly. A player further away, or in another dimension, is sent nothing about it. The
+A player in the ship's dimension within their view distance of it is sent the ship's blocks (every chunk of a ship
+that spans several), its position, heading and weight, and sees it move smoothly. A player further away, or in another dimension, is sent nothing about it. The
 ship is lit by its own light (a lamp on deck lights the deck), and its colours follow the biome under it.
 
 Who is at the wheel, and who is on board, is kept in memory only while it lasts. A ship's owner and crew are saved

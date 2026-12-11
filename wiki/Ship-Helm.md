@@ -31,17 +31,25 @@ On a server with a land-claim mod, you may launch a hull only if you may build o
 
 ## Limits
 
-- At most **512 blocks**.
-- It must fit in **16 by 16 by 16 blocks**.
+By default:
+
+- At most **16,384 blocks** (server setting `maxShipBlocks`, up to 65,536).
+- It must fit in **64 by 64 blocks** across (`maxShipSpan`, up to 128) and **48 blocks** tall (`maxShipHeight`, up to
+  96), so a ship may have several decks.
 - Every block next to the hull must be loaded, so the edge of the hull is certain.
 - Only one launch or mooring runs at a time on a server.
 
 A hull over a limit is refused with a message, and nothing moves.
 
+A large hull is moved a slice at a time, `transferBlocksPerTick` blocks a tick (2,048 by default), so a ship of 16,384
+blocks launches in under half a second. While it moves its blocks cannot be used, broken or built on. A launch first
+waits for the storage plot's chunks to load (up to 30 seconds).
+
 ## The helm screen
 
 Sneak and right-click the helm of a ship afloat with an empty hand. The screen shows the ship's name, its owner,
-your role, its number of blocks and size, and whether it is at anchor, anchoring (slowing to drop anchor) or under
+your role, its number of blocks and size, its weight in tonnes and its draft (see
+[Weight and Draft](Weight-and-Draft.md)), with a warning when it is overloaded, and whether it is at anchor, anchoring (slowing to drop anchor) or under
 way. Its buttons:
 
 - **Take the wheel / Leave the wheel.**

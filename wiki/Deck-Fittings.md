@@ -40,7 +40,7 @@ Aboard a launched ship it shows the ship's heading, in degrees and as a compass 
 
 The Depth Sounder reads how many blocks of water lie under the ship when used.
 
-Aboard a launched ship it counts the blocks of water under the ship's keel below the sounder; on land, the water under the sounder itself. It counts up to 64 blocks and reads only loaded ground: when the water runs into ground that is not loaded, it says so.
+Aboard a launched ship it reads the water under the ship's keel below the sounder, to a tenth of a block: the depth of the water less the ship's draft (see [Weight and Draft](Weight-and-Draft.md)), measured from the keel at rest, so the ship's gentle bob does not change the reading. On land it counts the blocks of water under the sounder itself. It counts up to 64 blocks and reads only loaded ground: when the water runs into ground that is not loaded, it says so.
 
 - Crafting, shaped 3 by 3 (makes 1): top row Brass Fittings, Glass, Brass Fittings; middle row Iron Ingot, Redstone, Iron Ingot; bottom row empty, Rope Coil, empty.
 

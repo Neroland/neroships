@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import za.co.neroland.neroships.command.Workboat;
+import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.server.ShipServer;
@@ -60,6 +61,8 @@ final class ShipDeckTests {
         if (!ShipTransferTests.preflight(helper, server)) {
             return;
         }
+        // The deck's bob would move the riders a little each tick; hold it still to measure them to a micrometre.
+        ShipBuoyancy.setBobbingForTests(0);
         Workboat.build(level, origin);
         if (level.getBlockEntity(origin.offset(Workboat.FURNACE)) instanceof Container furnace) {
             furnace.setItem(0, ItemStack.EMPTY);
@@ -140,6 +143,7 @@ final class ShipDeckTests {
             dropped.discard();
             Workboat.clear(level, newHelm.subtract(Workboat.HELM));
             server.getPlayerList().remove(pilot);
+            ShipBuoyancy.setBobbingForTests(Double.NaN);
             helper.succeed();
         });
     }

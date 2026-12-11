@@ -85,6 +85,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -173,6 +174,7 @@
       "hardness": 3.0,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -261,6 +263,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -340,6 +343,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -401,6 +405,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -482,6 +487,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "type": [
           "top",
@@ -549,6 +555,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -610,6 +617,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -691,6 +699,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "type": [
           "top",
@@ -758,6 +767,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -819,6 +829,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -900,6 +911,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "type": [
           "top",
@@ -967,6 +979,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -1027,6 +1040,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -1088,6 +1102,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -1178,6 +1193,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "type": [
           "top",
@@ -1254,6 +1270,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -1315,6 +1332,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -1405,6 +1423,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "type": [
           "top",
@@ -1481,6 +1500,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -1542,6 +1562,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -1632,6 +1653,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "type": [
           "top",
@@ -1708,6 +1730,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -1769,6 +1792,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -1859,6 +1883,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "type": [
           "top",
@@ -1935,6 +1960,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -1996,6 +2022,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -2086,6 +2113,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "type": [
           "top",
@@ -2162,6 +2190,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "axis": [
           "x",
@@ -2237,6 +2266,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "axis": [
           "x",
@@ -2312,6 +2342,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "axis": [
           "x",
@@ -2385,6 +2416,7 @@
       "hardness": 0.8,
       "resistance": 0.8,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "axis": [
           "x",
@@ -2486,6 +2518,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -2556,6 +2589,7 @@
       "hardness": 0.8,
       "resistance": 0.8,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -2652,6 +2686,7 @@
       "hardness": 0.6,
       "resistance": 0.6,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -2725,6 +2760,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "north": [
           "true",
@@ -2802,6 +2838,7 @@
       "hardness": 3.0,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "north": [
           "true",
@@ -2879,6 +2916,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "north": [
           "true",
@@ -2956,6 +2994,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "north": [
           "true",
@@ -3033,6 +3072,7 @@
       "hardness": 3.0,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -3094,6 +3134,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -3155,6 +3196,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -3216,6 +3258,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "axis": [
           "x",
@@ -3290,6 +3333,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -3367,6 +3411,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -3449,6 +3494,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "face": [
           "floor",
@@ -3534,6 +3580,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -3606,6 +3653,7 @@
       "hardness": 3.0,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -3686,6 +3734,7 @@
       "hardness": 3.0,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -3767,6 +3816,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -3849,6 +3899,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -3927,6 +3978,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -4016,6 +4068,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -4103,6 +4156,7 @@
       "hardness": 0.8,
       "resistance": 0.8,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -4187,6 +4241,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {},
       "light": 0,
       "block_entity": "container_27",
@@ -4251,6 +4306,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -4330,6 +4386,7 @@
       "hardness": 3.0,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "hanging": [
           "true",
@@ -4407,6 +4464,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -4495,6 +4553,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -4574,6 +4633,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -4653,6 +4713,7 @@
       "hardness": 3.0,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",
@@ -4740,6 +4801,7 @@
       "hardness": 4.0,
       "resistance": 8.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -4810,6 +4872,7 @@
       "hardness": 0.8,
       "resistance": 0.8,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "face": [
           "floor",
@@ -4895,6 +4958,7 @@
       "hardness": 0.8,
       "resistance": 0.8,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -4974,6 +5038,7 @@
       "hardness": 3.0,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "face": [
           "floor",
@@ -5056,6 +5121,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -5125,6 +5191,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {},
       "light": 0,
       "block_entity": null,
@@ -5195,6 +5262,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 7,
       "block_entity": null,
@@ -5269,6 +5337,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 7,
       "block_entity": null,
@@ -5343,6 +5412,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {
         "lit": [
           "true",
@@ -5424,6 +5494,7 @@
       "hardness": 2.0,
       "resistance": 3.0,
       "tool": "axe",
+      "mass": "light",
       "properties": {
         "facing": [
           "north",
@@ -5501,6 +5572,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
+      "mass": "heavy",
       "properties": {},
       "light": 5,
       "block_entity": null,

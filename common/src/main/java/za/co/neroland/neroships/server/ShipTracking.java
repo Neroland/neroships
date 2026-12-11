@@ -23,19 +23,23 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.network.ShipPayloads;
-import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.motion.TrackingRange;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.storage.PlotLayout;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
- * Which players are sent which ships. A player tracks an afloat ship in their own dimension while its pivot is within
- * {@link TrackingRange} of them (the server's view distance). Tracking starts with {@link ShipPayloads.ShipTrack}; once
- * the client answers {@link ShipPayloads.ShipReady}, the ship's plot chunk is sent to that player as an ordinary chunk
- * (even though it is far outside their view), and from then on vanilla keeps it current for them: the
+ * Which players are sent which ships. A player tracks a ship in their own dimension whose plot is its whole copy
+ * ({@code ShipTransfer.present}: afloat, or launching or mooring with the plot written) while its pivot is within
+ * {@link TrackingRange} of them (the server's view distance). Tracking starts with {@link ShipPayloads.ShipTrack} and
+ * the ship's weight ({@link ShipPayloads.ShipBuoy}, again whenever it changes); once the client answers
+ * {@link ShipPayloads.ShipReady}, every chunk the ship's hull covers in its plot is sent to that player as an ordinary
+ * chunk (even though it is far outside their view), and from then on vanilla keeps them current for them: the
  * {@code ChunkMap.isChunkTracked} mixin answers true for exactly the plot chunks this class has delivered to that
- * player. Pose changes follow as {@link ShipPayloads.ShipMove}, at most one per ship per tick. Tracking ends with
+ * player. A chunk that was not loaded yet is sent on a later tick. Pose changes follow as
+ * {@link ShipPayloads.ShipMove}, at most one per ship per tick; the bob is not sent (each side computes it). Tracking ends with
  * {@link ShipPayloads.ShipForget} and a chunk forget when the player leaves the range or the dimension, the ship
  * moors, or the player respawns; a player who logs out is simply forgotten.
  *
@@ -44,12 +48,13 @@ import za.co.neroland.neroships.ship.storage.ShipStore;
 public final class ShipTracking {
 
     private static final class Tracked {
-        final long chunk;
+        final long[] chunks;
         ShipPose sent;
+        ShipPayloads.ShipBuoy buoy;
         boolean ready;
 
-        Tracked(long chunk, ShipPose sent) {
-            this.chunk = chunk;
+        Tracked(long[] chunks, ShipPose sent) {
+            this.chunks = chunks;
             this.sent = sent;
         }
     }
@@ -96,7 +101,9 @@ public final class ShipTracking {
             return;
         }
         t.ready = true;
-        deliver(v, t.chunk);
+        for (long key : t.chunks) {
+            deliver(v, key);
+        }
     }
 
     /** Whether {@code player} tracks ship {@code shipId}. */
@@ -109,8 +116,10 @@ public final class ShipTracking {
     static void tick(MinecraftServer server) {
         double range = TrackingRange.forViewDistance(server.getPlayerList().getViewDistance());
         Map<String, List<ShipRecord>> afloat = new HashMap<>();
-        for (ShipRecord ship : ShipStore.get(server).snapshot()) {
-            if (ship.state() == ShipLifecycle.AFLOAT) {
+        ShipStore store = ShipStore.get(server);
+        float bobbing = (float) ShipBuoyancy.bobbing();
+        for (ShipRecord ship : store.snapshot()) {
+            if (ShipTransfer.present(store, ship)) {
                 afloat.computeIfAbsent(ship.dimension(), d -> new ArrayList<>()).add(ship);
             }
         }
@@ -136,7 +145,7 @@ public final class ShipTracking {
                 v = new Viewer(player);
                 VIEWERS.put(player.getUUID(), v);
             }
-            update(v, ships, range);
+            update(v, ships, range, bobbing);
             if (v.ships.isEmpty() && v.delivered.isEmpty()) {
                 VIEWERS.remove(player.getUUID());
             }
@@ -145,7 +154,7 @@ public final class ShipTracking {
         refreshFastPath();
     }
 
-    private static void update(Viewer v, List<ShipRecord> ships, double range) {
+    private static void update(Viewer v, List<ShipRecord> ships, double range, float bobbing) {
         ServerPlayer player = v.player;
         Set<Integer> seen = new HashSet<>();
         for (ShipRecord ship : ships) {
@@ -161,18 +170,28 @@ public final class ShipTracking {
                 boolean sent = ShipNetwork.send(player, new ShipPayloads.ShipTrack(ship.id(), ship.plotOrigin(),
                         ship.size(), ship.helm(), pose));
                 if (sent) {
-                    long chunk = ChunkPos.pack(Math.floorDiv(ship.plotOrigin().x(), 16),
-                            Math.floorDiv(ship.plotOrigin().z(), 16));
-                    v.ships.put(ship.id(), new Tracked(chunk, pose));
+                    int[] xz = PlotLayout.hullChunks(ship.plotOrigin(), ship.size());
+                    long[] chunks = new long[xz.length / 2];
+                    for (int i = 0; i < chunks.length; i++) {
+                        chunks[i] = ChunkPos.pack(xz[2 * i], xz[2 * i + 1]);
+                    }
+                    t = new Tracked(chunks, pose);
+                    v.ships.put(ship.id(), t);
+                    sendBuoy(player, t, ship, bobbing);
                 }
                 continue;
             }
+            sendBuoy(player, t, ship, bobbing);
             if (!samePose(t.sent, pose)) {
                 ShipNetwork.send(player, new ShipPayloads.ShipMove(ship.id(), pose));
                 t.sent = pose;
             }
-            if (t.ready && !v.delivered.contains(t.chunk)) {
-                deliver(v, t.chunk);
+            if (t.ready) {
+                for (long key : t.chunks) {
+                    if (!v.delivered.contains(key)) {
+                        deliver(v, key);
+                    }
+                }
             }
         }
         Iterator<Map.Entry<Integer, Tracked>> it = v.ships.entrySet().iterator();
@@ -181,12 +200,27 @@ public final class ShipTracking {
             if (!seen.contains(e.getKey())) {
                 it.remove();
                 ShipNetwork.send(player, new ShipPayloads.ShipForget(e.getKey()));
-                withdraw(v, e.getValue().chunk, player);
+                for (long key : e.getValue().chunks) {
+                    withdraw(v, key, player);
+                }
             }
         }
         // A plot chunk inside the player's own view is vanilla's to send and forget.
         v.delivered.removeIf((long key) -> player.getChunkTrackingView().contains(ChunkPos.getX(key),
                 ChunkPos.getZ(key)));
+    }
+
+    /** Sends the ship's weight to a tracking player when it is new or has changed. */
+    private static void sendBuoy(ServerPlayer player, Tracked t, ShipRecord ship, float bobbing) {
+        ShipBuoyancy.State s = ShipBuoyancy.known(ship.id());
+        if (s == null) {
+            return;
+        }
+        ShipPayloads.ShipBuoy now = new ShipPayloads.ShipBuoy(ship.id(), s.tonnes(), (float) s.draft(), s.blocks(),
+                s.overloaded() ? ShipPayloads.ShipBuoy.OVERLOADED : 0, bobbing);
+        if (!now.equals(t.buoy) && ShipNetwork.send(player, now)) {
+            t.buoy = now;
+        }
     }
 
     /** Sends a plot chunk to the viewer, unless vanilla already sends it to them. */

@@ -15,7 +15,8 @@ import za.co.neroland.neroships.ship.use.PlotSpace;
 
 /**
  * Smoke from the funnels of ships under way: every few client ticks, each tracked ship whose pose moved this tick puffs
- * smoke from the mouth of each funnel aboard, at the ship's place in the world. Uses the drawable blocks
+ * smoke from the mouth of each funnel aboard, at the ship's place in the world (risen or fallen with its bob; a ship
+ * that only bobs at anchor is not under way and does not smoke). Uses the drawable blocks
  * {@link ClientShips} already holds; nothing is sent or stored.
  */
 final class ShipFunnels {
@@ -47,7 +48,7 @@ final class ShipFunnels {
                     continue;
                 }
                 if (transform == null) {
-                    transform = new ShipTransform(ship.current, ship.pivot());
+                    transform = new ShipTransform(ship.heaved(ship.current, level.getGameTime()), ship.pivot());
                 }
                 BlockPos pos = positions.get(i);
                 Point3 mouth = PlotSpace.toWorld(transform, ship.plotOrigin(),

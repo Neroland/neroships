@@ -1,5 +1,6 @@
 package za.co.neroland.neroships.ship.fitting;
 
+import java.util.Locale;
 import java.util.function.IntFunction;
 
 /**
@@ -35,6 +36,25 @@ public final class Soundings {
             }
         }
         return new Depth(max, End.TOO_DEEP);
+    }
+
+    /**
+     * The water under a keel at height {@code keelY}, in blocks: from the keel down to the top of the bottom that
+     * {@code depth} found, sounding from the block at {@code startY} (the one the keel is in). It is the water's depth
+     * less the ship's draft. Never negative; 0 unless {@code depth} ended at the bottom.
+     */
+    public static double underKeel(double keelY, int startY, Depth depth) {
+        if (depth.end() != End.BOTTOM) {
+            return 0;
+        }
+        double bottomTop = startY - depth.blocks() + 1;
+        return Math.max(0, keelY - bottomTop);
+    }
+
+    /** A depth to one decimal place, rounded down so the sounder never promises more water than there is. */
+    public static String format(double blocks) {
+        double tenths = Math.floor(blocks * 10 + 1.0E-9) / 10;
+        return String.format(Locale.ROOT, "%.1f", tenths);
     }
 
     /**

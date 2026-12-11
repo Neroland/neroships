@@ -9,14 +9,40 @@ from art.palette import DYE_NAMES
 
 NS = "neroships"
 
-# material presets: sound (SoundType), map colour (MapColor), hardness, blast resistance, mining tool
-WOOD = dict(sound="WOOD", map_color="WOOD", hardness=2.0, resistance=3.0, tool="axe")
+# material presets: sound (SoundType), map colour (MapColor), hardness, blast resistance, mining tool, and the
+# mass class (the block tag neroships:mass/<class> that ShipBuoyancy reads): wood, canvas and rope are light,
+# brass and steel heavy.
+WOOD = dict(sound="WOOD", map_color="WOOD", hardness=2.0, resistance=3.0, tool="axe", mass="light")
 DARK = dict(WOOD, map_color="PODZOL")
-STEEL = dict(sound="METAL", map_color="METAL", hardness=3.5, resistance=6.0, tool="pickaxe")
-HULL = dict(sound="METAL", map_color="METAL", hardness=4.0, resistance=8.0, tool="pickaxe")
-BRASS = dict(sound="COPPER", map_color="GOLD", hardness=3.0, resistance=6.0, tool="pickaxe")
-CLOTH = dict(sound="WOOL", map_color="WOOL", hardness=0.8, resistance=0.8, tool="axe")
-ROPE = dict(sound="LADDER", map_color="SAND", hardness=0.6, resistance=0.6, tool="axe")
+STEEL = dict(sound="METAL", map_color="METAL", hardness=3.5, resistance=6.0, tool="pickaxe", mass="heavy")
+HULL = dict(sound="METAL", map_color="METAL", hardness=4.0, resistance=8.0, tool="pickaxe", mass="heavy")
+BRASS = dict(sound="COPPER", map_color="GOLD", hardness=3.0, resistance=6.0, tool="pickaxe", mass="heavy")
+CLOTH = dict(sound="WOOL", map_color="WOOL", hardness=0.8, resistance=0.8, tool="axe", mass="light")
+ROPE = dict(sound="LADDER", map_color="SAND", hardness=0.6, resistance=0.6, tool="axe", mass="light")
+
+MASS_CLASSES = ["light", "medium", "heavy", "very_heavy"]
+# Vanilla blocks in each mass class, written ahead of the NeroShips blocks in data/neroships/tags/block/mass/.
+# A block in none of them weighs the default.
+VANILLA_MASS = {
+    "light": ["#minecraft:wool", "#minecraft:wool_carpets", "#minecraft:leaves", "#minecraft:wooden_slabs",
+              "#minecraft:wooden_trapdoors", "#minecraft:wooden_fences", "#minecraft:fence_gates",
+              "#minecraft:wooden_buttons", "#minecraft:wooden_pressure_plates", "#minecraft:banners",
+              "#minecraft:candles", "minecraft:ladder", "minecraft:scaffolding", "minecraft:torch",
+              "minecraft:wall_torch", "minecraft:soul_torch", "minecraft:soul_wall_torch", "minecraft:lantern",
+              "minecraft:soul_lantern", "minecraft:hay_block"],
+    "medium": ["#minecraft:planks", "#minecraft:logs", "#minecraft:wooden_stairs", "#minecraft:wooden_doors",
+               "#minecraft:beds", "minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel",
+               "minecraft:crafting_table", "minecraft:glass", "minecraft:glass_pane", "minecraft:bookshelf",
+               "minecraft:lectern"],
+    "heavy": ["#minecraft:stone_bricks", "#minecraft:terracotta", "minecraft:stone", "minecraft:cobblestone",
+              "minecraft:mossy_cobblestone", "minecraft:smooth_stone", "minecraft:bricks", "minecraft:deepslate",
+              "minecraft:cobbled_deepslate", "minecraft:furnace", "minecraft:blast_furnace", "minecraft:smoker",
+              "minecraft:iron_bars", "minecraft:cauldron", "minecraft:iron_door", "minecraft:iron_trapdoor",
+              "minecraft:iron_chain"],
+    "very_heavy": ["#minecraft:anvil", "minecraft:iron_block", "minecraft:raw_iron_block", "minecraft:gold_block",
+                   "minecraft:copper_block", "minecraft:netherite_block", "minecraft:diamond_block",
+                   "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:lodestone"],
+}
 
 P, S, D = "#minecraft:planks", "minecraft:stick", "#neroships:deck_planking"
 R, C, B, T = "neroships:rope_coil", "neroships:canvas_bolt", "neroships:brass_fittings", "neroships:tar_bucket"

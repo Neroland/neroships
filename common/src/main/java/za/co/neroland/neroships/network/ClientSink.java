@@ -18,6 +18,8 @@ public interface ClientSink {
 
     default void pilotHud(ShipPayloads.PilotHud p) { }
 
+    default void buoy(ShipPayloads.ShipBuoy p) { }
+
     default void notice(ShipPayloads.ShipNotice p) { }
 
     default void helmView(ShipPayloads.HelmView p) { }

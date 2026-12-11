@@ -26,6 +26,12 @@ public final class GalleryLayout {
     public static final int MAX_X = 15;
     public static final int MIN_Z = -24;
     public static final int MAX_Z = 1;
+    /**
+     * The whole gallery's footprint with the fleet basin ({@link GalleryFleetLayout}): the harbour's, widened east and
+     * north only.
+     */
+    public static final int WHOLE_MAX_X = GalleryFleetLayout.MAX_X;
+    public static final int WHOLE_MIN_Z = GalleryFleetLayout.MIN_Z;
     /** The basin's stone bed. */
     public static final int BED_Y = -4;
     /** The quay's surface and the basin's top water layer: one below the origin, so the player stands on the quay. */

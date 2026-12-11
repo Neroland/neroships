@@ -180,19 +180,58 @@ public final class ShipPayloads {
     }
 
     /**
+     * A tracked ship's weight, sent when tracking starts and whenever it changes: what the client needs to bob the ship
+     * exactly as the server does (the bob is a function of the ship id, its weight and the level's game time, so no
+     * per-tick packet is needed) and what the pilot panel shows.
+     *
+     * @param tonnes  the ship's weight in tonnes, with the server's multiplier
+     * @param draft   how deep it floats, in blocks (the target draft; the pose eases towards it)
+     * @param blocks  how many blocks were counted
+     * @param flags   {@code ShipBuoy.*} bits
+     * @param bobbing the server's {@code shipBobbing} (0 still, 1 the full bob)
+     */
+    public record ShipBuoy(int shipId, double tonnes, float draft, int blocks, int flags, float bobbing)
+            implements CustomPacketPayload {
+        public static final int OVERLOADED = 1;
+        public static final Type<ShipBuoy> TYPE = payloadType("ship_buoy");
+        public static final StreamCodec<FriendlyByteBuf, ShipBuoy> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.shipId);
+                    b.writeDouble(p.tonnes);
+                    b.writeFloat(p.draft);
+                    b.writeVarInt(p.blocks);
+                    b.writeByte(p.flags);
+                    b.writeFloat(p.bobbing);
+                },
+                b -> new ShipBuoy(b.readVarInt(), b.readDouble(), b.readFloat(), b.readVarInt(), b.readUnsignedByte(),
+                        b.readFloat()));
+
+        public boolean overloaded() {
+            return (flags & OVERLOADED) != 0;
+        }
+
+        @Override
+        public Type<ShipBuoy> type() {
+            return TYPE;
+        }
+    }
+
+    /**
      * What the helm screen shows, sent when it opens, after every change and while it stays open.
      *
      * @param containerId the open helm menu this is for
      * @param flags       {@code HelmView.*} bits: what the ship is and what the viewer may do
      * @param role        the viewer's {@code ship.crew.Role} ordinal
      * @param blocks      how many blocks the ship has
+     * @param tonnes      the ship's weight in tonnes (0 when not yet counted)
+     * @param draft       how deep it floats, in blocks (0 when not yet counted)
      * @param ownerName   the owner's name, only for the ship's own people and operators (else empty)
      * @param captains    the captains' names, only for a viewer who may manage the ship
      * @param crew        the crew's names, only for a viewer who may manage the ship
      * @param status      the last action's outcome for this viewer (may be empty)
      */
     public record HelmView(int containerId, int shipId, String name, int flags, int role, int blocks, Cell size,
-            String ownerName, List<String> captains, List<String> crew, Component status)
+            float tonnes, float draft, String ownerName, List<String> captains, List<String> crew, Component status)
             implements CustomPacketPayload {
         public static final int OWNED = 1;
         public static final int PUBLIC_BOARDING = 2;
@@ -203,6 +242,8 @@ public final class ShipPayloads {
         public static final int CAN_COMMAND = 64;
         public static final int CAN_MANAGE = 128;
         public static final int CAN_CLAIM = 256;
+        /** The ship is heavier than its hull can float: it rides at its deepest draft and sails at half speed. */
+        public static final int OVERLOADED = 512;
         /** Longest name the view carries. */
         static final int MAX_NAME = 128;
         /** Most names in one list. */
@@ -218,13 +259,16 @@ public final class ShipPayloads {
                     b.writeByte(p.role);
                     b.writeVarInt(p.blocks);
                     writeCell(b, p.size);
+                    b.writeFloat(p.tonnes);
+                    b.writeFloat(p.draft);
                     b.writeUtf(p.ownerName, MAX_NAME);
                     writeNames(b, p.captains);
                     writeNames(b, p.crew);
                     ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.encode(b, p.status);
                 },
                 b -> new HelmView(b.readVarInt(), b.readVarInt(), b.readUtf(MAX_NAME), b.readVarInt(),
-                        b.readUnsignedByte(), b.readVarInt(), readCell(b), b.readUtf(MAX_NAME), readNames(b),
+                        b.readUnsignedByte(), b.readVarInt(), readCell(b), b.readFloat(), b.readFloat(),
+                        b.readUtf(MAX_NAME), readNames(b),
                         readNames(b), ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.decode(b)));
 
         public boolean has(int flag) {

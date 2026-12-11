@@ -1,6 +1,7 @@
 package za.co.neroland.neroships.server;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -33,11 +34,14 @@ public final class ShipServer {
     }
 
     /**
-     * Each server tick, after the world has ticked: pilots, then motion (carrying what rides each ship), then the
+     * Each server tick, after the world has ticked: the open transfer's next slices, pilots, weight and draft, then
+     * motion (carrying what rides each ship), then the
      * ships entities collide with next tick, then what each player is sent.
      */
     public static void onServerTick(MinecraftServer server) {
+        ShipTransfer.tick(server);
         ShipPilots.tick(server);
+        ShipBuoyancy.tick(server);
         ShipSailing.tick(server);
         ShipSailing.prune(ShipStore.get(server));
         ServerShipBodies.refresh(server);
@@ -54,25 +58,37 @@ public final class ShipServer {
     /**
      * Moors a ship at its live pose: its motion is settled into its record first, then {@link ShipTransfer#moor}. What
      * rode the ship (players aside, whose clients place them) is carried to the moored pose, snapped to the grid and the
-     * nearest quarter turn like the blocks.
+     * nearest quarter turn like the blocks, once the mooring has finished (a large ship moors over several ticks).
      */
     public static ShipTransfer.Result moor(MinecraftServer server, int shipId) {
+        return moor(server, shipId, null);
+    }
+
+    /** {@link #moor(MinecraftServer, int)}, telling {@code onDone} the final outcome once, whenever it comes. */
+    public static ShipTransfer.Result moor(MinecraftServer server, int shipId,
+            Consumer<ShipTransfer.Result> onDone) {
         ShipSailing.settle(server, shipId);
         ShipRecord ship = ShipStore.get(server).ship(shipId).filter(r -> r.state() == ShipLifecycle.AFLOAT)
                 .orElse(null);
         ServerLevel level = ship == null ? null : ShipTransfer.levelOf(server, ship.dimension());
-        List<Entity> riders = level == null ? List.of() : ShipCarry.aboard(level, ship, ship.pose());
-        ShipTransfer.Result result = ShipTransfer.moor(server, shipId);
-        if (result.ok() && !riders.isEmpty()) {
-            ShipPose from = ship.pose();
-            ShipPose moored = ShipPose.atCellCentre((int) Math.floor(from.x()), (int) Math.floor(from.y()),
-                    (int) Math.floor(from.z()), from.nearestQuarterTurns());
-            ShipCarry.move(riders, ship, from, moored);
-        }
-        return result;
+        ShipPose from = ship == null || level == null ? null : ShipSailing.presented(ship, level.getGameTime());
+        List<Entity> riders = from == null ? List.of() : ShipCarry.aboard(level, ship, from);
+        return ShipTransfer.moor(server, shipId, ShipTransfer.StopAt.NONE, result -> {
+            if (result.ok() && !riders.isEmpty()) {
+                ShipPose rest = ship.pose();
+                ShipPose moored = ShipPose.atCellCentre((int) Math.floor(rest.x()), (int) Math.floor(rest.y()),
+                        (int) Math.floor(rest.z()), rest.nearestQuarterTurns());
+                ShipCarry.move(riders, ship, from, moored);
+            }
+            if (onDone != null) {
+                onDone.accept(result);
+            }
+        });
     }
 
     private static void clearSession() {
+        ShipTransfer.clearSession();
+        ShipBuoyancy.clear();
         ShipBodies.clearSide(false);
         ShipPilots.clear();
         ShipSailing.clear();

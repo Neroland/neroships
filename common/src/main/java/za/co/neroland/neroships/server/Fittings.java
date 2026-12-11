@@ -16,6 +16,7 @@ import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.fitting.Soundings;
 import za.co.neroland.neroships.ship.motion.Compass;
 import za.co.neroland.neroships.ship.pose.Point3;
+import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.use.PlotSpace;
 
 /**
@@ -44,30 +45,41 @@ public final class Fittings {
                 Component.translatable(Compass.pointKey(degrees))));
     }
 
-    /** The depth sounder: water under the ship's keel at the sounder (aboard), or under the sounder (on land). */
+    /**
+     * The depth sounder: aboard, the water under the ship's keel at the sounder (the water's depth less the ship's
+     * draft, measured from the keel at rest, so the bob does not change the reading); on land, the water under the
+     * sounder.
+     */
     public static void depth(ServerLevel level, BlockPos pos, ServerPlayer player) {
         Component title = Component.translatable("neroships.depth.title");
-        BlockPos start;
-        String where;
         ShipBodies.Body body = ShipBodies.hullAt(level, pos);
-        if (body != null) {
-            Point3 keel = PlotSpace.toWorld(body.transform(), body.plotOrigin(),
-                    new Point3(pos.getX() + 0.5, body.plotOrigin().y(), pos.getZ() + 0.5));
-            start = BlockPos.containing(keel.x(), Mth.floor(keel.y() - 1.0E-3), keel.z());
-            where = "keel";
-        } else {
-            start = pos.below();
-            where = "block";
+        if (body == null) {
+            BlockPos start = pos.below();
+            Soundings.Depth depth = Soundings.sound(i -> under(level, start.below(i)), Soundings.MAX_DEPTH);
+            ShipNotices.info(player, title, switch (depth.end()) {
+                case UNLOADED -> Component.translatable("neroships.depth.unloaded", depth.blocks());
+                case TOO_DEEP -> Component.translatable("neroships.depth.deep", Soundings.MAX_DEPTH);
+                case BOTTOM -> depth.blocks() == 0 ? Component.translatable("neroships.depth.dry.block")
+                        : Component.translatable("neroships.depth.block", depth.blocks());
+            });
+            return;
         }
+        Point3 keel = PlotSpace.toWorld(body.transform(), body.plotOrigin(),
+                new Point3(pos.getX() + 0.5, body.plotOrigin().y(), pos.getZ() + 0.5));
+        double keelY = keel.y();
+        Optional<ShipRecord> ship = ShipStore.get(level.getServer()).ship(body.shipId());
+        if (ship.isPresent()) {               // the body is drawn raised by the bob; sound from the keel at rest
+            keelY -= ShipSailing.presented(ship.get(), level.getGameTime()).y() - ShipSailing.pose(ship.get()).y();
+        }
+        BlockPos start = BlockPos.containing(keel.x(), Mth.floor(keelY - 1.0E-3), keel.z());
         Soundings.Depth depth = Soundings.sound(i -> under(level, start.below(i)), Soundings.MAX_DEPTH);
-        Component body2 = switch (depth.end()) {
+        double clear = Soundings.underKeel(keelY, start.getY(), depth);
+        ShipNotices.info(player, title, switch (depth.end()) {
             case UNLOADED -> Component.translatable("neroships.depth.unloaded", depth.blocks());
             case TOO_DEEP -> Component.translatable("neroships.depth.deep", Soundings.MAX_DEPTH);
-            case BOTTOM -> depth.blocks() == 0
-                    ? Component.translatable("neroships.depth.dry." + where)
-                    : Component.translatable("neroships.depth." + where, depth.blocks());
-        };
-        ShipNotices.info(player, title, body2);
+            case BOTTOM -> clear <= 0 ? Component.translatable("neroships.depth.dry.keel")
+                    : Component.translatable("neroships.depth.keel", Soundings.format(clear));
+        });
     }
 
     private static Soundings.Under under(ServerLevel level, BlockPos at) {

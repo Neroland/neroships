@@ -20,7 +20,7 @@ Built on **Neroland Core**, the only mod it requires.
 
 ## What it does today
 
-1. **The Ship Helm.** Place it on your build, facing the way the bow should point, and right-click it. Every block joined to the helm face to face becomes the hull — up to **512 blocks** within **16 by 16 by 16** — and the hull is launched. Nothing drops, and a hull that is too big is refused with a message before anything moves.
+1. **The Ship Helm.** Place it on your build, facing the way the bow should point, and right-click it. Every block joined to the helm face to face becomes the hull — by default up to **16,384 blocks** within **64 by 64** and **48 tall**, so a ship can have several decks — and the hull is launched. Nothing drops, and a hull that is too big is refused with a message before anything moves.
 2. **Ships that stay live blocks.** Block states and block contents go with the ship unchanged: containers keep their items, machines keep their state. A lamp on deck lights the deck, and the ship's colours follow the biome it sails through.
 3. **Sailing.** Take the helm with `/neroships pilot` and steer with your movement keys: ahead, astern, turn, and jump to stop. The ship speeds up and slows down gently and turns about its helm. Its deck is solid: you, your animals and your dropped items stand and walk on it and are carried along as it sails and turns.
 4. **Honest collisions.** The server tests every move. A ship stops at a quay, slides along a wall it meets at an angle, and needs water under its hull — it will not sail up a beach.

@@ -4,11 +4,13 @@
   "package": "za.co.neroland.neroships.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BlockEntityMixin",
     "BlockItemMixin",
     "ChunkMapMixin",
     "ContainerOpenersCounterMixin",
     "EntityMixin",
     "ItemStackMixin",
+    "LevelMixin",
     "PlayerMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",

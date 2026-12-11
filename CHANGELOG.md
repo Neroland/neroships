@@ -6,8 +6,10 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [0.1.0-alpha.2]
 
-Ships get owners and a bridge: the Ship Helm now launches, steers and anchors a ship, the engine is worked by a
-six-step telegraph, and each ship has an owner, captains and crew who decide who may sail it and use it.
+Ships get owners, a bridge, a content set and weight: the Ship Helm now launches, steers and anchors a ship, the engine
+is worked by a six-step telegraph, each ship has an owner, captains and crew who decide who may sail it and use it,
+72 blocks and 6 items fit out a ship and its harbour, and larger multi-deck hulls float as deep as their weight makes
+them and rise and fall gently on the water.
 
 ### Added
 
@@ -36,19 +38,6 @@ six-step telegraph, and each ship has an owner, captains and crew who decide who
   there.
 - The gallery's ship afloat has no owner, so anyone may sail it, and new labels say how to take the wheel and open
   the helm screen.
-
-### Changed
-
-- Ships launched before this version have no owner: anyone may sail, use and moor them, and anyone may claim one on
-  its helm screen.
-- Steering is now set by the telegraph: forward and back step it one place per tap instead of being held.
-- `/neroships pilot` stays as an operator tool for taking any ship's wheel from a distance. `/neroships privacy` is the
-  only subcommand open to every player; the others still need operator permission.
-- The network protocol is now version 2: clients and servers must both run 0.1.0-alpha.2.
-- Built against NeoForge 26.4.0.16-beta.
-
-### Added
-
 - **The ship content set: 72 blocks and 6 items**, in the NeroShips creative tab, each with a recipe and a tooltip.
   See the new wiki pages *Helms*, *Hull and Decking*, *Rigging and Sails*, *Deck Fittings*, *Harbour* and *Items and
   Materials*.
@@ -66,16 +55,42 @@ six-step telegraph, and each ship has an owner, captains and crew who decide who
   - The **Ship's Bell** (rings when used or powered, then rests half a second), the **Signal Lamp** and the
     **Harbour Light** (use or redstone switch them), the **Ship's Lantern** and two channel buoys.
   - Instruments that answer in a notice: the **Binnacle** (the ship's heading), the **Depth Sounder** (water under the
-    keel, up to 64 blocks, loaded ground only), the **Chart Table** (the ship's name, size and block count) and the
+    keel to a tenth of a block, the depth less the ship's draft, up to 64 blocks, loaded ground only), the **Chart Table** (the ship's name, size and block count) and the
     **Capstan**, which drops or weighs the anchor for the ship's owner and captains. None of them shows a coordinate.
   - Figureheads, a propeller, a fender, a life ring, a ship plaque and a **Funnel** that smokes while powered and
     aboard a ship under way.
   - Harbour blocks: a bollard, a mooring post, a pier nameboard and a berth marker.
   - Items: Rope Coil, Canvas Bolt, Brass Fittings, Tar Bucket (gives its bucket back in crafting), the **Sextant**
     (reads the way you face, never coordinates) and the **Captain's Log**.
+- **Multi-deck ships.** A hull may now be up to 64 blocks across, 48 tall and 16,384 blocks by default (server
+  settings `maxShipSpan`, `maxShipHeight` and `maxShipBlocks`, up to 128, 96 and 65,536). A large hull launches and
+  moors a slice at a time over a few ticks (`transferBlocksPerTick`, 2,048 by default); its blocks are locked while it
+  moves, and a server that stops part way still leaves exactly one copy.
+- **Weight and draft.** A ship weighs what its blocks and cargo weigh (block tags `neroships:mass/light`, `medium`,
+  `heavy` and `very_heavy`, which class every NeroShips block: wood, canvas and rope light, brass and steel heavy;
+  server setting `massMultiplier`) and floats as deep as that weight makes it. A heavier
+  ship gathers way, stops and turns more slowly and has a lower top speed; an overloaded one is slower still. It
+  needs water down to its draft plus `keelClearance` (1 block by default).
+- **Bob and wake.** A ship afloat rises and falls gently on the water, a light one more than a heavy one, and its
+  deck and riders with it (server setting `shipBobbing`, 0 to hold ships still). A ship under way leaves a wake.
+- The helm screen and the pilot panel show the ship's weight and draft, and warn when it is overloaded.
 - The gallery has a content wall: every NeroShips block once and every item in a frame, in eight labelled columns on
-  a quay west of the harbour. The gallery's footprint now reaches 39 blocks west of you instead of 15; everything
-  else about it is unchanged, and `gallery clear` removes the wall, its labels and its frames.
+  a quay west of the harbour, and a fleet basin east of the harbour with three larger ships of two, three and four
+  decks, built from NeroShips blocks and labelled with their weight and draft. The gallery's footprint now reaches 39
+  blocks west of you and 84 east, 49 north, and from 10 blocks below your feet to 26 above; `gallery clear` removes
+  the wall, the fleet, their labels and frames.
+
+### Changed
+
+- Ships launched before this version have no owner: anyone may sail, use and moor them, and anyone may claim one on
+  its helm screen.
+- Steering is now set by the telegraph: forward and back step it one place per tap instead of being held.
+- `/neroships pilot` stays as an operator tool for taking any ship's wheel from a distance. `/neroships privacy` is the
+  only subcommand open to every player; the others still need operator permission.
+- The network protocol is now version 3: clients and servers must both run 0.1.0-alpha.2.
+- New ships are stored in larger plots (ten chunks square, 96 blocks tall), every chunk of the hull held loaded while
+  afloat; ships launched earlier keep their old plots until they moor.
+- Built against NeoForge 26.4.0.16-beta.
 
 ## [0.1.0-alpha.1]
 

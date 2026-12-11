@@ -32,10 +32,12 @@ import za.co.neroland.neroships.server.ShipSailing;
  * {@code /neroships gallery} and {@code gallery clear}: the creative showcase laid out by {@link GalleryLayout}. The
  * build replaces the footprint with a lit harbour, sets two {@link Workboat}s on its water, launches the second
  * through the normal journalled launch and turns it, labels both, and puts up the content wall
- * ({@link GalleryContent}). The clear moors that ship back into its slot through the normal journalled mooring, then
- * wipes the footprint to air (containers emptied first, nothing drops) and removes the gallery's labels and item
- * frames. One gallery per world: building again clears the last one first. A ship a player launched from the moored
- * workboat is theirs and is left alone.
+ * ({@link GalleryContent}) on the west side; then {@link GalleryFleet} builds the fleet basin east and north of the
+ * harbour and launches its three multi-deck ships one after the other. The clear removes the fleet, moors the workboat
+ * back into its slot through the normal journalled mooring, then wipes the footprint to air (containers emptied first,
+ * nothing drops) and removes every entity tagged as the gallery's (labels and item frames). One gallery per world:
+ * building again clears the last one first. A ship a player launched from the moored workboat is theirs and is left
+ * alone.
  */
 public final class GalleryCommands {
 
@@ -117,7 +119,9 @@ public final class GalleryCommands {
         int id = launched.shipId();
         ShipTransfer.setPose(server, id, helm, GalleryLayout.AFLOAT_TURNS);
         store.setGallery(new ShipStore.GallerySite(dimension, at, id));
-        return new Outcome(true, Component.translatable("neroships.gallery.built", id));
+        GalleryFleet.build(level, origin);
+        return new Outcome(true, Component.translatable("neroships.gallery.built", id).append(" ")
+                .append(Component.translatable("neroships.gallery.fleet.launching")));
     }
 
     private static void placeShell(ServerLevel level, BlockPos origin) {
@@ -158,6 +162,11 @@ public final class GalleryCommands {
 
     /** A floating label: an invisible marker armour stand with a visible name, tagged as the gallery's. */
     static void label(ServerLevel level, BlockPos pos, String key) {
+        label(level, pos, Component.translatable(key));
+    }
+
+    /** {@link #label(ServerLevel, BlockPos, String)} with any text. */
+    static void label(ServerLevel level, BlockPos pos, Component text) {
         ArmorStand stand = new ArmorStand(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         // A marker has no bounding box, so it never takes a click meant for the exhibit. The flag is only settable
         // through load(), which also resets the position.
@@ -166,7 +175,7 @@ public final class GalleryCommands {
         stand.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), marker));
         stand.refreshDimensions();
         stand.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        stand.setCustomName(Component.translatable(key));
+        stand.setCustomName(text);
         stand.setCustomNameVisible(true);
         stand.setInvisible(true);
         stand.setNoGravity(true);
@@ -182,6 +191,10 @@ public final class GalleryCommands {
         Optional<ShipStore.GallerySite> site = store.gallery();
         if (site.isEmpty()) {
             return new Outcome(false, Component.translatable("neroships.gallery.none"));
+        }
+        Outcome fleet = GalleryFleet.clear(server, site.get());
+        if (!fleet.ok()) {
+            return fleet;
         }
         BlockPos origin = new BlockPos(site.get().origin().x(), site.get().origin().y(), site.get().origin().z());
         Optional<ShipRecord> ship = site.get().ship() > 0 ? store.ship(site.get().ship()) : Optional.empty();

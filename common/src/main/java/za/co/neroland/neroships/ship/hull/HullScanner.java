@@ -18,12 +18,17 @@ public final class HullScanner {
 
     private static final int[][] FACES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
 
-    /** Hull limits: the largest extent along any axis, and the most blocks. */
-    public record Limits(int maxSpan, int maxBlocks) {
+    /** Hull limits: the largest extent along each horizontal axis, the tallest, and the most blocks. */
+    public record Limits(int maxSpan, int maxHeight, int maxBlocks) {
         public Limits {
-            if (maxSpan < 1 || maxBlocks < 1) {
+            if (maxSpan < 1 || maxHeight < 1 || maxBlocks < 1) {
                 throw new IllegalArgumentException("limits must be positive");
             }
+        }
+
+        /** The same extent along every axis. */
+        public Limits(int maxSpan, int maxBlocks) {
+            this(maxSpan, maxSpan, maxBlocks);
         }
     }
 
@@ -33,6 +38,8 @@ public final class HullScanner {
         NOT_HULL,
         TOO_MANY_BLOCKS,
         TOO_LARGE,
+        /** Taller than the height limit. */
+        TOO_TALL,
         UNLOADED
     }
 
@@ -68,7 +75,7 @@ public final class HullScanner {
             return Result.failed(Status.NOT_HULL);
         }
         List<Cell> cells = new ArrayList<>();
-        Set<Cell> seen = new HashSet<>();
+        Set<Cell> seen = new HashSet<>(Math.min(1 << 16, limits.maxBlocks() * 2));
         ArrayDeque<Cell> queue = new ArrayDeque<>();
         seen.add(start);
         queue.add(start);
@@ -90,9 +97,11 @@ public final class HullScanner {
             maxX = Math.max(maxX, c.x());
             maxY = Math.max(maxY, c.y());
             maxZ = Math.max(maxZ, c.z());
-            if (maxX - minX + 1 > limits.maxSpan() || maxY - minY + 1 > limits.maxSpan()
-                    || maxZ - minZ + 1 > limits.maxSpan()) {
+            if (maxX - minX + 1 > limits.maxSpan() || maxZ - minZ + 1 > limits.maxSpan()) {
                 return Result.failed(Status.TOO_LARGE);
+            }
+            if (maxY - minY + 1 > limits.maxHeight()) {
+                return Result.failed(Status.TOO_TALL);
             }
             for (int[] f : FACES) {
                 Cell n = c.offset(f[0], f[1], f[2]);

@@ -120,10 +120,15 @@ public final class Conn {
 
     /** One tick of steering for this bridge. */
     public Steering.State step(Steering.State now, double topSpeed, double turnRate) {
+        return step(now, topSpeed, turnRate, 1.0);
+    }
+
+    /** One tick of steering for this bridge, for a ship whose mass scales its acceleration by {@code accel}. */
+    public Steering.State step(Steering.State now, double topSpeed, double turnRate, double accel) {
         if (anchored) {
             return Steering.State.REST;
         }
-        return Steering.stepToward(now, targetSpeed(topSpeed), steeringFlags(), topSpeed, turnRate);
+        return Steering.stepToward(now, targetSpeed(topSpeed), steeringFlags(), topSpeed, turnRate, accel);
     }
 
     /** After a tick at {@code state}: drops a waiting anchor once the ship is at rest. True when it just dropped. */
