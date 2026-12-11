@@ -6,6 +6,7 @@ import java.util.List;
 import za.co.neroland.neroships.command.GalleryLayout.Kind;
 import za.co.neroland.neroships.command.GalleryLayout.Offset;
 import za.co.neroland.neroships.command.fixture.Coaster;
+import za.co.neroland.neroships.command.fixture.Launch;
 import za.co.neroland.neroships.command.fixture.ShipPlan;
 import za.co.neroland.neroships.command.fixture.Steamer;
 import za.co.neroland.neroships.command.fixture.TallShip;
@@ -15,8 +16,9 @@ import za.co.neroland.neroships.ship.hull.Cell;
  * The floor plan of the gallery's fleet basin, east of the harbour ({@link GalleryLayout}) and reaching north of it, as
  * offsets from the same origin. A deep basin of water inside a stone quay with sea lanterns, and three multi-deck ships
  * on it, bows east, three blocks of water between them and from the quay: the coaster nearest the harbour, then the
- * tall ship, then the steamer. Each is built with its keel already as deep as the plan says it will float, so the
- * launch hardly moves it. Pure: the build, the clear and the tests read this one plan.
+ * tall ship, then the steamer; and east of the coaster, in its lane, the holed launch, which fills and goes down.
+ * Each is built with its keel already as deep as the plan says it will float, so the launch hardly moves it. Pure:
+ * the build, the clear and the tests read this one plan.
  */
 public final class GalleryFleetLayout {
 
@@ -61,9 +63,9 @@ public final class GalleryFleetLayout {
     private GalleryFleetLayout() {
     }
 
-    /** The three ships, south to north, with fresh plans. */
+    /** The three ships, south to north, then the holed launch, with fresh plans. */
     public static List<Slot> slots() {
-        List<Slot> slots = new ArrayList<>(3);
+        List<Slot> slots = new ArrayList<>(4);
         int southEdge = BASIN_MAX_Z - GAP;
         for (ShipPlan plan : List.of(Coaster.plan(), TallShip.plan(), Steamer.plan())) {
             int z = southEdge - plan.beam() + 1;
@@ -72,6 +74,13 @@ public final class GalleryFleetLayout {
             slots.add(new Slot(plan, corner, label));
             southEdge = z - 1 - GAP;
         }
+        // The holed launch, east of the coaster in the same lane.
+        ShipPlan launch = Launch.plan(true);
+        Slot coaster = slots.get(0);
+        int z = coaster.corner().dz() + coaster.plan().beam() - launch.beam();
+        Offset corner = new Offset(coaster.corner().dx() + coaster.plan().length() + GAP, keelDy(launch), z);
+        Offset label = new Offset(corner.dx() + launch.length() / 2, GalleryLayout.FLOOR_Y + 3, coaster.label().dz());
+        slots.add(new Slot(launch, corner, label));
         return slots;
     }
 

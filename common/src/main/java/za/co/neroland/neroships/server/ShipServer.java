@@ -49,9 +49,10 @@ public final class ShipServer {
         HelmMenu.tick(server);
     }
 
-    /** When the server stops: write every moving ship's pose, then forget all session memory. */
+    /** When the server stops: write every moving ship's pose and water, then forget all session memory. */
     public static void onServerStopping(MinecraftServer server) {
         ShipSailing.settleAll(server);
+        ShipBuoyancy.saveAll(server);
         clearSession();
     }
 

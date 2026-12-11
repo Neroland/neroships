@@ -22,10 +22,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 import za.co.neroland.neroships.deck.DeckCarry;
+import za.co.neroland.neroships.deck.HullWater;
 import za.co.neroland.neroships.deck.LevelDeckShapes;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.platform.Services;
+import za.co.neroland.neroships.ship.buoyancy.Flooding;
 import za.co.neroland.neroships.ship.buoyancy.Heave;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Point3;
@@ -65,6 +67,20 @@ public final class ClientShips {
         /** Whether the drawable blocks must be rebuilt (a chunk arrived, a block aboard changed). */
         boolean dirty = true;
         int loadedChunks = -1;
+        /** The ship's cells for water (null until every plot chunk is here), and what follows from them. */
+        Flooding.Grid waterGrid;
+        Flooding.Breach breach;
+        int breachLayers = -1;
+        byte[] waterClasses;
+        int classesKey = Integer.MIN_VALUE;
+        double floodLevel;
+        /** Bumped whenever the water grid changes, so drawn water is rebuilt. */
+        int waterVersion;
+        /** {@code ShipRenderer}'s water mask and flood surface for this ship, and the keys they were built for. */
+        Object maskPart;
+        long maskKey = Long.MIN_VALUE;
+        Object floodPart;
+        long floodKey = Long.MIN_VALUE;
 
         Ship(ShipPayloads.ShipTrack p) {
             this.id = p.shipId();
@@ -255,9 +271,35 @@ public final class ClientShips {
             if (perShip > 0 && wakes < WAKE_SHIPS && wake(level, ship, perShip)) {
                 wakes++;
             }
-            bodies.add(ShipBodies.Body.of(ship.id, ship.plotOrigin, ship.size, new ShipTransform(to, ship.pivot)));
+            bodies.add(ShipBodies.Body.of(ship.id, ship.plotOrigin, ship.size, new ShipTransform(to, ship.pivot),
+                    water(ship)));
         }
         ShipBodies.set(level, bodies);
+    }
+
+    /**
+     * A ship's water classes ({@link Flooding#classes}) from its cells and the server's waterline and flood water, or
+     * null while either is missing. Rebuilt only when the breach or the flood level's layer changes.
+     */
+    static byte[] water(Ship ship) {
+        ShipPayloads.ShipBuoy b = ship.buoy;
+        if (ship.waterGrid == null || b == null || Float.isNaN(b.surface())) {
+            return null;
+        }
+        int layers = Flooding.layers(ship.waterGrid, b.waterline());
+        if (layers != ship.breachLayers || ship.breach == null) {
+            ship.breach = Flooding.breach(ship.waterGrid, layers);
+            ship.breachLayers = layers;
+            ship.waterClasses = null;
+        }
+        double level = ship.breach.level(b.flood());
+        ship.floodLevel = level;
+        int key = layers * 4096 + (int) Math.floor(level - 0.5);
+        if (ship.waterClasses == null || key != ship.classesKey) {
+            ship.waterClasses = Flooding.classes(ship.waterGrid, ship.breach, level);
+            ship.classesKey = key;
+        }
+        return ship.waterClasses;
     }
 
     /**
@@ -337,6 +379,7 @@ public final class ClientShips {
         if (loaded == 0) {
             ship.blockPositions = List.of();
             ship.blockStates = List.of();
+            setWaterGrid(ship, null);
             return;
         }
         Cell o = ship.plotOrigin;
@@ -368,6 +411,33 @@ public final class ClientShips {
         }
         ship.blockPositions = positions;
         ship.blockStates = states;
+        if (loaded < ship.chunks.length) {
+            setWaterGrid(ship, null);
+            return;
+        }
+        Flooding.Grid water = new Flooding.Grid(sx, sy, sz);
+        for (int y = 0; y < sy; y++) {
+            for (int x = 0; x < sx; x++) {
+                for (int z = 0; z < sz; z++) {
+                    BlockState state = grid[(y * sx + x) * sz + z];
+                    if (!state.isAir()) {
+                        water.set(x, y, z, HullWater.code(state, level, at.set(o.x() + x, o.y() + y, o.z() + z)));
+                    }
+                }
+            }
+        }
+        setWaterGrid(ship, water);
+    }
+
+    private static void setWaterGrid(Ship ship, Flooding.Grid grid) {
+        if (grid == null ? ship.waterGrid == null : grid.sameCells(ship.waterGrid)) {
+            return;
+        }
+        ship.waterGrid = grid;
+        ship.breach = null;
+        ship.breachLayers = -1;
+        ship.waterClasses = null;
+        ship.waterVersion++;
     }
 
     /** Whether all six neighbours of ship cell {@code (x, y, z)} are whole opaque blocks of the ship. */

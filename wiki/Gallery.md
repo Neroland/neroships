@@ -25,7 +25,7 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   Railings, windows and ways through, Deck fittings, Decoration, Harbour, Items). The blocks are set as placed, not
   fixed: you can use them (sit on the chair, open the crate, ring the bell, furl the sail);
 - a **fleet basin** east of the harbour and reaching north of it: a deep basin inside a stone quay with sea
-  lanterns, and three larger ships with several decks, bows east, built from NeroShips blocks:
+  lanterns, three larger ships with several decks and a holed launch, bows east, built from NeroShips blocks:
   - a **two-deck coaster**, 21 blocks long: caulked planks and an oiled deck, a hold of cargo crates, a wheelhouse
     aft with brass portholes and the Brass Helm, brass railings and one mast with a sail (about 210 t);
   - a **three-deck tall ship**, 41 blocks long: dark planking, stone ballast in the bilge, a hold of barrel racks and
@@ -33,12 +33,15 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
     spars and sails, a pennant on the main mast and a seabird figurehead on the bow (about 1,040 t);
   - a **four-deck steamer**, 57 blocks long: black steel hull plating above the waterline, an engine hold of furnaces
     and iron boilers, a cargo deck, a passenger deck lined with steel portholes, and a white bridge with the Steel
-    Helm, steel railings and a plated stack capped by a funnel (about 3,540 t).
+    Helm, steel railings and a plated stack capped by a funnel (about 3,540 t);
+  - a **holed launch** east of the coaster, 13 blocks long: a small open boat with a cobblestone bottom, caulked plank
+    sides and the Brass Helm, with a hole two blocks tall in its port side below the waterline (about 90 t).
 
   The gallery launches them one after another, which takes a few seconds; until then they stand in the basin as
   blocks. Afloat they have no owner, so anyone may sail them, and each floats as deep as its weight makes it, the
   steamer deepest (see [Weight and Draft](Weight-and-Draft.md)). A label over each gives its name, its weight and its
-  draft.
+  draft. The holed launch starts to fill as soon as it is afloat and within a minute has gone down to the bottom of
+  the basin (see [Flooding and Sinking](Flooding-and-Sinking.md)).
 
 The harbour and content wall's footprint runs 39 blocks west and 15 blocks east of you, 24 blocks north and 1 block
 south, from 4 blocks below your feet to 7 above. The fleet basin's runs from 16 to 84 blocks east of you and from 49
@@ -47,7 +50,7 @@ somewhere else clears the earlier gallery first.
 
 ## Clearing it
 
-`/neroships gallery clear` removes the fleet's three ships, moors the gallery's workboat back into its place, then
+`/neroships gallery clear` removes the fleet's ships, moors the gallery's workboat back into its place, then
 empties the whole footprint, fleet basin included, and removes the labels and item frames. It is refused while a ship
 is still being launched or moored; try again a moment later. Nothing drops. If the ship cannot be moored back because
 something is in the way, the clear is refused

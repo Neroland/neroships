@@ -216,8 +216,14 @@ public final class ShipTracking {
         if (s == null) {
             return;
         }
-        ShipPayloads.ShipBuoy now = new ShipPayloads.ShipBuoy(ship.id(), s.tonnes(), (float) s.draft(), s.blocks(),
-                s.overloaded() ? ShipPayloads.ShipBuoy.OVERLOADED : 0, bobbing);
+        // Water and waterline rounded, so a filling hull is not re-sent every tick.
+        double flood = Math.round(s.flood() * 4) / 4.0;
+        int flags = (s.overloaded() ? ShipPayloads.ShipBuoy.OVERLOADED : 0)
+                | (s.flooding() ? ShipPayloads.ShipBuoy.FLOODING : 0)
+                | (s.sinking() ? ShipPayloads.ShipBuoy.SINKING : 0);
+        ShipPayloads.ShipBuoy now = new ShipPayloads.ShipBuoy(ship.id(), s.tonnes() - s.flood() + flood,
+                (float) s.draft(), s.blocks(), flags, bobbing, (float) ship.waterline(),
+                (float) (Math.round(s.localWaterline() * 20) / 20.0), (float) flood);
         if (!now.equals(t.buoy) && ShipNetwork.send(player, now)) {
             t.buoy = now;
         }

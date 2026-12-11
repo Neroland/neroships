@@ -46,6 +46,13 @@ VANILLA_MASS = {
                    "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:lodestone"],
 }
 
+# Blocks that keep water out of a hull although their shape is not a full cube (data/neroships/tags/block/watertight):
+# stairs, slabs, doors, trapdoors and panes. A door or trapdoor keeps it out only while it is shut (its "open" state);
+# every full cube keeps it out anyway. The grated Deck Hatch is in #minecraft:trapdoors but not in
+# #minecraft:wooden_trapdoors, so it lets water through.
+WATERTIGHT = ["#minecraft:stairs", "#minecraft:slabs", "#minecraft:doors", "#minecraft:wooden_trapdoors",
+              "minecraft:iron_trapdoor", "minecraft:glass_pane", {"id": "#c:glass_panes", "required": False}]
+
 P, S, D = "#minecraft:planks", "minecraft:stick", "#neroships:deck_planking"
 R, C, B, T = "neroships:rope_coil", "neroships:canvas_bolt", "neroships:brass_fittings", "neroships:tar_bucket"
 I, N, G, H = "minecraft:iron_ingot", "minecraft:iron_nugget", "minecraft:glass", "neroships:steel_hull_plating"

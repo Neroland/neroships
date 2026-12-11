@@ -61,7 +61,7 @@ class GalleryFleetLayoutTest {
     @Test
     void everyShipFloatsInTheBasinApartFromTheOthers() {
         List<GalleryFleetLayout.Slot> slots = GalleryFleetLayout.slots();
-        assertEquals(3, slots.size());
+        assertEquals(4, slots.size());
         Set<Offset> taken = new HashSet<>();
         for (GalleryFleetLayout.Slot slot : slots) {
             List<Offset> cells = slot.cells();

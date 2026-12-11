@@ -29,8 +29,9 @@ import za.co.neroland.neroships.ship.storage.ShipStore;
  * {@code /neroships gallery} end to end, on the empty {@code gallery_yard} structure (126 x 39 x 53: the content wall,
  * the harbour and the fleet basin together): the build lays the harbour, sets the moored workboat, launches and turns
  * the second one and labels them, puts up the content wall (every block, and every item in a frame), and lays the
- * fleet basin with its three multi-deck ships, which launch one after the other over the next ticks; once all three
- * are afloat each has its name and weight label and the heavier ships draw deeper. The clear then takes the fleet
+ * fleet basin with its three multi-deck ships and the holed launch, which launch one after the other over the next
+ * ticks; once all four are afloat each has its name and weight label, the heavier ships draw deeper and the holed
+ * launch takes on water. The clear then takes the fleet
  * off and moors the workboat back, leaving every cell of the whole footprint empty, with no ship record, label, frame
  * or dropped item left; a second clear is refused. Runs in the {@code sliced_transfers} batch.
  */
@@ -38,8 +39,10 @@ final class GalleryTests {
 
     /** The gallery origin inside the yard: the whole footprint, content wall, harbour and fleet, fits in it. */
     private static final BlockPos ORIGIN = new BlockPos(40, 11, 50);
-    /** The three fleet ships, in build order (coaster, tall ship, steamer). */
+    /** The three multi-deck fleet ships, in build order (coaster, tall ship, steamer); the holed launch comes after. */
     private static final int FLEET = 3;
+    /** Every fleet slot: the three ships and the holed launch. */
+    private static final int SLOTS = FLEET + 1;
 
     private GalleryTests() {
     }
@@ -90,25 +93,27 @@ final class GalleryTests {
             helper.assertTrue(itemFrames(level, origin).size() == frames, "every item hangs in a frame");
             return true;
         }).then(() -> {
-            // The fleet launches one ship after the other; wait until all three are afloat.
+            // The fleet launches one ship after the other; wait until all four are afloat.
             ShipStore.GallerySite site = store.gallery().orElse(null);
             helper.assertTrue(site != null, "the gallery site must stay recorded");
-            return site.fleet().size() == FLEET && Steps.idle(server);
+            return site.fleet().size() == SLOTS && Steps.idle(server);
         }).then(() -> {
             List<Integer> fleet = store.gallery().orElseThrow().fleet();
             List<GalleryFleetLayout.Slot> slots = GalleryFleetLayout.slots();
             double lastTonnes = 0;
             double lastDraft = 0;
-            for (int i = 0; i < FLEET; i++) {
+            for (int i = 0; i < SLOTS; i++) {
                 ShipRecord ship = store.ship(fleet.get(i)).orElse(null);
                 helper.assertTrue(ship != null && ship.state() == ShipLifecycle.AFLOAT, "fleet ship " + i
                         + " must be afloat");
                 ShipBuoyancy.State s = ShipBuoyancy.of(level, ship);
                 helper.assertTrue(s != null && !s.overloaded(), "fleet ship " + i + " must float");
-                helper.assertTrue(s.tonnes() > lastTonnes && s.draft() > lastDraft, "fleet ship " + i
-                        + " must be heavier and draw deeper than the one before");
-                lastTonnes = s.tonnes();
-                lastDraft = s.draft();
+                if (i < FLEET) {
+                    helper.assertTrue(s.tonnes() > lastTonnes && s.draft() > lastDraft, "fleet ship " + i
+                            + " must be heavier and draw deeper than the one before");
+                    lastTonnes = s.tonnes();
+                    lastDraft = s.draft();
+                }
                 for (GalleryLayout.Offset cell : slots.get(i).cells()) {
                     BlockState left = level.getBlockState(cell.at(origin));
                     helper.assertTrue(left.isAir() || left.is(Blocks.WATER), "fleet ship " + i
@@ -116,9 +121,15 @@ final class GalleryTests {
                 }
             }
             helper.assertTrue(labels(level, origin).size()
-                    == GalleryLayout.LABELS.size() + GalleryContentLayout.LABELS.size() + 2 * FLEET,
+                    == GalleryLayout.LABELS.size() + GalleryContentLayout.LABELS.size() + 2 * SLOTS,
                     "every label is up");
             return true;
+        }).then(() -> {
+            // The holed launch fills through its hole within a few seconds of its launch.
+            ShipRecord launch = store.ship(store.gallery().orElseThrow().fleet().get(FLEET)).orElse(null);
+            helper.assertTrue(launch != null, "the holed launch must still be recorded");
+            ShipBuoyancy.State s = ShipBuoyancy.of(level, launch);
+            return s != null && s.flooding() && s.flood() > 0.5;
         }).then(() -> {
             if (!Steps.idle(server)) {
                 return false;

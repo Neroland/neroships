@@ -32,10 +32,20 @@ import za.co.neroland.neroships.ship.pose.ShipTransform;
  * @param layout    the plot layout its plot belongs to ({@code PlotLayout.V1} for a ship launched before 0.1.0-alpha.2)
  * @param waterline the height of the water's surface it floats on, {@link Double#NaN} when not known (a ship launched
  *                  on land, or before 0.1.0-alpha.2, until it is found)
+ * @param flood     water aboard through a breach, in cubic blocks (0 for a dry hull; see {@code Flooding})
+ * @param sunk      how far below its floating draft it has sunk, in blocks (0 while it floats)
  */
 public record ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigin, Cell size, Cell helm,
         ShipPose pose, Heading bow, ShipLifecycle state, ShipCrew crew, String name, boolean anchored, int layout,
-        double waterline) {
+        double waterline, double flood, double sunk) {
+
+    /** A record without flood water or sinking (older saves, new launches). */
+    public ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigin, Cell size, Cell helm,
+            ShipPose pose, Heading bow, ShipLifecycle state, ShipCrew crew, String name, boolean anchored, int layout,
+            double waterline) {
+        this(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, name, anchored, layout,
+                waterline, 0, 0);
+    }
 
     /** A first-layout record with no known waterline (as every ship read before 0.1.0-alpha.2). */
     public ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigin, Cell size, Cell helm,
@@ -52,6 +62,8 @@ public record ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigi
     public ShipRecord {
         crew = crew == null ? ShipCrew.NONE : crew;
         name = name == null ? "" : name;
+        flood = Double.isFinite(flood) ? Math.max(0, flood) : 0;
+        sunk = Double.isFinite(sunk) ? Math.max(0, sunk) : 0;
     }
 
     public static final Codec<ShipRecord> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -69,42 +81,54 @@ public record ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigi
             Codec.BOOL.optionalFieldOf("anchored", false).forGetter(ShipRecord::anchored),
             Codec.INT.optionalFieldOf("layout", 1).forGetter(ShipRecord::layout),
             Codec.DOUBLE.optionalFieldOf("waterline").forGetter(r -> Double.isNaN(r.waterline())
-                    ? Optional.empty() : Optional.of(r.waterline())))
+                    ? Optional.empty() : Optional.of(r.waterline())),
+            Codec.DOUBLE.optionalFieldOf("flood", 0.0).forGetter(ShipRecord::flood),
+            Codec.DOUBLE.optionalFieldOf("sunk", 0.0).forGetter(ShipRecord::sunk))
             .apply(i, (id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, name, anchored,
-                    layout, waterline) -> new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow,
-                            state, crew, name, anchored, layout, waterline.orElse(Double.NaN))));
+                    layout, waterline, flood, sunk) -> new ShipRecord(id, dimension, plotIndex, plotOrigin, size,
+                            helm, pose, bow, state, crew, name, anchored, layout, waterline.orElse(Double.NaN), flood,
+                            sunk)));
 
     public ShipRecord withState(ShipLifecycle next) {
         return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, next, crew, name, anchored,
-                layout, waterline);
+                layout, waterline, flood, sunk);
     }
 
     public ShipRecord withPose(ShipPose next) {
         return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, next, bow, state, crew, name, anchored,
-                layout, waterline);
+                layout, waterline, flood, sunk);
     }
 
     public ShipRecord withCrew(ShipCrew next) {
         return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, next, name, anchored,
-                layout, waterline);
+                layout, waterline, flood, sunk);
     }
 
     public ShipRecord withName(String next) {
         return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, next, anchored,
-                layout, waterline);
+                layout, waterline, flood, sunk);
     }
 
     public ShipRecord withAnchored(boolean next) {
         return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, name, next,
-                layout, waterline);
+                layout, waterline, flood, sunk);
     }
 
     public ShipRecord withWaterline(double next) {
         return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, name, anchored,
-                layout, next);
+                layout, next, flood, sunk);
     }
 
     /** The pivot in ship space: the centre of the helm cell. */
+    /**
+     * This record with flood water {@code nextFlood} (cubic blocks aboard) and sunk depth {@code nextSunk} (blocks
+     * below the draft it would float at).
+     */
+    public ShipRecord withFlooding(double nextFlood, double nextSunk) {
+        return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, name, anchored,
+                layout, waterline, nextFlood, nextSunk);
+    }
+
     public Point3 pivot() {
         return new Point3(helm.x() + 0.5, helm.y() + 0.5, helm.z() + 0.5);
     }

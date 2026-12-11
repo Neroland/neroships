@@ -27,10 +27,10 @@ import za.co.neroland.neroships.ship.transfer.BlockMoves;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
- * The gallery's fleet: the deep basin of {@link GalleryFleetLayout} and its three multi-deck ships, each launched
- * through the normal journalled (and, for a large hull, sliced) launch, one after the other, and labelled with its
- * name and, once afloat, the weight and draft the server counted. The fleet ships are recorded on the gallery site;
- * {@code gallery clear} removes them (their records and their storage plots) and wipes the basin back to air.
+ * The gallery's fleet: the deep basin of {@link GalleryFleetLayout}, its three multi-deck ships and the holed launch,
+ * each launched through the normal journalled (and, for a large hull, sliced) launch, one after the other, labelled
+ * with its name and, once afloat, the weight and draft the server counted. The fleet ships are recorded on the gallery
+ * site; {@code gallery clear} removes them (their records and their storage plots) and wipes the basin back to air.
  */
 public final class GalleryFleet {
 

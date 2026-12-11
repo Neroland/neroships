@@ -267,8 +267,11 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
                 graphics.text(font, Component.translatable("neroships.helm.weight",
                         String.format(Locale.ROOT, "%.1f", view.tonnes()),
                         String.format(Locale.ROOT, "%.2f", view.draft())), 8, 42, SUBTLE, false);
-                if (view.has(ShipPayloads.HelmView.OVERLOADED)) {
-                    graphics.text(font, Component.translatable("neroships.helm.overloaded"), 140, 42, WARN, false);
+                String warning = view.has(ShipPayloads.HelmView.SINKING) ? "neroships.helm.sinking"
+                        : view.has(ShipPayloads.HelmView.FLOODING) ? "neroships.helm.flooding"
+                        : view.has(ShipPayloads.HelmView.OVERLOADED) ? "neroships.helm.overloaded" : null;
+                if (warning != null) {
+                    graphics.text(font, Component.translatable(warning), 140, 42, WARN, false);
                 }
             }
         }

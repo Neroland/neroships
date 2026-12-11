@@ -84,6 +84,16 @@ public final class NeroShipsConfig {
             "how much ships afloat rise and fall on the water, 0 (still) to 1. The deck moves for everyone, so this "
                     + "is a server setting");
 
+    private static final ConfigValue<Boolean> SHIP_FLOODING = SCHEMA.bool(
+            "shipFlooding", true, true,
+            "whether a breached hull takes on water and can sink. Off, water never comes in through a hole (an intact "
+                    + "hull is always dry inside either way)");
+
+    private static final ConfigValue<Double> FLOOD_RATE = SCHEMA.doubleRange(
+            "floodRate", 0.05, 0.0, 1.0, true,
+            "water, in cubic blocks per tick, that comes in through each opening of a breached hull below the "
+                    + "waterline (at most 16 openings count)");
+
     private NeroShipsConfig() {
     }
 
@@ -145,6 +155,16 @@ public final class NeroShipsConfig {
     /** The multiplier on every ship's mass. */
     public static double massMultiplier() {
         return MASS_MULTIPLIER.get();
+    }
+
+    /** Whether breached hulls take on water. */
+    public static boolean shipFlooding() {
+        return SHIP_FLOODING.get();
+    }
+
+    /** Water per opening per tick through a breach, cubic blocks. */
+    public static double floodRate() {
+        return FLOOD_RATE.get();
     }
 
     /** How much ships afloat bob, 0 to 1. */

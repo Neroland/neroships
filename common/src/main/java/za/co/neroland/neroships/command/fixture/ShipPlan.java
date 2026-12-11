@@ -213,8 +213,8 @@ public final class ShipPlan {
      * The hull up to layer {@code topY}: a shell of {@link Part#HULL} one block thick (the bottom layer whole, with a
      * {@link Part#KEEL} down the centre line), layers 1 to {@code bilgeTop} filled solid with {@link Part#BILGE}, and a
      * whole deck of {@link Part#DECK} at every layer in {@code decks}. The top layer of the shell is
-     * {@link Part#HULL_TRIM} and the {@value #TOPSIDE_LAYERS} under it {@link Part#TOPSIDE}. Water is not pushed out of
-     * a hull, so a ship's open spaces belong above the layer it floats at: the bilge is how deep that is.
+     * {@link Part#HULL_TRIM} and the {@value #TOPSIDE_LAYERS} under it {@link Part#TOPSIDE}. A whole hull keeps the
+     * water out of its open spaces at any depth; the solid bilge weighs the ship down and keeps its holds high.
      */
     public ShipPlan hull(int topY, int bilgeTop, int... decks) {
         for (int y = 0; y <= topY; y++) {

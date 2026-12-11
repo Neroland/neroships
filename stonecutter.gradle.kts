@@ -112,11 +112,11 @@ neroland {
     rename("26.1", """\.textWithWordWrap\(""", ".drawWordWrap(")
     rename("26.1", """extends(\s+)AbstractContainerScreen<""", "extends\$1za.co.neroland.neroships.compat.LegacyContainerScreen<")
     // 1.21.11 renamed Player.canInteractWithBlock to isWithinBlockInteractionRange (also the PlayerMixin target), named
-    // the block rotations of OctahedralGroup, and made RenderType's line factories RenderTypes'.
+    // the block rotations of OctahedralGroup, and made RenderType's line and water mask factories RenderTypes'.
     rename("1.21.11", """\bisWithinBlockInteractionRange\b""", "canInteractWithBlock")
     rename("1.21.11", """\bOctahedralGroup\.BLOCK_ROT_X_90\b""", "OctahedralGroup.ROT_90_X_NEG")
     rename("1.21.11", """\bOctahedralGroup\.BLOCK_ROT_Y_90\b""", "OctahedralGroup.ROT_90_Y_NEG")
-    rename("1.21.11", """\bRenderTypes\.(lines|secondaryBlockOutline)\(""", "RenderType.\$1(")
+    rename("1.21.11", """\bRenderTypes\.(lines|secondaryBlockOutline|waterMask)\(""", "RenderType.\$1(")
     // 1.21.8 and older: a comparator reads a block without the side it reads from.
     rename("1.21.10", """(getAnalogOutputSignal\(BlockState \w+, Level \w+, BlockPos \w+), Direction \w+\)""", "\$1)")
     // 1.21.4 and older: a tooltip is a list (no TooltipDisplay), and click and hover events are built from an action.

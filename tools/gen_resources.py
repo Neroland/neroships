@@ -325,6 +325,7 @@ def expected():
         if name.startswith("neroships/tags/block/mass/"):
             t["values"] = design.VANILLA_MASS[name.rsplit("/", 1)[1]] + t["values"]
         put(DATA / (name + ".json"), t)
+    put(DATA / "neroships/tags/block/watertight.json", {"replace": False, "values": list(design.WATERTIGHT)})
     put(TOOLS / "lang" / "content.en_us.json", lang)
     put(TOOLS / "content" / "manifest.json", manifest(entries))
     return files

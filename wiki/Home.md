@@ -8,8 +8,8 @@ from its helm with a six-step engine telegraph, anchored, and moored back into t
 headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land. A
 ship may be up to 64 blocks across and 48 tall, with several decks; its weight sets how deep it floats and how it
-handles, and it rises and falls gently on the water. It adds 72 ship blocks and 6 items to build and fit out a ship
-and its harbour.
+handles, and it rises and falls gently on the water. A whole hull keeps the water out; a holed one fills and sinks.
+It adds 72 ship blocks and 6 items to build and fit out a ship and its harbour.
 
 ## Pages
 
@@ -20,6 +20,8 @@ and its harbour.
   sees it.
 - [Weight and Draft](Weight-and-Draft.md): what a ship weighs, how deep it floats, overloading, how weight
   changes its handling, and the bob.
+- [Flooding and Sinking](Flooding-and-Sinking.md): why a whole hull stays dry, how a breach lets water in, and how a
+  ship sinks and is saved.
 - [Crew and Roles](Crew-and-Roles.md): owners, captains, crew and visitors, and what each may do.
 - [Using a Ship](Using-a-Ship.md): opening, breaking and placing blocks aboard, and the limits.
 - [Commands](Commands.md): the privacy export and the operator commands.
@@ -68,6 +70,8 @@ Showcase:
 | `transferBlocksPerTick` | `2048` | Blocks moved per tick while a ship launches or moors. Server setting. |
 | `massMultiplier` | `1.0` | Scales every ship's weight (0.1 to 10). Server setting. |
 | `shipBobbing` | `1.0` | Scales how much ships rise and fall on the water; `0` holds them still. Server setting. |
+| `shipFlooding` | `true` | Whether a breached hull takes on water and can sink; a whole hull is dry inside either way. Server setting. |
+| `floodRate` | `0.05` | Water, in blocks a tick, that comes in through each open face of a breach below the waterline (0 to 1). Server setting. |
 
 ## Privacy
 

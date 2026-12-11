@@ -181,6 +181,16 @@ public final class ShipSailing {
                 continue;
             }
             ship = findWaterline(store, level, ship, buoy, now);
+            if (buoy.sinking()) {
+                // Going down or lying sunk: no steering, its telegraph to stop, its height down as it sinks.
+                settle(server, ship.id());
+                bridge(ship).conn.setThrottle(Throttle.STOP);
+                ShipBuoyancy.sink(level, ship, buoy, pose(ship));
+                floatAtDraft(store, ship, buoy);
+                ship = store.ship(ship.id()).orElse(ship);
+                carryRiders(level, ship);
+                continue;
+            }
             Handling.Scales scales = buoy.scales();
             double top = baseTop * scales.speed();
             double rate = baseRate * scales.turn();

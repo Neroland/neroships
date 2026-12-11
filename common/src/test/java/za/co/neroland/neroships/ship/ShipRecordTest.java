@@ -88,4 +88,20 @@ class ShipRecordTest {
         assertEquals(r.withPose(new ShipPose(1, 2, 3, 4)).waterline(), 62.888, "a pose change keeps the waterline");
         assertEquals(61.0, r.withWaterline(61.0).waterline());
     }
+
+    @Test
+    void floodWaterAndSinkingSurviveASaveAndOlderRecordsAreDry() {
+        ShipRecord r = RECORD.withFlooding(12.5, 0.75);
+        JsonElement saved = ShipRecord.CODEC.encodeStart(JsonOps.INSTANCE, r).getOrThrow();
+        ShipRecord back = ShipRecord.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+        assertEquals(12.5, back.flood());
+        assertEquals(0.75, back.sunk());
+        assertEquals(12.5, back.withPose(new ShipPose(1, 2, 3, 4)).flood(), "a pose change keeps the water");
+        JsonObject old = ShipRecord.CODEC.encodeStart(JsonOps.INSTANCE, RECORD).getOrThrow().getAsJsonObject();
+        old.remove("flood");
+        old.remove("sunk");
+        ShipRecord dry = ShipRecord.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow();
+        assertEquals(0.0, dry.flood());
+        assertEquals(0.0, dry.sunk());
+    }
 }

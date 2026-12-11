@@ -29,12 +29,13 @@ container aboard changing. It is never worked out every tick.
 
 A block of water weighs one tonne. Each column of the hull (each place its blocks stand on, seen from above) is
 treated as watertight from its lowest block upwards, so a hull with a hold floats on the air inside it as a real ship
-does. The ship sinks until the water it pushes aside weighs as much as the ship: a wide, flat hull floats shallow, a
-narrow keel sits deeper, and loading the hold lowers the ship.
+does, and the hold stays dry. The ship settles until the water it pushes aside weighs as much as the ship: a wide,
+flat hull floats shallow, a narrow keel sits deeper, and loading the hold lowers the ship.
 
 - The shallowest draft is a quarter of a block: even a raft of wool sits a little in the water.
 - A ship always keeps half a block of its height above the water. A ship heavier than its hull can carry at that
-  depth is **overloaded**: it floats at the limit, never sinks, and sails at half its usual speed. The helm screen and
+  depth is **overloaded**: it floats at the limit and sails at half its usual speed. Weight alone never sinks a ship;
+  water coming in through a breach does (see [Flooding and Sinking](Flooding-and-Sinking.md)). The helm screen and
   the pilot panel warn about it.
 
 When the weight changes, the ship eases to its new draft at a fiftieth of a block a tick, so it settles over a second

@@ -39,8 +39,10 @@ public final class ServerShipBodies {
             ServerLevel level = ShipTransfer.levelOf(server, ship.dimension());
             if (level != null) {
                 ShipPose pose = ShipSailing.presented(ship, level.getGameTime());
+                ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
+                byte[] water = buoy == null ? null : buoy.waterClasses();
                 byLevel.computeIfAbsent(level, l -> new ArrayList<>()).add(ShipBodies.Body.of(ship.id(),
-                        ship.plotOrigin(), ship.size(), new ShipTransform(pose, ship.pivot())));
+                        ship.plotOrigin(), ship.size(), new ShipTransform(pose, ship.pivot()), water));
             }
         }
         for (ServerLevel level : server.getAllLevels()) {

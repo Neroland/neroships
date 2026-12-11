@@ -262,6 +262,12 @@ public class HelmMenu extends AbstractContainerMenu {
         if (buoy != null && buoy.overloaded()) {
             flags |= ShipPayloads.HelmView.OVERLOADED;
         }
+        if (buoy != null && buoy.flooding()) {
+            flags |= ShipPayloads.HelmView.FLOODING;
+        }
+        if (buoy != null && buoy.sinking()) {
+            flags |= ShipPayloads.HelmView.SINKING;
+        }
         String owner = crew.owner().isPresent() && (op || role != Role.NONE)
                 ? nameOf(server, crew.owner().get()) : "";
         List<String> captains = manage ? names(server, crew.captains()) : List.of();

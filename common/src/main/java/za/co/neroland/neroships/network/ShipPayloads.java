@@ -196,11 +196,18 @@ public final class ShipPayloads {
      * @param draft   how deep it floats, in blocks (the target draft; the pose eases towards it)
      * @param blocks  how many blocks were counted
      * @param flags   {@code ShipBuoy.*} bits
-     * @param bobbing the server's {@code shipBobbing} (0 still, 1 the full bob)
+     * @param bobbing   the server's {@code shipBobbing} (0 still, 1 the full bob)
+     * @param surface   the world height of the water's surface it floats on, NaN when not known
+     * @param waterline that surface in ship space (its draft plus however far it sank), for the water aboard
+     * @param flood     water aboard through a breach, cubic blocks (0 for a dry hull)
      */
-    public record ShipBuoy(int shipId, double tonnes, float draft, int blocks, int flags, float bobbing)
-            implements CustomPacketPayload {
+    public record ShipBuoy(int shipId, double tonnes, float draft, int blocks, int flags, float bobbing,
+            float surface, float waterline, float flood) implements CustomPacketPayload {
         public static final int OVERLOADED = 1;
+        /** Water is coming in through a breach. */
+        public static final int FLOODING = 2;
+        /** The ship is going down, or lies sunk. */
+        public static final int SINKING = 4;
         public static final Type<ShipBuoy> TYPE = payloadType("ship_buoy");
         public static final StreamCodec<FriendlyByteBuf, ShipBuoy> STREAM_CODEC = StreamCodec.of(
                 (b, p) -> {
@@ -210,12 +217,23 @@ public final class ShipPayloads {
                     b.writeVarInt(p.blocks);
                     b.writeByte(p.flags);
                     b.writeFloat(p.bobbing);
+                    b.writeFloat(p.surface);
+                    b.writeFloat(p.waterline);
+                    b.writeFloat(p.flood);
                 },
                 b -> new ShipBuoy(b.readVarInt(), b.readDouble(), b.readFloat(), b.readVarInt(), b.readUnsignedByte(),
-                        b.readFloat()));
+                        b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat()));
 
         public boolean overloaded() {
             return (flags & OVERLOADED) != 0;
+        }
+
+        public boolean flooding() {
+            return (flags & FLOODING) != 0;
+        }
+
+        public boolean sinking() {
+            return (flags & SINKING) != 0;
         }
 
         @Override
@@ -252,6 +270,10 @@ public final class ShipPayloads {
         public static final int CAN_CLAIM = 256;
         /** The ship is heavier than its hull can float: it rides at its deepest draft and sails at half speed. */
         public static final int OVERLOADED = 512;
+        /** Water is coming in through a breach in the hull. */
+        public static final int FLOODING = 1024;
+        /** The ship is going down, or lies sunk. */
+        public static final int SINKING = 2048;
         /** Longest name the view carries. */
         static final int MAX_NAME = 128;
         /** Most names in one list. */

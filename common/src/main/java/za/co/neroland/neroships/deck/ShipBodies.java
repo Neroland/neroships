@@ -16,6 +16,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import za.co.neroland.neroships.server.ShipBuoyancy;
+import za.co.neroland.neroships.ship.buoyancy.Flooding;
 import za.co.neroland.neroships.ship.deck.DeckGeometry;
 import za.co.neroland.neroships.ship.deck.DeckRule;
 import za.co.neroland.neroships.ship.hull.Cell;
@@ -36,15 +37,24 @@ import za.co.neroland.neroships.ship.use.PlotSpace;
 public final class ShipBodies {
 
     /** One ship as collision sees it. */
-    public record Body(int shipId, Cell plotOrigin, Cell size, ShipTransform transform, AABB bounds) {
+    public record Body(int shipId, Cell plotOrigin, Cell size, ShipTransform transform, AABB bounds, byte[] water) {
 
         /** A body for a ship of {@code size} stored at {@code plotOrigin}, at {@code transform}. */
         public static Body of(int shipId, Cell plotOrigin, Cell size, ShipTransform transform) {
+            return of(shipId, plotOrigin, size, transform, null);
+        }
+
+        /**
+         * {@link #of(int, Cell, Cell, ShipTransform)} with its cells' water classes ({@link Flooding#classes}, by
+         * flooding grid index over {@code size}), or null when not known: then nothing aboard is kept dry.
+         */
+        public static Body of(int shipId, Cell plotOrigin, Cell size, ShipTransform transform, byte[] water) {
             Box3 b = DeckGeometry.worldBounds(transform, size);
             // Margin: enclosing boxes of turned blocks and the deepest airborne reach both stay inside it.
             AABB bounds = new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ()).inflate(1.0)
                     .expandTowards(0, DeckRule.AIR_REACH, 0);
-            return new Body(shipId, plotOrigin, size, transform, bounds);
+            byte[] classes = water != null && water.length == size.x() * size.y() * size.z() ? water : null;
+            return new Body(shipId, plotOrigin, size, transform, bounds, classes);
         }
 
         /** The plot-space Y of world height {@code worldY} (for collision contexts that compare heights). */
@@ -57,6 +67,8 @@ public final class ShipBodies {
     private static final Body[] NONE = new Body[0];
     private static final Map<Level, Body[]> BY_LEVEL = new ConcurrentHashMap<>();
     private static volatile boolean any;
+    /** Fluid ticks running on the server thread (see {@link #fluidTick}). */
+    private static int fluidTicks;
     private static volatile BiConsumer<Level, Body> clientChanges = (level, body) -> { };
 
     private ShipBodies() {
@@ -132,6 +144,83 @@ public final class ShipBodies {
     /** Installs the client's listener for block changes aboard (client init only). */
     public static void onClientChange(BiConsumer<Level, Body> listener) {
         clientChanges = listener;
+    }
+
+    /**
+     * Whether world block {@code pos} lies in a dry cell of an afloat ship in {@code level}: inside its hull, where no
+     * breach has let water in (the level mixin then answers no fluid there, so nothing swims, drowns or sees water
+     * fog in a dry hold). A block whose centre falls in the hull's own wall counts by the cell beside the nearest face
+     * of that wall. Cheap: one map read when no ship sails, then a bounds test per ship; never loads a chunk.
+     */
+    public static boolean dryAt(Level level, BlockPos pos) {
+        if (!any || level == null || (fluidTicks > 0 && !level.isClientSide())) {
+            return false;
+        }
+        Body[] bodies = BY_LEVEL.get(level);
+        if (bodies == null) {
+            return false;
+        }
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 0.5;
+        double z = pos.getZ() + 0.5;
+        for (Body body : bodies) {
+            if (body.water() == null || !body.bounds().contains(x, y, z)) {
+                continue;
+            }
+            if (dryCell(body, body.transform().toShip(new Point3(x, y, z)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The server level's fluid tick starts ({@code true}) or ends: while one runs, {@link #dryAt} answers no, so the
+     * world's water spreads and settles under a ship exactly as without it (server thread only).
+     */
+    public static void fluidTick(boolean starts) {
+        fluidTicks = Math.max(0, fluidTicks + (starts ? 1 : -1));
+    }
+
+    private static boolean dryCell(Body body, Point3 at) {
+        int sx = body.size().x();
+        int sy = body.size().y();
+        int sz = body.size().z();
+        int cx = (int) Math.floor(at.x());
+        int cy = (int) Math.floor(at.y());
+        int cz = (int) Math.floor(at.z());
+        byte c = waterClass(body, cx, cy, cz, sx, sy, sz);
+        if (c == Flooding.DRY) {
+            return true;
+        }
+        if (c != Flooding.SOLID) {
+            return false;
+        }
+        double fx = at.x() - cx;
+        double fy = at.y() - cy;
+        double fz = at.z() - cz;
+        double best = Math.min(fx, 1 - fx);
+        int dx = fx < 0.5 ? -1 : 1;
+        int dy = 0;
+        int dz = 0;
+        if (Math.min(fz, 1 - fz) < best) {
+            best = Math.min(fz, 1 - fz);
+            dx = 0;
+            dz = fz < 0.5 ? -1 : 1;
+        }
+        if (Math.min(fy, 1 - fy) < best) {
+            dx = 0;
+            dz = 0;
+            dy = fy < 0.5 ? -1 : 1;
+        }
+        return waterClass(body, cx + dx, cy + dy, cz + dz, sx, sy, sz) == Flooding.DRY;
+    }
+
+    private static byte waterClass(Body body, int x, int y, int z, int sx, int sy, int sz) {
+        if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) {
+            return Flooding.OUTSIDE;
+        }
+        return body.water()[(y * sx + x) * sz + z];
     }
 
     /** {@link #plotBodyAt} for one of a ship's own cells. */

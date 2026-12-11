@@ -9,9 +9,11 @@ import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
@@ -24,9 +26,11 @@ import net.minecraft.world.level.material.FluidState;
 
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.config.NeroShipsConfig;
+import za.co.neroland.neroships.deck.HullWater;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.buoyancy.Flooding;
 import za.co.neroland.neroships.ship.buoyancy.Handling;
 import za.co.neroland.neroships.ship.buoyancy.Heave;
 import za.co.neroland.neroships.ship.buoyancy.Hydrostatics;
@@ -70,14 +74,73 @@ public final class ShipBuoyancy {
         boolean blocksChanged;
         boolean cargoChanged;
         long countedAt;
+        Flooding.Grid grid;
+        Flooding.Breach breach;
+        int breachLayers = -1;
+        double flood;
+        double sunk;
+        byte[] classes;
+        int classesKey = Integer.MIN_VALUE;
+        double savedFlood;
+        double savedSunk;
+        long savedAt;
+        boolean warnedLeak;
+        boolean warnedSinking;
 
         public MoveRule.Hull hull() {
             return hull;
         }
 
-        /** Tonnes, with the server's multiplier. */
+        /** Tonnes, with the server's multiplier, flood water included (a tonne a cubic block). */
         public double tonnes() {
-            return mass.total(NeroShipsConfig.massMultiplier());
+            return mass.total(NeroShipsConfig.massMultiplier()) + flood;
+        }
+
+        /** Flood water aboard, cubic blocks. */
+        public double flood() {
+            return flood;
+        }
+
+        /** How far below its floating draft the ship has sunk, blocks. */
+        public double sunk() {
+            return sunk;
+        }
+
+        /** Whether water is coming in through a breach (or standing aboard). */
+        public boolean flooding() {
+            return flood > 1.0e-6 && breach != null && breach.any();
+        }
+
+        /** Whether the ship is going down, or lies sunk. */
+        public boolean sinking() {
+            return sunk > 0 || goingDown();
+        }
+
+        /** Whether the water aboard takes the ship down: it is swamped, or its hull can no longer hold it up. */
+        boolean goingDown() {
+            return flood > 1.0e-6 && (floating.overloaded() || Flooding.swamped(flood, breach, localWaterline()));
+        }
+
+        /** The water's surface in ship space: its shown draft plus however far it has sunk. */
+        public double localWaterline() {
+            return shownDraft() + sunk;
+        }
+
+        /**
+         * Every cell's water class ({@link Flooding#classes}) for the ship as it lies now, or null before its hull is
+         * read; by flooding grid index. Rebuilt only when the breach or the flood level's whole layer changes.
+         */
+        public byte[] waterClasses() {
+            if (grid == null || breach == null) {
+                return null;
+            }
+            double level = breach.level(flood);
+            int key = breachLayers * 4096 + (int) Math.floor(level - 0.5);
+            if (classes == null || key != classesKey) {
+                classes = Flooding.classes(grid, breach, level);
+                classesKey = key;
+            }
+            return classes;
         }
 
         public double draft() {
@@ -157,6 +220,10 @@ public final class ShipBuoyancy {
                 return null;
             }
             s = new State();
+            s.flood = ship.flood();
+            s.sunk = ship.sunk();
+            s.savedFlood = s.flood;
+            s.savedSunk = s.sunk;
             count(level, ship, s, true);
             STATES.put(ship.id(), s);
         }
@@ -228,8 +295,109 @@ public final class ShipBuoyancy {
                 s.countedAt = now;
             }
             s.shownDraft = Hydrostatics.ease(s.shownDraft, s.floating.draft());
+            flood(level, ship, s, now);
         }
         STATES.keySet().removeIf(id -> !afloat.contains(id));
+    }
+
+    /**
+     * One tick of water for one ship: the breach at its waterline found again when that crossed a layer, water in or
+     * out ({@link Flooding#next}), the draft solved with it aboard, the first leak and the first sinking told to those
+     * aboard, and the water written to its record at most once a second.
+     */
+    private static void flood(ServerLevel level, ShipRecord ship, State s, long now) {
+        if (s.grid == null) {
+            return;
+        }
+        double wl = s.localWaterline();
+        int layers = Double.isNaN(ship.waterline()) ? 0 : Flooding.layers(s.grid, wl);
+        if (layers != s.breachLayers || s.breach == null) {
+            s.breach = Flooding.breach(s.grid, layers);
+            s.breachLayers = layers;
+            s.classes = null;
+        }
+        double before = s.flood;
+        s.flood = Flooding.next(s.flood, s.breach, wl, NeroShipsConfig.floodRate(), NeroShipsConfig.shipFlooding());
+        if (s.flood != before) {
+            s.floating = Hydrostatics.solve(s.profile, s.tonnes());
+        }
+        if (s.flood > before && !s.warnedLeak) {
+            s.warnedLeak = true;
+            tellAboard(level, ship.id(), "neroships.notice.leaking");
+        } else if (s.flood == 0) {
+            s.warnedLeak = false;
+        }
+        if (s.sinking() && !s.warnedSinking) {
+            s.warnedSinking = true;
+            tellAboard(level, ship.id(), "neroships.notice.sinking");
+        } else if (!s.sinking()) {
+            s.warnedSinking = false;
+        }
+        if (now - s.savedAt >= RECOUNT_TICKS
+                && (Math.abs(s.flood - s.savedFlood) > 1.0e-3 || Math.abs(s.sunk - s.savedSunk) > 1.0e-4)) {
+            save(level.getServer(), ship.id(), s);
+            s.savedAt = now;
+        }
+    }
+
+    /**
+     * One tick of sinking for ship {@code ship} lying at {@code pose} (the sailing tick's call): down by
+     * {@link Flooding#SINK_PER_TICK} while it is swamped or flooded beyond what its hull holds up and its keel is clear
+     * of the bottom (loaded chunks only), held where it is while water still comes in, up again once the breach is
+     * closed and the water pumped out.
+     */
+    public static void sink(ServerLevel level, ShipRecord ship, State s, ShipPose pose) {
+        boolean down = s.goingDown();
+        boolean canSink = false;
+        if (down && s.hull != null) {
+            ShipPose lower = new ShipPose(pose.x(), pose.y() - Flooding.SINK_PER_TICK, pose.z(), pose.yaw());
+            canSink = MoveRule.check(s.hull, ship.pivot(), lower, new MoveRule.Water(0, 0),
+                    new LevelMoveProbe(level)) == MoveRule.Verdict.CLEAR;
+        }
+        double next = Flooding.sink(s.sunk, s.flood, down, s.breach != null && s.breach.any(), canSink);
+        if (next != s.sunk) {
+            s.sunk = next;
+        }
+    }
+
+    /** Writes every known ship's water to its record (server stopping). */
+    static void saveAll(MinecraftServer server) {
+        for (Map.Entry<Integer, State> e : STATES.entrySet()) {
+            State s = e.getValue();
+            if (s.flood != s.savedFlood || s.sunk != s.savedSunk) {
+                save(server, e.getKey(), s);
+            }
+        }
+    }
+
+    private static void save(MinecraftServer server, int shipId, State s) {
+        ShipStore store = ShipStore.get(server);
+        store.ship(shipId).filter(r -> r.state() == ShipLifecycle.AFLOAT)
+                .ifPresent(r -> store.put(r.withFlooding(s.flood, s.sunk)));
+        s.savedFlood = s.flood;
+        s.savedSunk = s.sunk;
+    }
+
+    /** A one-shot notice to every player standing on ship {@code shipId} and to its pilot. */
+    private static void tellAboard(ServerLevel level, int shipId, String key) {
+        ShipBodies.Body body = null;
+        for (ShipBodies.Body b : ShipBodies.bodies(level)) {
+            if (b.shipId() == shipId) {
+                body = b;
+            }
+        }
+        Set<ServerPlayer> told = new HashSet<>();
+        ShipPilots.pilotOf(shipId).ifPresent(told::add);
+        if (body != null) {
+            for (ServerPlayer p : level.players()) {
+                if (body.bounds().contains(p.getX(), p.getY(), p.getZ())) {
+                    told.add(p);
+                }
+            }
+        }
+        for (ServerPlayer p : told) {
+            ShipNotices.warn(p, Component.translatable(key), Component.translatable(key + ".body"));
+        }
     }
 
     /** Counts a ship: its blocks and hull when {@code blocks}, its cargo always. */
@@ -239,6 +407,7 @@ public final class ShipBuoyancy {
         if (blocks || s.hull == null) {
             List<Cell> cells = new ArrayList<>();
             ShipMass.Builder mass = new ShipMass.Builder();
+            Flooding.Grid grid = new Flooding.Grid(size.x(), size.y(), size.z());
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int x = 0; x < size.x(); x++) {
                 for (int z = 0; z < size.z(); z++) {
@@ -251,6 +420,7 @@ public final class ShipBuoyancy {
                         if (!state.isAir()) {
                             cells.add(new Cell(x, y, z));
                             mass.add(classOf(state));
+                            grid.set(x, y, z, HullWater.code(state, level, p));
                         }
                     }
                 }
@@ -258,6 +428,10 @@ public final class ShipBuoyancy {
             s.hull = MoveRule.Hull.of(cells);
             s.profile = Hydrostatics.Profile.of(cells);
             s.mass = mass.build(0);
+            s.grid = grid;
+            s.breach = null;
+            s.breachLayers = -1;
+            s.classes = null;
         }
         s.mass = s.mass.withCargo(ShipMass.cargoOf(filledSlotsIn(level, o, size)));
         s.floating = Hydrostatics.solve(s.profile, s.tonnes());
@@ -286,14 +460,14 @@ public final class ShipBuoyancy {
     }
 
     /**
-     * The pivot height at which ship {@code ship} floats at rest with its waterline at its shown draft, or
-     * {@link Double#NaN} when its waterline is not known.
+     * The pivot height at which ship {@code ship} floats at rest with its waterline at its shown draft (lower by however
+     * far it has sunk), or {@link Double#NaN} when its waterline is not known.
      */
     public static double restY(ShipRecord ship, State s) {
         if (Double.isNaN(ship.waterline())) {
             return Double.NaN;
         }
-        return ship.waterline() - s.shownDraft() + ship.pivot().y();
+        return ship.waterline() - s.shownDraft() - s.sunk() + ship.pivot().y();
     }
 
     /** The bob's strength in use: the server setting {@code shipBobbing}, unless a test has set its own. */

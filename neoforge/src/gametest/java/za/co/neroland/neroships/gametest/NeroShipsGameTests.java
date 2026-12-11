@@ -45,6 +45,8 @@ public final class NeroShipsGameTests {
                 () -> ShipFleetTests::multiChunkLaunchSailsAndMoors);
         FUNCTIONS.register("heavy_ship_floats_deeper", () -> ShipFleetTests::heavyShipFloatsDeeper);
         FUNCTIONS.register("sliced_transfer_recovers", () -> ShipFleetTests::slicedTransferRecovers);
+        FUNCTIONS.register("intact_hull_stays_dry", () -> ShipFloodTests::intactHullStaysDry);
+        FUNCTIONS.register("holed_hull_floods_and_sinks", () -> ShipFloodTests::holedHullFloodsAndSinks);
     }
 
     public NeroShipsGameTests(IEventBus modEventBus) {

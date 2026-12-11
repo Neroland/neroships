@@ -79,6 +79,18 @@ them and rise and fall gently on the water.
   decks, built from NeroShips blocks and labelled with their weight and draft. The gallery's footprint now reaches 39
   blocks west of you and 84 east, 49 north, and from 10 blocks below your feet to 26 above; `gallery clear` removes
   the wall, the fleet, their labels and frames.
+- **Watertight hulls, flooding and sinking.** The water outside never stands inside a whole hull: a hold below the
+  waterline stays dry, so nobody swims, drowns or sees water fog there, and the sea is not drawn through the floor.
+  Knock a hole in the hull below the waterline and water comes in through it, a block a second through each open face
+  (server setting `floodRate`, 0.05 by default), filling the hold from the bottom up. The water weighs a tonne a block,
+  so the ship settles deeper as it fills; once the water inside stands level with the sea, or the hull can no longer
+  carry the weight, the ship founders and sinks slowly to the bottom, steering lost and its telegraph at Stop. Close
+  the hole and the water is pumped out, and a sunk ship rises as it empties. Full blocks, closed doors and trapdoors,
+  stairs, slabs and glass panes are watertight (block tag `neroships:watertight`); fences, ladders, open hatches and
+  railings let water through. The helm screen and the pilot panel warn when a ship is taking on water or sinking, and
+  everyone aboard is told once. The water aboard and how far a ship has sunk are saved with it. Server setting
+  `shipFlooding` turns flooding off (a whole hull stays dry either way). See the new wiki page *Flooding and Sinking*.
+- The gallery's fleet basin has a holed launch beside the coaster, which fills and goes down after its launch.
 - **Map layers** for any map mod reading Neroland Core's map API: `neroships:ships` (your owned, captained and
   crewed ships, with a card) and `neroships:course` (the course ahead of the ship you are steering), plus a located
   alert to the owner when a ship anchors after its pilot left the wheel.
@@ -113,7 +125,7 @@ them and rise and fall gently on the water.
 - Steering is now set by the telegraph: forward and back step it one place per tap instead of being held.
 - `/neroships pilot` stays as an operator tool for taking any ship's wheel from a distance. `/neroships privacy` is the
   only subcommand open to every player; the others still need operator permission.
-- The network protocol is now version 3: clients and servers must both run 0.1.0-alpha.2.
+- The network protocol is now version 4: clients and servers must both run 0.1.0-alpha.2.
 - New ships are stored in larger plots (ten chunks square, 96 blocks tall), every chunk of the hull held loaded while
   afloat; ships launched earlier keep their old plots until they moor.
 - Built against NeoForge 26.4.0.16-beta and Neroland Core 1.32.1: NeoForge renamed its gui layers to hud layers during

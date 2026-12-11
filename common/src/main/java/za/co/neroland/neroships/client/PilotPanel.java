@@ -108,6 +108,12 @@ public final class PilotPanel {
         ShipPayloads.ShipBuoy buoy = buoyOf(h.shipId());
         if (buoy == null) {
             graphics.text(font, Component.translatable("neroships.pilot.panel.weighing"), tx, ty, SUBTLE, false);
+        } else if (buoy.sinking()) {
+            graphics.text(font, Component.translatable("neroships.pilot.panel.sinking",
+                    String.format(Locale.ROOT, "%.0f", buoy.flood())), tx, ty, WARN, false);
+        } else if (buoy.flooding()) {
+            graphics.text(font, Component.translatable("neroships.pilot.panel.flooding",
+                    String.format(Locale.ROOT, "%.0f", buoy.flood())), tx, ty, WARN, false);
         } else if (buoy.overloaded()) {
             graphics.text(font, Component.translatable("neroships.pilot.panel.overloaded",
                     String.format(Locale.ROOT, "%.0f", buoy.tonnes())), tx, ty, WARN, false);
