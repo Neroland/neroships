@@ -26,12 +26,12 @@ import za.co.neroland.neroships.ship.pose.ShipTransform;
  * @param bow       the heading the bow pointed when the ship was launched (the helm's facing)
  * @param state     lifecycle state
  * @param crew      owner, captains, crew and public boarding ({@link ShipCrew#NONE} for a ship launched before
- *                  0.1.0-alpha.2)
+ *                  0.1.0-beta.1)
  * @param name      the name its owner gave it; empty for none (cleaned by {@code ShipNames}, never logged)
  * @param anchored  whether it lies at anchor (its pose locked, the wheel ignored)
- * @param layout    the plot layout its plot belongs to ({@code PlotLayout.V1} for a ship launched before 0.1.0-alpha.2)
+ * @param layout    the plot layout its plot belongs to ({@code PlotLayout.V1} for a ship launched before 0.1.0-beta.1)
  * @param waterline the height of the water's surface it floats on, {@link Double#NaN} when not known (a ship launched
- *                  on land, or before 0.1.0-alpha.2, until it is found)
+ *                  on land, or before 0.1.0-beta.1, until it is found)
  * @param flood     water aboard through a breach, in cubic blocks (0 for a dry hull; see {@code Flooding})
  * @param sunk      how far below its floating draft it has sunk, in blocks (0 while it floats)
  */
@@ -47,13 +47,13 @@ public record ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigi
                 waterline, 0, 0);
     }
 
-    /** A first-layout record with no known waterline (as every ship read before 0.1.0-alpha.2). */
+    /** A first-layout record with no known waterline (as every ship read before 0.1.0-beta.1). */
     public ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigin, Cell size, Cell helm,
             ShipPose pose, Heading bow, ShipLifecycle state, ShipCrew crew, String name, boolean anchored) {
         this(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, name, anchored, 1, Double.NaN);
     }
 
-    /** A record with no crew, no name and no anchor down (as every ship read before 0.1.0-alpha.2). */
+    /** A record with no crew, no name and no anchor down (as every ship read before 0.1.0-beta.1). */
     public ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigin, Cell size, Cell helm,
             ShipPose pose, Heading bow, ShipLifecycle state) {
         this(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, ShipCrew.NONE, "", false);

@@ -141,7 +141,7 @@ class MoveRuleTest {
         assertEquals(MoveRule.Kind.NONE, out.kind());
         assertEquals(MoveRule.Verdict.CLEAR, out.steered());
     }
-    // ---- tall hulls and drafts (0.1.0-alpha.2) ----------------------------------------------------------------
+    // ---- tall hulls and drafts (0.1.0-beta.1) ----------------------------------------------------------------
 
     @Test
     void aHullIsReadAsOneRunPerColumnStretch() {

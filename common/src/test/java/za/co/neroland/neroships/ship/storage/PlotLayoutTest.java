@@ -66,7 +66,7 @@ class PlotLayoutTest {
     void aNegativeIndexIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> layout.origin(-1));
     }
-    // ---- layout version 2 (0.1.0-alpha.2) ---------------------------------------------------------------------
+    // ---- layout version 2 (0.1.0-beta.1) ---------------------------------------------------------------------
 
     private final PlotLayout v2 = PlotLayout.fromBlocks(PlotLayout.V2, 20_000_000, 20_000_000, 200);
 

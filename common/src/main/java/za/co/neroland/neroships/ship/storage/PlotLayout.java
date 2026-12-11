@@ -11,7 +11,7 @@ import za.co.neroland.neroships.ship.hull.Cell;
  * <ul>
  *   <li>{@link #V1} (0.1.0-alpha.1): cells three chunks by three with one chunk of gap (a stride of four); the
  *       hull, at most 16 blocks wide and tall, in the centre chunk.</li>
- *   <li>{@link #V2} (since 0.1.0-alpha.2): cells ten chunks by ten with one chunk of gap (a stride of eleven); the hull,
+ *   <li>{@link #V2} (since 0.1.0-beta.1): cells ten chunks by ten with one chunk of gap (a stride of eleven); the hull,
  *       at most {@value #V2_PLOT_WIDTH} blocks wide and {@value #V2_PLOT_HEIGHT} tall, in the inner eight by eight
  *       chunks. Its rows start {@value #V2_REGION_OFFSET_CHUNKS} chunks south of the configured origin, so they never
  *       meet the first layout's plots.</li>
@@ -57,7 +57,7 @@ public record PlotLayout(int version, int originChunkX, int originChunkZ, int ba
         }
     }
 
-    /** A first-layout plot grid (as every ship launched before 0.1.0-alpha.2). */
+    /** A first-layout plot grid (as every ship launched before 0.1.0-beta.1). */
     public PlotLayout(int originChunkX, int originChunkZ, int baseY) {
         this(V1, originChunkX, originChunkZ, baseY);
     }

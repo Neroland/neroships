@@ -6,7 +6,7 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-alpha.2 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.1.0-beta.1 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, and multi-deck hulls with weight, draft and heave** (`mod_version`; Core pin 1.32.1).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
 128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
@@ -27,7 +27,7 @@ board and refuse one far away. A placed block faces the way the player looks on 
 space for the use), lands in the plot and must stay within the ship's recorded size; the hull never grows. The helm of
 an afloat ship cannot be broken or launched again. Drops from a ship block appear at the ship.
 
-Since 0.1.0-alpha.2 every afloat ship's record carries a `ship.crew.ShipCrew` (owner, up to 16 captains, up to 32
+Since 0.1.0-beta.1 every afloat ship's record carries a `ship.crew.ShipCrew` (owner, up to 16 captains, up to 32
 crew, as UUIDs only; `publicBoarding`, default on), a name (`ShipNames.clean`) and an `anchored` flag. The launcher
 owns a new ship; a record without a crew (older ships, the gallery's) is unowned and permissive, and claimable.
 Every permission question goes through the pure `ship.crew.CrewRules`, reached on the server through

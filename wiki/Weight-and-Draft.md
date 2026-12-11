@@ -41,7 +41,7 @@ flat hull floats shallow, a narrow keel sits deeper, and loading the hold lowers
 When the weight changes, the ship eases to its new draft at a fiftieth of a block a tick, so it settles over a second
 or two rather than jumping.
 
-A ship finds the water's surface when it is launched (or, for a ship launched before 0.1.0-alpha.2, the first time it
+A ship finds the water's surface when it is launched (or, for a ship launched before 0.1.0-beta.1, the first time it
 sails) and floats with its waterline at that surface. A ship launched on dry land has no waterline and keeps its
 height.
 

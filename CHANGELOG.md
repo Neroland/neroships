@@ -4,7 +4,7 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0-alpha.2]
+## [0.1.0-beta.1]
 
 Ships get owners, a bridge, a content set and weight: the Ship Helm now launches, steers and anchors a ship, the engine
 is worked by a six-step telegraph, each ship has an owner, captains and crew who decide who may sail it and use it,
@@ -106,6 +106,7 @@ them and rise and fall gently on the water.
 
 ### Changed
 
+- Built with the shared Neroland build plugins 0.4.0.
 - The Steel Porthole is crafted from Steel Hull Plating around glass instead of iron ingots, so its recipe no longer
   matches NeroDecor's Porthole.
 - While you steer a ship your own movement is held: the movement keys only steer, so you stay at the wheel. Sneak
@@ -138,7 +139,7 @@ them and rise and fall gently on the water.
 - Steering is now set by the telegraph: forward and back step it one place per tap instead of being held.
 - `/neroships pilot` stays as an operator tool for taking any ship's wheel from a distance. `/neroships privacy` is the
   only subcommand open to every player; the others still need operator permission.
-- The network protocol is now version 4: clients and servers must both run 0.1.0-alpha.2.
+- The network protocol is now version 4: clients and servers must both run 0.1.0-beta.1.
 - New ships are stored in larger plots (ten chunks square, 96 blocks tall), every chunk of the hull held loaded while
   afloat; ships launched earlier keep their old plots until they moor.
 - Built against NeoForge 26.4.0.16-beta and Neroland Core 1.32.1: NeoForge renamed its gui layers to hud layers during

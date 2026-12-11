@@ -5,7 +5,7 @@
 **NeroShips** is the ship mod of the Neroland mod family. You build a ship out of ordinary blocks, and it sails as
 those same live blocks: drawn and collided where the ship is, steered by the server.
 
-> **Status: 0.1.0-alpha.2.** The Ship Helm launches a hull into ship storage; its owner and captains take the wheel
+> **Status: 0.1.0-beta.1.** The Ship Helm launches a hull into ship storage; its owner and captains take the wheel
 > at the helm, sail it on water with a six-step engine telegraph, anchor it and moor it back, turned to any of the
 > four headings, with every block and item kept. Each ship has an owner, captains and crew. Players, mobs and items
 > stand on the deck and are carried with the ship. 72 ship blocks and 6 items (helms, planking and plating,
