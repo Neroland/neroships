@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.ships_log.add_crew.title",
+  "description": "quest.neroships.ships_log.add_crew.desc",
+  "icon": "neroships:captains_chair",
+  "prerequisites": [
+    "neroships:ships_log/name_ship"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_crew"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:hammock",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

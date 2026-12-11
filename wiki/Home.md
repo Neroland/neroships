@@ -23,6 +23,10 @@ and its harbour.
 - [Crew and Roles](Crew-and-Roles.md): owners, captains, crew and visitors, and what each may do.
 - [Using a Ship](Using-a-Ship.md): opening, breaking and placing blocks aboard, and the limits.
 - [Commands](Commands.md): the privacy export and the operator commands.
+- [Map Layers](Map-Layers.md): your ships and your course on a map, and the anchor alert.
+- [Companion App](Companion-App.md): what the NeroLink app shows and can do.
+- [Quests and Milestones](Quests-and-Milestones.md): milestones, the Ship's Log quest chapter and the trophies.
+- [Colony Harbour](Colony-Harbour.md): the Harbour a NeroColonies colony can build.
 
 Blocks and items, with their recipes:
 

@@ -124,6 +124,11 @@ public final class ShipStore extends SavedData {
         return nextId++;
     }
 
+    /** Ships ever launched in this world (ids handed out): the {@code neroships:ships_launched} channel's value. */
+    public int launches() {
+        return nextId - 1;
+    }
+
     public Optional<ShipRecord> ship(int id) {
         return Optional.ofNullable(ships.get(id));
     }

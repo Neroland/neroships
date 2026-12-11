@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.ships_log.moor.title",
+  "description": "quest.neroships.ships_log.moor.desc",
+  "icon": "neroships:bollard",
+  "prerequisites": [
+    "neroships:ships_log/launch"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_mooring"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 75
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:bollard",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

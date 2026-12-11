@@ -11,6 +11,7 @@ import net.minecraft.world.SimpleMenuProvider;
 
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.menu.MenuOpener;
+import za.co.neroland.neroships.progression.ShipMilestones;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.ShipNames;
@@ -147,6 +148,9 @@ public final class ShipHelm {
             return Outcome.no("neroships.refuse.moor");
         }
         ShipTransfer.Result result = ShipServer.moor(player.level().getServer(), ship.id(), done -> {
+            if (done.ok()) {
+                ShipMilestones.record(player.level().getServer(), player.getUUID(), ShipMilestones.FIRST_MOORING);
+            }
             if (done.ok() && !player.isRemoved()) {
                 ShipNotices.good(player, Component.translatable("neroships.notice.moored"),
                         Component.translatable("neroships.notice.moored.body"));

@@ -1,0 +1,22 @@
+{
+  "title": "quest.neroships.ships_log.pennant.title",
+  "description": "quest.neroships.ships_log.pennant.desc",
+  "icon": "neroships:pennant",
+  "prerequisites": [
+    "neroships:ships_log/name_ship"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:pennant",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 50
+    }
+  ],
+  "scope": "player"
+}

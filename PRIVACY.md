@@ -57,10 +57,37 @@ straight after, so the erasure reaches it too.
 A ship's position and blocks are sent only to players in its dimension within their view distance of it, the same
 players who would see any build there.
 
+### Maps, the companion app, milestones and quests
+
+None of these stores anything new.
+
+- **Map layers** (Neroland Core's map API, read by a map mod such as NeroMaps): a ship's marker, with its name, state,
+  heading and position, is shown only to its owner, captains and crew; the course ahead only to the player at its
+  wheel. An ownerless ship is shown to nobody. Markers carry a short handle that changes every server start, never a
+  player id or name.
+- **Anchor alert**: when a ship anchors after its pilot left the wheel, its owner alone gets a located alert on their
+  map (for five minutes at most). The alert text is fixed; it names no player and no ship.
+- **Companion app** (NeroLink): the same ships, to the same people, without any position or dimension; counts of
+  captains and crew, never their ids or names. The owner is notified when their ship anchors, weighs anchor or is
+  moored, with the ship's handle and a crew count only. To stop abuse, NeroShips keeps per player, in memory only and
+  for at most five minutes, the times of their recent app requests and the request ids it has answered.
+- **Milestones**: NeroShips opens Neroland Core player gates (for example "first launch") for the player concerned.
+  Core stores, exports and erases them. The world's launch total is announced to other mods as a count, scoped to a
+  dimension, never to a player or place.
+- **Quests**: the Ship's Log quest chapter is data read by NeroQuests, which keeps its own progress; NeroShips'
+  only part is giving the starter rigging when its hook gate opens, and closing the gate again.
+- **Session memory for milestones**: how far each pilot has sailed this session, and which milestones were already
+  credited this session, kept until the server stops.
+
+All of this session memory is dropped for a player by Neroland Core's data erasure, together with the ship records
+above.
+
 ### Logs, alerts and notifications
 
 The server log records only a ship's number and its block count when it is launched or moored. It never records a
-position, a ship's name, a player's name or a UUID, and neither do crash reports, alerts or on-screen notifications.
+position, a ship's name, a player's name or a UUID, and neither do crash reports, app notifications or on-screen
+notifications. The one located alert, the anchor alert above, carries its ship's position to that ship's owner's map
+and nothing else.
 
 ## Crash reports (telemetry)
 

@@ -1,0 +1,16 @@
+{
+  "buildings": [
+    {
+      "building": "neroships:harbour_1",
+      "bonus": 1
+    },
+    {
+      "building": "neroships:harbour_2",
+      "bonus": 2
+    },
+    {
+      "building": "neroships:harbour_3",
+      "bonus": 3
+    }
+  ]
+}

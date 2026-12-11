@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:ship_helm",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroships:first_launch"
+  },
+  "hidden": false,
+  "title": "trophy.neroships.cast_off.title",
+  "description": "trophy.neroships.cast_off.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 10
+}

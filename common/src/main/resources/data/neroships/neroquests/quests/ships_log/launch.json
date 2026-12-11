@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.ships_log.launch.title",
+  "description": "quest.neroships.ships_log.launch.desc",
+  "icon": "neroships:oiled_deck_planking",
+  "prerequisites": [
+    "neroships:ships_log/helm"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_launch"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:rope_coil",
+      "count": 4
+    }
+  ],
+  "scope": "player"
+}

@@ -1,0 +1,21 @@
+{
+  "title": "quest.neroships.ships_log.weigh_anchor.title",
+  "description": "quest.neroships.ships_log.weigh_anchor.desc",
+  "icon": "neroships:anchor",
+  "prerequisites": [
+    "neroships:ships_log/launch"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:weighed_anchor"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 75
+    }
+  ],
+  "scope": "player"
+}

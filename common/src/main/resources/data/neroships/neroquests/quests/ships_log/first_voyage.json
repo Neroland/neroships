@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.ships_log.first_voyage.title",
+  "description": "quest.neroships.ships_log.first_voyage.desc",
+  "icon": "neroships:sextant",
+  "prerequisites": [
+    "neroships:ships_log/weigh_anchor"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_voyage"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 150
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:captains_log",
+      "count": 1
+    }
+  ],
+  "scope": "player"
+}
