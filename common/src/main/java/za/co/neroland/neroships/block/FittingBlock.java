@@ -12,7 +12,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -30,7 +29,7 @@ import za.co.neroland.neroships.registry.ContentTable;
  * {@code player} (its front toward the placer) or {@code wall} (out from the clicked side, held up by the block
  * behind it). Waterlogged when its row says so. Subclasses add a use.
  */
-public class FittingBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+public class FittingBlock extends HorizontalDirectionalBlock implements ShipWaterlogged {
 
     private final ContentTable.Row row;
     private final Map<Direction, VoxelShape> shapes;

@@ -11,7 +11,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -23,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import za.co.neroland.neroships.registry.ContentTable;
 
 /** The Gangway: a thin cleated walkway, laid along the way the placer looks. */
-public class GangwayBlock extends Block implements SimpleWaterloggedBlock {
+public class GangwayBlock extends Block implements ShipWaterlogged {
 
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<Direction.Axis> AXIS =
             BlockStateProperties.HORIZONTAL_AXIS;

@@ -108,9 +108,16 @@ them and rise and fall gently on the water.
 
 - While you steer a ship your own movement is held: the movement keys only steer, so you stay at the wheel. Sneak
   still leaves it.
+- The helm screen is redrawn in one flat style: the ship's name large with a coloured state chip, figure tiles for
+  blocks, size (length, beam and height), weight and draft, and the bridge, ship and footer rows on one three-column
+  grid. Labels shrink or are shortened instead of running into each other, the panel is only as tall as what you may
+  do, Visitors is an on/off switch, Rename works only for a new name (and on Enter), and Done closes the screen. Long
+  lines on the pilot panel shrink to fit it.
 
 ### Fixed
 
+- The server no longer stops when water flows beside, or a bucket is used on, a ship block that cannot hold water
+  (a helm, for one).
 - The server no longer stops with a "Ticking entity" error shortly after ships are launched. Ship storage began
   20,000,000 blocks out, where the game's own collision maths loses precision, and gravel falling in the freshly made
   ground under the stored ships hit it. Storage now begins at X 3,000,000, Z 3,000,000, and `plotOriginX` and

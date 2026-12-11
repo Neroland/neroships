@@ -11,7 +11,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -23,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import za.co.neroland.neroships.registry.ContentTable;
 
 /** A mast or spar: a thin pillar placed along the clicked face's axis, waterloggable. */
-public class ShipPillarBlock extends RotatedPillarBlock implements SimpleWaterloggedBlock {
+public class ShipPillarBlock extends RotatedPillarBlock implements ShipWaterlogged {
 
     private final Map<Direction.Axis, VoxelShape> shapes;
 

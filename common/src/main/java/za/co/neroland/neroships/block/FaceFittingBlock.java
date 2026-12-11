@@ -11,7 +11,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -28,7 +27,7 @@ import za.co.neroland.neroships.registry.ContentTable;
  * A fitting that lies on a floor, hangs on a wall or under a ceiling, like a button: the Anchor, the Life Ring and the
  * Ship's Plaque. It needs the block it is attached to and has no collision.
  */
-public class FaceFittingBlock extends FaceAttachedHorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+public class FaceFittingBlock extends FaceAttachedHorizontalDirectionalBlock implements ShipWaterlogged {
 
     private final ContentTable.Row row;
     private final Map<AttachFace, Map<Direction, VoxelShape>> shapes;

@@ -30,6 +30,8 @@ public final class PilotPanel {
     private static final int WIDTH = 132;
     private static final int LINE = 10;
     private static final int HEIGHT = 6 + 6 * LINE;
+    /** Room for a line: the width less the text's left inset and a right margin. */
+    private static final int TEXT_ROOM = WIDTH - 7 - 4;
     /** Bottom of the vanilla status-effect icons in the top-right corner. */
     private static final int EFFECTS_BOTTOM = 52;
     private static final int PANEL = 0xFF0D1322;
@@ -84,44 +86,49 @@ public final class PilotPanel {
         Font font = mc.font;
         int tx = x + 7;
         int ty = y + 4;
-        graphics.text(font, Component.translatable("neroships.pilot.panel.title"), tx, ty, ACCENT, false);
+        line(graphics, font, Component.translatable("neroships.pilot.panel.title"), tx, ty, ACCENT);
         ty += LINE;
         double bearing = h.bearing();
-        graphics.text(font, Component.translatable("neroships.pilot.panel.heading",
+        line(graphics, font, Component.translatable("neroships.pilot.panel.heading",
                 Component.translatable(Compass.pointKey(bearing)),
-                String.format(Locale.ROOT, "%03d", (int) Math.round(bearing) % 360)), tx, ty, TEXT, false);
+                String.format(Locale.ROOT, "%03d", (int) Math.round(bearing) % 360)), tx, ty, TEXT);
         ty += LINE;
-        graphics.text(font, Component.translatable("neroships.pilot.panel.speed",
-                String.format(Locale.ROOT, "%.1f", h.speed())), tx, ty, TEXT, false);
+        line(graphics, font, Component.translatable("neroships.pilot.panel.speed",
+                String.format(Locale.ROOT, "%.1f", h.speed())), tx, ty, TEXT);
         ty += LINE;
-        graphics.text(font, Component.translatable("neroships.pilot.panel.throttle",
-                Component.translatable(Throttle.byOrdinal(h.throttle()).langKey())), tx, ty, TEXT, false);
+        line(graphics, font, Component.translatable("neroships.pilot.panel.throttle",
+                Component.translatable(Throttle.byOrdinal(h.throttle()).langKey())), tx, ty, TEXT);
         ty += LINE;
         String anchorKey = switch (h.anchor()) {
             case ShipPayloads.PilotHud.ANCHORED -> "neroships.pilot.panel.anchored";
             case ShipPayloads.PilotHud.ANCHORING -> "neroships.pilot.panel.anchoring";
             default -> "neroships.pilot.panel.under_way";
         };
-        graphics.text(font, Component.translatable(anchorKey), tx, ty,
-                h.anchor() == ShipPayloads.PilotHud.UNDER_WAY ? SUBTLE : WARN, false);
+        line(graphics, font, Component.translatable(anchorKey), tx, ty,
+                h.anchor() == ShipPayloads.PilotHud.UNDER_WAY ? SUBTLE : WARN);
         ty += LINE;
         ShipPayloads.ShipBuoy buoy = buoyOf(h.shipId());
         if (buoy == null) {
-            graphics.text(font, Component.translatable("neroships.pilot.panel.weighing"), tx, ty, SUBTLE, false);
+            line(graphics, font, Component.translatable("neroships.pilot.panel.weighing"), tx, ty, SUBTLE);
         } else if (buoy.sinking()) {
-            graphics.text(font, Component.translatable("neroships.pilot.panel.sinking",
-                    String.format(Locale.ROOT, "%.0f", buoy.flood())), tx, ty, WARN, false);
+            line(graphics, font, Component.translatable("neroships.pilot.panel.sinking",
+                    String.format(Locale.ROOT, "%.0f", buoy.flood())), tx, ty, WARN);
         } else if (buoy.flooding()) {
-            graphics.text(font, Component.translatable("neroships.pilot.panel.flooding",
-                    String.format(Locale.ROOT, "%.0f", buoy.flood())), tx, ty, WARN, false);
+            line(graphics, font, Component.translatable("neroships.pilot.panel.flooding",
+                    String.format(Locale.ROOT, "%.0f", buoy.flood())), tx, ty, WARN);
         } else if (buoy.overloaded()) {
-            graphics.text(font, Component.translatable("neroships.pilot.panel.overloaded",
-                    String.format(Locale.ROOT, "%.0f", buoy.tonnes())), tx, ty, WARN, false);
+            line(graphics, font, Component.translatable("neroships.pilot.panel.overloaded",
+                    String.format(Locale.ROOT, "%.0f", buoy.tonnes())), tx, ty, WARN);
         } else {
-            graphics.text(font, Component.translatable("neroships.pilot.panel.weight",
+            line(graphics, font, Component.translatable("neroships.pilot.panel.weight",
                     String.format(Locale.ROOT, "%.0f", buoy.tonnes()),
-                    String.format(Locale.ROOT, "%.1f", buoy.draft())), tx, ty, SUBTLE, false);
+                    String.format(Locale.ROOT, "%.1f", buoy.draft())), tx, ty, SUBTLE);
         }
+    }
+
+    /** One line, shrunk or cut to the panel's width so a long value never runs past its edge. */
+    private static void line(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int color) {
+        HelmStyle.fitted(graphics, font, text.getString(), x, y, TEXT_ROOM, color, HelmStyle.Align.LEFT);
     }
 
     private static ShipPayloads.ShipBuoy buoyOf(int shipId) {

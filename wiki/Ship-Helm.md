@@ -47,20 +47,25 @@ waits for the storage plot's chunks to load (up to 30 seconds).
 
 ## The helm screen
 
-Sneak and right-click the helm of a ship afloat with an empty hand. The screen shows the ship's name, its owner,
-your role, its number of blocks and size, its weight in tonnes and its draft (see
-[Weight and Draft](Weight-and-Draft.md)), with a warning when it is overloaded, and whether it is at anchor, anchoring (slowing to drop anchor) or under
-way. Its buttons:
+Sneak and right-click the helm of a ship afloat with an empty hand. The panel is only as tall as what you may do,
+and reads from top to bottom:
 
-- **Take the wheel / Leave the wheel.**
-- **Weigh anchor / Drop anchor.** Weighing anchor with nobody at the wheel puts you at the wheel, because a ship
-  nobody steers drops anchor again.
-- **Moor**: sets the ship back into the world where it lies (see
-  [Mooring and Ship Storage](Mooring-and-Ship-Storage.md)). If something is in the way, the screen says what and
-  where.
-- **Claim**, on a ship with no owner.
-- For the owner: **Visitors** (whether players who are not crew may use the ship's blocks), a **Name** box with
-  **Rename**, and the **Crew** page.
+- **Header**: the ship's name, with its state on the right: *At anchor*, *Dropping anchor* (slowing to drop
+  anchor), *Under way*, *Taking on water* (amber) or *Sinking* (red), and an amber *Overloaded* beside it when the
+  ship is too heavy for its hull. Below it, the owner on the left and your role on the right.
+- **Figures**: its number of blocks, its size (length, beam and height), its weight in tonnes and its draft (see
+  [Weight and Draft](Weight-and-Draft.md)).
+- **Bridge**: **Take the wheel / Leave the wheel**; **Weigh anchor / Drop anchor** (weighing anchor with nobody at
+  the wheel puts you at the wheel, because a ship nobody steers drops anchor again); and **Moor**, which sets the
+  ship back into the world where it lies (see [Mooring and Ship Storage](Mooring-and-Ship-Storage.md)). If something
+  is in the way, the screen says what and where. These are greyed out for a player who may not use them.
+- **Ship**, for the owner: a **Name** field with **Rename** (pressing Enter in the field renames too; Rename works
+  once the name is new), the **Visitors may use blocks** switch (whether players who are not crew may use the ship's
+  blocks) and **Crew (n)**, which opens the crew page. On a ship with no owner, **Claim**.
+- **Footer**: the outcome of your last action, and **Done**. Esc closes the screen too.
+
+The crew page shows how many captains and crew the ship has, a field for an online player's name with **Add
+captain** and **Add crew**, the list with a **Remove** button on each row, six to a page, and **Back**.
 
 Owner, captains and operators may use the wheel, the anchor and Moor. Only the owner (or an operator) changes the
 name, the visitors setting and the crew. Every button is checked by the server, which also refuses it once you are

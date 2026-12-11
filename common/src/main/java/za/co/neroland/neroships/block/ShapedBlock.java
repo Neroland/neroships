@@ -8,7 +8,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -21,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import za.co.neroland.neroships.registry.ContentTable;
 
 /** A shaped block with no facing (the {@code plain} archetype: bollard, post, flagpole, marker, ...). */
-public class ShapedBlock extends Block implements SimpleWaterloggedBlock {
+public class ShapedBlock extends Block implements ShipWaterlogged {
 
     private final ContentTable.Row row;
     private final VoxelShape shape;
