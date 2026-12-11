@@ -32,8 +32,9 @@ The ship's speed is set by a telegraph with six steps:
 A ship of up to 40 tonnes gathers way gently, reaching top speed in two seconds from rest, and eases off over four
 seconds when you ring a slower step; turning about (ahead to astern) brakes first. Astern tops out at half speed. A
 heavier ship is slower to gather way, to stop and to turn, and has a lower top speed: see
-[Weight and Draft](Weight-and-Draft.md). Your own character
-still walks with the same keys; the wheel does not hold you in place.
+[Weight and Draft](Weight-and-Draft.md). While you have the wheel
+your own character stays put: the movement keys only steer the ship, and you cannot walk or jump until you leave the
+wheel. The ship still carries you with it.
 
 ## At anchor
 

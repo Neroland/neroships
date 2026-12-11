@@ -3,6 +3,7 @@ package za.co.neroland.neroships.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 
+import za.co.neroland.neroships.deck.PilotHold;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.network.ClientSink;
 import za.co.neroland.neroships.network.ShipPayloads;
@@ -26,6 +27,8 @@ public final class ShipClient implements ClientSink {
     public static void init() {
         ClientSink.Holder.install(new ShipClient());
         ShipBodies.onClientChange((level, body) -> ClientShips.blockChanged(body));
+        // While this player steers, the movement keys steer the ship and do not walk the player.
+        PilotHold.install(player -> ClientShips.pilotShip() != 0 && player == Minecraft.getInstance().player);
     }
 
     /** Each client tick (end of tick). */
