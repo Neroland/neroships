@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import za.co.neroland.neroships.command.fixture.Coaster;
 import za.co.neroland.neroships.command.fixture.FixturePalette;
@@ -37,7 +38,7 @@ import za.co.neroland.neroships.ship.transfer.JournalMachine;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
- * Larger, heavier ships against the real world, on the empty {@code fleet_yard} structure (64 x 20 x 40), which each
+ * Larger, heavier ships against the real world, on the empty {@code fleet_yard} structure (64 x 32 x 40), which each
  * test floods into a stone basin eight blocks deep. The fixture is the gallery's two-deck coaster (21 x 7, 790 blocks:
  * longer than a chunk, so its hull and its plot span several chunks). These tests run in their own batch (test
  * environment {@code neroships_gametest:sliced_transfers}) because a sliced transfer holds the server's one transfer
@@ -90,7 +91,12 @@ final class ShipFleetTests {
             }
             ShipTransfer.setBudgetForTests(SMALL_BUDGET);
             ShipTransfer.Result first = ShipTransfer.launch(level, helm, ShipTransfer.StopAt.NONE, null,
-                    launched::set);
+                    r -> {
+                        // Back to the server's slice size the moment the launch ends, before another test in the
+                        // batch can start a transfer at this test's small budget.
+                        ShipTransfer.setBudgetForTests(0);
+                        launched.set(r);
+                    });
             helper.assertTrue(first.ok(), "launch refused: " + first.message().getString());
             helper.assertTrue(first.pending(), "a 790-block hull must launch over several ticks at " + SMALL_BUDGET
                     + " blocks a tick");
@@ -246,10 +252,10 @@ final class ShipFleetTests {
                 return false;
             }
             // Everything below happens inside this one tick: no other test can take the transfer slot.
-            ShipTransfer.setBudgetForTests(64);
             try {
                 for (ShipTransfer.StopAt stop : List.of(ShipTransfer.StopAt.MID_COPY,
                         ShipTransfer.StopAt.MID_CLEAR)) {
+                    ShipTransfer.setBudgetForTests(budgetToReach(stop, blocks));
                     ShipTransfer.Result r = ShipTransfer.launch(level, helm, stop);
                     helper.assertTrue(r.ok() && r.shipId() > 0, "launch " + stop + " did not start");
                     ShipRecord ship = ShipStore.get(server).ship(r.shipId()).orElseThrow();
@@ -261,6 +267,7 @@ final class ShipFleetTests {
                     ShipTransferTests.assertIdle(helper, server, r.shipId());
                 }
 
+                ShipTransfer.setBudgetForTests(budgetToReach(ShipTransfer.StopAt.AFTER_CLEAR, blocks));
                 ShipTransfer.Result cleared = ShipTransfer.launch(level, helm, ShipTransfer.StopAt.AFTER_CLEAR);
                 int id = cleared.shipId();
                 helper.assertTrue(recover(server) == JournalMachine.Recovery.COMPLETE, "a cleared launch completes");
@@ -271,6 +278,7 @@ final class ShipFleetTests {
 
                 for (ShipTransfer.StopAt stop : List.of(ShipTransfer.StopAt.MID_COPY,
                         ShipTransfer.StopAt.MID_CLEAR)) {
+                    ShipTransfer.setBudgetForTests(budgetToReach(stop, blocks));
                     ShipTransfer.moor(server, id, stop);
                     helper.assertTrue(recover(server) == JournalMachine.Recovery.ROLL_BACK,
                             "a mooring stopped at " + stop + " must roll back");
@@ -299,6 +307,20 @@ final class ShipFleetTests {
     }
 
     // ---- helpers ------------------------------------------------------------------------------------------------
+
+    /**
+     * A slice size that reaches {@code stop} in the call that starts a transfer of {@code blocks} blocks, so the
+     * transfer is not left running into the next tick: one small slice of the copy for {@code MID_COPY}; the whole copy
+     * and one small slice of the clear for {@code MID_CLEAR}; the whole copy and clear, and one more operation so the
+     * slice loop reaches the journal's {@code CLEARED} step, for {@code AFTER_CLEAR}.
+     */
+    private static int budgetToReach(ShipTransfer.StopAt stop, int blocks) {
+        return switch (stop) {
+            case MID_CLEAR -> blocks + 64;
+            case AFTER_CLEAR -> 2 * blocks + 1;
+            default -> 64;
+        };
+    }
 
     /** Launches the hull at {@code helm} once the slot is free, at the server's slice size, into {@code ids[i]}. */
     private static boolean launchNow(GameTestHelper helper, MinecraftServer server, ServerLevel level, BlockPos helm,
@@ -415,7 +437,8 @@ final class ShipFleetTests {
             for (Map.Entry<Cell, BlockState> e : states.entrySet()) {
                 BlockPos p = helm.offset(ShipBlocks.pos(e.getKey()));
                 BlockState actual = level.getBlockState(p);
-                helper.assertTrue(actual.equals(e.getValue()), p + " holds " + actual + ", expected " + e.getValue());
+                helper.assertTrue(dry(actual).equals(dry(e.getValue())),
+                        p + " holds " + actual + ", expected " + e.getValue());
                 List<ItemStack> want = items.get(e.getKey());
                 if (want != null) {
                     List<ItemStack> got = contents(level.getBlockEntity(p));
@@ -456,6 +479,15 @@ final class ShipFleetTests {
                 out[i] = c.getItem(i).copy();
             }
             return List.of(out);
+        }
+
+        /**
+         * {@code state} without its water: the yard's water waterlogs a submerged spar a few ticks after it is placed,
+         * so whether a block is waterlogged is the water's doing, not the transfer's.
+         */
+        private static BlockState dry(BlockState state) {
+            return state.hasProperty(BlockStateProperties.WATERLOGGED)
+                    ? state.setValue(BlockStateProperties.WATERLOGGED, false) : state;
         }
     }
 }
