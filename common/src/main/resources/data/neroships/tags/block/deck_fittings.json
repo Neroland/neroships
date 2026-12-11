@@ -1,93 +1,27 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:rope_ladder",
-      "required": false
-    },
-    {
-      "id": "neroships:gangway",
-      "required": false
-    },
-    {
-      "id": "neroships:deck_hatch",
-      "required": false
-    },
-    {
-      "id": "neroships:ships_door",
-      "required": false
-    },
-    {
-      "id": "neroships:anchor",
-      "required": false
-    },
-    {
-      "id": "neroships:capstan",
-      "required": false
-    },
-    {
-      "id": "neroships:ships_bell",
-      "required": false
-    },
-    {
-      "id": "neroships:binnacle",
-      "required": false
-    },
-    {
-      "id": "neroships:depth_sounder",
-      "required": false
-    },
-    {
-      "id": "neroships:chart_table",
-      "required": false
-    },
-    {
-      "id": "neroships:captains_chair",
-      "required": false
-    },
-    {
-      "id": "neroships:deck_bench",
-      "required": false
-    },
-    {
-      "id": "neroships:hammock",
-      "required": false
-    },
-    {
-      "id": "neroships:cargo_crate",
-      "required": false
-    },
-    {
-      "id": "neroships:cargo_barrel_rack",
-      "required": false
-    },
-    {
-      "id": "neroships:ships_lantern",
-      "required": false
-    },
-    {
-      "id": "neroships:signal_lamp",
-      "required": false
-    },
-    {
-      "id": "neroships:propeller",
-      "required": false
-    },
-    {
-      "id": "neroships:funnel",
-      "required": false
-    },
-    {
-      "id": "neroships:life_ring",
-      "required": false
-    },
-    {
-      "id": "neroships:fender",
-      "required": false
-    },
-    {
-      "id": "neroships:ship_plaque",
-      "required": false
-    }
+    "neroships:rope_ladder",
+    "neroships:gangway",
+    "neroships:deck_hatch",
+    "neroships:ships_door",
+    "neroships:anchor",
+    "neroships:capstan",
+    "neroships:ships_bell",
+    "neroships:binnacle",
+    "neroships:depth_sounder",
+    "neroships:chart_table",
+    "neroships:captains_chair",
+    "neroships:deck_bench",
+    "neroships:hammock",
+    "neroships:cargo_crate",
+    "neroships:cargo_barrel_rack",
+    "neroships:ships_lantern",
+    "neroships:signal_lamp",
+    "neroships:propeller",
+    "neroships:funnel",
+    "neroships:life_ring",
+    "neroships:fender",
+    "neroships:ship_plaque"
   ]
 }

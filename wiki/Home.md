@@ -7,6 +7,7 @@ live blocks.
 from its helm with a six-step engine telegraph, anchored, and moored back into the world, turned to any of the four
 headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land.
+It adds 72 ship blocks and 6 items to build and fit out a ship and its harbour.
 
 ## Pages
 
@@ -18,6 +19,19 @@ stand on a ship's deck and are carried with it, and the blocks aboard can be use
 - [Crew and Roles](Crew-and-Roles.md): owners, captains, crew and visitors, and what each may do.
 - [Using a Ship](Using-a-Ship.md): opening, breaking and placing blocks aboard, and the limits.
 - [Commands](Commands.md): the privacy export and the operator commands.
+
+Blocks and items, with their recipes:
+
+- [Helms](Helms.md): the Ship Helm, Brass Helm and Steel Helm.
+- [Hull and Decking](Hull-and-Decking.md): deck planking, hull plating, railings, portholes, the gangway, hatch and
+  door.
+- [Rigging and Sails](Rigging-and-Sails.md): masts, spars, sails, pennants and the rope ladder.
+- [Deck Fittings](Deck-Fittings.md): instruments, the capstan, bell, seats, hammock, cargo, lamps and decoration.
+- [Harbour](Harbour.md): bollards, mooring posts, buoys, the harbour light and berth markers.
+- [Items and Materials](Items-and-Materials.md): rope, canvas, brass fittings, tar, the sextant and the captain's log.
+
+Showcase:
+
 - [Gallery](Gallery.md): the creative showcase harbour and its screenshot command.
 
 ## Requirements

@@ -2,13 +2,7 @@
   "replace": false,
   "values": [
     "neroships:ship_helm",
-    {
-      "id": "neroships:brass_helm",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_helm",
-      "required": false
-    }
+    "neroships:brass_helm",
+    "neroships:steel_helm"
   ]
 }

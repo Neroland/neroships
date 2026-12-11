@@ -38,6 +38,7 @@ public final class NeroShipsGameTests {
         FUNCTIONS.register("owner_pilots_and_anchors", () -> ShipCrewTests::ownerPilotsAndAnchors);
         FUNCTIONS.register("stranger_cannot_pilot_or_open", () -> ShipCrewTests::strangerCannotPilotOrOpen);
         FUNCTIONS.register("crew_opens_containers", () -> ShipCrewTests::crewOpensContainers);
+        FUNCTIONS.register("every_block_places_and_works", () -> ContentTests::everyBlockPlacesAndWorks);
     }
 
     public NeroShipsGameTests(IEventBus modEventBus) {

@@ -1,21 +1,9 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:rope_coil",
-      "required": false
-    },
-    {
-      "id": "neroships:canvas_bolt",
-      "required": false
-    },
-    {
-      "id": "neroships:brass_fittings",
-      "required": false
-    },
-    {
-      "id": "neroships:tar_bucket",
-      "required": false
-    }
+    "neroships:rope_coil",
+    "neroships:canvas_bolt",
+    "neroships:brass_fittings",
+    "neroships:tar_bucket"
   ]
 }

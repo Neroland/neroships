@@ -72,7 +72,7 @@ public final class ShipUse {
         if (!(level instanceof ServerLevel serverLevel) || ShipBodies.hullAt(level, pos) == null) {
             return null;
         }
-        if (level.getBlockState(pos).getBlock() instanceof ShipHelmBlock) {
+        if (ShipHelmBlock.isHelm(level.getBlockState(pos))) {
             return null;
         }
         ShipRecord ship = ShipAccess.shipAt(serverLevel, pos).orElse(null);
@@ -194,7 +194,7 @@ public final class ShipUse {
 
     /** Whether {@code pos} holds the Ship Helm of an afloat ship (it may not be broken while the ship is afloat). */
     public static boolean isAfloatHelm(Level level, BlockPos pos) {
-        return ShipBodies.hullAt(level, pos) != null && level.getBlockState(pos).getBlock() instanceof ShipHelmBlock;
+        return ShipBodies.hullAt(level, pos) != null && ShipHelmBlock.isHelm(level.getBlockState(pos));
     }
 
     /**

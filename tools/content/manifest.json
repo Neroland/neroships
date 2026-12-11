@@ -4,9 +4,7 @@
   "namespace": "neroships",
   "family_colour": "#409cff",
   "minecraft": "26.4",
-  "registered_in_java": [
-    "ship_helm"
-  ],
+  "registered_in_java": "all",
   "dye_colors": [
     "white",
     "orange",
@@ -3150,7 +3148,7 @@
       "name": "Wooden Porthole",
       "group": "access",
       "archetype": "glass_cube",
-      "tooltip": "A round window set in wooden.",
+      "tooltip": "A round window set in wood.",
       "wiki": "The Wooden Porthole is a full hull block with a round glass window through it.",
       "sound": "GLASS",
       "map_color": "WOOD",
@@ -3200,7 +3198,7 @@
       "tab_order": 41,
       "lang": {
         "block.neroships.wooden_porthole": "Wooden Porthole",
-        "block.neroships.wooden_porthole.tooltip": "A round window set in wooden."
+        "block.neroships.wooden_porthole.tooltip": "A round window set in wood."
       },
       "mineable_tag": "minecraft:mineable/axe",
       "loot_table": "data/neroships/loot_table/blocks/wooden_porthole.json"
@@ -3529,8 +3527,8 @@
       "name": "Capstan",
       "group": "deck_fittings",
       "archetype": "plain",
-      "tooltip": "A winding drum with four bars.",
-      "wiki": "The Capstan is a rope-wound drum with four bars; later it raises and lowers the anchor.",
+      "tooltip": "A winding drum. Use it aboard to drop or weigh the anchor.",
+      "wiki": "The Capstan is a rope-wound drum with four bars; used aboard a launched ship by its owner or a captain, it drops or weighs the anchor.",
       "sound": "WOOD",
       "map_color": "WOOD",
       "hardness": 2.0,
@@ -3590,7 +3588,7 @@
       "tab_order": 46,
       "lang": {
         "block.neroships.capstan": "Capstan",
-        "block.neroships.capstan.tooltip": "A winding drum with four bars."
+        "block.neroships.capstan.tooltip": "A winding drum. Use it aboard to drop or weigh the anchor."
       },
       "mineable_tag": "minecraft:mineable/axe",
       "loot_table": "data/neroships/loot_table/blocks/capstan.json"
@@ -3844,8 +3842,8 @@
       "name": "Chart Table",
       "group": "deck_fittings",
       "archetype": "horizontal",
-      "tooltip": "A table with a sea chart pinned to it.",
-      "wiki": "The Chart Table is a navigator's table with a chart, a course line and dividers on top.",
+      "tooltip": "A navigator's table. Use it aboard to read the ship's name and size.",
+      "wiki": "The Chart Table is a navigator's table with a chart, a course line and dividers on top; used aboard, it reads out the ship's name, size and block count.",
       "sound": "WOOD",
       "map_color": "WOOD",
       "hardness": 2.0,
@@ -3911,7 +3909,7 @@
       "tab_order": 50,
       "lang": {
         "block.neroships.chart_table": "Chart Table",
-        "block.neroships.chart_table.tooltip": "A table with a sea chart pinned to it."
+        "block.neroships.chart_table.tooltip": "A navigator's table. Use it aboard to read the ship's name and size."
       },
       "mineable_tag": "minecraft:mineable/axe",
       "loot_table": "data/neroships/loot_table/blocks/chart_table.json"
@@ -3923,7 +3921,7 @@
       "group": "deck_fittings",
       "archetype": "horizontal",
       "tooltip": "Use it to sit down.",
-      "wiki": "The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit.",
+      "wiki": "The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a moored ship.",
       "sound": "WOOD",
       "map_color": "WOOD",
       "hardness": 2.0,
@@ -4012,7 +4010,7 @@
       "group": "deck_fittings",
       "archetype": "horizontal",
       "tooltip": "A slatted bench. Use it to sit down.",
-      "wiki": "The Deck Bench is a wooden bench on iron legs that joins end to end; use it to sit.",
+      "wiki": "The Deck Bench is a wooden bench on iron legs that joins end to end; use it to sit, on land or aboard a moored ship.",
       "sound": "WOOD",
       "map_color": "WOOD",
       "hardness": 2.0,
@@ -4099,7 +4097,7 @@
       "group": "deck_fittings",
       "archetype": "two_cell",
       "tooltip": "A canvas hammock, two blocks long. Sleep in it.",
-      "wiki": "The Hammock is a canvas bed slung across two blocks; it works as a bed and sets no spawn point aboard a ship.",
+      "wiki": "The Hammock is a canvas bed slung across two blocks; it works as a bed on land and on a moored ship, and will not let you sleep aboard a ship afloat.",
       "sound": "WOOL",
       "map_color": "WOOL",
       "hardness": 0.8,
@@ -4735,8 +4733,8 @@
       "name": "Funnel",
       "group": "decor",
       "archetype": "plain",
-      "tooltip": "A ship's funnel with an azure band. Stacks.",
-      "wiki": "The Funnel is a black smokestack section with an azure band; stack sections for height.",
+      "tooltip": "A ship's funnel. Stacks; smokes when powered or under way.",
+      "wiki": "The Funnel is a black smokestack section with an azure band; stack sections for height. It smokes while powered, and aboard a ship that is under way.",
       "sound": "METAL",
       "map_color": "COLOR_BLACK",
       "hardness": 4.0,
@@ -4794,7 +4792,7 @@
       "tab_order": 61,
       "lang": {
         "block.neroships.funnel": "Funnel",
-        "block.neroships.funnel.tooltip": "A ship's funnel with an azure band. Stacks."
+        "block.neroships.funnel.tooltip": "A ship's funnel. Stacks; smokes when powered or under way."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/funnel.json"
@@ -5338,15 +5336,22 @@
       "name": "Harbour Light",
       "group": "harbour",
       "archetype": "plain",
-      "tooltip": "A bright striped beacon for a pier head.",
-      "wiki": "The Harbour Light is a red and white striped beacon of light level 15 for a pier head or breakwater.",
+      "tooltip": "A striped beacon. Use or power it to switch it.",
+      "wiki": "The Harbour Light is a red and white striped beacon of light level 15 for a pier head or breakwater; use it, or power it, to switch it on and off.",
       "sound": "METAL",
       "map_color": "METAL",
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
-      "properties": {},
-      "light": 15,
+      "properties": {
+        "lit": [
+          "true",
+          "false"
+        ]
+      },
+      "light": {
+        "lit=true": 15
+      },
       "block_entity": null,
       "render_layer": "solid",
       "shape": [
@@ -5361,7 +5366,9 @@
       ],
       "waterloggable": true,
       "facing_rule": null,
-      "traits": [],
+      "traits": [
+        "toggle"
+      ],
       "item_model": "block",
       "stack_size": 64,
       "loot": "self",
@@ -5372,7 +5379,7 @@
       "vanilla_tags": [],
       "highlight": "materials",
       "model": "harbour_light",
-      "behaviour": "",
+      "behaviour": "Placed lit. Use toggles lit; a rising redstone edge switches it on, a falling edge off.",
       "requires_tool": false,
       "occludes": false,
       "recipes": [
@@ -5399,7 +5406,7 @@
       "tab_order": 69,
       "lang": {
         "block.neroships.harbour_light": "Harbour Light",
-        "block.neroships.harbour_light.tooltip": "A bright striped beacon for a pier head."
+        "block.neroships.harbour_light.tooltip": "A striped beacon. Use or power it to switch it."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/harbour_light.json"
@@ -5728,7 +5735,7 @@
       "group": "items",
       "archetype": "item",
       "tooltip": "Use it to read your heading. Shows no coordinates.",
-      "wiki": "The Sextant reads the heading you face (and, aboard, the ship's heading) as a compass point and degrees; it never shows coordinates.",
+      "wiki": "The Sextant reads the heading you face as degrees and a compass point; it never shows coordinates.",
       "stack_size": 1,
       "tags": [],
       "vanilla_tags": [],
@@ -5771,8 +5778,8 @@
       "name": "Captain's Log",
       "group": "items",
       "archetype": "item",
-      "tooltip": "A bound log book for the captain's desk.",
-      "wiki": "The Captain's Log is a bound azure log book; a later phase lets it list the voyages of your own ships.",
+      "tooltip": "A bound log book. Use it to read its first page.",
+      "wiki": "The Captain's Log is a bound azure log book; use it to read its first page, a short note on launching and sailing. A later phase lets it list the voyages of your own ships.",
       "stack_size": 1,
       "tags": [],
       "vanilla_tags": [],
@@ -5800,7 +5807,7 @@
       "tab_order": 77,
       "lang": {
         "item.neroships.captains_log": "Captain's Log",
-        "item.neroships.captains_log.tooltip": "A bound log book for the captain's desk."
+        "item.neroships.captains_log.tooltip": "A bound log book. Use it to read its first page."
       }
     }
   ]

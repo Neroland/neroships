@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:rope_ladder",
-      "required": false
-    }
+    "neroships:rope_ladder"
   ]
 }

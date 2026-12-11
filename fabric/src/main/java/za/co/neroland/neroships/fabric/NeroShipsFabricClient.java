@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -15,12 +17,14 @@ import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.PilotPanel;
 import za.co.neroland.neroships.client.ShipClient;
+import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.menu.ModMenus;
+import za.co.neroland.neroships.registry.ModEntities;
 
 /**
  * Fabric client entry point for NeroShips: the clientbound receivers, the client sink, the client tick, the gallery
- * capture command, the helm screen (26.4's client menu-screen registry) and the pilot panel's HUD element.
+ * capture command, the helm screen and the seat's empty renderer (26.4's client registries) and the pilot panel's HUD element.
  */
 public final class NeroShipsFabricClient implements ClientModInitializer {
 
@@ -38,6 +42,11 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
         Registry.register(BuiltInClientRegistries.MENU_SCREEN,
                 ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.HELM.get())),
                 helm);
+        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
+                ResourceKey.create(ClientRegistries.ENTITY_RENDERER,
+                        BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get())),
+                seat);
         HudElementRegistry.addLast(PilotPanel.ID, graphics -> PilotPanel.render(graphics));
     }
 }

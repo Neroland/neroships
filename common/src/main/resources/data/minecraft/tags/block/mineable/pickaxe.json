@@ -1,153 +1,42 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:brass_helm",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_helm",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_hull_plating",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_hull_plating_slab",
-      "required": false
-    },
-    {
-      "id": "neroships:azure_hull_plating",
-      "required": false
-    },
-    {
-      "id": "neroships:azure_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:azure_hull_plating_slab",
-      "required": false
-    },
-    {
-      "id": "neroships:white_hull_plating",
-      "required": false
-    },
-    {
-      "id": "neroships:white_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:white_hull_plating_slab",
-      "required": false
-    },
-    {
-      "id": "neroships:red_hull_plating",
-      "required": false
-    },
-    {
-      "id": "neroships:red_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:red_hull_plating_slab",
-      "required": false
-    },
-    {
-      "id": "neroships:black_hull_plating",
-      "required": false
-    },
-    {
-      "id": "neroships:black_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:black_hull_plating_slab",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_mast",
-      "required": false
-    },
-    {
-      "id": "neroships:flagpole",
-      "required": false
-    },
-    {
-      "id": "neroships:brass_deck_railing",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_deck_railing",
-      "required": false
-    },
-    {
-      "id": "neroships:brass_porthole",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_porthole",
-      "required": false
-    },
-    {
-      "id": "neroships:anchor",
-      "required": false
-    },
-    {
-      "id": "neroships:ships_bell",
-      "required": false
-    },
-    {
-      "id": "neroships:binnacle",
-      "required": false
-    },
-    {
-      "id": "neroships:depth_sounder",
-      "required": false
-    },
-    {
-      "id": "neroships:ships_lantern",
-      "required": false
-    },
-    {
-      "id": "neroships:signal_lamp",
-      "required": false
-    },
-    {
-      "id": "neroships:propeller",
-      "required": false
-    },
-    {
-      "id": "neroships:funnel",
-      "required": false
-    },
-    {
-      "id": "neroships:ship_plaque",
-      "required": false
-    },
-    {
-      "id": "neroships:bollard",
-      "required": false
-    },
-    {
-      "id": "neroships:channel_buoy_red",
-      "required": false
-    },
-    {
-      "id": "neroships:channel_buoy_green",
-      "required": false
-    },
-    {
-      "id": "neroships:harbour_light",
-      "required": false
-    },
-    {
-      "id": "neroships:berth_marker",
-      "required": false
-    }
+    "neroships:brass_helm",
+    "neroships:steel_helm",
+    "neroships:steel_hull_plating",
+    "neroships:steel_hull_plating_stairs",
+    "neroships:steel_hull_plating_slab",
+    "neroships:azure_hull_plating",
+    "neroships:azure_hull_plating_stairs",
+    "neroships:azure_hull_plating_slab",
+    "neroships:white_hull_plating",
+    "neroships:white_hull_plating_stairs",
+    "neroships:white_hull_plating_slab",
+    "neroships:red_hull_plating",
+    "neroships:red_hull_plating_stairs",
+    "neroships:red_hull_plating_slab",
+    "neroships:black_hull_plating",
+    "neroships:black_hull_plating_stairs",
+    "neroships:black_hull_plating_slab",
+    "neroships:steel_mast",
+    "neroships:flagpole",
+    "neroships:brass_deck_railing",
+    "neroships:steel_deck_railing",
+    "neroships:brass_porthole",
+    "neroships:steel_porthole",
+    "neroships:anchor",
+    "neroships:ships_bell",
+    "neroships:binnacle",
+    "neroships:depth_sounder",
+    "neroships:ships_lantern",
+    "neroships:signal_lamp",
+    "neroships:propeller",
+    "neroships:funnel",
+    "neroships:ship_plaque",
+    "neroships:bollard",
+    "neroships:channel_buoy_red",
+    "neroships:channel_buoy_green",
+    "neroships:harbour_light",
+    "neroships:berth_marker"
   ]
 }

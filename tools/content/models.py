@@ -300,11 +300,14 @@ def build():
             box(5, 8, 10, 6, 13, 11, hull), box(10, 8, 10, 11, 13, 11, hull),
             box(5, 13, 5, 11, 14, 11, hull), box(7, 14, 7, 9, 16, 9, lamp),
         ], hull)
-    m["harbour_light"] = model([
-        box(3, 0, 3, 13, 3, 13, "paint_white"), box(5, 3, 5, 11, 9, 11, "beacon_stripes"),
-        box(4, 9, 4, 12, 10, 12, IR), box(5.5, 10, 5.5, 10.5, 14, 10.5, "glow_warm"),
-        box(4.5, 14, 4.5, 11.5, 15, 11.5, IR), box(7.5, 15, 7.5, 8.5, 16, 8.5, BR),
-    ], "paint_white")
+    def harbour_light(lamp):
+        return model([
+            box(3, 0, 3, 13, 3, 13, "paint_white"), box(5, 3, 5, 11, 9, 11, "beacon_stripes"),
+            box(4, 9, 4, 12, 10, 12, IR), box(5.5, 10, 5.5, 10.5, 14, 10.5, lamp),
+            box(4.5, 14, 4.5, 11.5, 15, 11.5, IR), box(7.5, 15, 7.5, 8.5, 16, 8.5, BR),
+        ], "paint_white")
+    m["harbour_light"] = harbour_light("glow_warm")
+    m["harbour_light_off"] = harbour_light(IR)
     m["pier_nameboard"] = model([
         box(1, 0, 7, 3, 16, 9, W), box(13, 0, 7, 15, 16, 9, W),
         box(0, 8, 7.5, 16, 15, 8.5, W, north="nameboard", south="nameboard"),

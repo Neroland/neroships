@@ -107,7 +107,7 @@ public final class ShipTransfer {
             return Result.fail("neroships.transfer.busy");
         }
         BlockState helm = level.getBlockState(helmPos);
-        if (!(helm.getBlock() instanceof ShipHelmBlock)) {
+        if (!ShipHelmBlock.isHelm(helm)) {
             return Result.fail("neroships.launch.no_helm");
         }
         String helmDimension = level.dimension().identifier().toString();

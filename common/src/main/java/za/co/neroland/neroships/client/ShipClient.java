@@ -29,6 +29,7 @@ public final class ShipClient implements ClientSink {
     /** Each client tick (end of tick). */
     public static void tick() {
         ClientShips.tick();
+        ShipFunnels.tick();
         Minecraft mc = Minecraft.getInstance();
         if (ClientShips.pilotShip() == 0 || mc.player == null) {
             lastSent = -1;

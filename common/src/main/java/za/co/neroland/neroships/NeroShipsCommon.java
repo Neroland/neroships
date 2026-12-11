@@ -14,8 +14,10 @@ import za.co.neroland.neroships.data.ShipData;
 import za.co.neroland.neroships.menu.ModMenus;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.platform.Services;
+import za.co.neroland.neroships.registry.ModBlockEntities;
 import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.registry.ModCreativeTab;
+import za.co.neroland.neroships.registry.ModEntities;
 import za.co.neroland.neroships.registry.ModItems;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.telemetry.NeroShipsTelemetry;
@@ -53,10 +55,12 @@ public final class NeroShipsCommon {
         //    a fork whose DSN is the placeholder stays inert (see NeroShipsTelemetry's PLACEHOLDER_DSN guard).
         NeroShipsTelemetry.init();
 
-        // 3. Content registries: blocks, then their items, then NeroShips' own creative tab, after every
-        //    contributor has queued its items.
+        // 3. Content registries: blocks (one per ContentTable row), their block entity type, then the items, the seat
+        //    entity, the menus, then NeroShips' own creative tab, after every contributor has queued its items.
         ModBlocks.init();
+        ModBlockEntities.init();
         ModItems.init();
+        ModEntities.init();
         ModMenus.init();
         ModCreativeTab.init();
 

@@ -1,13 +1,7 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:sextant",
-      "required": false
-    },
-    {
-      "id": "neroships:captains_log",
-      "required": false
-    }
+    "neroships:sextant",
+    "neroships:captains_log"
   ]
 }

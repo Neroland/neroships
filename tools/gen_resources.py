@@ -42,7 +42,7 @@ B = NS + ":block/"
 # Ids that Java registers today. A tag that names an unregistered id fails to load as a whole (and would take
 # minecraft:mineable/axe with it), so every other id is written as an optional entry. Set to None once every id
 # in the manifest is registered, and rerun: the entries become plain strings.
-REGISTERED_IN_JAVA = {"ship_helm"}
+REGISTERED_IN_JAVA = None
 
 Y = {"north": 0, "east": 90, "south": 180, "west": 270}
 
@@ -147,6 +147,8 @@ def blockstate(e):
     if arch == "floor_axis":
         return {"variants": {"axis=x": ref(id_, y=90), "axis=z": ref(id_)}}, extra
     if arch in ("plain", "floats_on_water"):
+        if "lit" in e["properties"]:                              # the harbour light: an unlit model beside the lit one
+            return {"variants": {"lit=false": ref(id_ + "_off"), "lit=true": ref(id_)}}, extra
         return {"variants": {"": ref(id_)}}, extra
     raise SystemExit("%s: unknown archetype %s" % (id_, arch))
 

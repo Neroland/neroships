@@ -17,15 +17,21 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   from the quay, right-click its helm to take the wheel, and sneak and right-click the helm with an empty hand to
   open the helm screen and weigh anchor (see [Sailing](Sailing.md)). Its chest, furnace and lever work as on land,
   and you can break and place blocks on it (see [Using a Ship](Using-a-Ship.md));
-- floating labels over each, with how to take the wheel and open the helm screen over the ship afloat.
+- floating labels over each, with how to take the wheel and open the helm screen over the ship afloat;
+- a **content wall** on the quay west of the basin: every NeroShips block once, and every item in an item frame, in
+  eight north-south columns. Each column has a walkway on its east side, the exhibits one every two blocks facing the
+  walkway, and a two-high spruce wall behind them that the wall fittings and frames hang on. A label floats over the
+  first exhibit of each group, in the same groups as the wiki pages (Helms, Deck planking, Hull plating, Rigging,
+  Railings, windows and ways through, Deck fittings, Decoration, Harbour, Items). The blocks are set as placed, not
+  fixed: you can use them (sit on the chair, open the crate, ring the bell, furl the sail).
 
-The footprint runs 15 blocks east and west of you, 24 blocks north and 1 block south, from 4 blocks below your feet
-to 7 above. Running `/neroships gallery` again somewhere else clears the earlier gallery first.
+The footprint runs 39 blocks west and 15 blocks east of you, 24 blocks north and 1 block south, from 4 blocks below
+your feet to 7 above. Running `/neroships gallery` again somewhere else clears the earlier gallery first.
 
 ## Clearing it
 
 `/neroships gallery clear` moors the gallery's ship back into its place, then empties the whole footprint and removes
-the labels. Nothing drops. If the ship cannot be moored back because something is in the way, the clear is refused
+the labels and item frames. Nothing drops. If the ship cannot be moored back because something is in the way, the clear is refused
 and the message names the ship; move what is in the way and try again. A ship you launched yourself from the moored
 workboat is yours: moor it with `/neroships moor` before clearing, or it stays afloat.
 
@@ -33,6 +39,7 @@ workboat is yours: moor it with `/neroships moor` before clearing, or it stays a
 
 `/nshipsgallery capture [time]` is a client command for taking the same screenshots every time. It rebuilds the
 gallery where you stand, stops the time and weather (it leaves the `advance_time` and `advance_weather` game rules
-off), removes the labels, hides the HUD and saves a fixed set of views to `screenshots/neroships/`. `time` is `day`,
+off), removes the labels, hides the HUD and saves a fixed set of views (the harbour, the workboats, the ship afloat and the content wall)
+to `screenshots/neroships/`. `time` is `day`,
 `noon` (the default), `night`, `midnight` or a tick count. `/nshipsgallery capture shot <name>` saves the current view
 once.

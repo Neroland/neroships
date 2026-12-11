@@ -14,7 +14,7 @@ NeroShips is the **ship mod** of the Neroland ecosystem. A ship here is not a mo
 
 Built on **Neroland Core**, the only mod it requires.
 
-*(Alpha — 0.1.0-alpha.1, the first steps. This release is for trying the idea out: sailing is an operator tool for now, the Ship Helm has no recipe yet, and ships carry whoever stands on deck, but only an operator can steer. See "Where it is going" below.)*
+*(Alpha — 0.1.0-alpha.1, the first steps. This release is for trying the idea out: sailing is an operator tool for now, and ships carry whoever stands on deck, but only an operator can steer. See "Where it is going" below.)*
 
 ---
 
@@ -27,6 +27,7 @@ Built on **Neroland Core**, the only mod it requires.
 5. **Mooring.** `/neroships moor` sets the hull back into the world where the ship is, snapped to the block grid and turned to the nearest of the four headings, with every block turned to match. If something is in the way, mooring is refused and the message names the block.
 6. **Never two ships, never none.** Every launch and mooring is written down before the first block moves. If the server stops part way, the next start finishes or undoes the move, so exactly one copy of your ship exists, with all its blocks and items.
 7. **The harbour gallery.** `/neroships gallery` (creative, operators) builds a lit stone harbour with two workboats: one moored and ready to launch, one already afloat. `/neroships gallery clear` moors the ship back and removes the harbour.
+8. **Ship content: 72 blocks and 6 items, all craftable.** Three Ship Helms (wood, brass and steel); caulked planks, deck planking in three finishes and hull plating in five colours, with stairs and slabs; masts, spars, sails you can furl and dye, pennants, rope and ladders; ship's doors, hatches, railings, portholes and a gangway; cargo crates and barrel racks that hold 27 stacks each; a ship's bell, signal lamp and lanterns; seats, benches and a hammock; a binnacle, depth sounder and chart table that read the ship (a heading, a depth, a size — never coordinates); a capstan that drops and weighs the anchor for those allowed to steer; a funnel that smokes while the ship is under way; figureheads, a propeller and fenders; and for the quay, mooring posts, bollards, buoys that float, a harbour light and berth markers. Items include a sextant (your bearing, never your position), the captain's log and the tar bucket. Every block is shown on a content wall in the harbour gallery. Seats and the hammock work on land and on a moored ship, not while it sails; a few pieces are decoration for now (the anchor block, the propeller, the pier nameboard and ship plaque, which show no text yet).
 
 ## Where it is going
 

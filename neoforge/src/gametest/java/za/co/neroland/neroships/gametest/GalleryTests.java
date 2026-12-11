@@ -6,13 +6,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
 import za.co.neroland.neroships.command.GalleryCommands;
+import za.co.neroland.neroships.command.GalleryContentLayout;
 import za.co.neroland.neroships.command.GalleryLayout;
 import za.co.neroland.neroships.block.ShipHelmBlock;
+import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -20,14 +24,14 @@ import za.co.neroland.neroships.ship.storage.ShipStore;
 
 /**
  * {@code /neroships gallery} end to end, on the empty {@code gallery_yard} structure: the build lays the harbour,
- * sets the moored workboat, launches and turns the second one and labels them; the clear moors that ship back and
- * leaves every cell of the footprint empty, with no ship record, label or dropped item left; a second clear is
- * refused.
+ * sets the moored workboat, launches and turns the second one, labels them and puts up the content wall (every
+ * block, and every item in a frame); the clear moors that ship back and leaves every cell of the footprint empty, with
+ * no ship record, label, frame or dropped item left; a second clear is refused.
  */
 final class GalleryTests {
 
     /** The gallery origin inside the yard: the whole footprint fits in the structure. */
-    private static final BlockPos ORIGIN = new BlockPos(16, 6, 25);
+    private static final BlockPos ORIGIN = new BlockPos(40, 6, 25);
 
     private GalleryTests() {
     }
@@ -71,7 +75,19 @@ final class GalleryTests {
         for (GalleryLayout.Offset cell : GalleryLayout.boatCells(GalleryLayout.AFLOAT_BOAT, 0)) {
             helper.assertTrue(level.getBlockState(cell.at(origin)).isAir(), "the launch left a block at " + cell);
         }
-        helper.assertTrue(labels(level, origin).size() == GalleryLayout.LABELS.size(), "every label is up");
+        helper.assertTrue(labels(level, origin).size()
+                == GalleryLayout.LABELS.size() + GalleryContentLayout.LABELS.size(), "every label is up");
+        int frames = 0;
+        for (GalleryContentLayout.Exhibit exhibit : GalleryContentLayout.EXHIBITS) {
+            BlockPos at = exhibit.at().at(origin);
+            if (exhibit.item()) {
+                frames++;
+            } else {
+                helper.assertTrue(level.getBlockState(at).is(ModBlocks.block(exhibit.id())),
+                        "the content wall shows " + exhibit.id());
+            }
+        }
+        helper.assertTrue(itemFrames(level, origin).size() == frames, "every item hangs in a frame");
 
         GalleryCommands.Outcome cleared = GalleryCommands.clear(server);
         if (!cleared.ok()) {
@@ -92,6 +108,7 @@ final class GalleryTests {
             }
         }
         helper.assertTrue(labels(level, origin).isEmpty(), "every label must be removed");
+        helper.assertTrue(tagged(level, origin).isEmpty(), "every gallery entity must be removed");
         ShipTransferTests.assertNoDrops(helper, level);
 
         helper.assertFalse(GalleryCommands.clear(server).ok(), "a second clear must be refused");
@@ -99,7 +116,24 @@ final class GalleryTests {
     }
 
     private static List<ArmorStand> labels(ServerLevel level, BlockPos origin) {
-        AABB box = new AABB(origin).inflate(32);
-        return level.getEntitiesOfClass(ArmorStand.class, box, e -> e.entityTags().contains(GalleryLayout.ENTITY_TAG));
+        return level.getEntitiesOfClass(ArmorStand.class, footprint(origin),
+                e -> e.entityTags().contains(GalleryLayout.ENTITY_TAG));
+    }
+
+    private static List<ItemFrame> itemFrames(ServerLevel level, BlockPos origin) {
+        return level.getEntitiesOfClass(ItemFrame.class, footprint(origin),
+                e -> e.entityTags().contains(GalleryLayout.ENTITY_TAG) && !e.getItem().isEmpty());
+    }
+
+    private static List<Entity> tagged(ServerLevel level, BlockPos origin) {
+        return level.getEntitiesOfClass(Entity.class, footprint(origin),
+                e -> e.entityTags().contains(GalleryLayout.ENTITY_TAG));
+    }
+
+    /** The gallery's footprint and the layers it uses, one block wider each way. */
+    private static AABB footprint(BlockPos origin) {
+        return new AABB(origin.getX() + GalleryLayout.MIN_X, origin.getY() + GalleryLayout.BED_Y,
+                origin.getZ() + GalleryLayout.MIN_Z, origin.getX() + GalleryLayout.MAX_X + 1,
+                origin.getY() + GalleryLayout.CLEAR_TOP_Y + 1, origin.getZ() + GalleryLayout.MAX_Z + 1).inflate(1.0);
     }
 }

@@ -1,37 +1,13 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:oiled_deck_planking_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:weathered_deck_planking_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:dark_deck_planking_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:azure_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:white_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:red_hull_plating_stairs",
-      "required": false
-    },
-    {
-      "id": "neroships:black_hull_plating_stairs",
-      "required": false
-    }
+    "neroships:oiled_deck_planking_stairs",
+    "neroships:weathered_deck_planking_stairs",
+    "neroships:dark_deck_planking_stairs",
+    "neroships:steel_hull_plating_stairs",
+    "neroships:azure_hull_plating_stairs",
+    "neroships:white_hull_plating_stairs",
+    "neroships:red_hull_plating_stairs",
+    "neroships:black_hull_plating_stairs"
   ]
 }

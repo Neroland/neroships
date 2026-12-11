@@ -1,21 +1,9 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:wooden_deck_railing",
-      "required": false
-    },
-    {
-      "id": "neroships:brass_deck_railing",
-      "required": false
-    },
-    {
-      "id": "neroships:steel_deck_railing",
-      "required": false
-    },
-    {
-      "id": "neroships:rope_fence",
-      "required": false
-    }
+    "neroships:wooden_deck_railing",
+    "neroships:brass_deck_railing",
+    "neroships:steel_deck_railing",
+    "neroships:rope_fence"
   ]
 }

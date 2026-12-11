@@ -1,13 +1,7 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:cargo_crate",
-      "required": false
-    },
-    {
-      "id": "neroships:cargo_barrel_rack",
-      "required": false
-    }
+    "neroships:cargo_crate",
+    "neroships:cargo_barrel_rack"
   ]
 }

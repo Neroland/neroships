@@ -271,6 +271,8 @@ public final class GalleryCaptureHarness {
         shots.add(shot(o, "ship_helm", moored.dx() + 2.5, 2.6, moored.dz() + 2.5, moored.dx(), 1.4, moored.dz()));
         shots.add(shot(o, "ship_afloat", 9, 5, -3, afloat.dx(), 0.5, afloat.dz() - 4));
         shots.add(shot(o, "ship_afloat_bow", afloat.dx(), 4, afloat.dz() - 13, afloat.dx(), 0.5, afloat.dz() - 4));
+        shots.add(shot(o, "content_wall", -12, 8, 6, -27, 0.5, -12));
+        shots.add(shot(o, "content_fittings", -29, 3, -6, -32, 0.5, -12));
         return shots;
     }
 

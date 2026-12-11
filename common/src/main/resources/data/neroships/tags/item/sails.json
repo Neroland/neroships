@@ -1,13 +1,7 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:sail",
-      "required": false
-    },
-    {
-      "id": "neroships:pennant",
-      "required": false
-    }
+    "neroships:sail",
+    "neroships:pennant"
   ]
 }

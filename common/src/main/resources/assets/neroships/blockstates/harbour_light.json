@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
+      "model": "neroships:block/harbour_light_off"
+    },
+    "lit=true": {
       "model": "neroships:block/harbour_light"
     }
   }

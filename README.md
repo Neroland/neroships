@@ -8,7 +8,16 @@ those same live blocks: drawn and collided where the ship is, steered by the ser
 > **Status: 0.1.0-alpha.2.** The Ship Helm launches a hull into ship storage; its owner and captains take the wheel
 > at the helm, sail it on water with a six-step engine telegraph, anchor it and moor it back, turned to any of the
 > four headings, with every block and item kept. Each ship has an owner, captains and crew. Players, mobs and items
-> stand on the deck and are carried with the ship. See the [wiki](wiki/Home.md).
+> stand on the deck and are carried with the ship. 72 ship blocks and 6 items (helms, planking and plating,
+> railings, rigging and sails, seats, cargo, lamps, instruments and harbour blocks) build and fit it out. See the
+> [wiki](wiki/Home.md).
+
+## Content
+
+Every block and item is listed in `tools/content/design.py`, which generates the models, textures, loot tables,
+recipes, tags and English names (`python3 tools/gen_textures.py`, then `python3 tools/gen_resources.py`; see
+[tools/content/README.md](tools/content/README.md)). The Java registration reads the same table
+(`registry/ContentTable`), and a unit test fails if the two disagree.
 
 ## Requirements
 

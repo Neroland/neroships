@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "neroships:ships_door",
-      "required": false
-    }
+    "neroships:ships_door"
   ]
 }

@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,10 +31,11 @@ import za.co.neroland.neroships.server.ShipSailing;
 /**
  * {@code /neroships gallery} and {@code gallery clear}: the creative showcase laid out by {@link GalleryLayout}. The
  * build replaces the footprint with a lit harbour, sets two {@link Workboat}s on its water, launches the second
- * through the normal journalled launch and turns it, and labels both. The clear moors that ship back into its slot
- * through the normal journalled mooring, then wipes the footprint to air (containers emptied first, nothing drops)
- * and removes the gallery's labels. One gallery per world: building again clears the last one first. A ship a player
- * launched from the moored workboat is theirs and is left alone.
+ * through the normal journalled launch and turns it, labels both, and puts up the content wall
+ * ({@link GalleryContent}). The clear moors that ship back into its slot through the normal journalled mooring, then
+ * wipes the footprint to air (containers emptied first, nothing drops) and removes the gallery's labels and item
+ * frames. One gallery per world: building again clears the last one first. A ship a player launched from the moored
+ * workboat is theirs and is left alone.
  */
 public final class GalleryCommands {
 
@@ -102,6 +104,7 @@ public final class GalleryCommands {
         for (GalleryLayout.Label l : GalleryLayout.LABELS) {
             label(level, l.at().at(origin), l.key());
         }
+        GalleryContent.build(level, origin);
         String dimension = level.dimension().identifier().toString();
         Cell at = new Cell(origin.getX(), origin.getY(), origin.getZ());
         // Recorded before the launch, so a clear works even if the launch is refused.
@@ -143,7 +146,7 @@ public final class GalleryCommands {
     }
 
     /** One cell of the footprint: an existing container is emptied first, and nothing drops or updates neighbours. */
-    private static void write(ServerLevel level, BlockPos pos, BlockState state) {
+    static void write(ServerLevel level, BlockPos pos, BlockState state) {
         if (level.getBlockState(pos) == state) {
             return;
         }
@@ -154,7 +157,7 @@ public final class GalleryCommands {
     }
 
     /** A floating label: an invisible marker armour stand with a visible name, tagged as the gallery's. */
-    private static void label(ServerLevel level, BlockPos pos, String key) {
+    static void label(ServerLevel level, BlockPos pos, String key) {
         ArmorStand stand = new ArmorStand(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         // A marker has no bounding box, so it never takes a click meant for the exhibit. The flag is only settable
         // through load(), which also resets the position.
@@ -216,9 +219,9 @@ public final class GalleryCommands {
         AABB bounds = new AABB(origin.getX() + GalleryLayout.MIN_X, origin.getY() + GalleryLayout.BED_Y,
                 origin.getZ() + GalleryLayout.MIN_Z, origin.getX() + GalleryLayout.MAX_X + 1,
                 origin.getY() + GalleryLayout.CLEAR_TOP_Y + 1, origin.getZ() + GalleryLayout.MAX_Z + 1);
-        for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class, bounds,
+        for (Entity entity : level.getEntitiesOfClass(Entity.class, bounds,
                 e -> e.entityTags().contains(GalleryLayout.ENTITY_TAG))) {
-            stand.discard();
+            entity.discard();
         }
     }
 }

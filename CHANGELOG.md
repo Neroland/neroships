@@ -47,6 +47,36 @@ six-step telegraph, and each ship has an owner, captains and crew who decide who
 - The network protocol is now version 2: clients and servers must both run 0.1.0-alpha.2.
 - Built against NeoForge 26.4.0.16-beta.
 
+### Added
+
+- **The ship content set: 72 blocks and 6 items**, in the NeroShips creative tab, each with a recipe and a tooltip.
+  See the new wiki pages *Helms*, *Hull and Decking*, *Rigging and Sails*, *Deck Fittings*, *Harbour* and *Items and
+  Materials*.
+  - Two more helms, the **Brass Helm** and the **Steel Helm**, which work exactly like the Ship Helm. Everything that
+    looks for a helm now uses the block tag `neroships:helms`.
+  - Deck planking in three finishes plus caulked planks, and hull plating in five colours, each with stairs and slabs
+    (stairs and slabs can be waterlogged; the plating's stairs and slabs are also made on a stonecutter).
+  - Railings in wood, brass and steel, a rope fence, three portholes, a gangway, a deck hatch and a ship's door.
+  - Masts, a spar and a flagpole; a **Sail** that furls and unfurls with its whole column (empty hand or shears) and
+    takes any dye; a **Pennant** that takes any dye; a rope ladder.
+  - Seats: the **Captain's Chair** and the **Deck Bench**, on land and on a moored ship. Aboard a ship afloat they
+    show a notice instead.
+  - The **Hammock**, a two-block bed; aboard a ship afloat it does not let you sleep.
+  - The **Cargo Crate** and **Cargo Barrel Rack**: 27 slots each, contents dropped when broken, comparator output.
+  - The **Ship's Bell** (rings when used or powered, then rests half a second), the **Signal Lamp** and the
+    **Harbour Light** (use or redstone switch them), the **Ship's Lantern** and two channel buoys.
+  - Instruments that answer in a notice: the **Binnacle** (the ship's heading), the **Depth Sounder** (water under the
+    keel, up to 64 blocks, loaded ground only), the **Chart Table** (the ship's name, size and block count) and the
+    **Capstan**, which drops or weighs the anchor for the ship's owner and captains. None of them shows a coordinate.
+  - Figureheads, a propeller, a fender, a life ring, a ship plaque and a **Funnel** that smokes while powered and
+    aboard a ship under way.
+  - Harbour blocks: a bollard, a mooring post, a pier nameboard and a berth marker.
+  - Items: Rope Coil, Canvas Bolt, Brass Fittings, Tar Bucket (gives its bucket back in crafting), the **Sextant**
+    (reads the way you face, never coordinates) and the **Captain's Log**.
+- The gallery has a content wall: every NeroShips block once and every item in a frame, in eight labelled columns on
+  a quay west of the harbour. The gallery's footprint now reaches 39 blocks west of you instead of 15; everything
+  else about it is unchanged, and `gallery clear` removes the wall, its labels and its frames.
+
 ## [0.1.0-alpha.1]
 
 First steps towards sailing: a hull can be lifted out of the world into ship storage, sailed on water as its own

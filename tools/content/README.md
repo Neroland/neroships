@@ -59,13 +59,13 @@ PNGs. `tools/gen_recipe_unlocks.py` is the family's recipe-unlock generator; `ge
 | `dyeable_wall` | the pennant: a dye sets `color` | `facing`, `color` |
 | `floor_axis` | the gangway | `axis` (x, z) |
 | `floats_on_water` | the buoys, placed on water like a lily pad | none |
-| `plain` | a shaped block with no state | none |
+| `plain` | a shaped block with no state (the harbour light adds `lit`, with an unlit model `<id>_off`) | none, or `lit` |
 
 ## Notes for registration
 
-- Tag entries for ids Java does not register yet are written as optional (`"required": false`), because a tag that
-  names a missing id fails to load as a whole. When every id is registered, set `REGISTERED_IN_JAVA = None` in
-  `tools/gen_resources.py` and rerun.
+- Every id is registered in Java (`registry/ContentTable`), so `REGISTERED_IN_JAVA` in `tools/gen_resources.py` is
+  `None` and tag entries are plain ids. A new id needs its Java table row in the same change: a tag that names a
+  missing id fails to load as a whole. `ContentTableTest` compares the table with this manifest.
 - Colours are blockstate values with one model and texture each; nothing uses a tint index, so no colour
   provider is needed.
 - Render layers: `cutout` for `pennant`, `rope_ladder`, `deck_hatch`, `ships_door`, `life_ring`, `ship_plaque`;
