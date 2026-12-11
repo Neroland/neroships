@@ -1,0 +1,213 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/oiled_deck_planking",
+    "mahogany": "neroships:block/mahogany",
+    "oiled_deck_planking": "neroships:block/oiled_deck_planking"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        2,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#oiled_deck_planking",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#oiled_deck_planking"
+        },
+        "north": {
+          "texture": "#oiled_deck_planking",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#oiled_deck_planking",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#oiled_deck_planking"
+        },
+        "east": {
+          "texture": "#oiled_deck_planking"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        1,
+        4,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#mahogany",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#mahogany",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#mahogany",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        2.5
+      ],
+      "to": [
+        14,
+        2.5,
+        3.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        7.5
+      ],
+      "to": [
+        14,
+        2.5,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        12.5
+      ],
+      "to": [
+        14,
+        2.5,
+        13.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    }
+  ]
+}

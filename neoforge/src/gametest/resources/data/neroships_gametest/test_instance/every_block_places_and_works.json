@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:every_block_places_and_works",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:content_yard",
+  "max_ticks": 40
+}

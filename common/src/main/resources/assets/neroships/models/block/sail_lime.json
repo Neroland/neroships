@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/sail_lime",
+    "sail_lime": "neroships:block/sail_lime"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#sail_lime",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#sail_lime",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#sail_lime"
+        },
+        "south": {
+          "texture": "#sail_lime"
+        },
+        "west": {
+          "texture": "#sail_lime",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#sail_lime",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

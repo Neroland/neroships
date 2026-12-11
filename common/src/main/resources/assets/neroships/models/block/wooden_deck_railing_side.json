@@ -1,0 +1,109 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/mahogany",
+    "mahogany": "neroships:block/mahogany"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        14,
+        0
+      ],
+      "to": [
+        9,
+        16,
+        7
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#mahogany",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        7,
+        0
+      ],
+      "to": [
+        8.5,
+        8,
+        7
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        0,
+        3
+      ],
+      "to": [
+        8.5,
+        14,
+        4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    }
+  ]
+}

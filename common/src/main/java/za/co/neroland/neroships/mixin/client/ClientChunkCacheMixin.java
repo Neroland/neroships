@@ -14,6 +14,13 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
+//? if <26.3 {
+/*import java.util.Map;
+import java.util.function.Consumer;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.level.levelgen.Heightmap;
+*///?}
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -38,11 +45,29 @@ public abstract class ClientChunkCacheMixin {
     @Unique
     private final Long2ObjectOpenHashMap<LevelChunk> neroships$plotChunks = new Long2ObjectOpenHashMap<>();
 
+    // Before 26.3 the chunk data arrives as a buffer, its heightmaps and a block-entity consumer instead of the packet
+    // data record.
     /** A new copy of a chunk replaces any side-map copy (and an in-view copy takes over from it). */
+    //? if >=26.3 {
     @Inject(method = "replaceWithPacketData(IILnet/minecraft/network/protocol/game/ClientboundLevelChunkPacketData;)"
             + "Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"))
     private void neroships$replacePlotChunk(int x, int z, ClientboundLevelChunkPacketData data,
             CallbackInfoReturnable<LevelChunk> cir) {
+    //?} else if >=1.21.5 {
+    /*@Inject(method = "replaceWithPacketData(IILnet/minecraft/network/FriendlyByteBuf;Ljava/util/Map;"
+            + "Ljava/util/function/Consumer;)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"))
+    private void neroships$replacePlotChunk(int x, int z, FriendlyByteBuf buffer, Map<Heightmap.Types, long[]> heightmaps,
+            Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
+            CallbackInfoReturnable<LevelChunk> cir) {
+    *///?} else {
+    /*// Before 1.21.5 the heightmaps arrive as a tag.
+    @Inject(method = "replaceWithPacketData(IILnet/minecraft/network/FriendlyByteBuf;Lnet/minecraft/nbt/CompoundTag;"
+            + "Ljava/util/function/Consumer;)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"))
+    private void neroships$replacePlotChunk(int x, int z, FriendlyByteBuf buffer,
+            net.minecraft.nbt.CompoundTag heightmaps,
+            Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
+            CallbackInfoReturnable<LevelChunk> cir) {
+    *///?}
         if (!neroships$plotChunks.isEmpty()) {
             LevelChunk old = neroships$plotChunks.remove(ChunkPos.pack(x, z));
             if (old != null) {
@@ -52,6 +77,7 @@ public abstract class ClientChunkCacheMixin {
     }
 
     /** Only reached for a chunk outside the view (the "not in the view range" warning): keep a ship's plot chunk. */
+    //? if >=26.3 {
     @Inject(method = "replaceWithPacketData(IILnet/minecraft/network/protocol/game/ClientboundLevelChunkPacketData;)"
             + "Lnet/minecraft/world/level/chunk/LevelChunk;",
             at = @At(value = "INVOKE",
@@ -59,12 +85,35 @@ public abstract class ClientChunkCacheMixin {
             cancellable = true)
     private void neroships$keepPlotChunk(int x, int z, ClientboundLevelChunkPacketData data,
             CallbackInfoReturnable<LevelChunk> cir) {
+    //?} else if >=1.21.5 {
+    /*@Inject(method = "replaceWithPacketData(IILnet/minecraft/network/FriendlyByteBuf;Ljava/util/Map;"
+            + "Ljava/util/function/Consumer;)Lnet/minecraft/world/level/chunk/LevelChunk;",
+            at = @At(value = "INVOKE",
+                    target = "Lorg/slf4j/Logger;warn(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V"),
+            cancellable = true)
+    private void neroships$keepPlotChunk(int x, int z, FriendlyByteBuf buffer, Map<Heightmap.Types, long[]> heightmaps,
+            Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
+            CallbackInfoReturnable<LevelChunk> cir) {
+    *///?} else {
+    /*@Inject(method = "replaceWithPacketData(IILnet/minecraft/network/FriendlyByteBuf;Lnet/minecraft/nbt/CompoundTag;"
+            + "Ljava/util/function/Consumer;)Lnet/minecraft/world/level/chunk/LevelChunk;",
+            at = @At(value = "INVOKE",
+                    target = "Lorg/slf4j/Logger;warn(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V"),
+            cancellable = true)
+    private void neroships$keepPlotChunk(int x, int z, FriendlyByteBuf buffer, net.minecraft.nbt.CompoundTag heightmaps,
+            Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
+            CallbackInfoReturnable<LevelChunk> cir) {
+    *///?}
         if (!ClientShips.expectsChunk(x, z)) {
             return;
         }
         ChunkPos pos = new ChunkPos(x, z);
         LevelChunk chunk = new LevelChunk(level, pos);
+        //? if >=26.3 {
         chunk.replaceWithPacketData(x, z, data);
+        //?} else {
+        /*chunk.replaceWithPacketData(buffer, heightmaps, blockEntities);
+        *///?}
         neroships$plotChunks.put(ChunkPos.pack(x, z), chunk);
         level.onChunkLoaded(pos);
         cir.setReturnValue(chunk);
@@ -88,12 +137,22 @@ public abstract class ClientChunkCacheMixin {
     }
 
     /** A forget (the server's chunk forget packet) drops a side-map chunk too. */
+    //? if >=1.20.2 {
     @Inject(method = "drop(Lnet/minecraft/world/level/ChunkPos;)V", at = @At("HEAD"))
     private void neroships$dropPlotChunk(ChunkPos pos, CallbackInfo ci) {
+    //?} else {
+    /*@Inject(method = "drop(II)V", at = @At("HEAD"))
+    private void neroships$dropPlotChunk(int chunkX, int chunkZ, CallbackInfo ci) {
+        ChunkPos pos = new ChunkPos(chunkX, chunkZ);
+    *///?}
         if (neroships$plotChunks.isEmpty()) {
             return;
         }
+        //? if >=26.1 {
         LevelChunk old = neroships$plotChunks.remove(pos.pack());
+        //?} else {
+        /*LevelChunk old = neroships$plotChunks.remove(pos.toLong());
+        *///?}
         if (old != null) {
             level.unload(old);
         }

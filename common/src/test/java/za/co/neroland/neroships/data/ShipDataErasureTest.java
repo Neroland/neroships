@@ -1,0 +1,87 @@
+package za.co.neroland.neroships.data;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+
+import za.co.neroland.nerolandcore.data.ErasureConformance;
+import za.co.neroland.neroships.ship.Heading;
+import za.co.neroland.neroships.ship.ShipLifecycle;
+import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.crew.Role;
+import za.co.neroland.neroships.ship.crew.ShipCrew;
+import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.storage.ShipStore;
+
+class ShipDataErasureTest {
+
+    private static final UUID OWNER = new UUID(7, 1);
+    private static final UUID HAND = new UUID(7, 2);
+    private static final UUID OTHER_OWNER = new UUID(7, 3);
+
+    private static ShipRecord ship(int id, ShipCrew crew) {
+        return new ShipRecord(id, "minecraft:overworld", id, new Cell(id * 64, 0, 0), new Cell(11, 5, 5),
+                new Cell(2, 1, 2), ShipPose.atCellCentre(0, 64, 0, 0), Heading.EAST, ShipLifecycle.AFLOAT, crew, "",
+                true);
+    }
+
+    private static ShipStore seeded() {
+        ShipStore store = new ShipStore();
+        store.put(ship(1, ShipCrew.ownedBy(OWNER).with(HAND, Role.CAPTAIN).crew()).withName("First"));
+        store.put(ship(2, ShipCrew.ownedBy(OTHER_OWNER).with(OWNER, Role.CREW).crew().with(HAND, Role.CREW).crew())
+                .withName("Second"));
+        return store;
+    }
+
+    @Test
+    void coreErasureConformancePasses() {
+        ShipStore store = seeded();
+        ShipData.init();
+        ShipData.useDetachedForTest(store);
+        try {
+            ErasureConformance.create().probe("neroships:ships", store::mentions).verify(null, OWNER);
+            assertFalse(store.mentions(OWNER));
+            ShipCrew first = store.ship(1).orElseThrow().crew();
+            assertFalse(first.owned(), "the erased owner's ship is unowned and claimable");
+            assertFalse(first.mentions(HAND), "the erased owner's choices about others are gone too");
+            assertEquals("", store.ship(1).orElseThrow().name(), "the erased owner's ship name is gone");
+            assertEquals("Second", store.ship(2).orElseThrow().name(), "another owner's ship keeps its name");
+            ShipCrew second = store.ship(2).orElseThrow().crew();
+            assertEquals(Role.OWNER, second.roleOf(OTHER_OWNER));
+            assertEquals(Role.CREW, second.roleOf(HAND), "bystanders keep their roles");
+        } finally {
+            ShipData.useDetachedForTest(null);
+        }
+    }
+
+    @Test
+    void exportListsOnlyTheRequestersShips() {
+        ShipStore store = seeded();
+        ShipData.useDetachedForTest(store);
+        try {
+            assertNotNull(ShipData.export(null, HAND));
+            assertTrue(ShipData.export(null, HAND).toString().contains("captain"));
+            assertFalse(ShipData.export(null, HAND).toString().contains(OWNER.toString()));
+            assertNull(ShipData.export(null, new UUID(99, 99)));
+        } finally {
+            ShipData.useDetachedForTest(null);
+        }
+    }
+
+    @Test
+    void erasingTheJournalsCopyToo() {
+        ShipStore store = new ShipStore();
+        assertEquals(0, store.erase(OWNER));
+        store.put(ship(3, ShipCrew.ownedBy(OWNER)));
+        assertEquals(1, store.erase(OWNER));
+        assertEquals(0, store.erase(OWNER));
+        assertTrue(store.shipsOf(OWNER).isEmpty());
+    }
+}

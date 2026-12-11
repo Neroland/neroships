@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "neroships:cargo_barrel_rack"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "neroships:blocks/cargo_barrel_rack"
+}

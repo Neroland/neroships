@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AA",
+    "DD"
+  ],
+  "key": {
+    "A": "minecraft:barrel",
+    "D": "#neroships:deck_planking"
+  },
+  "result": {
+    "id": "neroships:cargo_barrel_rack",
+    "count": 1
+  }
+}

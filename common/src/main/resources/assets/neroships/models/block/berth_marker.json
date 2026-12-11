@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/marker_stripes",
+    "dark_iron": "neroships:block/dark_iron",
+    "glow_azure": "neroships:block/glow_azure",
+    "marker_stripes": "neroships:block/marker_stripes"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        1,
+        6
+      ],
+      "to": [
+        10,
+        12,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#marker_stripes"
+        },
+        "up": {
+          "texture": "#marker_stripes"
+        },
+        "north": {
+          "texture": "#marker_stripes"
+        },
+        "south": {
+          "texture": "#marker_stripes"
+        },
+        "west": {
+          "texture": "#marker_stripes"
+        },
+        "east": {
+          "texture": "#marker_stripes"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        12,
+        5
+      ],
+      "to": [
+        11,
+        13,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        13,
+        6.5
+      ],
+      "to": [
+        9.5,
+        15,
+        9.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#glow_azure"
+        },
+        "up": {
+          "texture": "#glow_azure"
+        },
+        "north": {
+          "texture": "#glow_azure"
+        },
+        "south": {
+          "texture": "#glow_azure"
+        },
+        "west": {
+          "texture": "#glow_azure"
+        },
+        "east": {
+          "texture": "#glow_azure"
+        }
+      }
+    }
+  ]
+}

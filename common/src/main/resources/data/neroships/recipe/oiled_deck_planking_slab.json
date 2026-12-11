@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": "neroships:oiled_deck_planking"
+  },
+  "result": {
+    "id": "neroships:oiled_deck_planking_slab",
+    "count": 6
+  }
+}

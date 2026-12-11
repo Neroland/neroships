@@ -14,19 +14,20 @@ NeroShips is the **ship mod** of the Neroland ecosystem. A ship here is not a mo
 
 Built on **Neroland Core**, the only mod it requires.
 
-*(Alpha — 0.1.0-alpha.1, the first steps. This release is for trying the idea out: sailing is an operator tool for now, the Ship Helm has no recipe yet, and ships carry whoever stands on deck, but only an operator can steer. See "Where it is going" below.)*
+*(Alpha — 0.1.0-alpha.1, the first steps. This release is for trying the idea out: sailing is an operator tool for now, and ships carry whoever stands on deck, but only an operator can steer. See "Where it is going" below.)*
 
 ---
 
 ## What it does today
 
-1. **The Ship Helm.** Place it on your build, facing the way the bow should point, and right-click it. Every block joined to the helm face to face becomes the hull — up to **512 blocks** within **16 by 16 by 16** — and the hull is launched. Nothing drops, and a hull that is too big is refused with a message before anything moves.
+1. **The Ship Helm.** Place it on your build, facing the way the bow should point, and right-click it. Every block joined to the helm face to face becomes the hull — by default up to **16,384 blocks** within **64 by 64** and **48 tall**, so a ship can have several decks — and the hull is launched. Nothing drops, and a hull that is too big is refused with a message before anything moves.
 2. **Ships that stay live blocks.** Block states and block contents go with the ship unchanged: containers keep their items, machines keep their state. A lamp on deck lights the deck, and the ship's colours follow the biome it sails through.
 3. **Sailing.** Take the helm with `/neroships pilot` and steer with your movement keys: ahead, astern, turn, and jump to stop. The ship speeds up and slows down gently and turns about its helm. Its deck is solid: you, your animals and your dropped items stand and walk on it and are carried along as it sails and turns.
 4. **Honest collisions.** The server tests every move. A ship stops at a quay, slides along a wall it meets at an angle, and needs water under its hull — it will not sail up a beach.
 5. **Mooring.** `/neroships moor` sets the hull back into the world where the ship is, snapped to the block grid and turned to the nearest of the four headings, with every block turned to match. If something is in the way, mooring is refused and the message names the block.
 6. **Never two ships, never none.** Every launch and mooring is written down before the first block moves. If the server stops part way, the next start finishes or undoes the move, so exactly one copy of your ship exists, with all its blocks and items.
 7. **The harbour gallery.** `/neroships gallery` (creative, operators) builds a lit stone harbour with two workboats: one moored and ready to launch, one already afloat. `/neroships gallery clear` moors the ship back and removes the harbour.
+8. **Ship content: 72 blocks and 6 items, all craftable.** Three Ship Helms (wood, brass and steel); caulked planks, deck planking in three finishes and hull plating in five colours, with stairs and slabs; masts, spars, sails you can furl and dye, pennants, rope and ladders; ship's doors, hatches, railings, portholes and a gangway; cargo crates and barrel racks that hold 27 stacks each; a ship's bell, signal lamp and lanterns; seats, benches and a hammock; a binnacle, depth sounder and chart table that read the ship (a heading, a depth, a size — never coordinates); a capstan that drops and weighs the anchor for those allowed to steer; a funnel that smokes while the ship is under way; figureheads, a propeller and fenders; and for the quay, mooring posts, bollards, buoys that float, a harbour light and berth markers. Items include a sextant (your bearing, never your position), the captain's log and the tar bucket. Every block is shown on a content wall in the harbour gallery. Seats and the hammock work on land and on a moored ship, not while it sails; a few pieces are decoration for now (the anchor block, the propeller, the pier nameboard and ship plaque, which show no text yet).
 
 ## Where it is going
 
@@ -59,7 +60,7 @@ This version stores **no player data at all**. Ship storage records a ship's num
 
 ## Requirements & compatibility
 
-- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.32.0 or newer** — install it alongside NeroShips (it loads first).
+- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.32.1 or newer** — install it alongside NeroShips (it loads first).
 - **Minecraft** 26.4, on **NeoForge, Forge and Fabric** (Fabric also needs Fabric API).
 - **Modpacks are allowed and encouraged** — any platform, no need to ask. Use the official files and credit *NeroShips by Neroland* with links to this page and the [GitHub repository](https://github.com/Neroland/neroships). Full terms: [LICENSE](https://github.com/Neroland/neroships/blob/main/LICENSE).
 

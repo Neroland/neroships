@@ -13,7 +13,21 @@ import net.minecraft.world.phys.shapes.EntityCollisionContext;
 final class PlotCollisionContext extends EntityCollisionContext {
 
     PlotCollisionContext(Entity entity, double plotFeetY) {
+        //? if >=1.21.10 {
         super(entity.isDescending(), false, plotFeetY,
                 entity instanceof LivingEntity living ? living.getMainHandItem() : ItemStack.EMPTY, false, entity);
+        //?} else if >=1.21.5 {
+        /*// On 1.21.8 and older the fluid rule is a predicate: vanilla's for an entity that does not always collide.
+        super(entity.isDescending(), false, plotFeetY,
+                entity instanceof LivingEntity living ? living.getMainHandItem() : ItemStack.EMPTY,
+                entity instanceof LivingEntity standing ? fluid -> standing.canStandOnFluid(fluid) : fluid -> false,
+                entity);
+        *///?} else {
+        /*// Before 1.21.5 the context has no placement flag.
+        super(entity.isDescending(), plotFeetY,
+                entity instanceof LivingEntity living ? living.getMainHandItem() : ItemStack.EMPTY,
+                entity instanceof LivingEntity standing ? fluid -> standing.canStandOnFluid(fluid) : fluid -> false,
+                entity);
+        *///?}
     }
 }

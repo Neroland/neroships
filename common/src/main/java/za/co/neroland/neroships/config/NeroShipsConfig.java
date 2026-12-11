@@ -28,18 +28,20 @@ public final class NeroShipsConfig {
                     + "on restart). See PRIVACY.md");
 
     private static final ConfigValue<Integer> PLOT_ORIGIN_X = SCHEMA.intRange(
-            "plotOriginX", 20_000_000, -29_000_000, 29_000_000, true,
+            "plotOriginX", 3_000_000, -4_000_000, 4_000_000, true,
             "block X where the ship storage region starts. Ships' blocks are kept in plots on a grid from here, in "
-                    + "the same dimension as the ship, far from any build. Changing it affects new launches only");
+                    + "the same dimension as the ship, far from any build. Kept within 4,000,000 blocks of the centre: much further out the game's own "
+                    + "collision maths loses precision and a falling block there can stop the server. Changing it affects "
+                    + "new launches only");
 
     private static final ConfigValue<Integer> PLOT_ORIGIN_Z = SCHEMA.intRange(
-            "plotOriginZ", 20_000_000, -29_000_000, 29_000_000, true,
+            "plotOriginZ", 3_000_000, -4_000_000, 4_000_000, true,
             "block Z where the ship storage region starts (see plotOriginX)");
 
     private static final ConfigValue<Integer> PLOT_BASE_Y = SCHEMA.intRange(
             "plotBaseY", 200, -2_000, 2_000, true,
-            "lowest Y of a stored hull. Each plot uses 18 blocks from one below this; it must fit inside the "
-                    + "dimension's build height or launching there is refused");
+            "lowest Y of a stored hull. A plot uses the hull's height plus one block above and below; it must fit "
+                    + "inside the dimension's build height or launching there is refused");
 
     private static final ConfigValue<Double> SHIP_TOP_SPEED = SCHEMA.doubleRange(
             "shipTopSpeed", 0.15, 0.0, 1.0, true,
@@ -51,8 +53,48 @@ public final class NeroShipsConfig {
 
     private static final ConfigValue<Integer> MIN_WATER_DEPTH = SCHEMA.intRange(
             "minWaterDepth", 1, 0, 16, true,
-            "water blocks a ship needs straight below every block of its lowest layer to move; 0 lets a ship move "
-                    + "over dry land");
+            "the least water, in blocks, a ship needs below the waterline under every block of its lowest layer to "
+                    + "move (it needs its draft plus keelClearance when that is more); 0 lets a ship move over dry "
+                    + "land");
+
+    private static final ConfigValue<Double> KEEL_CLEARANCE = SCHEMA.doubleRange(
+            "keelClearance", 1.0, 0.0, 8.0, true,
+            "water, in blocks, a ship needs under its keel beyond its draft to move");
+
+    private static final ConfigValue<Integer> MAX_SHIP_SPAN = SCHEMA.intRange(
+            "maxShipSpan", 64, 1, 128, true,
+            "the longest and widest hull a helm launches, in blocks (each horizontal axis; hard cap 128)");
+
+    private static final ConfigValue<Integer> MAX_SHIP_HEIGHT = SCHEMA.intRange(
+            "maxShipHeight", 48, 1, 96, true,
+            "the tallest hull a helm launches, in blocks (hard cap 96)");
+
+    private static final ConfigValue<Integer> MAX_SHIP_BLOCKS = SCHEMA.intRange(
+            "maxShipBlocks", 16_384, 1, 65_536, true,
+            "the most blocks a hull may have to launch (hard cap 65536)");
+
+    private static final ConfigValue<Integer> TRANSFER_BLOCKS_PER_TICK = SCHEMA.intRange(
+            "transferBlocksPerTick", 2_048, 64, 65_536, true,
+            "blocks moved per server tick while a ship launches or moors; a larger ship takes several ticks");
+
+    private static final ConfigValue<Double> MASS_MULTIPLIER = SCHEMA.doubleRange(
+            "massMultiplier", 1.0, 0.1, 10.0, true,
+            "multiplies every ship's mass: higher makes ships float deeper and handle more heavily");
+
+    private static final ConfigValue<Double> SHIP_BOBBING = SCHEMA.doubleRange(
+            "shipBobbing", 1.0, 0.0, 1.0, true,
+            "how much ships afloat rise and fall on the water, 0 (still) to 1. The deck moves for everyone, so this "
+                    + "is a server setting");
+
+    private static final ConfigValue<Boolean> SHIP_FLOODING = SCHEMA.bool(
+            "shipFlooding", true, true,
+            "whether a breached hull takes on water and can sink. Off, water never comes in through a hole (an intact "
+                    + "hull is always dry inside either way)");
+
+    private static final ConfigValue<Double> FLOOD_RATE = SCHEMA.doubleRange(
+            "floodRate", 0.05, 0.0, 1.0, true,
+            "water, in cubic blocks per tick, that comes in through each opening of a breached hull below the "
+                    + "waterline (at most 16 openings count)");
 
     private NeroShipsConfig() {
     }
@@ -82,9 +124,54 @@ public final class NeroShipsConfig {
         return SHIP_TURN_RATE.get();
     }
 
-    /** Water blocks a ship needs below its lowest layer to move. */
+    /** The least water a ship needs below the waterline to move, in blocks. */
     public static int minWaterDepth() {
         return MIN_WATER_DEPTH.get();
+    }
+
+    /** Water a ship needs under its keel beyond its draft, in blocks. */
+    public static double keelClearance() {
+        return KEEL_CLEARANCE.get();
+    }
+
+    /** The longest and widest hull a helm launches, in blocks. */
+    public static int maxShipSpan() {
+        return MAX_SHIP_SPAN.get();
+    }
+
+    /** The tallest hull a helm launches, in blocks. */
+    public static int maxShipHeight() {
+        return MAX_SHIP_HEIGHT.get();
+    }
+
+    /** The most blocks a hull may have to launch. */
+    public static int maxShipBlocks() {
+        return MAX_SHIP_BLOCKS.get();
+    }
+
+    /** Blocks moved per server tick while a ship launches or moors. */
+    public static int transferBlocksPerTick() {
+        return TRANSFER_BLOCKS_PER_TICK.get();
+    }
+
+    /** The multiplier on every ship's mass. */
+    public static double massMultiplier() {
+        return MASS_MULTIPLIER.get();
+    }
+
+    /** Whether breached hulls take on water. */
+    public static boolean shipFlooding() {
+        return SHIP_FLOODING.get();
+    }
+
+    /** Water per opening per tick through a breach, cubic blocks. */
+    public static double floodRate() {
+        return FLOOD_RATE.get();
+    }
+
+    /** How much ships afloat bob, 0 to 1. */
+    public static double shipBobbing() {
+        return SHIP_BOBBING.get();
     }
 
     /**

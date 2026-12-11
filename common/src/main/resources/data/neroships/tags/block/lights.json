@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:ships_lantern",
+    "neroships:signal_lamp",
+    "neroships:channel_buoy_red",
+    "neroships:channel_buoy_green",
+    "neroships:harbour_light",
+    "neroships:berth_marker"
+  ]
+}

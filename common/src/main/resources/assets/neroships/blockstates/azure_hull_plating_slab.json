@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "neroships:block/azure_hull_plating_slab"
+    },
+    "type=double": {
+      "model": "neroships:block/azure_hull_plating"
+    },
+    "type=top": {
+      "model": "neroships:block/azure_hull_plating_slab_top"
+    }
+  }
+}

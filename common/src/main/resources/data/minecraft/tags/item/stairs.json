@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:oiled_deck_planking_stairs",
+    "neroships:weathered_deck_planking_stairs",
+    "neroships:dark_deck_planking_stairs",
+    "neroships:steel_hull_plating_stairs",
+    "neroships:azure_hull_plating_stairs",
+    "neroships:white_hull_plating_stairs",
+    "neroships:red_hull_plating_stairs",
+    "neroships:black_hull_plating_stairs"
+  ]
+}

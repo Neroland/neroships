@@ -1,0 +1,207 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/paint_white",
+    "beacon_stripes": "neroships:block/beacon_stripes",
+    "brass": "neroships:block/brass",
+    "dark_iron": "neroships:block/dark_iron",
+    "glow_warm": "neroships:block/glow_warm",
+    "paint_white": "neroships:block/paint_white"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        3,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#paint_white",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#paint_white"
+        },
+        "north": {
+          "texture": "#paint_white"
+        },
+        "south": {
+          "texture": "#paint_white"
+        },
+        "west": {
+          "texture": "#paint_white"
+        },
+        "east": {
+          "texture": "#paint_white"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        5
+      ],
+      "to": [
+        11,
+        9,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#beacon_stripes"
+        },
+        "up": {
+          "texture": "#beacon_stripes"
+        },
+        "north": {
+          "texture": "#beacon_stripes"
+        },
+        "south": {
+          "texture": "#beacon_stripes"
+        },
+        "west": {
+          "texture": "#beacon_stripes"
+        },
+        "east": {
+          "texture": "#beacon_stripes"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9,
+        4
+      ],
+      "to": [
+        12,
+        10,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        10,
+        5.5
+      ],
+      "to": [
+        10.5,
+        14,
+        10.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#glow_warm"
+        },
+        "up": {
+          "texture": "#glow_warm"
+        },
+        "north": {
+          "texture": "#glow_warm"
+        },
+        "south": {
+          "texture": "#glow_warm"
+        },
+        "west": {
+          "texture": "#glow_warm"
+        },
+        "east": {
+          "texture": "#glow_warm"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        14,
+        4.5
+      ],
+      "to": [
+        11.5,
+        15,
+        11.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        15,
+        7.5
+      ],
+      "to": [
+        8.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

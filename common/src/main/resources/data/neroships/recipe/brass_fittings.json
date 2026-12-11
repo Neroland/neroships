@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CN",
+    "NC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "N": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "neroships:brass_fittings",
+    "count": 4
+  }
+}

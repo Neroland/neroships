@@ -16,6 +16,14 @@ public interface ClientSink {
 
     default void pilot(ShipPayloads.PilotState p) { }
 
+    default void pilotHud(ShipPayloads.PilotHud p) { }
+
+    default void buoy(ShipPayloads.ShipBuoy p) { }
+
+    default void notice(ShipPayloads.ShipNotice p) { }
+
+    default void helmView(ShipPayloads.HelmView p) { }
+
     /** The installed sink. */
     final class Holder {
         private static volatile ClientSink sink = NONE;

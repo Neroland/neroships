@@ -1,0 +1,143 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/sail_pink",
+    "rope": "neroships:block/rope",
+    "sail_pink": "neroships:block/sail_pink"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        11,
+        5.5
+      ],
+      "to": [
+        16,
+        15.75,
+        10.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#sail_pink"
+        },
+        "up": {
+          "texture": "#sail_pink"
+        },
+        "north": {
+          "texture": "#sail_pink"
+        },
+        "south": {
+          "texture": "#sail_pink"
+        },
+        "west": {
+          "texture": "#sail_pink",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#sail_pink",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        10.75,
+        5.25
+      ],
+      "to": [
+        3.5,
+        16,
+        10.75
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rope"
+        },
+        "up": {
+          "texture": "#rope",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#rope"
+        },
+        "south": {
+          "texture": "#rope"
+        },
+        "west": {
+          "texture": "#rope"
+        },
+        "east": {
+          "texture": "#rope"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        10.75,
+        5.25
+      ],
+      "to": [
+        8.5,
+        16,
+        10.75
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rope"
+        },
+        "up": {
+          "texture": "#rope",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#rope"
+        },
+        "south": {
+          "texture": "#rope"
+        },
+        "west": {
+          "texture": "#rope"
+        },
+        "east": {
+          "texture": "#rope"
+        }
+      }
+    },
+    {
+      "from": [
+        12.5,
+        10.75,
+        5.25
+      ],
+      "to": [
+        13.5,
+        16,
+        10.75
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rope"
+        },
+        "up": {
+          "texture": "#rope",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#rope"
+        },
+        "south": {
+          "texture": "#rope"
+        },
+        "west": {
+          "texture": "#rope"
+        },
+        "east": {
+          "texture": "#rope"
+        }
+      }
+    }
+  ]
+}

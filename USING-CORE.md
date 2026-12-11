@@ -5,7 +5,7 @@ reaches them, only through Core's APIs and event buses.
 
 ## Version pin and floor
 
-`nerolandcore_version` in `gradle.properties` (currently **1.32.0**) is the Core version NeroShips compiles
+`nerolandcore_version` in `gradle.properties` (currently **1.32.1**) is the Core version NeroShips compiles
 against. Every manifest derives its floor from it, so the loader refuses a Core older than the one NeroShips was
 built against:
 

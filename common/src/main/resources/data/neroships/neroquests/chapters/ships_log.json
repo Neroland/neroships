@@ -1,0 +1,71 @@
+{
+  "title": "chapter.neroships.ships_log.title",
+  "icon": "neroships:ship_helm",
+  "quests": [
+    {
+      "quest": "neroships:ships_log/helm",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "quest": "neroships:ships_log/launch",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "quest": "neroships:ships_log/weigh_anchor",
+      "x": 4,
+      "y": -1
+    },
+    {
+      "quest": "neroships:ships_log/first_voyage",
+      "x": 6,
+      "y": -1
+    },
+    {
+      "quest": "neroships:ships_log/moor",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "quest": "neroships:ships_log/name_ship",
+      "x": 4,
+      "y": -3
+    },
+    {
+      "quest": "neroships:ships_log/add_crew",
+      "x": 6,
+      "y": -3
+    },
+    {
+      "quest": "neroships:ships_log/instruments",
+      "x": 8,
+      "y": -1
+    },
+    {
+      "quest": "neroships:ships_log/two_decks",
+      "x": 8,
+      "y": 1
+    },
+    {
+      "quest": "neroships:ships_log/carry_cargo",
+      "x": 8,
+      "y": 3
+    },
+    {
+      "quest": "neroships:ships_log/harbour_light",
+      "x": 6,
+      "y": 1
+    },
+    {
+      "quest": "neroships:ships_log/pennant",
+      "x": 6,
+      "y": -5
+    },
+    {
+      "quest": "neroships:ships_log/busy_harbour",
+      "x": 8,
+      "y": 5
+    }
+  ]
+}

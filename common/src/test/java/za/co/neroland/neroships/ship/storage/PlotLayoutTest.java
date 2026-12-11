@@ -66,4 +66,60 @@ class PlotLayoutTest {
     void aNegativeIndexIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> layout.origin(-1));
     }
+    // ---- layout version 2 (0.1.0-beta.1) ---------------------------------------------------------------------
+
+    private final PlotLayout v2 = PlotLayout.fromBlocks(PlotLayout.V2, 20_000_000, 20_000_000, 200);
+
+    @Test
+    void secondLayoutPlotsHoldTheHardCaps() {
+        assertEquals(128, PlotLayout.width(PlotLayout.V2));
+        assertEquals(96, PlotLayout.height(PlotLayout.V2));
+        assertEquals(16, PlotLayout.width(PlotLayout.V1));
+        assertEquals(16, PlotLayout.height(PlotLayout.V1));
+        // A 128-block plot fits its 10-chunk cell with a chunk of margin on each side, and cells keep a gap.
+        assertTrue(PlotLayout.V2_CELL_CHUNKS * 16 >= PlotLayout.V2_PLOT_WIDTH + 2 * 16);
+        assertTrue(PlotLayout.V2_STRIDE_CHUNKS > PlotLayout.V2_CELL_CHUNKS);
+    }
+
+    @Test
+    void secondLayoutPlotsNeverShareAChunkWithEachOtherOrTheFirstLayout() {
+        Set<Long> used = new HashSet<>();
+        for (int index : new int[] {0, 1, 2, 63, 64, 65, 200}) {
+            Cell o = v2.origin(index);
+            int[] chunks = PlotLayout.hullChunks(o, new Cell(PlotLayout.V2_PLOT_WIDTH, 1, PlotLayout.V2_PLOT_WIDTH));
+            assertEquals(2 * 8 * 8, chunks.length, "a full plot is eight chunks square");
+            for (int i = 0; i < chunks.length; i += 2) {
+                assertTrue(used.add(((long) chunks[i] << 32) ^ (chunks[i + 1] & 0xffffffffL)),
+                        "plot " + index + " shares a chunk");
+            }
+        }
+        for (int index = 0; index < 64 * 8; index++) {
+            int cx = layout.centreChunkX(index);
+            int cz = layout.centreChunkZ(index);
+            assertFalse(used.contains(((long) cx << 32) ^ (cz & 0xffffffffL)), "a first-layout plot is reused");
+        }
+    }
+
+    @Test
+    void theHullChunksCoverExactlyTheHull() {
+        assertEquals(2, PlotLayout.hullChunks(new Cell(0, 0, 0), new Cell(16, 1, 16)).length);
+        assertEquals(2 * 2, PlotLayout.hullChunks(new Cell(0, 0, 0), new Cell(17, 1, 16)).length);
+        assertEquals(2 * 2 * 2, PlotLayout.hullChunks(new Cell(-1, 0, -1), new Cell(2, 1, 2)).length);
+        int[] coaster = PlotLayout.hullChunks(new Cell(32, 0, 48), new Cell(21, 9, 7));
+        assertEquals(4, coaster.length);
+        assertEquals(2, coaster[0]);
+        assertEquals(3, coaster[1]);
+        assertEquals(3, coaster[2]);
+    }
+
+    @Test
+    void anUnknownLayoutIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> PlotLayout.fromBlocks(3, 0, 0, 0));
+    }
+
+    @Test
+    void aTallHullMustFitTheBuildHeight() {
+        assertTrue(v2.fitsHeight(-64, 319, 96));
+        assertFalse(PlotLayout.fromBlocks(PlotLayout.V2, 0, 0, 250).fitsHeight(-64, 319, 96));
+    }
 }

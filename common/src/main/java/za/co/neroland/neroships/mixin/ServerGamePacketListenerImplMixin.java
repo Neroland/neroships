@@ -35,11 +35,37 @@ public abstract class ServerGamePacketListenerImplMixin {
         }
     }
 
-    /** A player standing on a deck stands on a ship's block, not on air: there is nothing to resend. */
+    // Vanilla's support-block resend (forceSendPlayerSupportBlocks) arrived in 26.3; before it there is nothing to stop.
+    //? if >=26.3 {
+    // A player standing on a deck stands on a ship's block, not on air: there is nothing to resend.
     @Inject(method = "forceSendPlayerSupportBlocks()V", at = @At("HEAD"), cancellable = true)
     private void neroships$standsOnShip(CallbackInfo ci) {
         if (ShipBodies.supported(player)) {
             ci.cancel();
         }
     }
+    //?}
+
+    //? if <1.20.5 {
+    /*// Before 1.20.5 using a block measures the distance twice with fixed limits (eyes to the block's centre, and the
+    // player's feet to it); for a ship block both pass when the 1.20.5 rule passes from the eyes carried into plot
+    // space (ShipUse.reaches, buffer 1 like 1.20.5's handler). Every other block is measured as vanilla measures it.
+    @org.spongepowered.asm.mixin.injection.Redirect(method = "handleUseItemOn", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
+    private double neroships$eyesToShipBlock(net.minecraft.world.phys.Vec3 eyes, net.minecraft.world.phys.Vec3 centre) {
+        if (za.co.neroland.neroships.use.ShipUse.reaches(player, net.minecraft.core.BlockPos.containing(centre), 1.0)) {
+            return 0.0;
+        }
+        return eyes.distanceToSqr(centre);
+    }
+
+    @org.spongepowered.asm.mixin.injection.Redirect(method = "handleUseItemOn", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/level/ServerPlayer;distanceToSqr(DDD)D"))
+    private double neroships$feetToShipBlock(ServerPlayer self, double x, double y, double z) {
+        if (za.co.neroland.neroships.use.ShipUse.reaches(self, net.minecraft.core.BlockPos.containing(x, y, z), 1.0)) {
+            return 0.0;
+        }
+        return self.distanceToSqr(x, y, z);
+    }
+    *///?}
 }

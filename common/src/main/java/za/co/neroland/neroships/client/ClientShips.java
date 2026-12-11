@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.RenderShape;
@@ -21,21 +22,25 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 import za.co.neroland.neroships.deck.DeckCarry;
+import za.co.neroland.neroships.deck.HullWater;
 import za.co.neroland.neroships.deck.LevelDeckShapes;
 import za.co.neroland.neroships.deck.ShipBodies;
-
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.platform.Services;
+import za.co.neroland.neroships.ship.buoyancy.Flooding;
+import za.co.neroland.neroships.ship.buoyancy.Heave;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.deck.DeckRule;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
+import za.co.neroland.neroships.ship.storage.PlotLayout;
 
 /**
- * The ships this client tracks, as the server sent them: plot, size, helm and the last two poses (for interpolation).
- * Each client tick it steps the poses, carries this client's player with the ship it rides, and hands the ships to
- * {@link ShipBodies} so the player collides with them. Memory only, main thread only; emptied when the client's level
+ * The ships this client tracks, as the server sent them: plot, size, helm, weight and the last two poses (for
+ * interpolation). Each client tick it steps the poses, adds each ship's bob (computed here from the ship id, its weight
+ * and the level's game time, exactly as the server does), carries this client's player with the ship it rides, hands
+ * the ships to {@link ShipBodies} so the player collides with them, and leaves a small wake behind a ship under way. Memory only, main thread only; emptied when the client's level
  * changes or it disconnects.
  */
 public final class ClientShips {
@@ -46,23 +51,52 @@ public final class ClientShips {
         final Cell plotOrigin;
         final Cell size;
         final Point3 pivot;
-        final long chunk;
+        final long[] chunks;
         ShipPose previous;
         ShipPose current;
         ShipPose latest;
-        /** The ship's drawable blocks (plot positions and states), refreshed each client tick. */
+        /** Where the ship stood for collision (pose plus bob) after the last client tick and the one before it. */
+        ShipPose shown;
+        ShipPose shownBefore;
+        /** The ship's drawable blocks (plot positions and states), rebuilt only when something aboard changed. */
         List<BlockPos> blockPositions = List.of();
         List<BlockState> blockStates = List.of();
+        /** The ship's weight as the server last sent it, or null before the first. */
+        ShipPayloads.ShipBuoy buoy;
+        Heave.Swell swell;
+        /** Whether the drawable blocks must be rebuilt (a chunk arrived, a block aboard changed). */
+        boolean dirty = true;
+        int loadedChunks = -1;
+        /** The ship's cells for water (null until every plot chunk is here), and what follows from them. */
+        Flooding.Grid waterGrid;
+        Flooding.Breach breach;
+        int breachLayers = -1;
+        byte[] waterClasses;
+        int classesKey = Integer.MIN_VALUE;
+        double floodLevel;
+        /** Bumped whenever the water grid changes, so drawn water is rebuilt. */
+        int waterVersion;
+        /** {@code ShipRenderer}'s water mask and flood surface for this ship, and the keys they were built for. */
+        Object maskPart;
+        long maskKey = Long.MIN_VALUE;
+        Object floodPart;
+        long floodKey = Long.MIN_VALUE;
 
         Ship(ShipPayloads.ShipTrack p) {
             this.id = p.shipId();
             this.plotOrigin = p.plotOrigin();
             this.size = p.size();
             this.pivot = new Point3(p.helm().x() + 0.5, p.helm().y() + 0.5, p.helm().z() + 0.5);
-            this.chunk = ChunkPos.pack(Math.floorDiv(plotOrigin.x(), 16), Math.floorDiv(plotOrigin.z(), 16));
+            int[] xz = PlotLayout.hullChunks(plotOrigin, size);
+            this.chunks = new long[xz.length / 2];
+            for (int i = 0; i < chunks.length; i++) {
+                chunks[i] = ChunkPos.pack(xz[2 * i], xz[2 * i + 1]);
+            }
             this.previous = p.pose();
             this.current = p.pose();
             this.latest = p.pose();
+            this.shown = p.pose();
+            this.shownBefore = p.pose();
         }
 
         public int id() {
@@ -82,14 +116,47 @@ public final class ClientShips {
             return pivot;
         }
 
-        /** The pose between the last two client ticks, {@code partialTick} of the way. */
+        /** The ship's weight as last sent, or null. */
+        public ShipPayloads.ShipBuoy buoy() {
+            return buoy;
+        }
+
+        /**
+         * The pose between the last two client ticks, {@code partialTick} of the way: where the ship is drawn and
+         * picked. It runs between the two poses the ship last stood at for collision, bob included, so the deck that is
+         * drawn is the deck the player stands on.
+         */
         public ShipPose pose(float partialTick) {
             double t = Math.min(1.0, Math.max(0.0, partialTick));
-            double yaw = previous.yaw() + Mth.wrapDegrees(current.yaw() - previous.yaw()) * t;
-            return new ShipPose(Mth.lerp(t, previous.x(), current.x()), Mth.lerp(t, previous.y(), current.y()),
-                    Mth.lerp(t, previous.z(), current.z()), yaw);
+            double yaw = shownBefore.yaw() + Mth.wrapDegrees(shown.yaw() - shownBefore.yaw()) * t;
+            return new ShipPose(Mth.lerp(t, shownBefore.x(), shown.x()), Mth.lerp(t, shownBefore.y(), shown.y()),
+                    Mth.lerp(t, shownBefore.z(), shown.z()), yaw);
+        }
+
+        /**
+         * The bob at game time {@code time}: the same function of ship id, weight and game time the server uses, so
+         * the deck the client draws and stands on is where the server collides it, with no packet per tick.
+         */
+        double heave(double time) {
+            ShipPayloads.ShipBuoy b = buoy;
+            return b == null || swell == null ? 0 : swell.offset(time, b.bobbing());
+        }
+
+        /** {@code pose} raised by the bob at whole game tick {@code time}. */
+        ShipPose heaved(ShipPose pose, long time) {
+            double h = heave(time);
+            return h == 0 ? pose : new ShipPose(pose.x(), pose.y() + h, pose.z(), pose.yaw());
         }
     }
+
+    /** Above this speed (blocks per tick) a ship leaves a wake. */
+    static final double WAKE_SPEED = 0.08;
+    /** At most this many wake particles per ship per tick (fewer with reduced particles, none with minimal). */
+    static final int WAKE_PER_TICK = 2;
+    /** At most this many ships leave a wake in one tick (the nearest are not chosen: any, cheaply). */
+    static final int WAKE_SHIPS = 8;
+    /** A ship's drawable blocks are checked again this often even when nothing reported a change. */
+    static final int RESCAN_TICKS = 100;
 
     private static final Map<Integer, Ship> SHIPS = new HashMap<>();
     private static final LongSet EXPECTED = new LongOpenHashSet();
@@ -118,7 +185,9 @@ public final class ClientShips {
         checkLevel();
         Ship ship = new Ship(p);
         SHIPS.put(ship.id, ship);
-        EXPECTED.add(ship.chunk);
+        for (long key : ship.chunks) {
+            EXPECTED.add(key);
+        }
         // Ready for the blocks: the server sends the plot chunk only after this, so the chunk cache knows to keep it.
         Services.NETWORK.sendToServer(new ShipPayloads.ShipReady(ship.id));
     }
@@ -133,13 +202,33 @@ public final class ClientShips {
     static void forget(ShipPayloads.ShipForget p) {
         Ship gone = SHIPS.remove(p.shipId());
         if (gone != null) {
-            boolean shared = false;
-            for (Ship other : SHIPS.values()) {
-                shared |= other.chunk == gone.chunk;
+            for (long key : gone.chunks) {
+                boolean shared = false;
+                for (Ship other : SHIPS.values()) {
+                    for (long k : other.chunks) {
+                        shared |= k == key;
+                    }
+                }
+                if (!shared) {
+                    EXPECTED.remove(key);
+                }
             }
-            if (!shared) {
-                EXPECTED.remove(gone.chunk);
-            }
+        }
+    }
+
+    static void buoy(ShipPayloads.ShipBuoy p) {
+        Ship ship = SHIPS.get(p.shipId());
+        if (ship != null) {
+            ship.buoy = p;
+            ship.swell = Heave.swell(ship.id, p.tonnes());
+        }
+    }
+
+    /** A block of a tracked ship changed: its drawable blocks are rebuilt on the next tick. */
+    static void blockChanged(ShipBodies.Body body) {
+        Ship ship = SHIPS.get(body.shipId());
+        if (ship != null) {
+            ship.dirty = true;
         }
     }
 
@@ -154,21 +243,92 @@ public final class ClientShips {
         if (level == null) {
             return;
         }
-        LocalPlayer player = Minecraft.getInstance().player;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        long now = level.getGameTime();
         boolean carried = false;
+        int wakes = 0;
+        int perShip = switch (mc.options.particles().get()) {
+            case ALL -> WAKE_PER_TICK;
+            case DECREASED -> 1;
+            case MINIMAL -> 0;
+        };
         List<ShipBodies.Body> bodies = new ArrayList<>(SHIPS.size());
         for (Ship ship : SHIPS.values()) {
-            ShipPose from = ship.current;
+            // From where the ship last stood for collision, not from a pose worked out again: the level's game time
+            // can jump (the server corrects it every second), and a step that differs from the one the deck really
+            // made would leave the player's feet inside the deck, to fall through it on the next tick.
+            ShipPose from = ship.shown;
             ship.previous = ship.current;
             ship.current = ship.latest;
-            if (!carried && !samePose(from, ship.current)) {
-                carried = carry(level, player, ship, from, ship.current);
+            ShipPose to = ship.heaved(ship.current, now);
+            ship.shownBefore = from;
+            ship.shown = to;
+            if (!carried && !samePose(from, to)) {
+                carried = carry(level, player, ship, from, to);
             }
-            refreshBlocks(level, ship);
-            bodies.add(ShipBodies.Body.of(ship.id, ship.plotOrigin, ship.size,
-                    new ShipTransform(ship.current, ship.pivot)));
+            refreshBlocks(level, ship, now);
+            if (perShip > 0 && wakes < WAKE_SHIPS && wake(level, ship, perShip)) {
+                wakes++;
+            }
+            bodies.add(ShipBodies.Body.of(ship.id, ship.plotOrigin, ship.size, new ShipTransform(to, ship.pivot),
+                    water(ship)));
         }
         ShipBodies.set(level, bodies);
+    }
+
+    /**
+     * A ship's water classes ({@link Flooding#classes}) from its cells and the server's waterline and flood water, or
+     * null while either is missing. Rebuilt only when the breach or the flood level's layer changes.
+     */
+    static byte[] water(Ship ship) {
+        ShipPayloads.ShipBuoy b = ship.buoy;
+        if (ship.waterGrid == null || b == null || Float.isNaN(b.surface())) {
+            return null;
+        }
+        int layers = Flooding.layers(ship.waterGrid, b.waterline());
+        if (layers != ship.breachLayers || ship.breach == null) {
+            ship.breach = Flooding.breach(ship.waterGrid, layers);
+            ship.breachLayers = layers;
+            ship.waterClasses = null;
+        }
+        double level = ship.breach.level(b.flood());
+        ship.floodLevel = level;
+        int key = layers * 4096 + (int) Math.floor(level - 0.5);
+        if (ship.waterClasses == null || key != ship.classesKey) {
+            ship.waterClasses = Flooding.classes(ship.waterGrid, ship.breach, level);
+            ship.classesKey = key;
+        }
+        return ship.waterClasses;
+    }
+
+    /**
+     * A few splash particles at the bow and stern of a ship moving faster than {@link #WAKE_SPEED}, at its waterline.
+     * Bow and stern are taken along the way the ship moves this tick. Returns whether any was added.
+     */
+    private static boolean wake(ClientLevel level, Ship ship, int count) {
+        ShipPayloads.ShipBuoy b = ship.buoy;
+        double dx = ship.current.x() - ship.previous.x();
+        double dz = ship.current.z() - ship.previous.z();
+        double speed = Math.sqrt(dx * dx + dz * dz);
+        if (b == null || speed < WAKE_SPEED) {
+            return false;
+        }
+        ShipTransform t = new ShipTransform(ship.current, ship.pivot);
+        Point3 centre = t.toWorld(new Point3(ship.size.x() / 2.0, 0, ship.size.z() / 2.0));
+        double half = 0.5 * Math.max(ship.size.x(), ship.size.z());
+        double ux = dx / speed;
+        double uz = dz / speed;
+        double y = centre.y() + b.draft() + 0.1;
+        var random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            double side = (random.nextDouble() - 0.5) * 2.0;
+            level.addParticle(ParticleTypes.SPLASH, centre.x() + ux * half - uz * side, y,
+                    centre.z() + uz * half + ux * side, -ux * 0.1, 0.05, -uz * 0.1);
+            level.addParticle(ParticleTypes.SPLASH, centre.x() - ux * half + uz * side, y,
+                    centre.z() - uz * half - ux * side, 0, 0.05, 0);
+        }
+        return true;
     }
 
     /**
@@ -196,29 +356,103 @@ public final class ClientShips {
         return a.x() == b.x() && a.y() == b.y() && a.z() == b.z() && a.yaw() == b.yaw();
     }
 
-    private static void refreshBlocks(ClientLevel level, Ship ship) {
-        if (level.getChunkSource().getChunk(ChunkPos.getX(ship.chunk), ChunkPos.getZ(ship.chunk), false) == null) {
+    /**
+     * Rebuilds a ship's drawable blocks when something aboard changed (a block, a chunk arriving or going), and at
+     * most every {@link #RESCAN_TICKS} otherwise. A block whose six neighbours are all whole opaque blocks of the ship
+     * cannot be seen and is left out, so a solid hull costs about its surface, not its volume.
+     */
+    private static void refreshBlocks(ClientLevel level, Ship ship, long now) {
+        int loaded = 0;
+        for (long key : ship.chunks) {
+            if (level.getChunkSource().getChunk(ChunkPos.getX(key), ChunkPos.getZ(key), false) != null) {
+                loaded++;
+            }
+        }
+        if (loaded != ship.loadedChunks) {
+            ship.loadedChunks = loaded;
+            ship.dirty = true;
+        }
+        if (!ship.dirty && Math.floorMod(now + ship.id, RESCAN_TICKS) != 0) {
+            return;
+        }
+        ship.dirty = false;
+        if (loaded == 0) {
             ship.blockPositions = List.of();
             ship.blockStates = List.of();
+            setWaterGrid(ship, null);
             return;
+        }
+        Cell o = ship.plotOrigin;
+        int sx = ship.size.x();
+        int sy = ship.size.y();
+        int sz = ship.size.z();
+        BlockState[] grid = new BlockState[sx * sy * sz];
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int y = 0; y < sy; y++) {
+            for (int x = 0; x < sx; x++) {
+                for (int z = 0; z < sz; z++) {
+                    grid[(y * sx + x) * sz + z] = level.getBlockState(at.set(o.x() + x, o.y() + y, o.z() + z));
+                }
+            }
         }
         List<BlockPos> positions = new ArrayList<>();
         List<BlockState> states = new ArrayList<>();
-        Cell o = ship.plotOrigin;
-        for (int y = 0; y < ship.size.y(); y++) {
-            for (int x = 0; x < ship.size.x(); x++) {
-                for (int z = 0; z < ship.size.z(); z++) {
-                    BlockPos pos = new BlockPos(o.x() + x, o.y() + y, o.z() + z);
-                    BlockState state = level.getBlockState(pos);
-                    if (state.getRenderShape() == RenderShape.MODEL) {
-                        positions.add(pos);
-                        states.add(state);
+        for (int y = 0; y < sy; y++) {
+            for (int x = 0; x < sx; x++) {
+                for (int z = 0; z < sz; z++) {
+                    BlockState state = grid[(y * sx + x) * sz + z];
+                    if (state.getRenderShape() != RenderShape.MODEL || hidden(grid, sx, sy, sz, x, y, z)) {
+                        continue;
                     }
+                    positions.add(new BlockPos(o.x() + x, o.y() + y, o.z() + z));
+                    states.add(state);
                 }
             }
         }
         ship.blockPositions = positions;
         ship.blockStates = states;
+        if (loaded < ship.chunks.length) {
+            setWaterGrid(ship, null);
+            return;
+        }
+        Flooding.Grid water = new Flooding.Grid(sx, sy, sz);
+        for (int y = 0; y < sy; y++) {
+            for (int x = 0; x < sx; x++) {
+                for (int z = 0; z < sz; z++) {
+                    BlockState state = grid[(y * sx + x) * sz + z];
+                    if (!state.isAir()) {
+                        water.set(x, y, z, HullWater.code(state, level, at.set(o.x() + x, o.y() + y, o.z() + z)));
+                    }
+                }
+            }
+        }
+        setWaterGrid(ship, water);
+    }
+
+    private static void setWaterGrid(Ship ship, Flooding.Grid grid) {
+        if (grid == null ? ship.waterGrid == null : grid.sameCells(ship.waterGrid)) {
+            return;
+        }
+        ship.waterGrid = grid;
+        ship.breach = null;
+        ship.breachLayers = -1;
+        ship.waterClasses = null;
+        ship.waterVersion++;
+    }
+
+    /** Whether all six neighbours of ship cell {@code (x, y, z)} are whole opaque blocks of the ship. */
+    private static boolean hidden(BlockState[] grid, int sx, int sy, int sz, int x, int y, int z) {
+        return solid(grid, sx, sy, sz, x - 1, y, z) && solid(grid, sx, sy, sz, x + 1, y, z)
+                && solid(grid, sx, sy, sz, x, y - 1, z) && solid(grid, sx, sy, sz, x, y + 1, z)
+                && solid(grid, sx, sy, sz, x, y, z - 1) && solid(grid, sx, sy, sz, x, y, z + 1);
+    }
+
+    private static boolean solid(BlockState[] grid, int sx, int sy, int sz, int x, int y, int z) {
+        if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) {
+            return false;
+        }
+        BlockState state = grid[(y * sx + x) * sz + z];
+        return state.isSolidRender() && state.getRenderShape() == RenderShape.MODEL;
     }
 
     /** A new or absent level empties everything: the server tracks afresh after a respawn or dimension change. */

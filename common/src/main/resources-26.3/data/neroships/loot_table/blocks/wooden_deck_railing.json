@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "neroships:wooden_deck_railing"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "neroships:blocks/wooden_deck_railing"
+}

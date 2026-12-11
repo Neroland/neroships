@@ -1,1 +1,5 @@
 accessWidener	v2	official
+# BlockEntityType's constructor is private on Minecraft 26.1 to 26.1.2 (public from 26.2; NeoForge and Forge make it
+# public themselves). The obfuscated 1.20.x and 1.21.x lines use fabric/src/main/accesswidener/<mc>.accesswidener.
+accessible	class	net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
+accessible	method	net/minecraft/world/level/block/entity/BlockEntityType	<init>	(Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "neroships:block/ships_door_bottom",
+    "top": "neroships:block/ships_door_top"
+  }
+}

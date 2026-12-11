@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    "R R",
+    "CRC"
+  ],
+  "key": {
+    "C": "neroships:canvas_bolt",
+    "R": "neroships:rope_coil"
+  },
+  "result": {
+    "id": "neroships:life_ring",
+    "count": 2
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CMC",
+    "D D",
+    "D D"
+  ],
+  "key": {
+    "C": "neroships:canvas_bolt",
+    "M": "minecraft:map",
+    "D": "#neroships:deck_planking"
+  },
+  "result": {
+    "id": "neroships:chart_table",
+    "count": 1
+  }
+}

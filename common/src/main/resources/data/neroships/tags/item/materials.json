@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:rope_coil",
+    "neroships:canvas_bolt",
+    "neroships:brass_fittings",
+    "neroships:tar_bucket"
+  ]
+}

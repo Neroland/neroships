@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "ICI",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "#minecraft:coals"
+  },
+  "result": {
+    "id": "neroships:steel_hull_plating",
+    "count": 16
+  }
+}

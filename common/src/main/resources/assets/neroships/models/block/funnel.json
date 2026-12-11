@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/funnel_side",
+    "funnel_side": "neroships:block/funnel_side",
+    "funnel_top": "neroships:block/funnel_top"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#funnel_top",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#funnel_top",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#funnel_side"
+        },
+        "south": {
+          "texture": "#funnel_side"
+        },
+        "west": {
+          "texture": "#funnel_side"
+        },
+        "east": {
+          "texture": "#funnel_side"
+        }
+      }
+    }
+  ]
+}

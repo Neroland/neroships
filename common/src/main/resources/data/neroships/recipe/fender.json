@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R",
+    "C",
+    "C"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "C": "neroships:canvas_bolt"
+  },
+  "result": {
+    "id": "neroships:fender",
+    "count": 2
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "H H",
+    "H H",
+    "HFH"
+  ],
+  "key": {
+    "H": "neroships:steel_hull_plating",
+    "F": "minecraft:furnace"
+  },
+  "result": {
+    "id": "neroships:funnel",
+    "count": 2
+  }
+}

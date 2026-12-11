@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:rope_ladder",
+    "neroships:gangway",
+    "neroships:deck_hatch",
+    "neroships:ships_door",
+    "neroships:anchor",
+    "neroships:capstan",
+    "neroships:ships_bell",
+    "neroships:binnacle",
+    "neroships:depth_sounder",
+    "neroships:chart_table",
+    "neroships:captains_chair",
+    "neroships:deck_bench",
+    "neroships:hammock",
+    "neroships:cargo_crate",
+    "neroships:cargo_barrel_rack",
+    "neroships:ships_lantern",
+    "neroships:signal_lamp",
+    "neroships:propeller",
+    "neroships:funnel",
+    "neroships:life_ring",
+    "neroships:fender",
+    "neroships:ship_plaque"
+  ]
+}

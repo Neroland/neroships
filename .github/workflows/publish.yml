@@ -72,8 +72,62 @@ jobs:
         run: |
           matrix="$(jq -c . <<'CELLS'
           {"include":[
+            {"loader": "fabric", "mc": "1.20", "games": "1.20", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.20.1", "games": "1.20.1", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.20.2", "games": "1.20.2", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.20.3", "games": "1.20.3", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.20.4", "games": "1.20.4", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.20.5", "games": "1.20.5", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.20.6", "games": "1.20.6", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.21.1", "games": "1.21.1", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.21.3", "games": "1.21.3", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.21.4", "games": "1.21.4", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.21.5", "games": "1.21.5", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.21.8", "games": "1.21.7,1.21.8", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.21.10", "games": "1.21.9,1.21.10", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "1.21.11", "games": "1.21.11", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "26.1", "games": "26.1", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "26.1.1", "games": "26.1.1", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "26.1.2", "games": "26.1.2", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "26.2", "games": "26.2", "label": "Fabric", "suffix": ""},
+            {"loader": "fabric", "mc": "26.3", "games": "26.3", "label": "Fabric", "suffix": ""},
             {"loader": "fabric", "mc": "26.4", "games": "26.4", "label": "Fabric", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.20.2", "games": "1.20.2", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.20.3", "games": "1.20.3", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.20.4", "games": "1.20.4", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.20.5", "games": "1.20.5", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.20.6", "games": "1.20.6", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.21.1", "games": "1.21.1", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.21.3", "games": "1.21.3", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.21.4", "games": "1.21.4", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.21.5", "games": "1.21.5", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.21.8", "games": "1.21.7,1.21.8", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.21.10", "games": "1.21.9,1.21.10", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "1.21.11", "games": "1.21.11", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "26.1", "games": "26.1", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "26.1.1", "games": "26.1.1", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "26.1.2", "games": "26.1.2", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "26.2", "games": "26.2", "label": "NeoForge", "suffix": ""},
+            {"loader": "neoforge", "mc": "26.3", "games": "26.3", "label": "NeoForge", "suffix": ""},
             {"loader": "neoforge", "mc": "26.4", "games": "26.4", "label": "NeoForge", "suffix": ""},
+            {"loader": "forge", "mc": "1.20", "games": "1.20", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.20.1", "games": "1.20.1", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.20.2", "games": "1.20.2", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.20.3", "games": "1.20.3", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.20.4", "games": "1.20.4", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.20.6", "games": "1.20.6", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.21.1", "games": "1.21.1", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.21.3", "games": "1.21.3", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.21.4", "games": "1.21.4", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.21.5", "games": "1.21.5", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.21.8", "games": "1.21.7,1.21.8", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.21.10", "games": "1.21.9,1.21.10", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "1.21.11", "games": "1.21.11", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "26.1", "games": "26.1", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "26.1.1", "games": "26.1.1", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "26.1.2", "games": "26.1.2", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "26.2", "games": "26.2", "label": "Forge", "suffix": "-all"},
+            {"loader": "forge", "mc": "26.3", "games": "26.3", "label": "Forge", "suffix": "-all"},
             {"loader": "forge", "mc": "26.4", "games": "26.4", "label": "Forge", "suffix": "-all"}
           ]}
           CELLS
@@ -99,10 +153,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Set up JDK 25
+      - name: Set up JDKs 17, 21 and 25
         uses: actions/setup-java@v6 # v5
         with:
           java-version: |
+            17
+            21
             25
           distribution: "temurin"
 
@@ -113,6 +169,17 @@ jobs:
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
+
+      # The repo's gradle.properties sets -Xmx12G for local dev machines. On a 16 GB hosted
+      # runner that heap, plus the forked JVMs ForgeGradle's Minecraft Maven uses to decompile
+      # and recompile the Forge userdev artifacts, can exhaust memory and fail
+      # recompile[forge][official-*]. Gradle-user-home properties override the project file,
+      # so cap the daemon here (the sibling repos build all cells on 3 GB) without touching
+      # the local setting.
+      - name: Cap Gradle memory for the hosted runner
+        run: |
+          mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}"
+          echo "org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G" >> "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
 
       # Keep only the downloaded dependency jars and their metadata between runs, one cache per
       # cell. Decompiled or remapped Minecraft, transforms and loader tool caches are left out on
@@ -153,7 +220,7 @@ jobs:
           artifact="$mod-$LOADER-$MC"
           local_repo="$RUNNER_TEMP/cell-maven"
 
-          # With several cells starting at once, a single dependency download from Maven Central,
+          # With ~57 cells starting at once, a single dependency download from Maven Central,
           # the Gradle plugin portal or a loader maven occasionally fails, and Gradle then
           # disables that repository for the rest of the build. Retry the whole invocation, but
           # only when the log shows a download/network failure; compile and test errors fail

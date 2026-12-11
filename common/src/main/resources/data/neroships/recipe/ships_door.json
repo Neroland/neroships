@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "DD",
+    "DD",
+    "DD"
+  ],
+  "key": {
+    "D": "#neroships:deck_planking"
+  },
+  "result": {
+    "id": "neroships:ships_door",
+    "count": 3
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:steel_hull_plating",
+    "neroships:steel_hull_plating_stairs",
+    "neroships:steel_hull_plating_slab",
+    "neroships:azure_hull_plating",
+    "neroships:azure_hull_plating_stairs",
+    "neroships:azure_hull_plating_slab",
+    "neroships:white_hull_plating",
+    "neroships:white_hull_plating_stairs",
+    "neroships:white_hull_plating_slab",
+    "neroships:red_hull_plating",
+    "neroships:red_hull_plating_stairs",
+    "neroships:red_hull_plating_slab",
+    "neroships:black_hull_plating",
+    "neroships:black_hull_plating_stairs",
+    "neroships:black_hull_plating_slab"
+  ]
+}

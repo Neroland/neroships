@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:bollard",
+    "neroships:mooring_post",
+    "neroships:channel_buoy_red",
+    "neroships:channel_buoy_green",
+    "neroships:harbour_light",
+    "neroships:pier_nameboard",
+    "neroships:berth_marker"
+  ]
+}

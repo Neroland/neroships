@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroships:block/cargo_barrel_rack"
+    },
+    "facing=east": {
+      "model": "neroships:block/cargo_barrel_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroships:block/cargo_barrel_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/cargo_barrel_rack",
+      "y": 270
+    }
+  }
+}

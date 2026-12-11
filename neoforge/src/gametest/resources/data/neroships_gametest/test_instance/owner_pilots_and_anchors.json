@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:owner_pilots_and_anchors",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:sailing_basin",
+  "max_ticks": 200
+}

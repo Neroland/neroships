@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "BBB",
+    "BGB"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "B": "neroships:brass_fittings",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "neroships:ships_bell",
+    "count": 1
+  }
+}

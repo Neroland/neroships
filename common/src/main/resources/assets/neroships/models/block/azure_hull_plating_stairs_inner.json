@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "neroships:block/azure_hull_plating",
+    "side": "neroships:block/azure_hull_plating",
+    "top": "neroships:block/azure_hull_plating"
+  }
+}

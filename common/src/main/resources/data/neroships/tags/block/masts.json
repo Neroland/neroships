@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:wooden_mast",
+    "neroships:steel_mast",
+    "neroships:spar",
+    "neroships:flagpole"
+  ]
+}

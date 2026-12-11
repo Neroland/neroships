@@ -12,11 +12,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 import za.co.neroland.neroships.command.Workboat;
+import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.motion.Steering;
+import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
@@ -38,7 +40,7 @@ final class ShipDeckTests {
     private static final int SETTLE_TICKS = 30;
     /** Ticks the right turn is held, from the start of sailing. */
     private static final int TURN_TICKS = 14;
-    /** Ticks ahead is held, from the start of sailing. */
+    /** Ticks at full ahead, from the start of sailing, before the telegraph is rung to stop. */
     private static final int AHEAD_TICKS = 50;
     /** When the stands are checked: the ship has coasted to rest by then. */
     private static final int CHECK_AT = SETTLE_TICKS + AHEAD_TICKS + Steering.COAST_TICKS + 30;
@@ -59,6 +61,8 @@ final class ShipDeckTests {
         if (!ShipTransferTests.preflight(helper, server)) {
             return;
         }
+        // The deck's bob would move the riders a little each tick; hold it still to measure them to a micrometre.
+        ShipBuoyancy.setBobbingForTests(0);
         Workboat.build(level, origin);
         if (level.getBlockEntity(origin.offset(Workboat.FURNACE)) instanceof Container furnace) {
             furnace.setItem(0, ItemStack.EMPTY);
@@ -92,11 +96,14 @@ final class ShipDeckTests {
                     ship.pivot());
             assertOnDeck(helper, now, standing, standPlace, "the standing stand before sailing");
             assertOnDeck(helper, now, dropped, dropPlace, "the dropped stand (it should land on the deck)");
+            // A launched ship lies at anchor: weigh it, then ring full ahead and hold the right turn.
             ShipPilots.take(pilot, ShipStore.get(server).ship(id).orElseThrow());
-            ShipPilots.setFlags(pilot, Steering.FORWARD | Steering.RIGHT);
+            ShipSailing.weigh(server, id);
+            ShipSailing.setThrottle(server, id, Throttle.FULL_AHEAD);
+            ShipPilots.setFlags(pilot, Steering.RIGHT);
         });
-        helper.runAfterDelay(SETTLE_TICKS + TURN_TICKS, () -> ShipPilots.setFlags(pilot, Steering.FORWARD));
-        helper.runAfterDelay(SETTLE_TICKS + AHEAD_TICKS, () -> ShipPilots.setFlags(pilot, 0));
+        helper.runAfterDelay(SETTLE_TICKS + TURN_TICKS, () -> ShipPilots.setFlags(pilot, 0));
+        helper.runAfterDelay(SETTLE_TICKS + AHEAD_TICKS, () -> ShipSailing.setThrottle(server, id, Throttle.STOP));
 
         helper.runAfterDelay(CHECK_AT, () -> {
             ShipRecord now = ShipStore.get(server).ship(id).orElse(null);
@@ -136,6 +143,7 @@ final class ShipDeckTests {
             dropped.discard();
             Workboat.clear(level, newHelm.subtract(Workboat.HELM));
             server.getPlayerList().remove(pilot);
+            ShipBuoyancy.setBobbingForTests(Double.NaN);
             helper.succeed();
         });
     }

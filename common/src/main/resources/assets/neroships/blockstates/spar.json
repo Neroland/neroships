@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "neroships:block/spar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "neroships:block/spar"
+    },
+    "axis=z": {
+      "model": "neroships:block/spar",
+      "x": 90
+    }
+  }
+}

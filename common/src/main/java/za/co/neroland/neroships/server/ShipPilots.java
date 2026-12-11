@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -18,8 +19,10 @@ import za.co.neroland.neroships.ship.storage.ShipStore;
 
 /**
  * Who pilots which ship, and the keys they hold. Session memory only: nothing here is saved, exported or logged, and it
- * is cleared when the server stops. One pilot per ship and one ship per pilot. A pilot is released by
- * {@code /neroships pilot release}, by logging out, dying or changing dimension, and when the ship moors.
+ * is cleared when the server stops. One pilot per ship and one ship per pilot. A pilot is released by the sneak key,
+ * the helm (using it again, or the helm screen), {@code /neroships pilot release}, by logging out, dying or changing
+ * dimension, when they may no longer pilot the ship ({@link ShipAccess#mayPilot}, checked once a second), and when the
+ * ship moors. A ship left without a pilot brakes and drops anchor ({@link ShipSailing}).
  */
 public final class ShipPilots {
 
@@ -90,10 +93,27 @@ public final class ShipPilots {
         return s == null ? 0 : s.flags;
     }
 
-    /** Serverbound {@link ShipPayloads.PilotInput}: read only from the pilot themself, rate-limited. */
+    /** The player piloting ship {@code shipId}, if any. */
+    public static Optional<ServerPlayer> pilotOf(int shipId) {
+        UUID who = BY_SHIP.get(shipId);
+        Session s = who == null ? null : BY_PLAYER.get(who);
+        return s == null ? Optional.empty() : Optional.of(s.player);
+    }
+
+    /**
+     * Serverbound {@link ShipPayloads.PilotInput}: read only from the pilot themself, rate-limited. The release flag
+     * (the sneak key) leaves the wheel.
+     */
     public static void input(ShipPayloads.PilotInput payload, ServerPlayer sender) {
         Session s = BY_PLAYER.get(sender.getUUID());
         if (s == null || s.player != sender) {
+            return;
+        }
+        if ((payload.flags() & Steering.RELEASE) != 0) {
+            if (release(sender)) {
+                ShipNotices.info(sender, Component.translatable("neroships.notice.left_wheel"),
+                        Component.translatable("neroships.notice.left_wheel.body"));
+            }
             return;
         }
         long now = System.nanoTime();
@@ -115,11 +135,15 @@ public final class ShipPilots {
         }
     }
 
-    /** Each server tick: releases pilots who logged out, died, changed dimension, or whose ship is no longer afloat. */
+    /**
+     * Each server tick: releases pilots who logged out, died, changed dimension, or whose ship is no longer afloat, and
+     * once a second those who may no longer pilot their ship.
+     */
     static void tick(MinecraftServer server) {
         if (BY_PLAYER.isEmpty()) {
             return;
         }
+        boolean recheck = server.getTickCount() % 20 == 0;
         ShipStore store = ShipStore.get(server);
         Iterator<Map.Entry<UUID, Session>> it = BY_PLAYER.entrySet().iterator();
         while (it.hasNext()) {
@@ -130,11 +154,15 @@ public final class ShipPilots {
             boolean keep = online == s.player && !s.player.isRemoved() && !s.player.isDeadOrDying()
                     && ship.isPresent()
                     && s.player.level().dimension().identifier().toString().equals(ship.get().dimension());
-            if (!keep) {
+            boolean allowed = !keep || !recheck || ShipAccess.mayPilot(s.player, ship.get());
+            if (!keep || !allowed) {
                 it.remove();
                 BY_SHIP.remove(s.shipId);
                 if (online != null) {
                     ShipNetwork.send(online, new ShipPayloads.PilotState(0));
+                    if (!allowed) {
+                        ShipNotices.refused(online, "neroships.refuse.pilot");
+                    }
                 }
             }
         }

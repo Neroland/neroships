@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroships:block/pier_nameboard"
+    },
+    "facing=east": {
+      "model": "neroships:block/pier_nameboard",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroships:block/pier_nameboard",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/pier_nameboard",
+      "y": 270
+    }
+  }
+}

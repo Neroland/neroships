@@ -3,6 +3,8 @@ package za.co.neroland.neroships.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 
+import za.co.neroland.neroships.deck.PilotHold;
+import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.network.ClientSink;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.platform.Services;
@@ -10,9 +12,9 @@ import za.co.neroland.neroships.ship.motion.Steering;
 
 /**
  * The client side of NeroShips: receives the ship payloads, steps the ships' interpolation each client tick and, while
- * this player pilots a ship, sends the held movement keys (forward, back, left, right, and jump to brake) when they
- * change. Each loader's client entry point calls {@link #init()} once and {@link #tick()} every client tick; nothing
- * here loads on a dedicated server.
+ * this player pilots a ship, sends the held movement keys (forward and back step the telegraph, left and right turn,
+ * jump brakes) when they change, and the sneak key to leave the wheel. Each loader's client entry point calls
+ * {@link #init()} once and {@link #tick()} every client tick; nothing here loads on a dedicated server.
  */
 public final class ShipClient implements ClientSink {
 
@@ -24,17 +26,24 @@ public final class ShipClient implements ClientSink {
     /** Installs the client sink. Called once from each loader's client entry point. */
     public static void init() {
         ClientSink.Holder.install(new ShipClient());
+        ShipBodies.onClientChange((level, body) -> ClientShips.blockChanged(body));
+        // While this player steers, the movement keys steer the ship and do not walk the player.
+        PilotHold.install(player -> ClientShips.pilotShip() != 0 && player == Minecraft.getInstance().player);
     }
 
     /** Each client tick (end of tick). */
     public static void tick() {
         ClientShips.tick();
+        ShipFunnels.tick();
         Minecraft mc = Minecraft.getInstance();
         if (ClientShips.pilotShip() == 0 || mc.player == null) {
             lastSent = -1;
             return;
         }
         int flags = inputFlags(mc.options);
+        if (mc.gui.screen() == null && mc.options.keyShift.isDown()) {
+            flags |= Steering.RELEASE;
+        }
         if (flags != lastSent) {
             Services.NETWORK.sendToServer(new ShipPayloads.PilotInput(flags));
             lastSent = flags;
@@ -79,6 +88,31 @@ public final class ShipClient implements ClientSink {
     @Override
     public void pilot(ShipPayloads.PilotState p) {
         ClientShips.pilot(p);
-        lastSent = -1;
+        if (p.shipId() == 0) {
+            PilotPanel.clear();
+        }
+        // Keys held when the wheel is taken (the sneak key of a sneaking use) must be released first.
+        lastSent = inputFlags(Minecraft.getInstance().options) | (Minecraft.getInstance().options.keyShift.isDown()
+                ? Steering.RELEASE : 0);
+    }
+
+    @Override
+    public void pilotHud(ShipPayloads.PilotHud p) {
+        PilotPanel.update(p);
+    }
+
+    @Override
+    public void buoy(ShipPayloads.ShipBuoy p) {
+        ClientShips.buoy(p);
+    }
+
+    @Override
+    public void notice(ShipPayloads.ShipNotice p) {
+        ClientNotices.show(p);
+    }
+
+    @Override
+    public void helmView(ShipPayloads.HelmView p) {
+        ClientHelm.receive(p);
     }
 }

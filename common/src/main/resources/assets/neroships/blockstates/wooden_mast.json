@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "neroships:block/wooden_mast",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "neroships:block/wooden_mast"
+    },
+    "axis=z": {
+      "model": "neroships:block/wooden_mast",
+      "x": 90
+    }
+  }
+}

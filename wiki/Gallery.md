@@ -11,20 +11,49 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   basin's edge;
 - a **moored workboat** on the west side of the basin: an 11 by 5 plank deck with a Ship Helm, a chest with known
   items, a furnace with fuel and ore, and a lever, redstone dust and a redstone lamp. Right-click its helm to launch
-  it, and pilot it with `/neroships pilot`;
+  it: the ship is then yours;
 - a **ship afloat** on the east side: the same workboat, launched by the gallery and turned to face north, drawn
-  from ship storage like any ship that has sailed. Walk onto its deck from the quay and pilot it: you are carried
-  with it. Its chest, furnace and lever work as on land, and you can break and place blocks on it (see
-  [Using a Ship](Using-a-Ship.md));
-- floating labels over each.
+  from ship storage like any ship that has sailed. It has **no owner**, so anyone may sail it. Walk onto its deck
+  from the quay, right-click its helm to take the wheel, and sneak and right-click the helm with an empty hand to
+  open the helm screen and weigh anchor (see [Sailing](Sailing.md)). Its chest, furnace and lever work as on land,
+  and you can break and place blocks on it (see [Using a Ship](Using-a-Ship.md));
+- floating labels over each, with how to take the wheel and open the helm screen over the ship afloat;
+- a **content wall** on the quay west of the basin: every NeroShips block once, and every item in an item frame, in
+  eight north-south columns. Each column has a walkway on its east side, the exhibits one every two blocks facing the
+  walkway, and a two-high spruce wall behind them that the wall fittings and frames hang on. A label floats over the
+  first exhibit of each group, in the same groups as the wiki pages (Helms, Deck planking, Hull plating, Rigging,
+  Railings, windows and ways through, Deck fittings, Decoration, Harbour, Items). The blocks are set as placed, not
+  fixed: you can use them (sit on the chair, open the crate, ring the bell, furl the sail);
+- a **fleet basin** east of the harbour and reaching north of it: a deep basin inside a stone quay with sea
+  lanterns, three larger ships with several decks and a holed launch, bows east, built from NeroShips blocks:
+  - a **two-deck coaster**, 21 blocks long: caulked planks and an oiled deck, a hold of cargo crates, a wheelhouse
+    aft with brass portholes and the Brass Helm, brass railings and one mast with a sail (about 210 t);
+  - a **three-deck tall ship**, 41 blocks long: dark planking, stone ballast in the bilge, a hold of barrel racks and
+    crates, a gun deck with portholes, a stern cabin with the wooden Ship Helm before it, three wooden masts with
+    spars and sails, a pennant on the main mast and a seabird figurehead on the bow (about 1,040 t);
+  - a **four-deck steamer**, 57 blocks long: black steel hull plating above the waterline, an engine hold of furnaces
+    and iron boilers, a cargo deck, a passenger deck lined with steel portholes, and a white bridge with the Steel
+    Helm, steel railings and a plated stack capped by a funnel (about 3,540 t);
+  - a **holed launch** east of the coaster, 13 blocks long: a small open boat with a cobblestone bottom, caulked plank
+    sides and the Brass Helm, with a hole two blocks tall in its port side below the waterline (about 90 t).
 
-The footprint runs 15 blocks east and west of you, 24 blocks north and 1 block south, from 4 blocks below your feet
-to 7 above. Running `/neroships gallery` again somewhere else clears the earlier gallery first.
+  The gallery launches them one after another, which takes a few seconds; until then they stand in the basin as
+  blocks. Afloat they have no owner, so anyone may sail them, and each floats as deep as its weight makes it, the
+  steamer deepest (see [Weight and Draft](Weight-and-Draft.md)). A label over each gives its name, its weight and its
+  draft. The holed launch starts to fill as soon as it is afloat and within a minute has gone down to the bottom of
+  the basin (see [Flooding and Sinking](Flooding-and-Sinking.md)).
+
+The harbour and content wall's footprint runs 39 blocks west and 15 blocks east of you, 24 blocks north and 1 block
+south, from 4 blocks below your feet to 7 above. The fleet basin's runs from 16 to 84 blocks east of you and from 49
+blocks north to 1 block south, from 10 blocks below your feet to 26 above. Running `/neroships gallery` again
+somewhere else clears the earlier gallery first.
 
 ## Clearing it
 
-`/neroships gallery clear` moors the gallery's ship back into its place, then empties the whole footprint and removes
-the labels. Nothing drops. If the ship cannot be moored back because something is in the way, the clear is refused
+`/neroships gallery clear` removes the fleet's ships, moors the gallery's workboat back into its place, then
+empties the whole footprint, fleet basin included, and removes the labels and item frames. It is refused while a ship
+is still being launched or moored; try again a moment later. Nothing drops. If the ship cannot be moored back because
+something is in the way, the clear is refused
 and the message names the ship; move what is in the way and try again. A ship you launched yourself from the moored
 workboat is yours: moor it with `/neroships moor` before clearing, or it stays afloat.
 
@@ -32,6 +61,7 @@ workboat is yours: moor it with `/neroships moor` before clearing, or it stays a
 
 `/nshipsgallery capture [time]` is a client command for taking the same screenshots every time. It rebuilds the
 gallery where you stand, stops the time and weather (it leaves the `advance_time` and `advance_weather` game rules
-off), removes the labels, hides the HUD and saves a fixed set of views to `screenshots/neroships/`. `time` is `day`,
+off), removes the labels, hides the HUD and saves a fixed set of views (the harbour, the workboats, the ship afloat, the content wall, the fleet and the
+steamer's bow) to `screenshots/neroships/`. `time` is `day`,
 `noon` (the default), `night`, `midnight` or a tick count. `/nshipsgallery capture shot <name>` saves the current view
 once.

@@ -46,4 +46,12 @@ class ShipPayloadsTest {
         assertEquals("neroships", ShipPayloads.ShipTrack.TYPE.id().getNamespace());
         assertEquals("ship_track", ShipPayloads.ShipTrack.TYPE.id().getPath());
     }
+
+    @Test
+    void pilotPayloadsRoundTrip() {
+        ShipPayloads.PilotHud h = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.ANCHORING, 3.5f, 271.25f);
+        assertEquals(h, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, h));
+        ShipPayloads.HelmEdit e = new ShipPayloads.HelmEdit(3, ShipPayloads.HelmEdit.ADD_CREW, 0, "Anna");
+        assertEquals(e, roundTrip(ShipPayloads.HelmEdit.STREAM_CODEC, e));
+    }
 }

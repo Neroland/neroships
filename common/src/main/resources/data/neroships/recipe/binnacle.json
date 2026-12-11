@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "BKB",
+    " P "
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "B": "neroships:brass_fittings",
+    "K": "minecraft:compass",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "neroships:binnacle",
+    "count": 1
+  }
+}

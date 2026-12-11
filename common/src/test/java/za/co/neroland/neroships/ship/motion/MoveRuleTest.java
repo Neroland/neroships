@@ -141,4 +141,83 @@ class MoveRuleTest {
         assertEquals(MoveRule.Kind.NONE, out.kind());
         assertEquals(MoveRule.Verdict.CLEAR, out.steered());
     }
+    // ---- tall hulls and drafts (0.1.0-beta.1) ----------------------------------------------------------------
+
+    @Test
+    void aHullIsReadAsOneRunPerColumnStretch() {
+        List<Cell> cells = new ArrayList<>();
+        for (int y = 0; y < 4; y++) {
+            cells.add(new Cell(0, y, 0));
+        }
+        cells.add(new Cell(0, 6, 0));
+        cells.add(new Cell(1, 2, 0));
+        MoveRule.Hull hull = MoveRule.Hull.of(cells);
+        assertEquals(6, hull.blocks());
+        assertEquals(0, hull.bottomY());
+        assertEquals(3, hull.segments().size(), "a stretch of four, a lone block above a gap, and one column more");
+        assertTrue(hull.segments().contains(new MoveRule.Segment(0, 0, 0, 3)));
+        assertTrue(hull.segments().contains(new MoveRule.Segment(0, 0, 6, 6)));
+        assertTrue(hull.segments().contains(new MoveRule.Segment(1, 0, 2, 2)));
+        assertEquals(2, hull.keel().length, "only the column with a block in the lowest layer is keel");
+    }
+
+    @Test
+    void aWallMeetsTheUpperDeckOfATallHull() {
+        // Three decks of the 5 x 3 hull, floating with its keel at y = 1.
+        List<Cell> cells = new ArrayList<>();
+        for (int x = 0; x < 5; x++) {
+            for (int z = 0; z < 3; z++) {
+                for (int y = 0; y < 3; y++) {
+                    cells.add(new Cell(x, y, z));
+                }
+            }
+        }
+        MoveRule.Hull tall = MoveRule.Hull.of(cells);
+        // A ledge at y = 3 (the third deck) east of the hull: the one-deck hull passes under it, the tall one does not.
+        FakeProbe sea = new FakeProbe(3).wallX(3, -5, 5, 3, 3);
+        assertEquals(MoveRule.Verdict.CLEAR, MoveRule.check(DECK, PIVOT, at(1, 0, 0), 1, sea));
+        assertEquals(MoveRule.Verdict.BLOCKED, MoveRule.check(tall, PIVOT, at(1, 0, 0), 1, sea));
+    }
+
+    @Test
+    void aShipAtADraftNeedsWaterUnderItsWaterline() {
+        // The deck's keel one block into the sea (pose y 0.5): the waterline, a block above the keel, is the surface.
+        ShipPose sunk = new ShipPose(0.5, 0.5, 0.5, 0);
+        FakeProbe sea = new FakeProbe(3);
+        assertEquals(MoveRule.Verdict.CLEAR, MoveRule.check(DECK, PIVOT, sunk, new MoveRule.Water(1, 3), sea));
+        assertEquals(MoveRule.Verdict.SHALLOW, MoveRule.check(DECK, PIVOT, sunk, new MoveRule.Water(1, 4), sea),
+                "four blocks of water are asked for where there are three");
+        FakeProbe shoal = new FakeProbe(3).shallow(2, 0, 2);
+        assertEquals(MoveRule.Verdict.SHALLOW, MoveRule.check(DECK, PIVOT, sunk, new MoveRule.Water(1, 3), shoal));
+        assertEquals(MoveRule.Verdict.CLEAR, MoveRule.check(DECK, PIVOT, sunk, new MoveRule.Water(1, 2), shoal));
+    }
+
+    @Test
+    void noWaterAskedForLetsADraftedShipCrossLand() {
+        FakeProbe land = new FakeProbe(0);
+        assertEquals(MoveRule.Verdict.SHALLOW,
+                MoveRule.check(DECK, PIVOT, at(0, 0, 0), new MoveRule.Water(0.75, 1), land));
+        assertEquals(MoveRule.Verdict.CLEAR,
+                MoveRule.check(DECK, PIVOT, at(0, 0, 0), new MoveRule.Water(0.75, 0), land));
+    }
+
+    @Test
+    void theOldRuleIsTheKeelOnTheSurface() {
+        assertEquals(new MoveRule.Water(0, 2), MoveRule.Water.ofDepth(2));
+    }
+
+    @Test
+    void anUnloadedChunkAnywhereUnderALongHullStopsIt() {
+        List<Cell> cells = new ArrayList<>();
+        for (int x = 0; x < 40; x++) {
+            cells.add(new Cell(x, 0, 0));
+        }
+        MoveRule.Hull longHull = MoveRule.Hull.of(cells);
+        Point3 pivot = new Point3(0.5, 0.5, 0.5);
+        FakeProbe sea = new FakeProbe(3).unloaded(20, 0);
+        assertEquals(MoveRule.Verdict.UNLOADED, MoveRule.check(longHull, pivot, new ShipPose(0.5, 1.5, 0.5, 0), 1,
+                sea));
+        assertEquals(MoveRule.Verdict.CLEAR, MoveRule.check(longHull, pivot, new ShipPose(0.5, 1.5, 30.5, 0), 1,
+                sea));
+    }
 }

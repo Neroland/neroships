@@ -1,0 +1,550 @@
+package za.co.neroland.neroships.client;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+//? if >=1.21.9 {
+import net.minecraft.client.input.KeyEvent;
+//?}
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+
+import za.co.neroland.neroships.menu.HelmMenu;
+import za.co.neroland.neroships.network.ShipPayloads;
+import za.co.neroland.neroships.platform.Services;
+import za.co.neroland.neroships.ship.crew.Role;
+import za.co.neroland.neroships.ship.crew.ShipNames;
+
+import static za.co.neroland.neroships.client.HelmLayout.COLUMN;
+import static za.co.neroland.neroships.client.HelmLayout.INNER;
+import static za.co.neroland.neroships.client.HelmLayout.PAD;
+import static za.co.neroland.neroships.client.HelmLayout.ROW;
+import static za.co.neroland.neroships.client.HelmLayout.ROW_GAP;
+import static za.co.neroland.neroships.client.HelmLayout.WIDTH;
+import static za.co.neroland.neroships.client.HelmLayout.columnX;
+import static za.co.neroland.neroships.client.HelmLayout.span;
+
+/**
+ * The helm screen, in the flat navy look of {@link HelmStyle} on the grid of {@link HelmLayout}: a header with the
+ * ship's name and state chips, the owner and your role; tiles for blocks, size, weight and draft; the bridge buttons
+ * (wheel, anchor, moor); for the owner the name field, the visitors switch and the crew page; the claim button on a
+ * ship with no owner; and a footer with the last outcome and Done. The panel is as tall as the rows shown. The client
+ * decides nothing: it draws the server's {@link ShipPayloads.HelmView}, sends the button index through vanilla's
+ * menu-button packet and each edit as one {@link ShipPayloads.HelmEdit}; the server checks both. Client only.
+ */
+public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
+
+    private static final int KEY_ESCAPE = 256;
+    private static final int KEY_ENTER = 257;
+    private static final int KEY_TAB = 258;
+    private static final int KEY_KP_ENTER = 335;
+
+    private ShipPayloads.HelmView view;
+    private boolean crewPage;
+    private int page;
+    private String shape = "";
+    private EditBox nameBox;
+    private EditBox playerBox;
+    private HelmStyle.Flat renameButton;
+    private String nameText;
+    private String playerText = "";
+    /** The panel's height for the rows shown (the container is made at the tallest). */
+    private int panelHeight = HelmLayout.MAX_HEIGHT;
+    /** Where the name and player fields' backgrounds are drawn, relative to the panel; empty width when hidden. */
+    private int nameFieldX;
+    private int nameFieldY;
+    private int nameFieldW;
+    private int playerFieldX;
+    private int playerFieldY;
+    private int playerFieldW;
+
+    public HelmScreen(HelmMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, WIDTH, HelmLayout.MAX_HEIGHT);
+    }
+
+    /** A fresh view arrived from the server. */
+    void onView(ShipPayloads.HelmView next) {
+        if (next.containerId() != menu.containerId) {
+            return;
+        }
+        view = next;
+        if (nameText == null) {
+            nameText = next.name();
+        }
+        if (!shapeOf(next).equals(shape)) {
+            rebuildWidgets();
+        } else {
+            updateRename();
+        }
+    }
+
+    private String shapeOf(ShipPayloads.HelmView v) {
+        return v == null ? "" : v.flags() + "/" + v.captains().size() + "/" + v.crew().size() + "/" + crewPage + "/"
+                + page;
+    }
+
+    private boolean has(int flag) {
+        return view != null && view.has(flag);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (view == null) {
+            view = ClientHelm.view(menu.containerId);
+            if (view != null && nameText == null) {
+                nameText = view.name();
+            }
+        }
+        shape = shapeOf(view);
+        nameBox = null;
+        playerBox = null;
+        renameButton = null;
+        nameFieldW = 0;
+        playerFieldW = 0;
+        if (view == null) {
+            panelHeight = HelmLayout.mainHeight(0);
+        } else if (crewPage) {
+            panelHeight = HelmLayout.CREW_HEIGHT;
+        } else {
+            panelHeight = HelmLayout.mainHeight(HelmLayout.shipRows(has(ShipPayloads.HelmView.CAN_MANAGE),
+                    !has(ShipPayloads.HelmView.OWNED)));
+        }
+        topPos = (height - panelHeight) / 2;
+        if (view == null) {
+            return;
+        }
+        if (crewPage) {
+            initCrewPage();
+        } else {
+            initMainPage();
+        }
+        int footer = HelmLayout.footerY(crewPage ? HelmLayout.CREW_DIVIDER : footerDivider());
+        addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(2), topPos + footer, COLUMN, ROW,
+                Component.translatable("gui.done"), HelmStyle.Kind.NORMAL, b -> onClose()));
+    }
+
+    private int footerDivider() {
+        return HelmLayout.footerDivider(HelmLayout.shipRows(has(ShipPayloads.HelmView.CAN_MANAGE),
+                !has(ShipPayloads.HelmView.OWNED)));
+    }
+
+    private void initMainPage() {
+        boolean command = has(ShipPayloads.HelmView.CAN_COMMAND);
+        boolean manage = has(ShipPayloads.HelmView.CAN_MANAGE);
+        int y = topPos + HelmLayout.BRIDGE_Y;
+        menuButton(has(ShipPayloads.HelmView.YOU_PILOT) ? "neroships.helm.button.leave_wheel"
+                : "neroships.helm.button.take_wheel", 0, 1, y, HelmMenu.BUTTON_WHEEL, HelmStyle.Kind.PRIMARY, command);
+        boolean anchored = has(ShipPayloads.HelmView.ANCHORED) || has(ShipPayloads.HelmView.ANCHORING);
+        menuButton(anchored ? "neroships.helm.button.weigh" : "neroships.helm.button.anchor", 1, 1, y,
+                anchored ? HelmMenu.BUTTON_WEIGH : HelmMenu.BUTTON_ANCHOR, HelmStyle.Kind.NORMAL, command);
+        menuButton("neroships.helm.button.moor", 2, 1, y, HelmMenu.BUTTON_MOOR, HelmStyle.Kind.NORMAL, command);
+        y = topPos + HelmLayout.SHIP_Y;
+        if (manage) {
+            nameFieldX = columnX(0);
+            nameFieldY = y - topPos;
+            nameFieldW = span(2);
+            nameBox = new EditBox(font, leftPos + nameFieldX + 5, y + 6, nameFieldW - 10, ROW - 6,
+                    Component.translatable("neroships.helm.name"));
+            nameBox.setBordered(false);
+            nameBox.setTextColor(HelmStyle.TEXT);
+            nameBox.setMaxLength(ShipNames.MAX_LENGTH);
+            nameBox.setValue(nameText == null ? "" : nameText);
+            nameBox.setHint(Component.translatable("neroships.helm.name.hint"));
+            nameBox.setResponder(t -> {
+                nameText = t;
+                updateRename();
+            });
+            addRenderableWidget(nameBox);
+            renameButton = addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(2), y, COLUMN, ROW,
+                    Component.translatable("neroships.helm.button.rename"), HelmStyle.Kind.NORMAL, b -> rename()));
+            updateRename();
+            y += ROW + ROW_GAP;
+            boolean boarding = has(ShipPayloads.HelmView.PUBLIC_BOARDING);
+            addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(0), y, span(2), ROW,
+                    Component.translatable("neroships.helm.boarding"), HelmStyle.Kind.SWITCH, boarding,
+                    b -> click(HelmMenu.BUTTON_BOARDING)));
+            int people = view.captains().size() + view.crew().size();
+            addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(2), y, COLUMN, ROW,
+                    Component.translatable("neroships.helm.button.crew_count", people), HelmStyle.Kind.NORMAL, b -> {
+                        crewPage = true;
+                        page = 0;
+                        rebuildWidgets();
+                    }));
+            y += ROW + ROW_GAP;
+        }
+        if (!has(ShipPayloads.HelmView.OWNED)) {
+            menuButton("neroships.helm.button.claim", 0, 2, y, HelmMenu.BUTTON_CLAIM, HelmStyle.Kind.NORMAL,
+                    has(ShipPayloads.HelmView.CAN_CLAIM));
+        }
+    }
+
+    private void initCrewPage() {
+        addRenderableWidget(new HelmStyle.Flat(leftPos + WIDTH - PAD - 56, topPos + PAD - 2, 56, 16,
+                Component.translatable("neroships.helm.button.back"), HelmStyle.Kind.NORMAL, b -> {
+                    crewPage = false;
+                    rebuildWidgets();
+                }));
+        int y = topPos + HelmLayout.CREW_ADD_Y;
+        playerFieldX = columnX(0);
+        playerFieldY = HelmLayout.CREW_ADD_Y;
+        playerFieldW = COLUMN;
+        playerBox = new EditBox(font, leftPos + playerFieldX + 5, y + 6, playerFieldW - 10, ROW - 6,
+                Component.translatable("neroships.helm.player"));
+        playerBox.setBordered(false);
+        playerBox.setTextColor(HelmStyle.TEXT);
+        playerBox.setMaxLength(16);
+        playerBox.setValue(playerText);
+        playerBox.setHint(Component.translatable("neroships.helm.player.hint"));
+        playerBox.setResponder(t -> playerText = t);
+        addRenderableWidget(playerBox);
+        addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(1), y, COLUMN, ROW,
+                Component.translatable("neroships.helm.button.add_captain"), HelmStyle.Kind.NORMAL,
+                b -> edit(ShipPayloads.HelmEdit.ADD_CAPTAIN, 0, playerBox.getValue())));
+        addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(2), y, COLUMN, ROW,
+                Component.translatable("neroships.helm.button.add_crew"), HelmStyle.Kind.NORMAL,
+                b -> edit(ShipPayloads.HelmEdit.ADD_CREW, 0, playerBox.getValue())));
+        List<Entry> entries = entries();
+        int pages = HelmLayout.pages(entries.size());
+        page = Math.min(page, pages - 1);
+        int ly = topPos + HelmLayout.CREW_LIST_Y;
+        for (int i = page * HelmLayout.PER_PAGE; i < Math.min(entries.size(), (page + 1) * HelmLayout.PER_PAGE);
+                i++) {
+            Entry e = entries.get(i);
+            addRenderableWidget(new HelmStyle.Flat(leftPos + WIDTH - PAD - 50, ly + 1, 48, 14,
+                    Component.translatable("neroships.helm.button.remove"), HelmStyle.Kind.NORMAL,
+                    b -> edit(e.captain ? ShipPayloads.HelmEdit.REMOVE_CAPTAIN : ShipPayloads.HelmEdit.REMOVE_CREW,
+                            e.index, "")));
+            ly += HelmLayout.LIST_ROW;
+        }
+        if (pages > 1) {
+            int centre = leftPos + WIDTH / 2;
+            int py = topPos + HelmLayout.CREW_PAGER_Y;
+            HelmStyle.Flat prev = addRenderableWidget(new HelmStyle.Flat(centre - 60, py, 20, 16,
+                    Component.literal("<"), HelmStyle.Kind.NORMAL, b -> {
+                        page--;
+                        rebuildWidgets();
+                    }));
+            prev.active = page > 0;
+            HelmStyle.Flat next = addRenderableWidget(new HelmStyle.Flat(centre + 40, py, 20, 16,
+                    Component.literal(">"), HelmStyle.Kind.NORMAL, b -> {
+                        page++;
+                        rebuildWidgets();
+                    }));
+            next.active = page < pages - 1;
+        }
+    }
+
+    private record Entry(String name, boolean captain, int index) {
+    }
+
+    private List<Entry> entries() {
+        List<Entry> out = new ArrayList<>();
+        if (view == null) {
+            return out;
+        }
+        for (int i = 0; i < view.captains().size(); i++) {
+            out.add(new Entry(view.captains().get(i), true, i));
+        }
+        for (int i = 0; i < view.crew().size(); i++) {
+            out.add(new Entry(view.crew().get(i), false, i));
+        }
+        return out;
+    }
+
+    /** A grid button that sends {@code id} through vanilla's menu-button packet. */
+    private void menuButton(String key, int column, int columns, int y, int id, HelmStyle.Kind kind,
+            boolean active) {
+        HelmStyle.Flat b = addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(column), y, span(columns), ROW,
+                Component.translatable(key), kind, x -> click(id)));
+        b.active = active;
+    }
+
+    private void click(int id) {
+        if (minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+        }
+    }
+
+    private void updateRename() {
+        if (renameButton != null && view != null) {
+            renameButton.active = HelmLayout.canRename(nameText, view.name());
+        }
+    }
+
+    private void rename() {
+        if (nameBox != null && view != null && HelmLayout.canRename(nameBox.getValue(), view.name())) {
+            edit(ShipPayloads.HelmEdit.RENAME, 0, nameBox.getValue());
+        }
+    }
+
+    private void edit(int op, int index, String text) {
+        String t = text == null ? "" : text;
+        if (t.length() > ShipPayloads.HelmEdit.MAX_TEXT) {
+            t = t.substring(0, ShipPayloads.HelmEdit.MAX_TEXT);
+        }
+        Services.NETWORK.sendToServer(new ShipPayloads.HelmEdit(menu.containerId, op, index, t));
+        if (op == ShipPayloads.HelmEdit.ADD_CAPTAIN || op == ShipPayloads.HelmEdit.ADD_CREW) {
+            playerText = "";
+            if (playerBox != null) {
+                playerBox.setValue("");
+            }
+        }
+    }
+
+    /** The text field that has the focus and takes typing, if any. */
+    private EditBox typingBox() {
+        if (nameBox != null && nameBox.canConsumeInput()) {
+            return nameBox;
+        }
+        return playerBox != null && playerBox.canConsumeInput() ? playerBox : null;
+    }
+
+    /**
+     * Enter in the name field renames; while a field takes typing, every other key but Escape and Tab goes to it, so
+     * the inventory key types a letter instead of closing the screen.
+     */
+    //? if >=1.21.9 {
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        int key = event.key();
+        EditBox box = typingBox();
+        if (box == null || key == KEY_ESCAPE || key == KEY_TAB) {
+            return super.keyPressed(event);
+        }
+        if (box == nameBox && (key == KEY_ENTER || key == KEY_KP_ENTER)) {
+            rename();
+            return true;
+        }
+        box.keyPressed(event);
+        return true;
+    }
+    //?} else {
+    /*@Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        EditBox box = typingBox();
+        if (box == null || key == KEY_ESCAPE || key == KEY_TAB) {
+            return super.keyPressed(key, scanCode, modifiers);
+        }
+        if (box == nameBox && (key == KEY_ENTER || key == KEY_KP_ENTER)) {
+            rename();
+            return true;
+        }
+        box.keyPressed(key, scanCode, modifiers);
+        return true;
+    }
+    *///?}
+
+    // The panel is as tall as its rows, so a click below it is outside even though the container is made taller.
+    //? if >=26.4 {
+    @Override
+    protected boolean hasClickedOutside(double mx, double my) {
+        return outside(mx, my);
+    }
+    //?} else if >=1.21.9 {
+    /*@Override
+    protected boolean hasClickedOutside(double mx, double my, int left, int top) {
+        return outside(mx, my);
+    }
+    *///?} else {
+    /*@Override
+    protected boolean hasClickedOutside(double mx, double my, int left, int top, int button) {
+        return outside(mx, my);
+    }
+    *///?}
+
+    private boolean outside(double mx, double my) {
+        return mx < leftPos || my < topPos || mx >= leftPos + WIDTH || my >= topPos + panelHeight;
+    }
+
+    @Override
+    //? if >=26.4 {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+    //?} else {
+    /*public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    *///?}
+        int x = leftPos;
+        int y = topPos;
+        HelmStyle.frame(graphics, x, y, WIDTH, panelHeight, HelmStyle.PANEL, HelmStyle.EDGE);
+        graphics.fill(x, y, x + WIDTH, y + 2, HelmStyle.ACCENT);
+        if (nameBox != null && nameFieldW > 0) {
+            HelmStyle.field(graphics, x + nameFieldX, y + nameFieldY, nameFieldW, ROW, nameBox.isFocused());
+        }
+        if (playerBox != null && playerFieldW > 0) {
+            HelmStyle.field(graphics, x + playerFieldX, y + playerFieldY, playerFieldW, ROW, playerBox.isFocused());
+        }
+        if (view != null && crewPage) {
+            int rows = Math.min(HelmLayout.PER_PAGE, entries().size() - page * HelmLayout.PER_PAGE);
+            for (int i = 0; i < rows; i++) {
+                if (i % 2 == 1) {
+                    int ry = y + HelmLayout.CREW_LIST_Y + i * HelmLayout.LIST_ROW;
+                    graphics.fill(x + PAD, ry, x + PAD + INNER, ry + HelmLayout.LIST_ROW, 0x14FFFFFF);
+                }
+            }
+        }
+    }
+
+    @Override
+    //? if >=26.4 {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+    //?} else {
+    /*protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    *///?}
+        if (view == null) {
+            graphics.text(font, Component.translatable("neroships.helm.loading"), PAD, PAD, HelmStyle.SUBTLE, false);
+            return;
+        }
+        if (crewPage) {
+            labelsCrew(graphics);
+        } else {
+            labelsMain(graphics);
+        }
+        footer(graphics, crewPage ? HelmLayout.CREW_DIVIDER : footerDivider());
+    }
+
+    private void labelsMain(GuiGraphicsExtractor graphics) {
+        // Header: chips at the right, then the name at 1.5x in the room left.
+        HelmLayout.Chip state = HelmLayout.stateChip(has(ShipPayloads.HelmView.ANCHORED),
+                has(ShipPayloads.HelmView.ANCHORING), has(ShipPayloads.HelmView.FLOODING),
+                has(ShipPayloads.HelmView.SINKING));
+        int right = WIDTH - PAD;
+        int chipY = HelmLayout.HEADER_Y;
+        right = drawChip(graphics, state, right, chipY);
+        if (HelmLayout.overloadChip(has(ShipPayloads.HelmView.OVERLOADED), has(ShipPayloads.HelmView.SINKING))) {
+            right = drawChip(graphics, HelmLayout.Chip.OVERLOADED, right - 4, chipY);
+        }
+        String name = view.name().isEmpty() ? Component.translatable("neroships.helm.unnamed").getString()
+                : view.name();
+        int nameRoom = (int) ((right - 6 - PAD) / 1.5f);
+        HelmStyle.text(graphics, font, HelmLayout.ellipsize(name, nameRoom, font::width), PAD, HelmLayout.HEADER_Y,
+                HelmStyle.ACCENT, 1.5f);
+
+        // Owner on the left, your role on the right.
+        Role role = Role.values()[Math.min(view.role(), Role.values().length - 1)];
+        String roleName = Component.translatable(role.langKey()).getString();
+        String you = Component.translatable("neroships.helm.your_role", "").getString();
+        int roleWidth = font.width(roleName);
+        int youX = WIDTH - PAD - roleWidth - font.width(you);
+        graphics.text(font, you, youX, HelmLayout.SUBTITLE_Y, HelmStyle.SUBTLE, false);
+        graphics.text(font, roleName, WIDTH - PAD - roleWidth, HelmLayout.SUBTITLE_Y,
+                role == Role.OWNER || role == Role.CAPTAIN ? HelmStyle.ACCENT : HelmStyle.SUBTLE, false);
+        Component owner = !has(ShipPayloads.HelmView.OWNED) ? Component.translatable("neroships.helm.unowned")
+                : view.ownerName().isEmpty() ? Component.translatable("neroships.helm.owned")
+                : Component.translatable("neroships.helm.owned_by", view.ownerName());
+        HelmStyle.fitted(graphics, font, owner.getString(), PAD, HelmLayout.SUBTITLE_Y, youX - PAD - 8,
+                HelmStyle.SUBTLE, HelmStyle.Align.LEFT);
+        HelmStyle.divider(graphics, PAD, HelmLayout.DIVIDER_1, INNER);
+
+        // Stat tiles: blocks | size (two columns); weight | draft (two columns).
+        int wide = span(2);
+        int row1 = HelmLayout.STATS_Y;
+        int row2 = HelmLayout.STATS_Y + HelmLayout.TILE;
+        tile(graphics, "neroships.helm.caption.blocks", String.format(Locale.ROOT, "%,d", view.blocks()),
+                columnX(0), row1, COLUMN, HelmStyle.TEXT);
+        HelmLayout.Dimensions d = HelmLayout.dimensions(view.size().x(), view.size().y(), view.size().z());
+        String worded = Component.translatable("neroships.helm.size.words", d.length(), d.beam(), d.height())
+                .getString();
+        if (HelmLayout.compactSize(font.width(worded), wide)) {
+            tile(graphics, "neroships.helm.caption.size_compact", Component.translatable("neroships.helm.size.compact",
+                    d.length(), d.beam(), d.height()).getString(), columnX(1), row1, wide, HelmStyle.TEXT);
+        } else {
+            tile(graphics, "neroships.helm.caption.size", worded, columnX(1), row1, wide, HelmStyle.TEXT);
+        }
+        if (view.tonnes() > 0) {
+            boolean heavy = has(ShipPayloads.HelmView.OVERLOADED);
+            tile(graphics, "neroships.helm.caption.weight", Component.translatable("neroships.helm.tonnes",
+                    String.format(Locale.ROOT, "%,.1f", view.tonnes())).getString(), columnX(0), row2, COLUMN,
+                    heavy ? HelmStyle.WARN : HelmStyle.TEXT);
+            tile(graphics, "neroships.helm.caption.draft", Component.translatable("neroships.helm.draft_value",
+                    String.format(Locale.ROOT, "%.2f", view.draft())).getString(), columnX(1), row2, wide,
+                    HelmStyle.TEXT);
+        } else {
+            String weighing = Component.translatable("neroships.helm.weighing").getString();
+            tile(graphics, "neroships.helm.caption.weight", weighing, columnX(0), row2, COLUMN, HelmStyle.SUBTLE);
+            tile(graphics, "neroships.helm.caption.draft", weighing, columnX(1), row2, wide, HelmStyle.SUBTLE);
+        }
+        HelmStyle.divider(graphics, PAD, HelmLayout.DIVIDER_2, INNER);
+
+        HelmStyle.caption(graphics, font, Component.translatable("neroships.helm.caption.bridge"), PAD,
+                HelmLayout.BRIDGE_CAPTION_Y);
+        if (HelmLayout.shipRows(has(ShipPayloads.HelmView.CAN_MANAGE), !has(ShipPayloads.HelmView.OWNED)) > 0) {
+            HelmStyle.caption(graphics, font, Component.translatable("neroships.helm.caption.ship"), PAD,
+                    HelmLayout.SHIP_CAPTION_Y);
+        }
+    }
+
+    /** Draws a chip whose right edge is {@code right}; returns its left edge. */
+    private int drawChip(GuiGraphicsExtractor graphics, HelmLayout.Chip chip, int right, int y) {
+        String text = Component.translatable(chip.key()).getString();
+        int left = right - HelmStyle.chipWidth(font, text);
+        HelmStyle.chip(graphics, font, text, left, y, chip.fill(), chip.text());
+        return left;
+    }
+
+    private void tile(GuiGraphicsExtractor graphics, String captionKey, String value, int x, int y, int w,
+            int color) {
+        HelmStyle.caption(graphics, font, Component.translatable(captionKey), x, y);
+        HelmStyle.fitted(graphics, font, value, x, y + HelmLayout.TILE_VALUE, w, color, HelmStyle.Align.LEFT);
+    }
+
+    private void labelsCrew(GuiGraphicsExtractor graphics) {
+        HelmStyle.text(graphics, font, Component.translatable("neroships.helm.crew.title").getString(), PAD,
+                HelmLayout.HEADER_Y, HelmStyle.ACCENT, 1.5f);
+        String captains = Component.translatable("neroships.helm.crew.chip.captains", view.captains().size())
+                .getString();
+        HelmStyle.chip(graphics, font, captains, PAD, HelmLayout.CREW_CHIPS_Y, HelmStyle.SLATE, HelmStyle.ACCENT);
+        String crew = Component.translatable("neroships.helm.crew.chip.crew", view.crew().size()).getString();
+        HelmStyle.chip(graphics, font, crew, PAD + HelmStyle.chipWidth(font, captains) + 4, HelmLayout.CREW_CHIPS_Y,
+                HelmStyle.SLATE, HelmStyle.TEXT);
+        HelmStyle.divider(graphics, PAD, HelmLayout.CREW_ADD_Y - 5, INNER);
+        List<Entry> entries = entries();
+        int ly = HelmLayout.CREW_LIST_Y;
+        if (entries.isEmpty()) {
+            graphics.text(font, Component.translatable("neroships.helm.crew.empty"), PAD + 4, ly + 4,
+                    HelmStyle.SUBTLE, false);
+        }
+        int nameX = PAD + 60;
+        int removeX = WIDTH - PAD - 50;
+        for (int i = page * HelmLayout.PER_PAGE; i < Math.min(entries.size(), (page + 1) * HelmLayout.PER_PAGE);
+                i++) {
+            Entry e = entries.get(i);
+            HelmStyle.fitted(graphics, font, Component.translatable(e.captain ? Role.CAPTAIN.langKey()
+                    : Role.CREW.langKey()).getString(), PAD + 4, ly + 4, nameX - PAD - 8,
+                    e.captain ? HelmStyle.ACCENT : HelmStyle.SUBTLE, HelmStyle.Align.LEFT);
+            HelmStyle.fitted(graphics, font, e.name, nameX, ly + 4, removeX - nameX - 6, HelmStyle.TEXT,
+                    HelmStyle.Align.LEFT);
+            ly += HelmLayout.LIST_ROW;
+        }
+        int pages = HelmLayout.pages(entries.size());
+        if (pages > 1) {
+            String label = Component.translatable("neroships.helm.page", page + 1, pages).getString();
+            graphics.text(font, label, WIDTH / 2 - font.width(label) / 2, HelmLayout.CREW_PAGER_Y + 4,
+                    HelmStyle.SUBTLE, false);
+        }
+    }
+
+    /** The footer: a divider, the last outcome (or a hint) at the left, Done at the right. */
+    private void footer(GuiGraphicsExtractor graphics, int divider) {
+        HelmStyle.divider(graphics, PAD, divider, INNER);
+        int y = HelmLayout.footerY(divider);
+        int w = span(2);
+        String status = view.status().getString();
+        if (status.isBlank()) {
+            HelmStyle.fitted(graphics, font, Component.translatable("neroships.helm.hint").getString(), PAD, y + 6,
+                    w, HelmStyle.SUBTLE, HelmStyle.Align.LEFT);
+            return;
+        }
+        List<String> lines = HelmLayout.wrap(status, w, HelmLayout.STATUS_LINES, font::width);
+        int ty = lines.size() == 1 ? y + 6 : y + 1;
+        for (String line : lines) {
+            graphics.text(font, line, PAD, ty, HelmStyle.TEXT, false);
+            ty += 10;
+        }
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": "neroships:red_hull_plating"
+  },
+  "result": {
+    "id": "neroships:red_hull_plating_slab",
+    "count": 6
+  }
+}

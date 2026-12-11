@@ -14,6 +14,16 @@ import za.co.neroland.neroships.command.GalleryLayout.Offset;
 class GalleryLayoutTest {
 
     @Test
+    void theFootprintGrewWestOnlyForTheContentWall() {
+        assertEquals(-39, GalleryLayout.MIN_X);
+        assertEquals(15, GalleryLayout.MAX_X);
+        assertEquals(-24, GalleryLayout.MIN_Z);
+        assertEquals(1, GalleryLayout.MAX_Z);
+        assertEquals(Kind.QUAY, GalleryLayout.shell(GalleryLayout.MIN_X, GalleryLayout.FLOOR_Y, -12));
+        assertEquals(Kind.OUTSIDE, GalleryLayout.shell(GalleryLayout.MIN_X - 1, GalleryLayout.FLOOR_Y, -12));
+    }
+
+    @Test
     void thePlayerStandsOnTheQuayWithAirAbove() {
         assertEquals(Kind.QUAY, GalleryLayout.shell(0, GalleryLayout.FLOOR_Y, 0));
         assertEquals(Kind.AIR, GalleryLayout.shell(0, 0, 0));
@@ -88,5 +98,17 @@ class GalleryLayoutTest {
             assertTrue(GalleryLayout.inFootprint(l.at().dx(), l.at().dz()));
             assertTrue(l.at().dy() > GalleryLayout.FLOOR_Y && l.at().dy() <= GalleryLayout.CLEAR_TOP_Y);
         }
+    }
+
+    @Test
+    void labelsSayHowToSailTheAfloatShipAndNoTwoShareAPlace() {
+        java.util.Set<Offset> places = new java.util.HashSet<>();
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (GalleryLayout.Label l : GalleryLayout.LABELS) {
+            assertTrue(places.add(l.at()), "two labels at " + l.at());
+            keys.add(l.key());
+        }
+        assertTrue(keys.contains("neroships.gallery.label.wheel"));
+        assertTrue(keys.contains("neroships.gallery.label.screen"));
     }
 }

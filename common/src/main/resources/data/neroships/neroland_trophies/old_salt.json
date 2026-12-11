@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "icon": "neroships:brass_helm",
+  "tier": "nero",
+  "hidden": false,
+  "title": "trophy.neroships.old_salt.title",
+  "description": "trophy.neroships.old_salt.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 100
+}

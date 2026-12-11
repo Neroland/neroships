@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroships:block/fender"
+    },
+    "facing=east": {
+      "model": "neroships:block/fender",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroships:block/fender",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/fender",
+      "y": 270
+    }
+  }
+}

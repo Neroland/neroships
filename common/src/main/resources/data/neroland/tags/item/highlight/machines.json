@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:ship_helm",
+    "neroships:brass_helm",
+    "neroships:steel_helm",
+    "neroships:anchor",
+    "neroships:capstan",
+    "neroships:ships_bell",
+    "neroships:binnacle",
+    "neroships:depth_sounder",
+    "neroships:cargo_crate",
+    "neroships:cargo_barrel_rack",
+    "neroships:signal_lamp"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroships:block/propeller"
+    },
+    "facing=east": {
+      "model": "neroships:block/propeller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroships:block/propeller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/propeller",
+      "y": 270
+    }
+  }
+}

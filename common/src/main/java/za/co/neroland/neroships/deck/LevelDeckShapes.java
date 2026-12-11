@@ -52,7 +52,11 @@ public final class LevelDeckShapes implements DeckShapes {
         if (state.isAir()) {
             return List.of();
         }
+        //? if >=1.21.2 {
         VoxelShape shape = context.getCollisionShape(state, level, cursor);
+        //?} else {
+        /*VoxelShape shape = state.getCollisionShape(level, cursor, context);
+        *///?}
         if (shape.isEmpty()) {
             return List.of();
         }

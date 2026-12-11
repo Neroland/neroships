@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:wooden_deck_railing",
+    "neroships:brass_deck_railing",
+    "neroships:steel_deck_railing",
+    "neroships:rope_fence"
+  ]
+}

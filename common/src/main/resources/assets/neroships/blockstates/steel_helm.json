@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroships:block/steel_helm"
+    },
+    "facing=east": {
+      "model": "neroships:block/steel_helm",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroships:block/steel_helm",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/steel_helm",
+      "y": 270
+    }
+  }
+}

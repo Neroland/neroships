@@ -14,6 +14,10 @@ clicks act on it.
   board: a furnace you place while facing the bow has its front towards you, whatever the ship's heading.
 - **Picking a block** (middle click in creative) works on ship blocks too.
 
+What you may do depends on your role on the ship: the owner and captains may do everything here, crew may use
+blocks and open containers, and anyone else may use doors, levers and buttons only while the ship's **Visitors**
+setting is on (see [Crew and Roles](Crew-and-Roles.md)). A refused click shows a short message.
+
 The server decides all of this from where the ship really is. How far you can reach is the same as on land,
 measured from your eyes to the block where the ship is now; once the ship has sailed out of reach, an open chest
 closes.

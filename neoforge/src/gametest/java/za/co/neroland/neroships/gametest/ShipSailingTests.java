@@ -14,16 +14,16 @@ import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
-import za.co.neroland.neroships.ship.motion.Steering;
+import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
  * Sailing against the real world, through the server tick: the workboat is launched on the {@code sailing_basin}
- * structure (a stone basin of water three deep, crossed by a stone wall at x 22), piloted by a mock player holding the
- * forward key, and sails east under the mod's own server tick until the wall stops it. It is then moored, and every
- * block and item must come back.
+ * structure (a stone basin of water three deep, crossed by a stone wall at x 22), piloted by a mock player with the
+ * anchor weighed and the telegraph at full ahead, and sails east under the mod's own server tick until the wall stops
+ * it. It is then moored, and every block and item must come back.
  */
 final class ShipSailingTests {
 
@@ -31,7 +31,7 @@ final class ShipSailingTests {
     private static final BlockPos DECK_IN_BASIN = new BlockPos(2, 4, 6);
     /** The wall's west face, in structure X. */
     private static final int WALL_X = 22;
-    /** Ticks the forward key is held: enough to reach the wall from rest at the default top speed. */
+    /** Ticks at full ahead: enough to reach the wall from rest at the default top speed. */
     private static final int SAIL_TICKS = 220;
 
     private ShipSailingTests() {
@@ -66,7 +66,10 @@ final class ShipSailingTests {
 
         ServerPlayer pilot = helper.makeMockServerPlayerInLevel();
         ShipPilots.take(pilot, ship);
-        ShipPilots.setFlags(pilot, Steering.FORWARD);
+        // A launched ship lies at anchor: weigh it and ring full ahead.
+        helper.assertTrue(ship.anchored(), "a launched ship should lie at anchor");
+        ShipSailing.weigh(server, id);
+        ShipSailing.setThrottle(server, id, Throttle.FULL_AHEAD);
 
         helper.runAfterDelay(40, () -> {
             ShipPose underWay = ShipSailing.pose(ShipStore.get(server).ship(id).orElseThrow());
@@ -86,7 +89,7 @@ final class ShipSailingTests {
             helper.assertTrue(bow <= wallFace + 1.0e-6, "the bow went into the wall (" + (bow - wallFace) + ")");
             helper.assertTrue(bow > wallFace - 0.16, "the ship stopped short of the wall (" + (wallFace - bow) + ")");
 
-            ShipPilots.setFlags(pilot, 0);
+            ShipSailing.setThrottle(server, id, Throttle.STOP);
             ShipPilots.release(pilot);
             ShipTransfer.Result moored = ShipServer.moor(server, id);
             if (!moored.ok()) {

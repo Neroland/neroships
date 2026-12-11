@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "R R"
+  ],
+  "key": {
+    "D": "#neroships:deck_planking",
+    "R": "neroships:rope_coil"
+  },
+  "result": {
+    "id": "neroships:gangway",
+    "count": 3
+  }
+}

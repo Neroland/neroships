@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "HXH",
+    " H "
+  ],
+  "key": {
+    "T": "minecraft:torch",
+    "H": "neroships:steel_hull_plating",
+    "X": "minecraft:green_dye"
+  },
+  "result": {
+    "id": "neroships:channel_buoy_green",
+    "count": 2
+  }
+}

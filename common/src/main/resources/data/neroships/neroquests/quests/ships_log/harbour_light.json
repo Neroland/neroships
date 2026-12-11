@@ -1,0 +1,27 @@
+{
+  "title": "quest.neroships.ships_log.harbour_light.title",
+  "description": "quest.neroships.ships_log.harbour_light.desc",
+  "icon": "neroships:harbour_light",
+  "prerequisites": [
+    "neroships:ships_log/moor"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:harbour_light",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:berth_marker",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

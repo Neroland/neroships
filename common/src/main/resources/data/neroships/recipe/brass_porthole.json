@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " F ",
+    "FGF",
+    " F "
+  ],
+  "key": {
+    "F": "neroships:brass_fittings",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "neroships:brass_porthole",
+    "count": 2
+  }
+}

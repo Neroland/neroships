@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "IXI",
+    " R "
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "X": "minecraft:redstone",
+    "R": "neroships:rope_coil"
+  },
+  "result": {
+    "id": "neroships:depth_sounder",
+    "count": 1
+  }
+}

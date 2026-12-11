@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "DDD",
+    "DBD"
+  ],
+  "key": {
+    "D": "#neroships:deck_planking",
+    "B": "neroships:brass_fittings"
+  },
+  "result": {
+    "id": "neroships:deck_hatch",
+    "count": 2
+  }
+}

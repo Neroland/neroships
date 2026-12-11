@@ -12,18 +12,26 @@ import net.minecraft.core.BlockPos;
  * Z south, Y up). A stone harbour north of the origin: a quay around a basin of water three deep, its surface level
  * with the quay, sea lanterns along the basin's edge, and two workboats on the water, each at least one block of
  * water away from the quay and from each other so that a launch takes exactly the boat. The moored boat stays as
- * blocks; the afloat boat is launched by the build and turned to {@link #AFLOAT_TURNS}. Pure: the build, the clear,
- * the capture shots and the tests all read this one plan.
+ * blocks; the afloat boat is launched by the build and turned to {@link #AFLOAT_TURNS}. West of the basin the quay
+ * runs on under the content wall ({@link GalleryContentLayout}). Pure: the build, the clear, the capture shots and the
+ * tests all read this one plan.
  */
 public final class GalleryLayout {
 
     /** The tag on every entity the gallery spawns (its floating labels). */
     public static final String ENTITY_TAG = "neroships_gallery";
 
-    public static final int MIN_X = -15;
+    /** The west edge: the quay runs on under {@link GalleryContentLayout}'s content wall. */
+    public static final int MIN_X = -39;
     public static final int MAX_X = 15;
     public static final int MIN_Z = -24;
     public static final int MAX_Z = 1;
+    /**
+     * The whole gallery's footprint with the fleet basin ({@link GalleryFleetLayout}): the harbour's, widened east and
+     * north only.
+     */
+    public static final int WHOLE_MAX_X = GalleryFleetLayout.MAX_X;
+    public static final int WHOLE_MIN_Z = GalleryFleetLayout.MIN_Z;
     /** The basin's stone bed. */
     public static final int BED_Y = -4;
     /** The quay's surface and the basin's top water layer: one below the origin, so the player stands on the quay. */
@@ -75,11 +83,16 @@ public final class GalleryLayout {
     public record Label(Offset at, String key) {
     }
 
-    /** The labels: one over each workboat, a line on using the afloat ship, and the title over the far quay. */
+    /**
+     * The labels: one over each workboat, three lines on sailing and using the afloat ship (it is unowned, so anyone
+     * may take its wheel), and the title over the far quay.
+     */
     public static final List<Label> LABELS = List.of(
             new Label(new Offset(0, 3, MIN_Z + 1), "neroships.gallery.label.title"),
             new Label(MOORED_BOAT.plus(Workboat.LENGTH / 2, 3, Workboat.WIDTH / 2), "neroships.gallery.label.moored"),
-            new Label(new Offset(3, 4, -10), "neroships.gallery.label.afloat"),
+            new Label(new Offset(3, 6, -10), "neroships.gallery.label.afloat"),
+            new Label(new Offset(3, 5, -10), "neroships.gallery.label.wheel"),
+            new Label(new Offset(3, 4, -10), "neroships.gallery.label.screen"),
             new Label(new Offset(3, 3, -10), "neroships.gallery.label.use"));
 
     private GalleryLayout() {

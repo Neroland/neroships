@@ -11,11 +11,15 @@ import net.minecraft.server.level.ServerLevel;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
-/** Hands {@link ShipBodies} the server's afloat ships, each at its live pose. */
+/**
+ * Hands {@link ShipBodies} the server's ships (afloat, mooring, or launching once their plot is written), each at its
+ * presented pose: its live pose raised by its bob.
+ */
 public final class ServerShipBodies {
 
     private ServerShipBodies() {
@@ -27,14 +31,18 @@ public final class ServerShipBodies {
      */
     public static void refresh(MinecraftServer server) {
         Map<ServerLevel, List<ShipBodies.Body>> byLevel = new HashMap<>();
-        for (ShipRecord ship : ShipStore.get(server).snapshot()) {
-            if (ship.state() != ShipLifecycle.AFLOAT) {
+        ShipStore store = ShipStore.get(server);
+        for (ShipRecord ship : store.snapshot()) {
+            if (!ShipTransfer.present(store, ship)) {
                 continue;
             }
             ServerLevel level = ShipTransfer.levelOf(server, ship.dimension());
             if (level != null) {
+                ShipPose pose = ShipSailing.presented(ship, level.getGameTime());
+                ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
+                byte[] water = buoy == null ? null : buoy.waterClasses();
                 byLevel.computeIfAbsent(level, l -> new ArrayList<>()).add(ShipBodies.Body.of(ship.id(),
-                        ship.plotOrigin(), ship.size(), new ShipTransform(ShipSailing.pose(ship), ship.pivot())));
+                        ship.plotOrigin(), ship.size(), new ShipTransform(pose, ship.pivot()), water));
             }
         }
         for (ServerLevel level : server.getAllLevels()) {

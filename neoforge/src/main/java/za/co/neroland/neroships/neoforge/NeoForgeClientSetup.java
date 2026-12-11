@@ -1,25 +1,100 @@
 package za.co.neroland.neroships.neoforge;
 
+//? if >=26.4 {
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+//?} else if >=1.20.4 {
+/*import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+*///?} else {
+/*import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+*///?}
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.neoforged.bus.api.IEventBus;
+//? if >=1.20.5 {
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+//?}
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+//? if >=1.20.5 <26.4 {
+/*import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+*///?}
 import net.neoforged.neoforge.common.NeoForge;
 
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
+import za.co.neroland.neroships.client.HelmScreen;
+import za.co.neroland.neroships.client.PilotPanel;
 import za.co.neroland.neroships.client.ShipClient;
+import za.co.neroland.neroships.entity.SeatEntity;
+import za.co.neroland.neroships.menu.ModMenus;
+import za.co.neroland.neroships.registry.ModEntities;
 
-/** NeoForge client wiring: the client sink, the client tick and the gallery capture command. Only loaded on a physical client. */
+/**
+ * NeoForge client wiring: the client sink, the client tick, the gallery capture command, the helm screen (26.4 keeps
+ * menu screens and entity renderers in client registries, filled through {@link RegisterEvent}; the seat draws
+ * nothing) and the pilot panel's HUD layer. Only loaded on a physical client.
+ */
 final class NeoForgeClientSetup {
 
     private NeoForgeClientSetup() {
     }
 
-    static void init() {
+    static void init(IEventBus modEventBus) {
         ShipClient.init();
+        //? if >=1.20.5 {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             ShipClient.tick();
             GalleryCaptureHarness.tick();
         });
+        //?} else {
+        /*// Before 1.20.5 the client tick is one event with a phase.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.TickEvent.ClientTickEvent event) -> {
+            if (event.phase == net.neoforged.neoforge.event.TickEvent.Phase.END) {
+                ShipClient.tick();
+                GalleryCaptureHarness.tick();
+            }
+        });
+        *///?}
         NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) ->
                 GalleryCaptureHarness.registerClientCommands(event.getDispatcher()));
+        MenuScreens.ScreenConstructor<za.co.neroland.neroships.menu.HelmMenu, HelmScreen> helm = HelmScreen::new;
+        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
+        //? if >=26.4 {
+        modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.MENU_SCREEN,
+                helper -> helper.register(BuiltInRegistries.MENU.getKey(ModMenus.HELM.get()),
+                        (MenuScreens.ScreenConstructor<?, ?>) helm)));
+        modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.ENTITY_RENDERER,
+                helper -> helper.register(BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get()), seat)));
+        // NeoForge renamed gui layers to hud layers during the 26.4 beta (26.4.0.6-beta).
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) ->
+                event.registerAboveAll(PilotPanel.ID, graphics -> PilotPanel.render(graphics)));
+        //?} else if >=1.20.5 {
+        /*// Before 26.4 menu screens and entity renderers have their own NeoForge events, and a layer takes the delta.
+        modEventBus.addListener((RegisterMenuScreensEvent event) -> event.register(ModMenus.HELM.get(), helm));
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+                event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
+        modEventBus.addListener((RegisterGuiLayersEvent event) ->
+                event.registerAboveAll(PilotPanel.ID, (graphics, delta) -> PilotPanel.render(graphics)));
+        *///?}
+        //? if <1.20.5 >=1.20.4 {
+        /*// Before 1.20.5 a HUD overlay is registered through RegisterGuiOverlaysEvent.
+        modEventBus.addListener((RegisterMenuScreensEvent event) -> event.register(ModMenus.HELM.get(), helm));
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+                event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent event) ->
+                event.registerAboveAll(PilotPanel.ID.getPath(),
+                        (gui, graphics, partialTick, width, height) -> PilotPanel.render(graphics)));
+        *///?} else if <1.20.4 {
+        /*// Before 1.20.4 menu screens are registered on client setup (NeoForge opens MenuScreens.register).
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
+                event.enqueueWork(() -> MenuScreens.register(ModMenus.HELM.get(), helm)));
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+                event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent event) ->
+                event.registerAboveAll(PilotPanel.ID.getPath(),
+                        (gui, graphics, partialTick, width, height) -> PilotPanel.render(graphics)));
+        *///?}
     }
 }

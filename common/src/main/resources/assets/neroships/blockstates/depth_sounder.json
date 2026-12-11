@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroships:block/depth_sounder"
+    },
+    "facing=east": {
+      "model": "neroships:block/depth_sounder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroships:block/depth_sounder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/depth_sounder",
+      "y": 270
+    }
+  }
+}

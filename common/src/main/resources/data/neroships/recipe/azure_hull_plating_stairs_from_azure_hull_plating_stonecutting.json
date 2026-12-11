@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neroships:azure_hull_plating",
+  "result": {
+    "id": "neroships:azure_hull_plating_stairs",
+    "count": 1
+  }
+}

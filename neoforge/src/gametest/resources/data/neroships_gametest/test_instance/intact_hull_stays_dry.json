@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:intact_hull_stays_dry",
+  "environment": "neroships_gametest:sliced_transfers",
+  "structure": "neroships_gametest:fleet_yard",
+  "max_ticks": 1200
+}

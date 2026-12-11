@@ -6,8 +6,10 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-alpha.1 — launch, mooring, sailing and using blocks aboard** (`mod_version`; Core pin 1.32.0).
-The Ship Helm launches a hull (face-connected, at most 512 blocks within 16x16x16) into a plot of ship storage in the same dimension, and
+**Status: 0.1.0-beta.1 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+ship content set, and multi-deck hulls with weight, draft and heave** (`mod_version`; Core pin 1.32.1).
+The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
+128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
 `rotate`. Every transfer is journalled before the first block moves and resolved (completed or rolled back) on
 server start, so exactly one copy exists. An operator pilots an afloat ship (`/neroships pilot`) with the movement
@@ -23,8 +25,68 @@ into each nearby ship's plot (`client.ShipPick`) and draws the outline at the sh
 carried into plot space, so use, break, place, pick-block and every menu's "still valid" test accept a player on
 board and refuse one far away. A placed block faces the way the player looks on board (the yaw is turned into plot
 space for the use), lands in the plot and must stay within the ship's recorded size; the hull never grows. The helm of
-an afloat ship cannot be broken or launched again. Drops from a ship block appear at the ship. No player data is
-stored (the pilot, tracking and who is aboard are session memory).
+an afloat ship cannot be broken or launched again. Drops from a ship block appear at the ship.
+
+Since 0.1.0-beta.1 every afloat ship's record carries a `ship.crew.ShipCrew` (owner, up to 16 captains, up to 32
+crew, as UUIDs only; `publicBoarding`, default on), a name (`ShipNames.clean`) and an `anchored` flag. The launcher
+owns a new ship; a record without a crew (older ships, the gallery's) is unowned and permissive, and claimable.
+Every permission question goes through the pure `ship.crew.CrewRules`, reached on the server through
+`server.ShipAccess` (operators pass everything): the helm block (`server.ShipHelm`: right-click launches a moored
+hull or toggles the wheel; sneak + empty hand opens the helm screen), the helm menu (`menu.HelmMenu`: every button and
+`HelmEdit` re-checked against the open menu, reach and 8 actions/s), pilot input (`ShipPilots` re-checks the pilot
+every 20 ticks), and the use hooks (`ServerPlayerGameModeMixin`: use, containers, break; `BlockItemMixin`: place).
+Launch and claim respect Core's `ClaimChecks`. Steering is a six-step telegraph (`ship.motion.Throttle`, stepped by
+taps in `ship.motion.Conn`, which also holds the anchor: anchored after launch, when the pilot leaves and by the
+helm button, braking to rest first; an anchored ship ignores input and its pose is locked). The pilot gets the
+`PilotHud` panel (`client.PilotPanel`, reserved in Core's notification corner) and one-shot `ShipNotice`s
+(`NeroNotifications.post`). The ship store is the one player-keyed store: `data.ShipData` registers its eraser
+(erased owner → unowned, lists and name cleared; then `backupNow`) and exporter, and `/neroships privacy export`
+is open to every player. Mooring deletes the record, crew and name with it. Who is at the wheel, tracking and who is
+aboard are session memory.
+
+The content set (72 blocks, 6 items) is defined once in `tools/content/design.py`; `tools/gen_textures.py` and
+`tools/gen_resources.py` write every model, texture, blockstate, loot table, recipe, unlock, tag and the English
+fragment `tools/lang/content.en_us.json` (merged into `en_us.json`; never hand-edit generated files) and the
+`tools/content/manifest.json` that `registry.ContentTable` mirrors (`ContentTableTest` and `AssetCompletenessTest`
+fail on any drift). `ModBlocks`/`ModItems` register from the table by archetype; helms are found by the block tag
+`neroships:helms` (`ShipHelmBlock.isHelm`). Behaviour aboard follows the ship's rules: seats and the hammock refuse
+on an afloat ship (a notice), the capstan anchors/weighs through `server.ShipHelm` behind `mayPilot`, instruments
+answer in notices and never show a coordinate, sounds aboard play at the ship's world position, and a funnel smokes
+on a ship under way (`client.ShipFunnels`). Deferred: the pier nameboard's text, the ship plaque showing the ship's
+name, the captain's log listing voyages, the anchor block as an anchoring point, a spinning propeller, and seats or
+sleeping on a ship afloat.
+
+Multi-deck hulls, weight and heave: large hulls go to v2 plots (`PlotLayout.V2`: 10x10 chunks on an 11-chunk stride,
+96 tall, every hull chunk force-loaded; older records keep v1) and move a slice at a time
+(`ship.transfer.TransferSlices`, `transferBlocksPerTick`, one job at a time, blocks locked while it runs, every slice
+journalled so recovery stays exact). `server.ShipBuoyancy` weighs each afloat ship from its plot (blocks by the
+`neroships:mass/*` block tags, generated from `tools/content/design.py` (every NeroShips block has a class; wood,
+canvas and rope light, brass and steel heavy; `MassTagsTest`), through `ship.buoyancy.ShipMass`, plus 0.02 t per filled container slot, times
+`massMultiplier`), recounted at most once a second after a change (`LevelMixin`, `BlockEntityMixin`). Its draft is
+the depth at which the hull's submerged volume holds its mass (`Hydrostatics`, eased 0.02 a tick, overloaded when
+mass exceeds the whole hull's capacity), its handling scales with `Handling` (f = 40 / max(m, 40): speed f^1/4, at
+least 0.35, halved when overloaded; acceleration sqrt f; turn cbrt f), and it floats at `Waterline` minus its draft
+while `Heave` raises the presented pose by a small, slow swell (`shipBobbing`). The move test needs water down to
+draft plus `keelClearance` and tests the hull deck by deck (`MoveRule.Hull` segments). Clients get `ShipBuoy`
+(protocol 4), apply the same heave, and draw a wake behind a ship under way. The helm screen and pilot panel show
+weight, draft and an overload warning. The gallery adds a fleet basin of three multi-deck ships built from NeroShips blocks
+and the holed launch (`command.GalleryFleet`, `GalleryFleetLayout`, `command.fixture`).
+
+Watertight hulls and flooding: the pure `ship.buoyancy.Flooding` reads a ship as a grid of EMPTY, OPEN and TIGHT cells
+(`deck.HullWater`: air; a full collision cube or a closed block in the generated tag `neroships:watertight` is tight;
+anything else open). A column's hull is every cell at or above its lowest tight block. Water reaches a hull cell only
+from outside through submerged non-tight cells (breached); every other hull cell is dry. Water comes in at `floodRate`
+(0.05) per opening (at most 16), up to the breached volume below the waterline, weighs a tonne a block and is added
+to the mass; a ship founders when swamped (the water aboard level with the sea) or overloaded with water aboard, sinks
+0.01 a tick while `MoveRule` finds the lowered pose clear (`ShipBuoyancy.sink`, called from the sailing tick, which
+then ignores steering), holds while still filling, and rises 0.01 a tick once the breach is closed and the water
+drained (0.01 a tick). `ShipRecord` carries `flood` and `sunk` (written at most once a second and on server stop;
+mooring deletes them with the record). Each cell's class (OUTSIDE, SOLID, DRY, WET) rides on `ShipBodies.Body`; the
+`LevelMixin` answers no fluid at a world block in a DRY cell (`ShipBodies.dryAt`) except during the server's own fluid
+ticks (`ServerLevelMixin`), so entities and the camera see a dry hold while world water spreads as without the ship.
+The client draws a water mask over dry columns at the waterline (`client.ShipWater`, vanilla's boat technique) and the
+flood water standing in breached cells; `ShipBuoy` carries the surface, local waterline, flood and flags. Notices
+(`neroships.notice.leaking`, `.sinking`), the helm screen and the pilot panel warn; `shipFlooding` turns inflow off.
 
 ## Repository layout
 
@@ -37,12 +99,17 @@ stored (the pilot, tracking and who is aboard are session memory).
 | `fabric/src/main/resources/neroships.accesswidener` | Fabric access widener (header only for now) |
 | `neoforge/src/gametest/` | Server GameTests, dev-only mod `neroships_gametest` (never packaged) |
 | `neoforge/src/gametest/.../ShipTransferTests` | Launch/moor conservation through four headings, blocked mooring, journal recovery at every phase (structure `workboat_bay`) |
-| `neoforge/src/gametest/.../ShipSailingTests` | A piloted workboat sails east under the server tick, stops at a wall, then moors with every block and item (structure `sailing_basin`: water three deep, a stone wall at x 22) |
+| `neoforge/src/gametest/.../ShipSailingTests` | A piloted workboat, anchor weighed and telegraph at full ahead, sails east under the server tick, stops at a wall, then moors with every block and item (structure `sailing_basin`: water three deep, a stone wall at x 22) |
 | `neoforge/src/gametest/.../ShipDeckTests` | Two armour stands on a workboat (one standing, one dropped onto the deck) sail ahead and turn with it, stay at their ship-local places, and are set down on the moored deck (structure `sailing_basin`) |
 | `neoforge/src/gametest/.../ShipUseTests` | On a workboat moved and turned 60 degrees, a player on deck reaches and opens the chest (the menu stays valid until the ship moves away), pulls the lever, places a furnace that faces the way they look on board, is refused a block outside the ship's size and breaking the helm, and breaks the placed furnace; a far player reaches nothing; the afloat helm does not launch again (structure `sailing_basin`) |
-| `neoforge/src/gametest/.../GalleryTests` | `/neroships gallery` builds the harbour, launches and turns its ship; `clear` moors it back and leaves the footprint empty with no labels or drops (structure `gallery_yard`, empty 33x14x28) |
+| `neoforge/src/gametest/.../ShipCrewTests` | Roles against the real server: the owner takes the wheel, weighs, sails and anchors (an anchored ship ignores the telegraph); a stranger aboard is refused the wheel, anchor, moor, claim, break and the chest; crew open the chest but not the wheel, and a captain takes it (structure `sailing_basin`) |
+| `neoforge/src/gametest/.../GalleryTests` | `/neroships gallery` builds the harbour and the content wall (every block, every item framed), launches and turns its ship, then launches the three fleet ships (afloat, heavier ones deeper) and the holed launch (taking on water); `clear` removes the fleet, moors the workboat back and leaves the whole footprint empty with no labels, frames or drops (structure `gallery_yard`, empty 126x39x53, origin 40 11 50; environment `sliced_transfers`) |
+| `neoforge/src/gametest/.../ContentTests` | Every block placed through its own item by a mock player (wall fittings on a support), facing rules, door and hammock halves, the helm tag; then the seat, the cargo crate (menu, comparator, contents dropped), the bell's cooldown, the signal lamp by use and redstone, the harbour light, the sail (furl, unfurl, dye), the pennant dye, the door, the instruments, the sextant and the tar bucket's remainder (structure `content_yard`: a 25x25 stone floor) |
+| `neoforge/src/gametest/.../ShipFleetTests` | A two-deck coaster launched in slices over several ticks into a v2 plot spanning chunks, sailed across a chunk border and moored with every block and item; a ballasted coaster floats deeper than a light one by its weight; launch and moor stopped mid-copy, mid-clear and after clear recover exactly (structure `fleet_yard`, flooded in code; environment `sliced_transfers`, which runs these one batch at a time) |
+| `neoforge/src/gametest/.../ShipFloodTests` | The whole launch floats with its hold below the waterline, takes no water and world water where its hold lies answers as no fluid; the holed launch takes on water, floats deeper, its hold turns wet, it founders and rests on the floor, then moors (structure `fleet_yard`, flooded in code; environment `sliced_transfers`) |
+| `neoforge/src/gametest/.../Steps` | The step driver the long GameTests use (one check a tick over `onEachTick`, cleanup on success or failure) |
 | `fabric/src/gametest/` | Client game test, dev-only mod `neroships_clientgametest` (never packaged) |
-| `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), the Gradle MCP server |
+| `tools/` | `ecj.prefs` (analyzer settings), `gen_logo.py` (family logo), `content/` (`design.py`, `models.py`, the manifest), `gen_textures.py`, `gen_resources.py`, `gen_colony_blueprints.py` (the NeroColonies Harbour, `--check`), the Gradle MCP server |
 | `art/` | Logo outputs (the block-built ship emblem, from `tools/gen_logo.py`) and the website / CurseForge descriptions |
 | `wiki/` | Player-facing wiki pages, published to the public GitHub wiki |
 
@@ -52,33 +119,54 @@ Common packages so far:
 |---------|------------------|
 | (root) | `NeroShipsCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
 | `platform` | `PlatformInfo` (loader facts), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
-| `network` | `ShipNetwork` (channel `neroships:main`, payloads declared once, loaders register them), `ShipPayloads` (clientbound `ShipTrack`, `ShipMove`, `ShipForget`, `PilotState`; serverbound `ShipReady`, `PilotInput`), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
-| `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`: `telemetryEnabled`, and the server keys `plotOriginX`, `plotOriginZ`, `plotBaseY`, `shipTopSpeed`, `shipTurnRate`, `minWaterDepth`) |
+| `network` | `ShipNetwork` (channel `neroships:main`, protocol 4, payloads declared once, loaders register them), `ShipPayloads` (clientbound `ShipTrack`, `ShipMove`, `ShipForget`, `PilotState`, `PilotHud`, `ShipBuoy` (a ship's mass, draft and heave inputs, its water surface, local waterline, flood water and flooding/sinking flags), `ShipNotice`, `HelmView`; serverbound `ShipReady`, `PilotInput` (flags; `RELEASE` = leave the wheel), `HelmEdit`), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
+| `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`: `telemetryEnabled`, and the server keys `plotOriginX`, `plotOriginZ`, `plotBaseY`, `shipTopSpeed`, `shipTurnRate`, `minWaterDepth`, `keelClearance`, `maxShipSpan`, `maxShipHeight`, `maxShipBlocks`, `transferBlocksPerTick`, `massMultiplier`, `shipBobbing`, `shipFlooding`, `floodRate`) |
 | `telemetry` | `NeroShipsTelemetry` (opt-out Sentry, EU DSN), `SentryLogAppender`, `ForeignMixinFailure` |
-| `registry` | `ModCreativeTab` (id `neroships`, title `itemGroup.neroships`, through Core's `RegistrationProvider`), `ModBlocks`, `ModItems` (the Ship Helm) |
-| `block` | `ShipHelmBlock` (facing = bow; right-click launches on the server) |
-| `ship` | `ShipRecord` (id, dimension, plot index and origin, size, helm cell, pose, bow, lifecycle; no owner), `ShipLifecycle` (LAUNCHING, AFLOAT, MOORING), `Heading`, `ShipBlocks` (Cell/BlockPos/Direction/Rotation adapters) |
-| `ship.hull` | Pure: `Cell`, `HullProbe` (HULL/OUTSIDE/UNLOADED), `HullScanner` (face flood fill, `PROOF_LIMITS` 16 span / 512 blocks) |
+| `registry` | `ModCreativeTab` (id `neroships`, title `itemGroup.neroships`, through Core's `RegistrationProvider`), `ContentTable` (pure: every block and item row, mirroring `tools/content/manifest.json`), `ModBlocks` and `ModItems` (registered from the table by archetype, in tab order), `ModBlockEntities` (`neroships:cargo`, shared by both cargo blocks), `ModEntities` (`neroships:seat`), `ModTags` (`neroships:helms`) |
+| `block` | `ShipHelmBlock` (facing = bow; use goes to `server.ShipHelm`; `isHelm` = the helm tag), `FittingBlock` (horizontal fittings: bow, player and wall facing rules, support, waterlogging) and `ShapedBlock` (plain), `FaceFittingBlock`, `ShipPillarBlock`, `GangwayBlock`, `VanillaShapes` (stairs, door, hatch, railing, ladder, porthole), `ShipLanternBlock`, `BuoyBlock`, `SailBlock` (column furl, dye), `PennantBlock`, `HammockBlock` (a `BedBlock`), `SeatBlock`, `CargoCrateBlock`/`CargoRackBlock` + `CargoBlockEntity` + `Cargo`, `ShipsBellBlock`, `SignalLampBlock`/`HarbourLightBlock` + `ToggleLights`, `FunnelBlock`, `InstrumentBlock`, `CapstanBlock`; helpers `ShipShapes`, `Waterlog`, `ShipWaterlogged` (the waterlogging interface the block classes implement: a row without the `waterlogged` property takes and gives no water), `Dyes`, `ShipBlockPlaces` (where a ship block is seen in the world) |
+| `item` | `ShipBlockItem`, `ShipDoorItem`, `BuoyItem`, `ShipItem` (tooltips through `Tooltips`), `SextantItem` (bearing only), `CaptainsLogItem` |
+| `entity` | `SeatEntity` (the invisible seat a chair or bench puts a player on; renderer: vanilla `NoopRenderer`, registered per loader) |
+| `ship.fitting` | Pure: `Soundings` (the depth sounder's count, bearings from a yaw) |
+| `menu` | `MenuOpener` (the only way a GUI opens), `ModMenus` (`neroships:helm`), `HelmMenu` (the helm screen's server side: buttons, `edit`, the per-viewer `HelmView`; names resolved at build time, never stored) |
+| `data` | `ShipData` (Core `PlayerDataErasure` eraser + `PlayerDataExport` exporter over the ship store; `useDetachedForTest`) |
+| `ship.crew` | Pure: `Role`, `ShipCrew` (owner/captains/crew/publicBoarding, caps, codec, `erase`, `claimedBy`), `CrewRules` (every permission), `ShipNames` (cleaning), `CrewExport` (a player's own ships as JSON, no other player's id) |
+| `ship` | `ShipRecord` (id, dimension, plot layout version, index and origin, size, helm cell, pose, bow, lifecycle, crew, name, anchored, waterline, flood water, how far it has sunk), `ShipLifecycle` (LAUNCHING, AFLOAT, MOORING), `Heading`, `ShipBlocks` (Cell/BlockPos/Direction/Rotation adapters) |
+| `ship.hull` | Pure: `Cell`, `HullProbe` (HULL/OUTSIDE/UNLOADED), `HullScanner` (face flood fill, `Limits` span / height / blocks from the server settings; `TOO_LARGE`, `TOO_TALL`) |
+| `ship.buoyancy` | Pure: `MassClass` (NONE 0, LIGHT 0.15, DEFAULT 0.4, MEDIUM 0.5, HEAVY 2, VERY_HEAVY 6 tonnes), `ShipMass` (blocks plus cargo slots), `Hydrostatics` (draft from the hull's columns, overload, easing), `Handling` (speed, acceleration and turn scales by mass), `Heave` (amplitude, period, phase of the swell), `Waterline` (median water surface around the keel), `Flooding` (the water grid, breach, inflow, flood level, swamping, sinking and each cell's water class) |
 | `ship.pose` | Pure: `ShipPose` (position + yaw, clockwise degrees from the launch heading), `ShipTransform` (world to ship space and back for points, vectors and boxes; yaw only), `GridRotation` (cells through the four headings), `Point3`, `Box3` |
-| `ship.storage` | `PlotLayout` (pure: 3x3-chunk plots on a 4-chunk stride, 64 per row), `PlotChunks` (forces the centre chunk, clears a plot), `ShipStore` (the one `SavedData`, `neroships:ships`, via Core's `SavedDataRecovery`: records, the open journal entry, the gallery site) |
-| `ship.transfer` | `JournalMachine` (pure: PREPARED, COPIED, CLEARED; rollback before CLEARED, completion after), `ShipJournal` (the entry: every block's from/to cell, states, prior state, block-entity tag), `BlockMoves` (flags `UPDATE_CLIENTS` + `UPDATE_SKIP_ALL_SIDEEFFECTS`, containers emptied first, neighbours settled once at the end), `LevelHullProbe`, `ShipTransfer` (launch, moor, setPose, recover) |
-| `command` | `ShipCommands` (`/neroships moor`, `pilot [ship]`, `pilot release`, `debug pose`, `gallery`, `gallery clear`; game master level), `GalleryLayout` (pure: the gallery harbour's floor plan, boat slots, labels), `GalleryCommands` (creative only: build replaces the footprint, launches and turns the second workboat; clear moors it back and wipes the footprint), `Workboat` (the 11x5 fixture, also used by the GameTests) |
+| `ship.storage` | `PlotLayout` (pure: v1 3x3-chunk plots on a 4-chunk stride; v2 10x10-chunk plots on an 11-chunk stride, 96 tall, from 4096 chunks south; 64 per row; `hullChunks`), `PlotChunks` (forces every hull chunk, waits for them to load, clears a plot), `ShipStore` (the one `SavedData`, `neroships:ships`, schema 2, via Core's `SavedDataRecovery`: records, the open journal entry, the gallery site; `mentions`/`erase`/`shipsOf` for player data) |
+| `ship.transfer` | `JournalMachine` (pure: PREPARED, COPIED, CLEARED; rollback before CLEARED, completion after), `ShipJournal` (the entry: every block's from/to cell, states, prior state, block-entity tag), `BlockMoves` (flags `UPDATE_CLIENTS` + `UPDATE_SKIP_ALL_SIDEEFFECTS`, containers emptied first, neighbours settled once at the end), `LevelHullProbe`, `TransferSlices` (pure: the next slice of a sliced transfer and its tick count), `ShipTransfer` (launch, moor, setPose, recover; one sliced job at a time, `busy`) |
+| `command` | `ShipCommands` (`/neroships privacy export` for every player; `moor`, `pilot [ship]`, `pilot release`, `debug pose`, `gallery`, `gallery clear` at game master level), `GalleryLayout` (pure: the gallery harbour's floor plan, boat slots, labels), `GalleryCommands` (creative only: build replaces the footprint, launches and turns the second workboat; clear moors it back and wipes the footprint and every tagged entity), `GalleryContentLayout` (pure: the content wall, eight columns west of the basin; the footprint's west edge) + `GalleryContent` (builds it: walls, blocks, item frames, group labels), `Workboat` (the 11x5 fixture, also used by the GameTests), `GalleryFleetLayout` (pure: the fleet basin east and north of the harbour, three ship slots, labels), `GalleryFleet` (builds the basin and launches the fleet one after another; clear discards the fleet's ships and wipes the basin) |
+| `command.fixture` | Pure: `ShipPlan` (a fixture as cells and parts, with its style; estimates weight and draft), `FixtureStyle` (each part's block by id and its mass class, per ship), `Coaster` (two decks, 21x7, brass), `TallShip` (three decks, masts, figurehead, pennant, 41x11), `Steamer` (four decks, plated topsides, funnel, 57x13), `Launch` (an open 13x7 boat with a cobblestone bottom, whole or holed below the waterline); and `FixturePalette` (turns a style's ids into block states and builds a plan) |
 | `ship.deck` | Pure: `DeckShapes` (the seam: collision boxes of a ship cell), `DeckGeometry` (a ship's block boxes in world space near a query box, as the box enclosing each turned box; the carry transform about the helm; yaw wrap), `DeckRule` (supported: a thin slab under the feet touches the ship; aboard: supported, or airborne within 3 blocks above the deck) |
-| `deck` | `ShipBodies` (per level, the afloat ships' transforms and bounds, refreshed each server tick and each client tick; `withShips` answers `EntityMixin`), `LevelDeckShapes` (a plot chunk's collision shapes, never loads a chunk), `PlotCollisionContext` (the entity's context with its feet in plot space), `DeckCarry` (moves and turns one entity by a pose step) |
+| `deck` | `PilotHold` (the client's own player does not walk or jump while it steers), `ShipBodies` (per level, the afloat ships' transforms and bounds, refreshed each server tick and each client tick; `withShips` answers `EntityMixin`; each body carries its cells' water classes, and `dryAt` answers `LevelMixin`), `HullWater` (a block's flooding code: empty, open or tight), `LevelDeckShapes` (a plot chunk's collision shapes, never loads a chunk), `PlotCollisionContext` (the entity's context with its feet in plot space), `DeckCarry` (moves and turns one entity by a pose step) |
 | `ship.use` | Pure: `PlotSpace` (world and plot space for points and yaw; in-hull and near-hull tests on the recorded size box), `ReachRule` (vanilla's block reach, from the eyes carried into plot space), `PickRule` (the look ray carried into plot space; the nearer of the ship and world hits wins), `PlaceRule` (a placement touching a ship must lie wholly within its size) |
-| `use` | `ShipUse` (both sides: the reach rule for `PlayerMixin`, the plot-space yaw around `ItemStack.useOn`, the placement and afloat-helm refusals, drops moved from the plot to the ship, the container-opener search box) |
-| `ship.motion` | Pure: `Steering` (input flags, gentle acceleration/coast/brake, `advance` along the bow), `MoveRule` (a pose is CLEAR, BLOCKED, SHALLOW or UNLOADED: turned unit boxes against collision boxes by separating axes, water depth under the lowest layer; `resolve` tries full, translate, rotate, slide X, slide Z), `MoveProbe` (the world seam), `TrackingRange` (view distance plus 8 blocks of hysteresis) |
-| `server` | `ShipServer` (server started: journal recovery, then the afloat plots' chunk tickets; each tick: pilots, sailing, tracking; stopping: settle poses), `ShipPilots` (one pilot per ship, session only, input validated against the sender, 20/s), `ShipSailing` (live poses, steering + `MoveRule` per tick, pose written at rest and every 100 ticks), `ShipTracking` (who is sent which ship; the plot chunk is sent after the client's `ShipReady`; `receives` answers `ChunkMapMixin`), `LevelMoveProbe` (`getChunkNow` only), `ShipCarry` (non-player entities aboard, carried by each pose step and on mooring), `ServerShipBodies` (refreshes `ShipBodies` from the store and the live poses) |
-| `client` | Client only, reached from the loader client entries and the client mixins: `ShipClient` (the `ClientSink`, pilot keys → `PilotInput` on change), `ClientShips` (tracked ships, expected plot chunks, pose interpolation, the client's `ShipBodies`, carrying the local player), `ShipRenderer` (blocks through `submitMovingBlock`, block entities through their renderers with a plot-space camera, the block outline at the ship's pose), `ShipPick` (the crosshair pick against nearby ships' plots; the hit carries the plot position), `GalleryCaptureHarness` (client command `/nshipsgallery capture`: fixed screenshot pass over the gallery) |
-| `mixin` | `BlockItemMixin`, `ChunkMapMixin`, `ContainerOpenersCounterMixin`, `EntityMixin`, `ItemStackMixin`, `PlayerMixin`, `ServerGamePacketListenerImplMixin`, `ServerLevelMixin`, `ServerPlayerGameModeMixin`; `mixin.client`: `ClientChunkCacheMixin`, `LevelRendererMixin`, `LocalPlayerMixin` (see "Mixins and access") |
+| `use` | `ShipUse` (both sides: the reach rule for `PlayerMixin`, the plot-space yaw around `ItemStack.useOn`, the role refusals for use, containers, break and place, the placement and afloat-helm refusals, drops moved from the plot to the ship, the container-opener search box) |
+| `ship.motion` | Pure: `Steering` (input flags, gentle acceleration/coast/brake, `stepToward` a telegraph speed, `advance` along the bow), `Throttle` (the six telegraph steps), `Conn` (one ship's bridge: telegraph by taps, held turn keys, the anchor), `Compass` (bearing and point), `MoveRule` (a pose is CLEAR, BLOCKED, SHALLOW or UNLOADED: turned unit boxes against collision boxes by separating axes, water depth under the lowest layer; `resolve` tries full, translate, rotate, slide X, slide Z), `MoveProbe` (the world seam), `TrackingRange` (view distance plus 8 blocks of hysteresis) |
+| `server` | `ShipServer` (server started: journal recovery, then the afloat plots' chunk tickets; each tick: pilots, sailing, tracking; stopping: settle poses), `ShipPilots` (one pilot per ship, session only, input validated against the sender, 20/s, `mayPilot` re-checked every 20 ticks), `ShipSailing` (live poses and one `Conn` per ship, telegraph steering + `MoveRule` per tick, anchoring, pose written at rest and every 100 ticks, the pilot's `PilotHud` every 5 ticks), `ShipHelm` (the helm's actions: launch, wheel, anchor, weigh, moor, claim, rename, boarding), `ShipAccess` (the server face of `CrewRules`), `Fittings` (the binnacle, depth sounder, chart table and capstan; the sounder reads depth under the keel, water depth minus draft), `ShipNotices` (one-shot notices, overlay fallback), `ShipTracking` (who is sent which ship; the plot chunk is sent after the client's `ShipReady`; `receives` answers `ChunkMapMixin`), `LevelMoveProbe` (`getChunkNow` only), `ShipCarry` (non-player entities aboard, carried by each pose step and on mooring), `ServerShipBodies` (refreshes `ShipBodies` from the store and the live poses), `ShipBuoyancy` (each afloat ship's mass, draft, handling and heave from its plot, recounted at most once a second after a change; its flooding grid, breach, flood water and sinking, saved to the record; `restY`, `presented`, `sink`) |
+| `fleet` | `FleetView` (one afloat ship as the integrations see it: no position history, crew as `ShipCrew`), `FleetState`, `ShipHandles` (pure: 12-hex handle from the ship number and a per-server-start salt; the only ship reference any map, link or event payload carries), `FleetRules` (pure: role, visibility = owner, captains and crew only, course point), `ServerFleet` (views from `ShipStore`, `ShipSailing`, `ShipBuoyancy`, `ShipPilots`), `FleetWatch` (pure session watcher: milestones, link events, the anchor alert, the launch threshold; erasure-aware), `FleetIntegrations` (init step 7b: map layers, quest hooks, the eraser; server started/tick/stopping) |
+| `map` | Core map API: `NeroShipsMapLayers` (`neroships:ships` MEMBERS markers with a `MapCard` on link section `ships`; `neroships:course` OWNER line for the player at the wheel), the `NeroShipsMapSource` seam and `ServerMapSource`; the anchor `MapAlert` is raised by `FleetIntegrations` to the owner only |
+| `link` | NeroLink module (`USING-NEROLINK.md`, schema 1, registered last in a try/catch): `ShipLinkModule`, `ShipLinkSnapshots` (`ships`, `fleet_summary`; no position, dimension, UUID or name), `ShipLinkActions` (`anchor`: online, owner or captain, request-id dedup, 6/min), `ShipLinkEvents` (anchored, weighed, moored to the owner: handle + crew count), the `ShipLinkSource` seam and `ServerShipLinkSource` |
+| `progression` | `ShipMilestones` (eight player record gates, written and never read for access), `LaunchThresholds` (pure; channel `neroships:ships_launched`, scope a dimension id), `QuestHooks` (the `hook/starter_rigging` gate: rigging to the player, then close) |
+| `client` | Client only, reached from the loader client entries and the client mixins: `ShipClient` (the `ClientSink`, pilot keys → `PilotInput` on change, sneak = leave the wheel), `PilotPanel` (the pilot HUD layer, reserved in Core's notification corner), `ClientNotices`, `ClientHelm` + `HelmScreen` (the helm screen and its crew page; drawn flat by `HelmStyle` (flat `Button` subclass, switch row, chips, fitted text) on the grid and rules of the pure `HelmLayout`), `ClientShips` (tracked ships, expected plot chunks, pose interpolation plus heave, the client's `ShipBodies`, carrying the local player, the wake), `ShipRenderer` (blocks through `submitMovingBlock`, block entities through their renderers with a plot-space camera, the block outline at the ship's pose), `ShipWater` (the water mask over a ship's dry columns at the waterline and the flood water in its breached cells), `ShipPick` (the crosshair pick against nearby ships' plots; the hit carries the plot position), `ShipFunnels` (smoke from funnels on ships under way), `GalleryCaptureHarness` (client command `/nshipsgallery capture`: fixed screenshot pass over the gallery) |
+| `mixin` | `BlockEntityMixin`, `BlockItemMixin`, `ChunkMapMixin`, `ContainerOpenersCounterMixin`, `EntityMixin`, `ItemStackMixin`, `LevelMixin`, `LivingEntityMixin`, `PlayerMixin`, `ServerGamePacketListenerImplMixin`, `ServerLevelMixin`, `ServerPlayerGameModeMixin`; `mixin.client`: `ClientChunkCacheMixin`, `LevelRendererMixin`, `LocalPlayerMixin` (see "Mixins and access") |
 
 ## Build
 
-NeroShips targets **Minecraft 26.4 only** (`mc_versions=26.4`), on NeoForge, Forge and Fabric: three cells,
-`:neoforge:26.4`, `:forge:26.4` and `:fabric:26.4`. **NeoForge 26.4 is the development cell.** Java 25. Mappings are
-the official Mojang names (26.x ships de-obfuscated). The Stonecutter vcsVersion is 26.4; when an older line is
-added, its code goes in `//?` blocks and `legacyRenames` in `stonecutter.gradle.kts`, with the source kept in the
-26.4 state.
+NeroShips builds the same matrix as Neroland Core: `mc_versions` lists every line from 1.20 to 26.4; Fabric builds
+all of them, NeoForge the lines with a `neo_version_<mc>` pin (1.20.2 on) and Forge the lines with a
+`forge_version_<mc>` pin (all but 1.20.5): 57 cells. **NeoForge 26.4 is the development cell.** The Stonecutter
+vcsVersion is 26.4 (`neroland.vcsVersion` in `gradle.properties`): the source stays in the 26.4 state, and older lines
+use `//? if <26.x {` blocks, the `rename(...)` list in `stonecutter.gradle.kts` and `common/src/main/resources-<mc>/`
+overlays (`resources-26.3/` holds the 26.3+ loot table format; the base copy is the older one, both written by
+`tools/gen_resources.py`). Every line is ported: 1.20 to 1.20.6, the 1.21.x lines (1.21.1, 1.21.3, 1.21.4, 1.21.5,
+1.21.8, 1.21.10, 1.21.11) and 26.1 to 26.4. Below 1.20.5 there is no block interaction range, so reach to a ship block
+goes through redirects and the container and menu `stillValid` mixins instead (see "Mixins and access"); the
+`compat.Legacy*` classes stand in for missing vanilla helpers and are compiled only on the lines that need them. On 1.21.8 and older there is no submission stage, so `ShipRenderer`
+tessellates each ship's blocks through the block renderer into the level's buffers every frame (nothing cached; cost
+grows with the block count) and draws its block entities directly. Java 25 for
+26.x, Java 21 for 1.20.5 to 1.21.x, Java 17 for 1.20 to 1.20.4. Mappings are the official Mojang names (26.x ships
+de-obfuscated; the older Fabric lines are remapped and read `fabric/src/main/accesswidener/<mc>.accesswidener`).
 
 Every build script is Kotlin DSL: `settings.gradle.kts`, `stonecutter.gradle.kts` (the real root script; there is no
 root `build.gradle.kts`), `common/build.gradle.kts` and each loader's `build.gradle.kts`, which is the central script
@@ -93,11 +181,12 @@ Never run a plain `build`: the root `:fabric`, `:forge` and `:neoforge` projects
 the cells explicitly:
 
 ```text
-./gradlew :neoforge:26.4:build :fabric:26.4:build :forge:26.4:build
+./gradlew :neoforge:26.4:build :fabric:26.4:build :forge:26.4:build \
+          :neoforge:26.3:build :fabric:26.3:build :forge:26.3:build ...
 ./gradlew :fabric:26.4:ecjCheck
 ```
 
-All three cells must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
+Every cell must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
 analyzer with `tools/ecj.prefs` (the same settings VS Code uses) and fails only on errors. The unit tests in
 `common/src/test/java` run as part of `:neoforge:26.4:build` (`:neoforge:26.4:test` alone). Server GameTests run with
 `./gradlew :neoforge:26.4:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
@@ -108,21 +197,47 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 
 ## Mixins and access
 
-The same twelve mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
-the 26.4 jars with full descriptors). There are no loader-specific mixins and no access transformer or access widener
-entries (both files are header only).
+The same seventeen mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
+the 1.20 to 26.4 jars with full descriptors; `ContainerReachMixin` and `MenuReachMixin` carry hooks only below 1.20.5). There are no loader-specific mixins and no access transformer entries.
+The Fabric access wideners open `BlockEntityType`'s constructor, which is private on 1.21.3 to 26.1.2 (1.21.1 uses its
+builder; the per-line files are `fabric/src/main/accesswidener/<mc>.accesswidener`). Where a target
+differs on an older line, the mixin carries a `//?` block: `EntityMixin` targets `collectColliders` below 26.2;
+`ServerGamePacketListenerImplMixin` has no `forceSendPlayerSupportBlocks` hook below 26.3 (vanilla has no such resend
+there); `ClientChunkCacheMixin` targets the older `replaceWithPacketData(int, int, FriendlyByteBuf, Map, Consumer)`
+below 26.3, and the `replaceWithPacketData(int, int, FriendlyByteBuf, CompoundTag, Consumer)` heightmap tag form below
+1.21.5; `LevelRendererMixin` targets `submitBlockEntities` and `renderBlockOutline` below 26.2, the heads of
+`renderBlockEntities` and `renderBlockOutline(Camera, BufferSource, PoseStack, boolean)` below 1.21.9, and on 1.21.1
+the `popPush("blockentities")` call in `renderLevel` and `renderHitOutline`; `LocalPlayerMixin` targets
+`GameRenderer.pick(Entity, double, double, float)` below 1.21.11; `ContainerOpenersCounterMixin` targets
+`getPlayersWithContainerOpen(Level, BlockPos)` below 1.21.10; `PlayerMixin` targets `canFallAtLeast(double, double,
+float)` below 1.21.5. Below 1.21 `EntityMixin` joins the ship shapes at the head of `collideBoundingBox(Entity, Vec3,
+AABB, Level, List)`; `LevelRendererMixin` targets `renderLevel(float, long, boolean, Camera, ...)` on 1.20.5 and
+1.20.6 and `renderLevel(PoseStack, float, long, boolean, Camera, ...)` below. Below 1.20.5 (no block interaction
+range): `PlayerMixin` redirects `Level.noCollision` in `maybeBackOffFromEdge` (the sneak edge) instead of
+`canFallAtLeast`, and has no reach hook; `ServerGamePacketListenerImplMixin` redirects the two distance tests in
+`handleUseItemOn` and `ServerPlayerGameModeMixin` the one in `handleBlockBreakAction`, answering in range when
+`ShipUse.reaches`; `ContainerReachMixin` (`RandomizableContainerBlockEntity`, `AbstractFurnaceBlockEntity`,
+`BrewingStandBlockEntity`) and `MenuReachMixin` (`AbstractContainerMenu.stillValid(ContainerLevelAccess, Player,
+Block)`) turn a false `stillValid` true for a ship block in reach; `ContainerOpenersCounterMixin` targets
+`getOpenCount(Level, BlockPos)`; `LocalPlayerMixin` targets the RETURN of `GameRenderer.pick(float)`. Below 1.20.2
+`ChunkMapMixin` adds the delivered players to `getPlayers(ChunkPos, boolean)` (there is no `isChunkTracked`) and
+`ClientChunkCacheMixin` targets `drop(int, int)`.
 
 | Mixin | Side | Target | Why |
 |-------|------|--------|-----|
 | `mixin.ChunkMapMixin` | both (server logic) | `ChunkMap.isChunkTracked(ServerPlayer, int, int)` HEAD, cancellable | Answers true for a plot chunk `ShipTracking` has delivered to that player, so vanilla keeps sending its block, block-entity and light updates to them. |
 | `mixin.EntityMixin` | both | `Entity.collectCollidersIgnoringWorldBorder(Entity, Level, List, AABB)` (static) RETURN, cancellable | Appends the turned block boxes of every ship near the query box (`ShipBodies.withShips`), so vanilla's own collide, step-up, ground and fall-damage logic treats a deck as ground. Skipped for a `ServerPlayer` on the server, whose movement the client simulates. |
-| `mixin.PlayerMixin` | both | `Player.canFallAtLeast(double, double, double)` HEAD, cancellable; `Player.isWithinBlockInteractionRange(BlockPos, double)` RETURN, cancellable | Answers false over a ship block, so a sneaking player stops at a deck's edge. When vanilla says a block is out of reach and it is an afloat ship's block, measures again from the eyes carried into plot space (`ShipUse.reaches`): the one reach rule behind use, break, pick-block and every menu's "still valid" test. |
+| `mixin.PlayerMixin` | both | `Player.canFallAtLeast(double, double, double)` HEAD, cancellable; `Player.isWithinBlockInteractionRange(BlockPos, double)` RETURN, cancellable; `Player.isImmobile()` RETURN, cancellable | Answers false over a ship block, so a sneaking player stops at a deck's edge. Answers immobile for the client's own player while it steers a ship (`deck.PilotHold`, installed by `ShipClient`), so the movement keys steer the ship and do not walk the player; the ship still carries them. When vanilla says a block is out of reach and it is an afloat ship's block, measures again from the eyes carried into plot space (`ShipUse.reaches`): the one reach rule behind use, break, pick-block and every menu's "still valid" test. |
 | `mixin.ItemStackMixin` | both | `ItemStack.useOn(UseOnContext)` HEAD and RETURN | While an item is used on a ship block, the player's yaw is the plot-space yaw, so a placed block faces the way the player looks on board; restored on return. |
-| `mixin.BlockItemMixin` | both | `BlockItem.place(BlockPlaceContext)` HEAD, cancellable | Refuses (FAIL, with an overlay message) a placement touching a ship whose cells (both halves of a door or tall plant, both of a bed) would not all lie within the ship's recorded size. |
-| `mixin.ServerPlayerGameModeMixin` | both (server logic) | `ServerPlayerGameMode.handleBlockBreakAction(BlockPos, ServerboundPlayerActionPacket.Action, Direction, int, int)` HEAD, cancellable | Refuses breaking the helm of an afloat ship (resends the block, overlay message). |
-| `mixin.ServerLevelMixin` | both (server logic) | `ServerLevel.addFreshEntity(Entity)` HEAD | Moves an item or experience orb spawned in a ship's plot to the matching place at the ship, its motion and yaw turned with it. |
+| `mixin.BlockItemMixin` | both | `BlockItem.place(BlockPlaceContext)` HEAD, cancellable | Refuses (FAIL, with an overlay message) a placement touching a ship whose cells (both halves of a door or tall plant, both of a bed) would not all lie within the ship's recorded size, or (on the server) on a ship where the player is not owner or captain. |
+| `mixin.ServerPlayerGameModeMixin` | both (server logic) | `ServerPlayerGameMode.handleBlockBreakAction(BlockPos, ServerboundPlayerActionPacket.Action, Direction, int, int)` HEAD, cancellable; `ServerPlayerGameMode.useItemOn(ServerPlayer, Level, ItemStack, InteractionHand, BlockHitResult)` HEAD, cancellable | Refuses breaking the helm of an afloat ship, and breaking a ship block for a player who is not owner or captain (resends the block, notice). Refuses (FAIL) using a ship block the player's role does not allow: containers need a role, other blocks need a role or public boarding; the helm is exempt (it answers by itself). |
+| `mixin.ServerLevelMixin` | both (server logic) | `ServerLevel.addFreshEntity(Entity)` HEAD; `ServerLevel.tickFluid(BlockPos, Fluid)` HEAD and RETURN | Moves an item or experience orb spawned in a ship's plot to the matching place at the ship, its motion and yaw turned with it. Marks the server's own fluid ticks, during which `ShipBodies.dryAt` answers no, so world water spreads and settles under a ship as without it. |
 | `mixin.ContainerOpenersCounterMixin` | both (server logic) | `ContainerOpenersCounter.getEntitiesWithContainerOpen(Level, BlockPos)` HEAD, cancellable | For a ship container, looks for its openers around the ship rather than around the plot, so an open chest aboard stays open. |
 | `mixin.ServerGamePacketListenerImplMixin` | both (server logic) | `ServerGamePacketListenerImpl.noBlocksAround(Entity)` HEAD and `forceSendPlayerSupportBlocks()` HEAD, cancellable | A player standing on a ship is not flying (no floating kick), and is not treated as on ground with nothing below (vanilla logs the player's name and resends the blocks under them for that). |
+| `mixin.ContainerReachMixin`, `mixin.MenuReachMixin` | both (server logic) | below 1.20.5 only: `stillValid(Player)` RETURN of three container block entities; `AbstractContainerMenu.stillValid(ContainerLevelAccess, Player, Block)` RETURN | Vanilla has no block interaction range there, so a menu aboard would close at once; a ship block within `ShipUse.reaches` stays valid. Empty mixins on 1.20.5 and newer. |
+| `mixin.LevelMixin` | both | `Level.setBlock(BlockPos, BlockState, int, int)` RETURN; `Level.getFluidState(BlockPos)` RETURN, cancellable | Tells `ShipBodies.blockChanged` that a block changed, so a ship's weight is counted again (server) and its hull cache rebuilt (client) only when something aboard changed; returns at once for a position in no ship's plot. Answers no fluid at a world block inside an afloat ship's dry hull cell (`ShipBodies.dryAt`), so nothing swims, drowns or sees water fog in a dry hold; one map read when no ship is afloat. |
+| `mixin.LivingEntityMixin` | both | `LivingEntity.onClimbable()` RETURN, cancellable | Where vanilla finds nothing to climb and the entity's feet are in an afloat ship's box, the ship cell there answers (`ShipBodies.plotCellAt`): a ladder or rope ladder aboard is climbed. Never loads a chunk. |
+| `mixin.BlockEntityMixin` | both | `BlockEntity.setChanged(Level, BlockPos, BlockState)` (static) HEAD | A container aboard changed: `ShipBuoyancy.blockEntityChanged` marks its ship's cargo to be counted again. |
 | `mixin.client.ClientChunkCacheMixin` | client | `ClientChunkCache.replaceWithPacketData` (HEAD, and the out-of-range `Logger.warn` call, cancellable), `getChunk(int, int, ChunkStatus, boolean)` RETURN, `drop(ChunkPos)` HEAD | Keeps a plot chunk the client was told to expect (`ClientShips.expectsChunk`) in a side map when it is outside the view area, instead of dropping it; returns it from `getChunk`; unloads it on drop. |
 | `mixin.client.LevelRendererMixin` | client | `LevelRenderer.submitFeatures(LevelRenderState, SubmitNodeCollector, boolean)` HEAD; `LevelRenderer.submitBlockOutline(PoseStack, SubmitNodeCollector, LevelRenderState)` HEAD, cancellable | Submits every tracked ship's blocks and block entities at its interpolated pose (`ShipRenderer`); draws the outline of a targeted ship block at the ship's pose instead of in the plot. |
 | `mixin.client.LocalPlayerMixin` | client | `LocalPlayer.raycastHitResult(float, Entity)` RETURN, cancellable | Replaces the crosshair hit with a ship block's when it is nearer than the world's (`ShipPick`); the hit carries the plot position, so vanilla's use, break and place packets name the real block. |
@@ -131,19 +246,30 @@ entries (both files are header only).
 
 - **Ships are live blocks.** A ship is the blocks it was built from, drawn and collided at a moving position. It is
   never flattened into an entity model or an image, and its blocks keep their states and contents.
-- **Yaw only.** A ship turns about the vertical axis. Never pitch or roll.
-- **Movement is steered, not simulated.** The server decides where a ship is each tick from its steering; there is
-  no physical simulation of forces, buoyancy or collisions between ships.
+- **Yaw and heave only.** A ship turns about the vertical axis and rises and falls with its draft and a gentle bob.
+  Never pitch or roll.
+- **Steered, with weight and buoyancy rules, not a force simulation.** The server decides where a ship is each tick
+  from its steering, scaled by its weight; its height comes from its draft, the bob and how far it has sunk. Water in
+  a hull follows the `Flooding` rules (a whole hull is dry, a breach fills from outside), never a fluid simulation. There is no physical
+  simulation of forces, and no collisions between ships.
 - **No native or physics library.** Plain Java, vanilla and Core only.
 - **Transfers are journalled.** Write the journal entry (and save) before the first block moves, advance it only
   through `JournalMachine`, and keep the old copy until the new one is written. One transfer at a time.
 - **A ship's position is location data.** In the world a ship is seen by players within range of it, like any
   build, and its pose is sent only to them. On a map, in the companion app or in any list it is shown only to the
-  ship's owner and crew. It is never logged or put in telemetry, an alert, a notification or a threshold-event scope.
+  ship's owner and crew. It is never logged or put in telemetry, a push notification, a link payload or a
+  threshold-event scope; the one located alert (anchored after the pilot left) goes to the owner's map alone.
+- **Integrations are data or seams.** Map layers, the link module, record gates, the threshold channel, the
+  NeroQuests chapter (`data/neroships/neroquests/`), trophies (`neroland_trophies/`) and the NeroColonies Harbour
+  (`data/neroships/nerocolonies/`, generated by `tools/gen_colony_blueprints.py`, then checked with
+  `python3 ../nerocolonies/tools/check_blueprints.py --mod neroships <that blueprints folder>`; edit the Python, never
+  the JSON) need no sibling mod. Record gates are never read for access. The Harbour places no helm and no block
+  with a block entity. A ship is referenced off-server only by its `ShipHandles` handle.
 
 ## Ground rules
 
-- **POPIA/GDPR.** This version stores no player data. Any store that arrives keeps the minimum, registers with
+- **POPIA/GDPR.** The ship store holds crew UUIDs and the owner's ship name for as long as a ship is afloat; it is
+  erased through `data.ShipData` and exported by `/neroships privacy export` and Core's export. Any other store keeps the minimum, registers with
   Core's `PlayerDataErasure`, and lands with its export, retention and `PRIVACY.md` entry in the same change. Logs,
   telemetry, alerts and pushes carry no personal data: no UUIDs, names, coordinates or free text.
 - **Neroland Core is the only hard dependency.** No sibling mod in any manifest and no reflection into a sibling.
@@ -170,7 +296,7 @@ entries (both files are header only).
 - **Platform seam.** Loader facts come from `Services.PLATFORM`, resolved during init and never lazily on a tick
   path. Keep `common/` free of `net.neoforged.*`, `net.fabricmc.*` and `net.minecraftforge.*` imports.
 - **Numbered init.** `NeroShipsCommon.init()` runs fixed, numbered steps; new work fills the reserved slot.
-- **`MenuOpener` for every GUI** once screens arrive. Never call `Player#openMenu` directly.
+- **`MenuOpener` for every GUI** (`menu.MenuOpener`). Never call `Player#openMenu` directly.
 - **On-screen notices go through Core's shared HUD notification stack** (`NeroNotifications.post`, `reserve` for a
   steady corner panel). Never add a toast or corner card of NeroShips' own.
 - **Config through Core's `ConfigSchema`** (`config/neroships.properties`).

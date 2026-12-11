@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "neroships:block/cargo_crate_top",
+    "side": "neroships:block/cargo_crate_side"
+  }
+}

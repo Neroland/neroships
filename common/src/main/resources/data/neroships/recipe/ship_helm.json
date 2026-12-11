@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IKI",
+    " P ",
+    "PPP"
+  ],
+  "key": {
+    "I": "minecraft:copper_ingot",
+    "K": "minecraft:compass",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "neroships:ship_helm",
+    "count": 1
+  }
+}

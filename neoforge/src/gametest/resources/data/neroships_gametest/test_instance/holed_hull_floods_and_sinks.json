@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:holed_hull_floods_and_sinks",
+  "environment": "neroships_gametest:sliced_transfers",
+  "structure": "neroships_gametest:fleet_yard",
+  "max_ticks": 3600
+}

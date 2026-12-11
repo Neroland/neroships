@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:captains_chair",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroships:first_crew"
+  },
+  "hidden": false,
+  "title": "trophy.neroships.ships_company.title",
+  "description": "trophy.neroships.ships_company.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 40
+}

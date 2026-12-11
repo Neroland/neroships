@@ -1,0 +1,21 @@
+{
+  "title": "quest.neroships.ships_log.name_ship.title",
+  "description": "quest.neroships.ships_log.name_ship.desc",
+  "icon": "neroships:ship_plaque",
+  "prerequisites": [
+    "neroships:ships_log/launch"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:named_ship"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 50
+    }
+  ],
+  "scope": "player"
+}

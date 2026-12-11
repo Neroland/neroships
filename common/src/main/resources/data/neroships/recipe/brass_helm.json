@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BKB",
+    " B ",
+    "PPP"
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "K": "minecraft:compass",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "neroships:brass_helm",
+    "count": 1
+  }
+}

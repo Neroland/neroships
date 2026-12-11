@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/wooden_mast_side",
+    "wooden_mast_end": "neroships:block/wooden_mast_end",
+    "wooden_mast_side": "neroships:block/wooden_mast_side"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        16,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#wooden_mast_end",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#wooden_mast_end",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#wooden_mast_side"
+        },
+        "south": {
+          "texture": "#wooden_mast_side"
+        },
+        "west": {
+          "texture": "#wooden_mast_side"
+        },
+        "east": {
+          "texture": "#wooden_mast_side"
+        }
+      }
+    }
+  ]
+}
