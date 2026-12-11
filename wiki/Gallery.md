@@ -11,12 +11,13 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   basin's edge;
 - a **moored workboat** on the west side of the basin: an 11 by 5 plank deck with a Ship Helm, a chest with known
   items, a furnace with fuel and ore, and a lever, redstone dust and a redstone lamp. Right-click its helm to launch
-  it, and pilot it with `/neroships pilot`;
+  it: the ship is then yours;
 - a **ship afloat** on the east side: the same workboat, launched by the gallery and turned to face north, drawn
-  from ship storage like any ship that has sailed. Walk onto its deck from the quay and pilot it: you are carried
-  with it. Its chest, furnace and lever work as on land, and you can break and place blocks on it (see
-  [Using a Ship](Using-a-Ship.md));
-- floating labels over each.
+  from ship storage like any ship that has sailed. It has **no owner**, so anyone may sail it. Walk onto its deck
+  from the quay, right-click its helm to take the wheel, and sneak and right-click the helm with an empty hand to
+  open the helm screen and weigh anchor (see [Sailing](Sailing.md)). Its chest, furnace and lever work as on land,
+  and you can break and place blocks on it (see [Using a Ship](Using-a-Ship.md));
+- floating labels over each, with how to take the wheel and open the helm screen over the ship afloat.
 
 The footprint runs 15 blocks east and west of you, 24 blocks north and 1 block south, from 4 blocks below your feet
 to 7 above. Running `/neroships gallery` again somewhere else clears the earlier gallery first.

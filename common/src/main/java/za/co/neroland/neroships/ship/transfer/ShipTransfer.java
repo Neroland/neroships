@@ -15,11 +15,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+
+import za.co.neroland.nerolandcore.protection.ClaimChecks;
 
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.block.ShipHelmBlock;
@@ -29,6 +32,7 @@ import za.co.neroland.neroships.ship.Heading;
 import za.co.neroland.neroships.ship.ShipBlocks;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.crew.ShipCrew;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.hull.HullScanner;
 import za.co.neroland.neroships.ship.pose.GridRotation;
@@ -88,6 +92,15 @@ public final class ShipTransfer {
     }
 
     public static Result launch(ServerLevel level, BlockPos helmPos, StopAt stop) {
+        return launch(level, helmPos, stop, null);
+    }
+
+    /**
+     * Launches the hull around {@code helmPos}. With a {@code launcher}, every hull block must be one Core's claim
+     * protection lets them interact with, and the ship is theirs; without one (the gallery, tests) it is unowned. A new
+     * ship lies at anchor.
+     */
+    public static Result launch(ServerLevel level, BlockPos helmPos, StopAt stop, ServerPlayer launcher) {
         MinecraftServer server = level.getServer();
         ShipStore store = ShipStore.get(server);
         if (store.journal().isPresent()) {
@@ -119,6 +132,13 @@ public final class ShipTransfer {
             default:
                 break;
         }
+        if (launcher != null && ClaimChecks.active()) {
+            for (Cell c : scan.cells()) {
+                if (!ClaimChecks.mayInteract(launcher, level, ShipBlocks.pos(c))) {
+                    return Result.fail("neroships.launch.protected");
+                }
+            }
+        }
         String dimension = level.dimension().identifier().toString();
         PlotLayout layout = PlotLayout.fromBlocks(NeroShipsConfig.plotOriginX(), NeroShipsConfig.plotOriginZ(),
                 NeroShipsConfig.plotBaseY());
@@ -147,7 +167,8 @@ public final class ShipTransfer {
         ShipRecord ship = new ShipRecord(store.claimId(), dimension, plotIndex, origin, scan.size(),
                 ShipBlocks.cell(helmPos).minus(min),
                 ShipPose.atCellCentre(helmPos.getX(), helmPos.getY(), helmPos.getZ(), 0), bow,
-                ShipLifecycle.LAUNCHING);
+                ShipLifecycle.LAUNCHING, launcher == null ? ShipCrew.NONE : ShipCrew.ownedBy(launcher.getUUID()), "",
+                true);
         ShipJournal entry = new ShipJournal(JournalMachine.Kind.LAUNCH, JournalMachine.Phase.PREPARED, ship, blocks);
         store.put(ship);
         store.setJournal(entry);

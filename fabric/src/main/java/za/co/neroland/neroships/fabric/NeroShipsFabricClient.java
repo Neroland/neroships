@@ -3,11 +3,25 @@ package za.co.neroland.neroships.fabric;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
+import za.co.neroland.neroships.client.HelmScreen;
+import za.co.neroland.neroships.client.PilotPanel;
 import za.co.neroland.neroships.client.ShipClient;
+import za.co.neroland.neroships.menu.HelmMenu;
+import za.co.neroland.neroships.menu.ModMenus;
 
-/** Fabric client entry point for NeroShips: the clientbound receivers, the client sink, the client tick and the gallery capture command. */
+/**
+ * Fabric client entry point for NeroShips: the clientbound receivers, the client sink, the client tick, the gallery
+ * capture command, the helm screen (26.4's client menu-screen registry) and the pilot panel's HUD element.
+ */
 public final class NeroShipsFabricClient implements ClientModInitializer {
 
     @Override
@@ -20,5 +34,10 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 GalleryCaptureHarness.registerClientCommands(dispatcher));
+        MenuScreens.ScreenConstructor<HelmMenu, HelmScreen> helm = HelmScreen::new;
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN,
+                ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.HELM.get())),
+                helm);
+        HudElementRegistry.addLast(PilotPanel.ID, graphics -> PilotPanel.render(graphics));
     }
 }

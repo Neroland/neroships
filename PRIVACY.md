@@ -3,45 +3,64 @@
 NeroShips follows the Neroland family's privacy rules (POPIA and GDPR): store as little as possible, keep it no
 longer than needed, and let every player export, erase and opt out.
 
-## What 0.1.0-alpha.1 stores
+## What NeroShips stores
 
-**No player data.** This version keeps no data about any player.
+### Ship records (world data with player ids)
 
-It writes one piece of world data, `data/neroships/ships.dat` (inside the world save, guarded by Neroland Core's
-saved-data recovery): for each launched ship, its number, its dimension, where its blocks are kept in ship storage,
-its size, where it will moor and which way it faces; the journal of a launch or mooring in progress (the blocks
-being moved and their contents, cleared as soon as the transfer ends); and where the operator's gallery
-was built and the number of the ship it launched. None of it names, identifies or is linked to a player, so there is nothing to export or erase for a
-player. It is removed with the world.
+NeroShips writes one file, `data/neroships/ships.dat`, inside the world save and guarded by Neroland Core's
+saved-data recovery (which keeps one backup copy). For each ship afloat it holds:
 
-The server log records only a ship's number and its block count when it is launched or moored, never a position,
-a name or a UUID.
+- the ship's number, dimension, where its blocks are kept in ship storage, its size, its position and heading, and
+  whether it is at anchor;
+- **its owner, captains and crew, as game account ids (UUIDs)**: never names, skins or anything else about the
+  player. A ship lists at most 16 captains and 32 crew;
+- whether visitors may use its blocks, and the **name its owner gave it** (up to 32 characters).
+
+It also holds the journal of a launch or mooring in progress (the blocks being moved and their contents, and a copy
+of the ship's record, cleared as soon as the transfer ends), and where the operator's gallery was built.
+
+**Why**: to decide who may steer, anchor, moor, build on and use a ship (legitimate interest in running the game the
+server's players chose to play; GDPR Art. 6(1)(f), POPIA s11(1)(f)).
+
+**How long**: a ship's record, with its owner, lists and name, is deleted when the ship is moored. While a ship stays
+afloat its record stays. If the server turns on Neroland Core's retention (`dataRetentionDays`), a player who has not
+played for that long is erased as below.
+
+**Names**: player names are looked up only to show the lists on the owner's helm screen, and the owner's name to the
+players listed on the ship. They are never stored, logged or sent to anyone else.
+
+### Export
+
+- `/neroships privacy export` (any player) shows you, as JSON you can copy, every ship afloat that lists you: its
+  number, your role, its dimension and position, its state and whether it is at anchor. If you own it, also its name,
+  the visitors setting and how many captains and crew it lists. Never another player's id or name.
+- Neroland Core's data export includes the same section.
+
+### Erasure
+
+Neroland Core's data erasure (`/neroland data eraseme`, or an operator's erase) reaches NeroShips: you are taken off
+every ship's lists, and every ship you owned loses its owner, its lists and its name and becomes ownerless (anyone may
+claim it). The ships themselves, being blocks other players may stand on, stay afloat. The backup copy is refreshed
+straight after, so the erasure reaches it too.
 
 ### Kept in memory only
 
-- **Who pilots a ship**, and the movement keys they hold: kept while they pilot it, forgotten when they let go, log
-  out, die, change dimension or the server stops. Never saved, exported or logged.
+- **Who is at the wheel of a ship**, and the movement keys they hold: kept while they have the wheel, forgotten when
+  they leave it, log out, die, change dimension or the server stops. Never saved, exported or logged.
 - **Who is on board**: whether an entity or player stands on a ship is worked out each tick from where they are
   and forgotten straight away. Never saved or logged.
 - **Which ships each online player is being sent**: kept while the player is near the ship and online, forgotten
   when they move away, change dimension, log out or the server stops. Never saved or logged.
+- **Rate limits** for the helm screen, the wheel and the export command, and short-lived message cooldowns: kept
+  per online player for a few seconds and never saved.
 
 A ship's position and blocks are sent only to players in its dimension within their view distance of it, the same
-players who would see any build there. Nothing about another player is sent to anyone.
+players who would see any build there.
 
-## What later versions will store
+### Logs, alerts and notifications
 
-This section is a placeholder. It will be completed, with retention periods and the exact export and erasure
-steps, in the same release that adds a store.
-
-A ship's position is location data. When ships have owners and crews, a ship's position is shown on maps and in
-companion apps only to its owner and crew (players near the ship still see the ship itself, as they would any
-build), and it is never written to a log, a crash report, an alert or a notification. Any store that links a ship to a player
-will register with Neroland Core's data-erasure hook, so one request (`/neroland data eraseme` or an operator's
-erase) removes the player from NeroShips along with every other Nero mod.
-
-Logs, crash reports, alerts and companion-app notifications never carry personal data: no UUIDs, names,
-coordinates or free text.
+The server log records only a ship's number and its block count when it is launched or moored. It never records a
+position, a ship's name, a player's name or a UUID, and neither do crash reports, alerts or on-screen notifications.
 
 ## Crash reports (telemetry)
 

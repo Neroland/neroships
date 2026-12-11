@@ -31,7 +31,7 @@ public final class NeroShipsForge {
         ServerStoppingEvent.BUS.addListener(event -> NeroShipsCommon.onServerStopping(event.getServer()));
         // Client-only wiring; never loaded on a dedicated server.
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            ForgeClientSetup.init();
+            ForgeClientSetup.init(context.getModBusGroup());
         }
     }
 }

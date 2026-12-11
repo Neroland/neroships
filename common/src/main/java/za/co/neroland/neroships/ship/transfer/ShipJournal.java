@@ -14,7 +14,8 @@ import za.co.neroland.neroships.ship.hull.Cell;
 /**
  * One open transfer's write-ahead journal entry: the full snapshot of every block it moves. Saved inside the ship
  * store before the first block moves and deleted after the last check (see {@link JournalMachine}). Holds block
- * states and block-entity data only, never anything about a player.
+ * states and block-entity data, and the ship's record (whose crew is erased with the store, see
+ * {@code ShipStore#erase}).
  *
  * @param kind  launch or mooring
  * @param phase how far the transfer got
@@ -55,6 +56,11 @@ public record ShipJournal(JournalMachine.Kind kind, JournalMachine.Phase phase, 
 
     public ShipJournal {
         blocks = List.copyOf(blocks);
+    }
+
+    /** This entry with its ship record replaced (erasure scrubs the crew it holds). */
+    public ShipJournal withShip(ShipRecord next) {
+        return new ShipJournal(kind, phase, next, blocks);
     }
 
     /** This entry advanced to {@code next}; refuses an illegal step. */

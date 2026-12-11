@@ -75,11 +75,16 @@ public final class GalleryLayout {
     public record Label(Offset at, String key) {
     }
 
-    /** The labels: one over each workboat, a line on using the afloat ship, and the title over the far quay. */
+    /**
+     * The labels: one over each workboat, three lines on sailing and using the afloat ship (it is unowned, so anyone
+     * may take its wheel), and the title over the far quay.
+     */
     public static final List<Label> LABELS = List.of(
             new Label(new Offset(0, 3, MIN_Z + 1), "neroships.gallery.label.title"),
             new Label(MOORED_BOAT.plus(Workboat.LENGTH / 2, 3, Workboat.WIDTH / 2), "neroships.gallery.label.moored"),
-            new Label(new Offset(3, 4, -10), "neroships.gallery.label.afloat"),
+            new Label(new Offset(3, 6, -10), "neroships.gallery.label.afloat"),
+            new Label(new Offset(3, 5, -10), "neroships.gallery.label.wheel"),
+            new Label(new Offset(3, 4, -10), "neroships.gallery.label.screen"),
             new Label(new Offset(3, 3, -10), "neroships.gallery.label.use"));
 
     private GalleryLayout() {

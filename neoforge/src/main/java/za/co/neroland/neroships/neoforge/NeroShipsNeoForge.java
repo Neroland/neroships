@@ -34,7 +34,7 @@ public final class NeroShipsNeoForge {
                 NeroShipsCommon.onServerStopping(event.getServer()));
         // Client-only wiring; never loaded on a dedicated server.
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            NeoForgeClientSetup.init();
+            NeoForgeClientSetup.init(modEventBus);
         }
     }
 }

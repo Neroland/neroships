@@ -4,6 +4,49 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-alpha.2]
+
+Ships get owners and a bridge: the Ship Helm now launches, steers and anchors a ship, the engine is worked by a
+six-step telegraph, and each ship has an owner, captains and crew who decide who may sail it and use it.
+
+### Added
+
+- **Owners, captains and crew.** The player who launches a ship owns it. The owner can name up to 16 captains, who
+  may steer, anchor, moor and build on the ship, and up to 32 crew, who may use its blocks and open its containers.
+  A **Visitors** setting (on for a new ship) lets anyone else use the doors, levers and buttons aboard, never its
+  containers. Operators may do everything. See the new wiki page *Crew and Roles*.
+- **Taking the wheel at the helm.** Right-click the Ship Helm of a ship afloat to take the wheel; sneak, right-click
+  it again or use the helm screen to leave it. No command is needed to sail any more.
+- **The helm screen.** Sneak and right-click a ship's helm with an empty hand: it shows the ship's name, owner, your
+  role, size and state, with buttons to take or leave the wheel, weigh or drop anchor, moor (saying what is in the
+  way when mooring is refused) and claim an ownerless ship. The owner can rename the ship, switch Visitors, and add
+  and remove captains and crew by the name of an online player.
+- **Anchoring.** A ship lies at anchor after it is launched, when the person at the wheel leaves it, and when
+  someone allowed to presses *Drop anchor*; it brakes to a stop first. At anchor it does not move and ignores the
+  telegraph. Whether a ship is at anchor is saved with it.
+- **The engine telegraph**: Full astern, Slow astern, Stop, Slow ahead, Half ahead and Full ahead. Tap forward and
+  back to step it; hold left and right to turn; hold jump to stop.
+- **The pilot panel**: while you have the wheel, a panel in Neroland Core's notification corner shows the heading,
+  the speed in blocks a second, the telegraph step and the anchor. Short NeroShips messages (anchor down, something
+  in the way, water too shallow, not allowed) appear as Neroland Core notifications.
+- Ship names (up to 32 characters; formatting codes are removed).
+- `/neroships privacy export`, for every player: what NeroShips keeps about you, as JSON to copy. NeroShips also
+  answers Neroland Core's data export and erasure. See `PRIVACY.md`.
+- Land claims: on a server with a land-claim mod, launching a hull and claiming a ship need permission to build
+  there.
+- The gallery's ship afloat has no owner, so anyone may sail it, and new labels say how to take the wheel and open
+  the helm screen.
+
+### Changed
+
+- Ships launched before this version have no owner: anyone may sail, use and moor them, and anyone may claim one on
+  its helm screen.
+- Steering is now set by the telegraph: forward and back step it one place per tap instead of being held.
+- `/neroships pilot` stays as an operator tool for taking any ship's wheel from a distance. `/neroships privacy` is the
+  only subcommand open to every player; the others still need operator permission.
+- The network protocol is now version 2: clients and servers must both run 0.1.0-alpha.2.
+- Built against NeoForge 26.4.0.16-beta.
+
 ## [0.1.0-alpha.1]
 
 First steps towards sailing: a hull can be lifted out of the world into ship storage, sailed on water as its own

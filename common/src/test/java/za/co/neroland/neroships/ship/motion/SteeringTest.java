@@ -105,4 +105,21 @@ class SteeringTest {
         ShipPose q = Steering.advance(new ShipPose(0, 0, 0, 359.5), 1, 0, new Steering.State(0, 1.5));
         assertEquals(1, q.yaw(), EPS);
     }
+
+    @Test
+    void stepTowardHoldsATelegraphSpeed() {
+        Steering.State s = Steering.State.REST;
+        for (int i = 0; i < Steering.ACCEL_TICKS; i++) {
+            s = Steering.stepToward(s, 0.1, 0, 0.3, 2);
+        }
+        assertEquals(0.1, s.speed(), 1e-9);
+        Steering.State eased = Steering.stepToward(s, 0.05, 0, 0.3, 2);
+        assertEquals(0.1 - 0.3 / Steering.COAST_TICKS, eased.speed(), 1e-9);
+        Steering.State reversed = Steering.stepToward(s, -0.1, 0, 0.3, 2);
+        assertEquals(0.1 - 0.3 / Steering.BRAKE_TICKS, reversed.speed(), 1e-9);
+        Steering.State braked = Steering.stepToward(s, 0.3, Steering.STOP, 0.3, 2);
+        assertEquals(0.1 - 0.3 / Steering.BRAKE_TICKS, braked.speed(), 1e-9);
+        Steering.State capped = Steering.stepToward(new Steering.State(0.3, 0), 5, 0, 0.3, 2);
+        assertEquals(0.3, capped.speed(), 1e-9);
+    }
 }

@@ -1,0 +1,197 @@
+package za.co.neroland.neroships.server;
+
+import java.util.Optional;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+
+import za.co.neroland.neroships.menu.HelmMenu;
+import za.co.neroland.neroships.menu.MenuOpener;
+import za.co.neroland.neroships.ship.ShipLifecycle;
+import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.crew.ShipNames;
+import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+
+/**
+ * Everything the Ship Helm does, on the server. Using a moored helm launches its hull (the launcher owns the ship);
+ * using an afloat helm takes or leaves the wheel; sneaking and using it with empty hands opens the helm screen. The
+ * screen's buttons and edits land here too. Every action asks {@link ShipAccess} first; a refusal is a notice or the
+ * screen's status line, never a log line.
+ */
+public final class ShipHelm {
+
+    /** What one helm action came to: whether it happened, and the line for the screen's status. */
+    public record Outcome(boolean ok, Component status) {
+        static Outcome ok(String key, Object... args) {
+            return new Outcome(true, Component.translatable(key, args));
+        }
+
+        static Outcome no(String key, Object... args) {
+            return new Outcome(false, Component.translatable(key, args));
+        }
+    }
+
+    private ShipHelm() {
+    }
+
+    /** The helm block was used with empty hands at {@code pos} ({@code sneaking}: open the screen). */
+    public static void use(ServerLevel level, BlockPos pos, ServerPlayer player, boolean sneaking) {
+        Optional<ShipRecord> afloat = ShipAccess.shipAt(level, pos);
+        if (afloat.isEmpty()) {
+            if (sneaking) {
+                ShipNotices.info(player, Component.translatable("neroships.notice.moored_helm"),
+                        Component.translatable("neroships.notice.moored_helm.body"));
+                return;
+            }
+            launch(level, pos, player);
+            return;
+        }
+        ShipRecord ship = afloat.get();
+        if (sneaking) {
+            openScreen(player, ship, pos);
+            return;
+        }
+        Outcome out = wheel(player, ship);
+        if (!out.ok()) {
+            ShipNotices.warn(player, Component.translatable("neroships.notice.not_allowed"), out.status());
+        }
+    }
+
+    private static void launch(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        ShipTransfer.Result result = ShipTransfer.launch(level, pos, ShipTransfer.StopAt.NONE, player);
+        if (result.ok()) {
+            ShipNotices.good(player, Component.translatable("neroships.notice.launched"),
+                    Component.translatable("neroships.notice.launched.body"));
+        } else {
+            ShipNotices.warn(player, Component.translatable("neroships.notice.launch_failed"), result.message());
+        }
+    }
+
+    /** Opens the helm screen for {@code ship}, whose helm is at plot position {@code helm}. */
+    public static void openScreen(ServerPlayer player, ShipRecord ship, BlockPos helm) {
+        ServerLevel level = ShipTransfer.levelOf(player.level().getServer(), ship.dimension());
+        int blocks = level == null ? 0 : countBlocks(level, ship);
+        MenuOpener.open(player, new SimpleMenuProvider(
+                (id, inventory, p) -> new HelmMenu(id, inventory, ship.id(), helm.immutable(), blocks),
+                Component.translatable("container.neroships.helm")));
+        if (player.containerMenu instanceof HelmMenu menu && menu.shipId() == ship.id()) {
+            menu.sendView(player);
+        }
+    }
+
+    /** Takes the wheel, or leaves it when {@code player} already has it. */
+    public static Outcome wheel(ServerPlayer player, ShipRecord ship) {
+        if (ShipPilots.shipOf(player).filter(id -> id == ship.id()).isPresent()) {
+            ShipPilots.release(player);
+            return Outcome.ok("neroships.helm.status.left_wheel");
+        }
+        if (!ShipAccess.mayPilot(player, ship)) {
+            return Outcome.no("neroships.refuse.pilot");
+        }
+        Optional<ServerPlayer> other = ShipPilots.pilotOf(ship.id());
+        if (other.isPresent() && other.get() != player && !ShipAccess.isOperator(player)) {
+            return Outcome.no("neroships.refuse.wheel_taken");
+        }
+        ShipPilots.take(player, ship);
+        ShipNotices.info(player, Component.translatable("neroships.notice.at_wheel"),
+                Component.translatable(ship.anchored() ? "neroships.notice.at_wheel.anchored"
+                        : "neroships.notice.at_wheel.body"));
+        return Outcome.ok("neroships.helm.status.at_wheel");
+    }
+
+    public static Outcome anchor(ServerPlayer player, ShipRecord ship) {
+        if (!ShipAccess.mayAnchor(player, ship)) {
+            return Outcome.no("neroships.refuse.anchor");
+        }
+        if (ship.anchored()) {
+            return Outcome.no("neroships.helm.status.already_anchored");
+        }
+        ShipSailing.anchor(player.level().getServer(), ship.id());
+        return Outcome.ok("neroships.helm.status.anchoring");
+    }
+
+    /** Weighs anchor; with nobody at the wheel, {@code player} takes it (a ship nobody steers anchors again). */
+    public static Outcome weigh(ServerPlayer player, ShipRecord ship) {
+        if (!ShipAccess.mayAnchor(player, ship)) {
+            return Outcome.no("neroships.refuse.anchor");
+        }
+        MinecraftServer server = player.level().getServer();
+        if (ShipPilots.pilotOf(ship.id()).isEmpty()) {
+            ShipPilots.take(player, ship);
+        }
+        ShipSailing.weigh(server, ship.id());
+        ShipNotices.info(player, Component.translatable("neroships.notice.weighed"),
+                Component.translatable("neroships.notice.weighed.body"));
+        return Outcome.ok("neroships.helm.status.weighed");
+    }
+
+    public static Outcome moor(ServerPlayer player, ShipRecord ship) {
+        if (!ShipAccess.mayMoor(player, ship)) {
+            return Outcome.no("neroships.refuse.moor");
+        }
+        ShipTransfer.Result result = ShipServer.moor(player.level().getServer(), ship.id());
+        if (result.ok()) {
+            ShipNotices.good(player, Component.translatable("neroships.notice.moored"),
+                    Component.translatable("neroships.notice.moored.body"));
+            return new Outcome(true, result.message());
+        }
+        return new Outcome(false, result.message());
+    }
+
+    public static Outcome claim(ServerPlayer player, ShipRecord ship) {
+        ServerLevel level = ShipTransfer.levelOf(player.level().getServer(), ship.dimension());
+        if (level == null || !ShipAccess.mayClaim(player, ship, level)) {
+            return Outcome.no(ship.crew().owned() ? "neroships.refuse.claim_owned" : "neroships.refuse.claim_land");
+        }
+        ShipStore.get(level.getServer()).put(ship.withCrew(ship.crew().claimedBy(player.getUUID())));
+        ShipNotices.good(player, Component.translatable("neroships.notice.claimed"),
+                Component.translatable("neroships.notice.claimed.body"));
+        return Outcome.ok("neroships.helm.status.claimed");
+    }
+
+    public static Outcome togglePublicBoarding(ServerPlayer player, ShipRecord ship) {
+        if (!ShipAccess.mayManage(player, ship)) {
+            return Outcome.no("neroships.refuse.manage");
+        }
+        boolean on = !ship.crew().publicBoarding();
+        ShipStore.get(player.level().getServer()).put(ship.withCrew(ship.crew().withPublicBoarding(on)));
+        return Outcome.ok(on ? "neroships.helm.status.boarding_on" : "neroships.helm.status.boarding_off");
+    }
+
+    public static Outcome rename(ServerPlayer player, ShipRecord ship, String typed) {
+        if (!ShipAccess.mayManage(player, ship)) {
+            return Outcome.no("neroships.refuse.manage");
+        }
+        String name = ShipNames.clean(typed);
+        ShipStore.get(player.level().getServer()).put(ship.withName(name));
+        return Outcome.ok(name.isEmpty() ? "neroships.helm.status.name_cleared" : "neroships.helm.status.renamed");
+    }
+
+    /** The afloat record of ship {@code shipId}, fresh from the store. */
+    public static Optional<ShipRecord> afloat(MinecraftServer server, int shipId) {
+        return ShipStore.get(server).ship(shipId).filter(r -> r.state() == ShipLifecycle.AFLOAT);
+    }
+
+    /** How many blocks ship {@code ship} has (read from its plot). */
+    public static int countBlocks(ServerLevel level, ShipRecord ship) {
+        int n = 0;
+        Cell o = ship.plotOrigin();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int y = 0; y < ship.size().y(); y++) {
+            for (int x = 0; x < ship.size().x(); x++) {
+                for (int z = 0; z < ship.size().z(); z++) {
+                    if (!level.getBlockState(cursor.set(o.x() + x, o.y() + y, o.z() + z)).isAir()) {
+                        n++;
+                    }
+                }
+            }
+        }
+        return n;
+    }
+}

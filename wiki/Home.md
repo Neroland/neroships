@@ -3,19 +3,21 @@
 NeroShips is the ship mod of the Neroland mod family: build a ship out of ordinary blocks and sail it as those same
 live blocks.
 
-**Current version: 0.1.0-alpha.1.** A hull can be launched into ship storage with the Ship Helm, sailed on water
-by an operator, and moored back into the world, turned to any of the four headings, with every block and every item
-kept. Players, mobs and items stand on a ship's deck and are carried with it, and the blocks aboard can be used,
-broken and placed as on land.
+**Current version: 0.1.0-alpha.2.** A hull can be launched into ship storage with the Ship Helm, sailed on water
+from its helm with a six-step engine telegraph, anchored, and moored back into the world, turned to any of the four
+headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
+stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land.
 
 ## Pages
 
-- [Ship Helm](Ship-Helm.md): launching a hull, what counts as the hull, and the limits.
+- [Ship Helm](Ship-Helm.md): launching a hull, taking the wheel, the helm screen, and the limits.
 - [Mooring and Ship Storage](Mooring-and-Ship-Storage.md): where a launched ship's blocks go, how mooring works and
   what happens if a server stops part way.
-- [Sailing](Sailing.md): piloting a ship, how it moves, what stops it and who sees it.
+- [Sailing](Sailing.md): the wheel, the engine telegraph, the anchor, the pilot panel, what stops a ship and who
+  sees it.
+- [Crew and Roles](Crew-and-Roles.md): owners, captains, crew and visitors, and what each may do.
 - [Using a Ship](Using-a-Ship.md): opening, breaking and placing blocks aboard, and the limits.
-- [Commands](Commands.md): the operator commands.
+- [Commands](Commands.md): the privacy export and the operator commands.
 - [Gallery](Gallery.md): the creative showcase harbour and its screenshot command.
 
 ## Requirements
@@ -40,7 +42,7 @@ broken and placed as on land.
 
 ## Privacy
 
-Version 0.1.0-alpha.1 stores no player data at all. Ship storage records a ship's number, its blocks' place in
-storage and where it is; nothing in it names or identifies a player. Who pilots a ship is kept in memory only, for
-as long as they pilot it. When ships arrive in full, a ship's
-position is shown only to its owner and crew.
+A ship afloat records its owner, captains and crew as game account ids (never names), and the name its owner gave
+it; all of it goes when the ship is moored. `/neroships privacy export` shows you what is kept about you, and
+Neroland Core's data erasure takes you off every ship. Who is at the wheel is kept in memory only, for as long as
+they have it. A ship's position is never logged. See `PRIVACY.md` in the repository for the full notice.

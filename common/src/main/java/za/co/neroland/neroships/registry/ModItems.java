@@ -10,7 +10,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.neroships.NeroShipsCommon;
 
-/** NeroShips' items. The Ship Helm has no recipe in the proof: it comes from the creative tab or the gallery. */
+/** NeroShips' items. The Ship Helm is in NeroShips' creative tab, and is crafted from the recipe shipped as data. */
 public final class ModItems {
 
     public static final RegistrationProvider<Item> ITEMS =

@@ -1,0 +1,107 @@
+package za.co.neroland.neroships.client;
+
+import java.util.Locale;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
+
+import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.network.ShipPayloads;
+import za.co.neroland.neroships.ship.motion.Compass;
+import za.co.neroland.neroships.ship.motion.Throttle;
+
+/**
+ * The pilot panel: a steady card in the notification corner while this player has the wheel, with the bow's compass
+ * point and bearing, the speed, the telegraph step and the anchor. Its room is reserved on Core's notification stack
+ * ({@link NeroNotifications#reserve}), so notices stack below it instead of over it. Each loader draws it from one HUD
+ * layer ({@link #render}). Client only; memory only.
+ */
+public final class PilotPanel {
+
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, "pilot_panel");
+
+    private static final int MARGIN = 4;
+    private static final int WIDTH = 132;
+    private static final int LINE = 10;
+    private static final int HEIGHT = 6 + 5 * LINE;
+    /** Bottom of the vanilla status-effect icons in the top-right corner. */
+    private static final int EFFECTS_BOTTOM = 52;
+    private static final int PANEL = 0xFF0D1322;
+    private static final int EDGE = 0xFF26344F;
+    private static final int ACCENT = 0xFF52D9F2;
+    private static final int TEXT = 0xFFE6F2FF;
+    private static final int SUBTLE = 0xFF93A4BF;
+    private static final int WARN = 0xFFF2C94C;
+
+    private static volatile ShipPayloads.PilotHud hud;
+    private static volatile int bottom;
+    private static NeroNotifications.Corner reservedCorner;
+
+    private PilotPanel() {
+    }
+
+    /** The server's latest panel; cleared when this player leaves the wheel. */
+    public static void update(ShipPayloads.PilotHud next) {
+        hud = next;
+    }
+
+    public static void clear() {
+        hud = null;
+        bottom = 0;
+    }
+
+    /** The HUD layer. */
+    public static void render(GuiGraphicsExtractor graphics) {
+        Minecraft mc = Minecraft.getInstance();
+        ShipPayloads.PilotHud h = hud;
+        NeroNotifications.Corner corner = NeroNotifications.corner();
+        if (corner != reservedCorner) {
+            reservedCorner = corner;
+            NeroNotifications.reserve(ID, corner, () -> bottom);
+        }
+        if (h == null || mc.player == null || ClientShips.pilotShip() != h.shipId() || mc.gui.hud.isHidden()) {
+            bottom = 0;
+            return;
+        }
+        boolean right = corner == NeroNotifications.Corner.TOP_RIGHT;
+        int y = MARGIN;
+        if (right && !mc.player.getActiveEffects().isEmpty()) {
+            y = EFFECTS_BOTTOM;
+        }
+        int x = right ? graphics.guiWidth() - MARGIN - WIDTH : MARGIN;
+        bottom = y + HEIGHT;
+        graphics.fill(x, y, x + WIDTH, y + HEIGHT, PANEL);
+        graphics.fill(x, y, x + WIDTH, y + 1, EDGE);
+        graphics.fill(x, y + HEIGHT - 1, x + WIDTH, y + HEIGHT, EDGE);
+        graphics.fill(x + WIDTH - 1, y, x + WIDTH, y + HEIGHT, EDGE);
+        graphics.fill(x, y, x + 2, y + HEIGHT, ACCENT);
+        Font font = mc.font;
+        int tx = x + 7;
+        int ty = y + 4;
+        graphics.text(font, Component.translatable("neroships.pilot.panel.title"), tx, ty, ACCENT, false);
+        ty += LINE;
+        double bearing = h.bearing();
+        graphics.text(font, Component.translatable("neroships.pilot.panel.heading",
+                Component.translatable(Compass.pointKey(bearing)),
+                String.format(Locale.ROOT, "%03d", (int) Math.round(bearing) % 360)), tx, ty, TEXT, false);
+        ty += LINE;
+        graphics.text(font, Component.translatable("neroships.pilot.panel.speed",
+                String.format(Locale.ROOT, "%.1f", h.speed())), tx, ty, TEXT, false);
+        ty += LINE;
+        graphics.text(font, Component.translatable("neroships.pilot.panel.throttle",
+                Component.translatable(Throttle.byOrdinal(h.throttle()).langKey())), tx, ty, TEXT, false);
+        ty += LINE;
+        String anchorKey = switch (h.anchor()) {
+            case ShipPayloads.PilotHud.ANCHORED -> "neroships.pilot.panel.anchored";
+            case ShipPayloads.PilotHud.ANCHORING -> "neroships.pilot.panel.anchoring";
+            default -> "neroships.pilot.panel.under_way";
+        };
+        graphics.text(font, Component.translatable(anchorKey), tx, ty,
+                h.anchor() == ShipPayloads.PilotHud.UNDER_WAY ? SUBTLE : WARN, false);
+    }
+}

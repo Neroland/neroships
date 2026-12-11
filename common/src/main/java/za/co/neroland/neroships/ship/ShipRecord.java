@@ -3,14 +3,16 @@ package za.co.neroland.neroships.ship;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import za.co.neroland.neroships.ship.crew.ShipCrew;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
 
 /**
- * One ship. Holds no owner and nothing about any player: an opaque id, where its blocks are stored, where it is and
- * which way it faces.
+ * One afloat ship: an opaque id, where its blocks are stored, where it is and which way it faces, whether it lies at
+ * anchor, its name, and its crew (game UUIDs of its owner, captains and crew: the only player data NeroShips keeps,
+ * erased with Core's player-data erasure and gone when the ship moors).
  *
  * @param id        opaque id, unique per world, never reused while the record exists
  * @param dimension the dimension the ship sails in; its plot is in the same dimension
@@ -21,9 +23,24 @@ import za.co.neroland.neroships.ship.pose.ShipTransform;
  * @param pose      where the pivot is in the world and the ship's yaw (relative to its launch heading)
  * @param bow       the heading the bow pointed when the ship was launched (the helm's facing)
  * @param state     lifecycle state
+ * @param crew      owner, captains, crew and public boarding ({@link ShipCrew#NONE} for a ship launched before
+ *                  0.1.0-alpha.2)
+ * @param name      the name its owner gave it; empty for none (cleaned by {@code ShipNames}, never logged)
+ * @param anchored  whether it lies at anchor (its pose locked, the wheel ignored)
  */
 public record ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigin, Cell size, Cell helm,
-        ShipPose pose, Heading bow, ShipLifecycle state) {
+        ShipPose pose, Heading bow, ShipLifecycle state, ShipCrew crew, String name, boolean anchored) {
+
+    /** A record with no crew, no name and no anchor down (as every ship read before 0.1.0-alpha.2). */
+    public ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigin, Cell size, Cell helm,
+            ShipPose pose, Heading bow, ShipLifecycle state) {
+        this(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, ShipCrew.NONE, "", false);
+    }
+
+    public ShipRecord {
+        crew = crew == null ? ShipCrew.NONE : crew;
+        name = name == null ? "" : name;
+    }
 
     public static final Codec<ShipRecord> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("id").forGetter(ShipRecord::id),
@@ -34,14 +51,30 @@ public record ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigi
             Cell.CODEC.fieldOf("helm").forGetter(ShipRecord::helm),
             ShipPose.CODEC.fieldOf("pose").forGetter(ShipRecord::pose),
             Heading.CODEC.fieldOf("bow").forGetter(ShipRecord::bow),
-            ShipLifecycle.CODEC.fieldOf("state").forGetter(ShipRecord::state)).apply(i, ShipRecord::new));
+            ShipLifecycle.CODEC.fieldOf("state").forGetter(ShipRecord::state),
+            ShipCrew.CODEC.optionalFieldOf("crew", ShipCrew.NONE).forGetter(ShipRecord::crew),
+            Codec.STRING.optionalFieldOf("name", "").forGetter(ShipRecord::name),
+            Codec.BOOL.optionalFieldOf("anchored", false).forGetter(ShipRecord::anchored))
+            .apply(i, ShipRecord::new));
 
     public ShipRecord withState(ShipLifecycle next) {
-        return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, next);
+        return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, next, crew, name, anchored);
     }
 
     public ShipRecord withPose(ShipPose next) {
-        return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, next, bow, state);
+        return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, next, bow, state, crew, name, anchored);
+    }
+
+    public ShipRecord withCrew(ShipCrew next) {
+        return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, next, name, anchored);
+    }
+
+    public ShipRecord withName(String next) {
+        return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, next, anchored);
+    }
+
+    public ShipRecord withAnchored(boolean next) {
+        return new ShipRecord(id, dimension, plotIndex, plotOrigin, size, helm, pose, bow, state, crew, name, next);
     }
 
     /** The pivot in ship space: the centre of the helm cell. */

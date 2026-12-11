@@ -10,6 +10,8 @@ import net.minecraft.server.MinecraftServer;
 
 import za.co.neroland.neroships.command.ShipCommands;
 import za.co.neroland.neroships.config.NeroShipsConfig;
+import za.co.neroland.neroships.data.ShipData;
+import za.co.neroland.neroships.menu.ModMenus;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.platform.Services;
 import za.co.neroland.neroships.registry.ModBlocks;
@@ -55,11 +57,12 @@ public final class NeroShipsCommon {
         //    contributor has queued its items.
         ModBlocks.init();
         ModItems.init();
+        ModMenus.init();
         ModCreativeTab.init();
 
-        // 4. Player-data erasure registration (reserved): every player-keyed store registers with Core's
-        //    PlayerDataErasure here, before any store can exist. The ship store (ship/storage/ShipStore) holds no
-        //    player data, so nothing registers yet.
+        // 4. Player-data erasure and export: the ship store (ship/storage/ShipStore) keeps each afloat ship's crew,
+        //    so its eraser and exporter register with Core here, before any store can exist.
+        ShipData.init();
 
         // 5. Compat detection (reserved).
 

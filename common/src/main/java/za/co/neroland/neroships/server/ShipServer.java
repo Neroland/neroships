@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 
 import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -41,6 +42,7 @@ public final class ShipServer {
         ShipSailing.prune(ShipStore.get(server));
         ServerShipBodies.refresh(server);
         ShipTracking.tick(server);
+        HelmMenu.tick(server);
     }
 
     /** When the server stops: write every moving ship's pose, then forget all session memory. */

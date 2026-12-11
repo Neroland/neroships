@@ -1,23 +1,55 @@
 # Sailing
 
 A launched ship sails as its own blocks: the hull stays in [ship storage](Mooring-and-Ship-Storage.md), and players
-near the ship see those blocks where the ship is, turned to its heading. In this version sailing is an operator
-tool; anyone and anything standing on the deck is carried along.
+near the ship see those blocks where the ship is, turned to its heading. Anyone and anything standing on the deck is
+carried along.
 
-## Piloting
+## Taking the wheel
 
-Run `/neroships pilot` (or `/neroships pilot <ship>`) in the ship's dimension, then steer with your movement keys:
+Right-click the ship's [Ship Helm](Ship-Helm.md) to take the wheel; the ship's owner and captains may (see
+[Crew and Roles](Crew-and-Roles.md)). A ship lies at anchor after it is launched: sneak and right-click the helm with
+an empty hand and press **Weigh anchor** on the helm screen before you sail. Operators can also take the wheel from
+anywhere in the ship's dimension with `/neroships pilot`.
+
+To leave the wheel, **sneak**, right-click the helm again, or press **Leave the wheel** on the helm screen. When
+nobody is at the wheel, the ship slows to a stop and drops anchor. Logging out, dying, changing dimension and mooring
+the ship also take you off the wheel. A ship has one person at the wheel at a time.
+
+## The engine telegraph
+
+The ship's speed is set by a telegraph with six steps:
+
+**Full astern, Slow astern, Stop, Slow ahead, Half ahead, Full ahead.**
 
 | Key | What it does |
 |-----|--------------|
-| Forward | Ahead. The ship speeds up gently, reaching top speed in two seconds. |
-| Back | Astern, at up to half speed. Held while moving ahead, it brakes first. |
-| Left / Right | Turn anticlockwise / clockwise about the helm. |
-| Jump | Stop: brakes to a halt in half a second. |
+| Forward (tap) | One step ahead. |
+| Back (tap) | One step astern. |
+| Left / Right (hold) | Turn anticlockwise / clockwise about the helm. |
+| Jump (hold) | Telegraph to Stop, and brake hard: a halt in half a second from top speed. |
+| Sneak | Leave the wheel. |
 
-With no key held the ship coasts to a stop over four seconds. Your own character still walks with the same keys;
-piloting does not hold you in place. Run `/neroships pilot release` to let go. Logging out, dying, changing
-dimension and mooring the ship let go too. A ship has one pilot at a time.
+The ship gathers way gently, reaching top speed in two seconds from rest, and eases off over four seconds when you
+ring a slower step; turning about (ahead to astern) brakes first. Astern tops out at half speed. Your own character
+still walks with the same keys; the wheel does not hold you in place.
+
+## At anchor
+
+A ship at anchor does not move: its position is locked and the telegraph does nothing. A ship drops anchor:
+
+- right after it is launched;
+- when the person at the wheel leaves it (the ship brakes to a stop first);
+- when someone allowed to presses **Drop anchor** on the helm screen (again, it stops first).
+
+**Weigh anchor** on the helm screen frees it. Whether a ship is at anchor is saved with it, so it stays at anchor
+across a server restart.
+
+## The pilot panel
+
+While you have the wheel, a small panel in the corner of the screen shows the ship's heading (compass point and
+degrees), its speed in blocks a second, the telegraph step, and whether it is under way, anchoring or at anchor. It
+sits with Neroland Core's notifications, which also show NeroShips' short messages (anchor down, something in the
+way, water too shallow, and so on).
 
 The ship's top speed, its turn rate and the water it needs are server settings: `shipTopSpeed`, `shipTurnRate` and
 `minWaterDepth` (see the configuration on the [home page](Home.md)).
@@ -60,4 +92,5 @@ A player in the ship's dimension within their view distance of it is sent the sh
 heading, and sees it move smoothly. A player further away, or in another dimension, is sent nothing about it. The
 ship is lit by its own light (a lamp on deck lights the deck), and its colours follow the biome under it.
 
-Who pilots a ship, and who is on board, is kept in memory only while it lasts; nothing about a player is saved.
+Who is at the wheel, and who is on board, is kept in memory only while it lasts. A ship's owner and crew are saved
+with the ship; see [Crew and Roles](Crew-and-Roles.md).

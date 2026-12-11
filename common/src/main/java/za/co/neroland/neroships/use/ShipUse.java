@@ -4,11 +4,15 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -24,6 +28,9 @@ import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.neroships.block.ShipHelmBlock;
 import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.server.ShipAccess;
+import za.co.neroland.neroships.server.ShipNotices;
+import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Box3;
 import za.co.neroland.neroships.ship.pose.Point3;
@@ -48,7 +55,54 @@ public final class ShipUse {
     /** More open swaps than this means an earlier use threw before it could put its yaw back: forget them. */
     private static final int MAX_SWAPS = 8;
 
+    /** Ticks between two refusal notices for one player. */
+    private static final int REFUSAL_COOLDOWN = 20;
+    private static final Map<ServerPlayer, Long> LAST_REFUSAL = new WeakHashMap<>();
+
     private ShipUse() {
+    }
+
+    /**
+     * Whether {@code player} may not use the ship block at {@code pos} (server only): the reason's lang key, or null
+     * when the use may go ahead (or {@code pos} is no ship's). The helm always answers for itself; a container needs
+     * {@code CrewRules.mayOpenContainers}, anything else {@code mayUseBlocks}. Placing against a ship block is a use
+     * too, so a stranger without public boarding cannot build onto the hull.
+     */
+    public static String refusesUse(ServerPlayer player, Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel serverLevel) || ShipBodies.hullAt(level, pos) == null) {
+            return null;
+        }
+        if (level.getBlockState(pos).getBlock() instanceof ShipHelmBlock) {
+            return null;
+        }
+        ShipRecord ship = ShipAccess.shipAt(serverLevel, pos).orElse(null);
+        if (ship == null) {
+            return null;
+        }
+        if (level.getBlockEntity(pos) instanceof Container) {
+            return ShipAccess.mayOpenContainers(player, ship) ? null : "neroships.refuse.containers";
+        }
+        return ShipAccess.mayUseBlocks(player, ship) ? null : "neroships.refuse.use";
+    }
+
+    /** Whether {@code player} may not break the ship block at {@code pos} (server only): the reason, or null. */
+    public static String refusesBreak(ServerPlayer player, Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel serverLevel) || ShipBodies.hullAt(level, pos) == null) {
+            return null;
+        }
+        ShipRecord ship = ShipAccess.shipAt(serverLevel, pos).orElse(null);
+        return ship == null || ShipAccess.mayEdit(player, ship) ? null : "neroships.refuse.edit";
+    }
+
+    /** Tells {@code player} why, at most once a second. */
+    public static void tellRefused(ServerPlayer player, String reasonKey) {
+        long now = player.level().getGameTime();
+        Long last = LAST_REFUSAL.get(player);
+        if (last != null && now - last < REFUSAL_COOLDOWN && now >= last) {
+            return;
+        }
+        LAST_REFUSAL.put(player, now);
+        ShipNotices.refused(player, reasonKey);
     }
 
     /**
@@ -118,6 +172,16 @@ public final class ShipUse {
         } else if (block instanceof BedBlock) {
             Direction facing = context.getHorizontalDirection();
             cells.add(cell(at.relative(facing)));
+        }
+        if (context.getPlayer() instanceof ServerPlayer player
+                && context.getLevel() instanceof ServerLevel serverLevel) {
+            BlockPos clicked = context.getClickedPos().relative(context.getClickedFace().getOpposite());
+            ShipRecord ship = ShipAccess.shipAt(serverLevel, at)
+                    .or(() -> ShipAccess.shipAt(serverLevel, clicked)).orElse(null);
+            if (ship != null && !ShipAccess.mayEdit(player, ship)) {
+                tellRefused(player, "neroships.refuse.edit");
+                return true;
+            }
         }
         if (PlaceRule.check(body.plotOrigin(), body.size(), cells) != PlaceRule.Verdict.OUTSIDE_HULL) {
             return false;

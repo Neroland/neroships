@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -29,13 +30,14 @@ import za.co.neroland.neroships.ship.transfer.ShipJournal;
 
 /**
  * NeroShips' one store (schema {@value #SCHEMA}): every ship record, the open transfer's journal entry (at most one),
- * and where the gallery fixture stands. World data only: no owner, no player id, no name. Kept on the overworld and
- * read through Neroland Core's {@link SavedDataRecovery}, so a corrupt file never becomes a repeating crash.
- * Server thread only.
+ * and where the gallery fixture stands. Its only player data is each afloat ship's crew (game UUIDs of the owner,
+ * captains and crew; never a name): kept while the ship is afloat, gone when it moors, and erased by
+ * {@link #erase} through Core's player-data erasure ({@code data/ShipData}). Kept on the overworld and read through
+ * Neroland Core's {@link SavedDataRecovery}, so a corrupt file never becomes a repeating crash. Server thread only.
  */
 public final class ShipStore extends SavedData {
 
-    public static final int SCHEMA = 1;
+    public static final int SCHEMA = 2;
     public static final Identifier ID = Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, "ships");
     private static final String NAME = ID.toString();
 
@@ -171,6 +173,59 @@ public final class ShipStore extends SavedData {
     public void setGallery(GallerySite site) {
         this.gallery = site;
         setDirty();
+    }
+
+    // ---- player data ------------------------------------------------------------------------------------------
+
+    /** Whether any record (the open journal entry's included) names {@code player}. */
+    public boolean mentions(UUID player) {
+        for (ShipRecord r : ships.values()) {
+            if (r.crew().mentions(player)) {
+                return true;
+            }
+        }
+        return journal != null && journal.ship().crew().mentions(player);
+    }
+
+    /**
+     * Erases {@code player} from every crew: taken off every list, and every ship they owned becomes unowned (and
+     * claimable) with empty lists and no name. The open journal entry's copy of the record is scrubbed the same way.
+     * Returns how many records changed.
+     */
+    public int erase(UUID player) {
+        int changed = 0;
+        for (ShipRecord r : new ArrayList<>(ships.values())) {
+            if (r.crew().mentions(player)) {
+                ships.put(r.id(), erased(r, player));
+                changed++;
+            }
+        }
+        if (journal != null && journal.ship().crew().mentions(player)) {
+            journal = journal.withShip(erased(journal.ship(), player));
+            changed++;
+        }
+        if (changed > 0) {
+            setDirty();
+        }
+        return changed;
+    }
+
+    /** {@code ship} with {@code player} erased; a ship they owned also loses its name (the owner's own text). */
+    private static ShipRecord erased(ShipRecord ship, UUID player) {
+        boolean owner = ship.crew().roleOf(player) == za.co.neroland.neroships.ship.crew.Role.OWNER;
+        ShipRecord out = ship.withCrew(ship.crew().erase(player));
+        return owner ? out.withName("") : out;
+    }
+
+    /** Every afloat ship whose crew names {@code player}, by id. */
+    public List<ShipRecord> shipsOf(UUID player) {
+        List<ShipRecord> out = new ArrayList<>();
+        for (ShipRecord r : ships.values()) {
+            if (r.crew().mentions(player)) {
+                out.add(r);
+            }
+        }
+        return out;
     }
 
     /** Every record, copied (for iteration while records change). */

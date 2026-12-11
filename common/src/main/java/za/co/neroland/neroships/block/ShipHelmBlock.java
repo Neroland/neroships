@@ -2,6 +2,7 @@ package za.co.neroland.neroships.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -13,12 +14,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 
-import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.server.ShipHelm;
 
 /**
  * The Ship Helm: the one block a ship needs. It faces the way it was placed (away from the player), and that facing is
  * the ship's bow. Using it with an empty hand launches the hull it belongs to: every block connected to it by faces,
- * within the size limits, moves into the ship's storage plot. The reason for a refusal is sent to the player.
+ * within the size limits, moves into the ship's storage plot, and the launcher owns the ship. On an afloat ship, using
+ * it takes (or leaves) the wheel, and sneaking and using it with empty hands opens the helm screen. Everything is
+ * decided on the server ({@code server.ShipHelm}).
  */
 public class ShipHelmBlock extends HorizontalDirectionalBlock {
 
@@ -43,8 +46,9 @@ public class ShipHelmBlock extends HorizontalDirectionalBlock {
         if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
         }
-        ShipTransfer.Result result = ShipTransfer.launch(serverLevel, pos);
-        player.sendSystemMessage(result.message());
+        if (player instanceof ServerPlayer serverPlayer) {
+            ShipHelm.use(serverLevel, pos, serverPlayer, player.isSecondaryUseActive());
+        }
         return InteractionResult.SUCCESS_SERVER;
     }
 }
