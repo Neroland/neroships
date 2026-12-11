@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "D  ",
+    "DCD",
+    "S S"
+  ],
+  "key": {
+    "D": "#neroships:deck_planking",
+    "C": "neroships:canvas_bolt",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "neroships:captains_chair",
+    "count": 1
+  }
+}

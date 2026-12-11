@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:wooden_mast",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_mast",
+      "required": false
+    },
+    {
+      "id": "neroships:spar",
+      "required": false
+    },
+    {
+      "id": "neroships:flagpole",
+      "required": false
+    }
+  ]
+}

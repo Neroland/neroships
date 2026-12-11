@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:deck_hatch",
+      "required": false
+    }
+  ]
+}

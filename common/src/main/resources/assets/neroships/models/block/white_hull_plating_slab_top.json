@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "neroships:block/white_hull_plating",
+    "side": "neroships:block/white_hull_plating",
+    "top": "neroships:block/white_hull_plating"
+  }
+}

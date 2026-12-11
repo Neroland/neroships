@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "P P",
+    "PRP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "R": "neroships:rope_coil"
+  },
+  "result": {
+    "id": "neroships:cargo_crate",
+    "count": 1
+  }
+}

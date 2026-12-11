@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "GTG",
+    "BXB"
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "G": "minecraft:glass",
+    "T": "minecraft:torch",
+    "X": "minecraft:redstone"
+  },
+  "result": {
+    "id": "neroships:signal_lamp",
+    "count": 1
+  }
+}

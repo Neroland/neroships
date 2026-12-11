@@ -1,0 +1,112 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/mahogany",
+    "mahogany": "neroships:block/mahogany",
+    "nameboard": "neroships:block/nameboard"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        7
+      ],
+      "to": [
+        3,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        7
+      ],
+      "to": [
+        15,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        7.5
+      ],
+      "to": [
+        16,
+        15,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#nameboard"
+        },
+        "south": {
+          "texture": "#nameboard"
+        },
+        "west": {
+          "texture": "#mahogany",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#mahogany",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

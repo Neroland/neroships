@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    " I ",
+    "III"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "neroships:anchor",
+    "count": 1
+  }
+}

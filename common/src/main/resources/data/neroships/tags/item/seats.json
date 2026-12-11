@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:captains_chair",
+      "required": false
+    },
+    {
+      "id": "neroships:deck_bench",
+      "required": false
+    },
+    {
+      "id": "neroships:hammock",
+      "required": false
+    }
+  ]
+}

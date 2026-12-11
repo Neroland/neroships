@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "X": "minecraft:light_gray_dye"
+  },
+  "result": {
+    "id": "neroships:weathered_deck_planking",
+    "count": 8
+  }
+}

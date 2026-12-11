@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "neroships:block/dark_deck_planking",
+    "side": "neroships:block/dark_deck_planking",
+    "top": "neroships:block/dark_deck_planking"
+  }
+}

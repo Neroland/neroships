@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "CCC"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "C": "neroships:canvas_bolt"
+  },
+  "result": {
+    "id": "neroships:hammock",
+    "count": 1
+  }
+}

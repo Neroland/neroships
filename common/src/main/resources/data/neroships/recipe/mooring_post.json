@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R",
+    "L",
+    "L"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "neroships:mooring_post",
+    "count": 2
+  }
+}

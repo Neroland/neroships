@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroships:block/binnacle"
+    },
+    "facing=east": {
+      "model": "neroships:block/binnacle",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroships:block/binnacle",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/binnacle",
+      "y": 270
+    }
+  }
+}

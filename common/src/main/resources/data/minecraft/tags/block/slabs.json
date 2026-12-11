@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:oiled_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:azure_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:white_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:red_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:black_hull_plating_slab",
+      "required": false
+    }
+  ]
+}

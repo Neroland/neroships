@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B G",
+    " B ",
+    "BBB"
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "neroships:sextant",
+    "count": 1
+  }
+}

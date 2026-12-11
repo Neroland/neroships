@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "HHH",
+    "HXH",
+    "HHH"
+  ],
+  "key": {
+    "H": "neroships:steel_hull_plating",
+    "X": "minecraft:white_dye"
+  },
+  "result": {
+    "id": "neroships:white_hull_plating",
+    "count": 8
+  }
+}

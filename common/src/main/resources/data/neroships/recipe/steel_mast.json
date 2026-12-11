@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "H",
+    "H",
+    "H"
+  ],
+  "key": {
+    "H": "neroships:steel_hull_plating"
+  },
+  "result": {
+    "id": "neroships:steel_mast",
+    "count": 3
+  }
+}

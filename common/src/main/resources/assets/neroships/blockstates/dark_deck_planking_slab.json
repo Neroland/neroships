@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "neroships:block/dark_deck_planking_slab"
+    },
+    "type=double": {
+      "model": "neroships:block/dark_deck_planking"
+    },
+    "type=top": {
+      "model": "neroships:block/dark_deck_planking_slab_top"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "neroships:rope_coil",
+    "neroships:tar_bucket"
+  ],
+  "result": {
+    "id": "neroships:caulked_planks",
+    "count": 4
+  }
+}

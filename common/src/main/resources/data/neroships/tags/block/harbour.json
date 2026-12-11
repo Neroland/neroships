@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:bollard",
+      "required": false
+    },
+    {
+      "id": "neroships:mooring_post",
+      "required": false
+    },
+    {
+      "id": "neroships:channel_buoy_red",
+      "required": false
+    },
+    {
+      "id": "neroships:channel_buoy_green",
+      "required": false
+    },
+    {
+      "id": "neroships:harbour_light",
+      "required": false
+    },
+    {
+      "id": "neroships:pier_nameboard",
+      "required": false
+    },
+    {
+      "id": "neroships:berth_marker",
+      "required": false
+    }
+  ]
+}

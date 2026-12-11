@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IKI",
+    " I ",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "K": "minecraft:compass"
+  },
+  "result": {
+    "id": "neroships:steel_helm",
+    "count": 1
+  }
+}

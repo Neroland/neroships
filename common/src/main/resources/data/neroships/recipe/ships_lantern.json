@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BTB",
+    " B "
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "neroships:ships_lantern",
+    "count": 1
+  }
+}

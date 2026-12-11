@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "neroships:block/serpent_figurehead"
+    },
+    "facing=east": {
+      "model": "neroships:block/serpent_figurehead",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "neroships:block/serpent_figurehead",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/serpent_figurehead",
+      "y": 270
+    }
+  }
+}

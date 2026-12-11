@@ -1,0 +1,45 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:oiled_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:oiled_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:oiled_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:caulked_planks",
+      "required": false
+    }
+  ]
+}

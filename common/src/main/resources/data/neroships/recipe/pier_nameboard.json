@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "DDD",
+    "S S"
+  ],
+  "key": {
+    "D": "#neroships:deck_planking",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "neroships:pier_nameboard",
+    "count": 2
+  }
+}

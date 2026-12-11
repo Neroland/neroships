@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "S",
+    "S"
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "neroships:flagpole",
+    "count": 2
+  }
+}

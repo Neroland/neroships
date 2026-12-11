@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "neroships:hammock",
+            "state": {
+              "part": "head"
+            }
+          },
+          "name": "neroships:hammock"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "neroships:blocks/hammock"
+}

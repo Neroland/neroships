@@ -1,0 +1,251 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/barrel_side",
+    "barrel_end": "neroships:block/barrel_end",
+    "barrel_side": "neroships:block/barrel_side",
+    "mahogany": "neroships:block/mahogany"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        1,
+        4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#mahogany",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        16,
+        1,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#mahogany",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        1,
+        2
+      ],
+      "to": [
+        8.5,
+        3,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        1,
+        1
+      ],
+      "to": [
+        7.5,
+        8,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#barrel_side",
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#barrel_side",
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#barrel_end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#barrel_end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#barrel_side"
+        },
+        "east": {
+          "texture": "#barrel_side"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        1,
+        1
+      ],
+      "to": [
+        15.5,
+        8,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#barrel_side",
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#barrel_side",
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#barrel_end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#barrel_end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#barrel_side"
+        },
+        "east": {
+          "texture": "#barrel_side"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        8,
+        1
+      ],
+      "to": [
+        11.5,
+        15,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#barrel_side",
+          "rotation": 90
+        },
+        "up": {
+          "texture": "#barrel_side",
+          "rotation": 90
+        },
+        "north": {
+          "texture": "#barrel_end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#barrel_end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#barrel_side"
+        },
+        "east": {
+          "texture": "#barrel_side"
+        }
+      }
+    }
+  ]
+}

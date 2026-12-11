@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "S S"
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "neroships:brass_deck_railing",
+    "count": 6
+  }
+}

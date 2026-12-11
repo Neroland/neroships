@@ -1,0 +1,46 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:ship_helm",
+    {
+      "id": "neroships:brass_helm",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_helm",
+      "required": false
+    },
+    {
+      "id": "neroships:anchor",
+      "required": false
+    },
+    {
+      "id": "neroships:capstan",
+      "required": false
+    },
+    {
+      "id": "neroships:ships_bell",
+      "required": false
+    },
+    {
+      "id": "neroships:binnacle",
+      "required": false
+    },
+    {
+      "id": "neroships:depth_sounder",
+      "required": false
+    },
+    {
+      "id": "neroships:cargo_crate",
+      "required": false
+    },
+    {
+      "id": "neroships:cargo_barrel_rack",
+      "required": false
+    },
+    {
+      "id": "neroships:signal_lamp",
+      "required": false
+    }
+  ]
+}

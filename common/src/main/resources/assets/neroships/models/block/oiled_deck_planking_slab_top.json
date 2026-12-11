@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "neroships:block/oiled_deck_planking",
+    "side": "neroships:block/oiled_deck_planking",
+    "top": "neroships:block/oiled_deck_planking"
+  }
+}

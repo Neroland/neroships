@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/sail_magenta",
+    "sail_magenta": "neroships:block/sail_magenta"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#sail_magenta",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#sail_magenta",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#sail_magenta"
+        },
+        "south": {
+          "texture": "#sail_magenta"
+        },
+        "west": {
+          "texture": "#sail_magenta",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#sail_magenta",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

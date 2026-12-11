@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "T",
+    "X",
+    "M"
+  ],
+  "key": {
+    "T": "minecraft:torch",
+    "X": "minecraft:light_blue_dye",
+    "M": "neroships:mooring_post"
+  },
+  "result": {
+    "id": "neroships:berth_marker",
+    "count": 1
+  }
+}

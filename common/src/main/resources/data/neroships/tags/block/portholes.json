@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:brass_porthole",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_porthole",
+      "required": false
+    },
+    {
+      "id": "neroships:wooden_porthole",
+      "required": false
+    }
+  ]
+}

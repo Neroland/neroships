@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/fender",
+    "fender": "neroships:block/fender",
+    "rope": "neroships:block/rope"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        2,
+        11
+      ],
+      "to": [
+        11,
+        12,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#fender"
+        },
+        "up": {
+          "texture": "#fender"
+        },
+        "north": {
+          "texture": "#fender"
+        },
+        "south": {
+          "texture": "#fender",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#fender"
+        },
+        "east": {
+          "texture": "#fender"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        12,
+        12
+      ],
+      "to": [
+        10,
+        13,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#fender"
+        },
+        "up": {
+          "texture": "#fender"
+        },
+        "north": {
+          "texture": "#fender"
+        },
+        "south": {
+          "texture": "#fender"
+        },
+        "west": {
+          "texture": "#fender"
+        },
+        "east": {
+          "texture": "#fender"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        1,
+        12
+      ],
+      "to": [
+        10,
+        2,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#fender"
+        },
+        "up": {
+          "texture": "#fender"
+        },
+        "north": {
+          "texture": "#fender"
+        },
+        "south": {
+          "texture": "#fender"
+        },
+        "west": {
+          "texture": "#fender"
+        },
+        "east": {
+          "texture": "#fender"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        13,
+        13
+      ],
+      "to": [
+        8.5,
+        16,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#rope"
+        },
+        "up": {
+          "texture": "#rope",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#rope"
+        },
+        "south": {
+          "texture": "#rope"
+        },
+        "west": {
+          "texture": "#rope"
+        },
+        "east": {
+          "texture": "#rope"
+        }
+      }
+    }
+  ]
+}

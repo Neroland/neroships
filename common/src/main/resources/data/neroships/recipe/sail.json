@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "CCC",
+    "RCR"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "C": "neroships:canvas_bolt"
+  },
+  "result": {
+    "id": "neroships:sail",
+    "count": 6
+  }
+}

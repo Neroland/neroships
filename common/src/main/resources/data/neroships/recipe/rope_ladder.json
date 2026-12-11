@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "SSS",
+    "R R"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "neroships:rope_ladder",
+    "count": 6
+  }
+}

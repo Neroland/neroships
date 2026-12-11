@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "X": "minecraft:honeycomb"
+  },
+  "result": {
+    "id": "neroships:oiled_deck_planking",
+    "count": 8
+  }
+}

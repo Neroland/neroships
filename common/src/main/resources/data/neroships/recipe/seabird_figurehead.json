@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XL ",
+    "LLL",
+    " L "
+  ],
+  "key": {
+    "X": "minecraft:feather",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "neroships:seabird_figurehead",
+    "count": 1
+  }
+}

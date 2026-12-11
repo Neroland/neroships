@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:seabird_figurehead",
+      "required": false
+    },
+    {
+      "id": "neroships:serpent_figurehead",
+      "required": false
+    }
+  ]
+}

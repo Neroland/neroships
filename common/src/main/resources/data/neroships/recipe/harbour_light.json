@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " X ",
+    "HGH",
+    "HHH"
+  ],
+  "key": {
+    "X": "neroships:ships_lantern",
+    "H": "neroships:steel_hull_plating",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "neroships:harbour_light",
+    "count": 1
+  }
+}

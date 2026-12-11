@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/sail_green",
+    "sail_green": "neroships:block/sail_green"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#sail_green",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#sail_green",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#sail_green"
+        },
+        "south": {
+          "texture": "#sail_green"
+        },
+        "west": {
+          "texture": "#sail_green",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#sail_green",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

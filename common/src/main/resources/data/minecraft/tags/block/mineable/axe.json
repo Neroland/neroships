@@ -1,6 +1,142 @@
 {
   "replace": false,
   "values": [
-    "neroships:ship_helm"
+    "neroships:ship_helm",
+    {
+      "id": "neroships:oiled_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:oiled_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:oiled_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:caulked_planks",
+      "required": false
+    },
+    {
+      "id": "neroships:wooden_mast",
+      "required": false
+    },
+    {
+      "id": "neroships:spar",
+      "required": false
+    },
+    {
+      "id": "neroships:sail",
+      "required": false
+    },
+    {
+      "id": "neroships:pennant",
+      "required": false
+    },
+    {
+      "id": "neroships:rope_ladder",
+      "required": false
+    },
+    {
+      "id": "neroships:wooden_deck_railing",
+      "required": false
+    },
+    {
+      "id": "neroships:rope_fence",
+      "required": false
+    },
+    {
+      "id": "neroships:wooden_porthole",
+      "required": false
+    },
+    {
+      "id": "neroships:gangway",
+      "required": false
+    },
+    {
+      "id": "neroships:deck_hatch",
+      "required": false
+    },
+    {
+      "id": "neroships:ships_door",
+      "required": false
+    },
+    {
+      "id": "neroships:capstan",
+      "required": false
+    },
+    {
+      "id": "neroships:chart_table",
+      "required": false
+    },
+    {
+      "id": "neroships:captains_chair",
+      "required": false
+    },
+    {
+      "id": "neroships:deck_bench",
+      "required": false
+    },
+    {
+      "id": "neroships:hammock",
+      "required": false
+    },
+    {
+      "id": "neroships:cargo_crate",
+      "required": false
+    },
+    {
+      "id": "neroships:cargo_barrel_rack",
+      "required": false
+    },
+    {
+      "id": "neroships:seabird_figurehead",
+      "required": false
+    },
+    {
+      "id": "neroships:serpent_figurehead",
+      "required": false
+    },
+    {
+      "id": "neroships:life_ring",
+      "required": false
+    },
+    {
+      "id": "neroships:fender",
+      "required": false
+    },
+    {
+      "id": "neroships:mooring_post",
+      "required": false
+    },
+    {
+      "id": "neroships:pier_nameboard",
+      "required": false
+    }
   ]
 }

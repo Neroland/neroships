@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "HHH"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "H": "neroships:steel_hull_plating"
+  },
+  "result": {
+    "id": "neroships:bollard",
+    "count": 2
+  }
+}

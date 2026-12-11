@@ -1,0 +1,265 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:oiled_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:oiled_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:oiled_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:weathered_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:dark_deck_planking_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:caulked_planks",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_hull_plating",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_hull_plating_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:azure_hull_plating",
+      "required": false
+    },
+    {
+      "id": "neroships:azure_hull_plating_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:azure_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:white_hull_plating",
+      "required": false
+    },
+    {
+      "id": "neroships:white_hull_plating_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:white_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:red_hull_plating",
+      "required": false
+    },
+    {
+      "id": "neroships:red_hull_plating_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:red_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:black_hull_plating",
+      "required": false
+    },
+    {
+      "id": "neroships:black_hull_plating_stairs",
+      "required": false
+    },
+    {
+      "id": "neroships:black_hull_plating_slab",
+      "required": false
+    },
+    {
+      "id": "neroships:wooden_mast",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_mast",
+      "required": false
+    },
+    {
+      "id": "neroships:spar",
+      "required": false
+    },
+    {
+      "id": "neroships:sail",
+      "required": false
+    },
+    {
+      "id": "neroships:flagpole",
+      "required": false
+    },
+    {
+      "id": "neroships:pennant",
+      "required": false
+    },
+    {
+      "id": "neroships:rope_ladder",
+      "required": false
+    },
+    {
+      "id": "neroships:wooden_deck_railing",
+      "required": false
+    },
+    {
+      "id": "neroships:brass_deck_railing",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_deck_railing",
+      "required": false
+    },
+    {
+      "id": "neroships:rope_fence",
+      "required": false
+    },
+    {
+      "id": "neroships:brass_porthole",
+      "required": false
+    },
+    {
+      "id": "neroships:steel_porthole",
+      "required": false
+    },
+    {
+      "id": "neroships:wooden_porthole",
+      "required": false
+    },
+    {
+      "id": "neroships:gangway",
+      "required": false
+    },
+    {
+      "id": "neroships:deck_hatch",
+      "required": false
+    },
+    {
+      "id": "neroships:ships_door",
+      "required": false
+    },
+    {
+      "id": "neroships:chart_table",
+      "required": false
+    },
+    {
+      "id": "neroships:captains_chair",
+      "required": false
+    },
+    {
+      "id": "neroships:deck_bench",
+      "required": false
+    },
+    {
+      "id": "neroships:hammock",
+      "required": false
+    },
+    {
+      "id": "neroships:ships_lantern",
+      "required": false
+    },
+    {
+      "id": "neroships:seabird_figurehead",
+      "required": false
+    },
+    {
+      "id": "neroships:serpent_figurehead",
+      "required": false
+    },
+    {
+      "id": "neroships:propeller",
+      "required": false
+    },
+    {
+      "id": "neroships:funnel",
+      "required": false
+    },
+    {
+      "id": "neroships:life_ring",
+      "required": false
+    },
+    {
+      "id": "neroships:fender",
+      "required": false
+    },
+    {
+      "id": "neroships:ship_plaque",
+      "required": false
+    },
+    {
+      "id": "neroships:bollard",
+      "required": false
+    },
+    {
+      "id": "neroships:mooring_post",
+      "required": false
+    },
+    {
+      "id": "neroships:channel_buoy_red",
+      "required": false
+    },
+    {
+      "id": "neroships:channel_buoy_green",
+      "required": false
+    },
+    {
+      "id": "neroships:harbour_light",
+      "required": false
+    },
+    {
+      "id": "neroships:pier_nameboard",
+      "required": false
+    },
+    {
+      "id": "neroships:berth_marker",
+      "required": false
+    },
+    {
+      "id": "neroships:rope_coil",
+      "required": false
+    },
+    {
+      "id": "neroships:canvas_bolt",
+      "required": false
+    },
+    {
+      "id": "neroships:brass_fittings",
+      "required": false
+    },
+    {
+      "id": "neroships:tar_bucket",
+      "required": false
+    }
+  ]
+}

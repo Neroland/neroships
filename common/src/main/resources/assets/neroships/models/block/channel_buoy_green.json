@@ -1,0 +1,268 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/buoy_green",
+    "buoy_green": "neroships:block/buoy_green",
+    "glow_green": "neroships:block/glow_green"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        4,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#buoy_green",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#buoy_green"
+        },
+        "north": {
+          "texture": "#buoy_green"
+        },
+        "south": {
+          "texture": "#buoy_green"
+        },
+        "west": {
+          "texture": "#buoy_green"
+        },
+        "east": {
+          "texture": "#buoy_green"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        8,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#buoy_green"
+        },
+        "up": {
+          "texture": "#buoy_green"
+        },
+        "north": {
+          "texture": "#buoy_green"
+        },
+        "south": {
+          "texture": "#buoy_green"
+        },
+        "west": {
+          "texture": "#buoy_green"
+        },
+        "east": {
+          "texture": "#buoy_green"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        8,
+        5
+      ],
+      "to": [
+        6,
+        13,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#buoy_green"
+        },
+        "up": {
+          "texture": "#buoy_green"
+        },
+        "north": {
+          "texture": "#buoy_green"
+        },
+        "south": {
+          "texture": "#buoy_green"
+        },
+        "west": {
+          "texture": "#buoy_green"
+        },
+        "east": {
+          "texture": "#buoy_green"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        8,
+        5
+      ],
+      "to": [
+        11,
+        13,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#buoy_green"
+        },
+        "up": {
+          "texture": "#buoy_green"
+        },
+        "north": {
+          "texture": "#buoy_green"
+        },
+        "south": {
+          "texture": "#buoy_green"
+        },
+        "west": {
+          "texture": "#buoy_green"
+        },
+        "east": {
+          "texture": "#buoy_green"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        8,
+        10
+      ],
+      "to": [
+        6,
+        13,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#buoy_green"
+        },
+        "up": {
+          "texture": "#buoy_green"
+        },
+        "north": {
+          "texture": "#buoy_green"
+        },
+        "south": {
+          "texture": "#buoy_green"
+        },
+        "west": {
+          "texture": "#buoy_green"
+        },
+        "east": {
+          "texture": "#buoy_green"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        8,
+        10
+      ],
+      "to": [
+        11,
+        13,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#buoy_green"
+        },
+        "up": {
+          "texture": "#buoy_green"
+        },
+        "north": {
+          "texture": "#buoy_green"
+        },
+        "south": {
+          "texture": "#buoy_green"
+        },
+        "west": {
+          "texture": "#buoy_green"
+        },
+        "east": {
+          "texture": "#buoy_green"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        13,
+        5
+      ],
+      "to": [
+        11,
+        14,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#buoy_green"
+        },
+        "up": {
+          "texture": "#buoy_green"
+        },
+        "north": {
+          "texture": "#buoy_green"
+        },
+        "south": {
+          "texture": "#buoy_green"
+        },
+        "west": {
+          "texture": "#buoy_green"
+        },
+        "east": {
+          "texture": "#buoy_green"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        14,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#glow_green"
+        },
+        "up": {
+          "texture": "#glow_green",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#glow_green"
+        },
+        "south": {
+          "texture": "#glow_green"
+        },
+        "west": {
+          "texture": "#glow_green"
+        },
+        "east": {
+          "texture": "#glow_green"
+        }
+      }
+    }
+  ]
+}

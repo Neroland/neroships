@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "neroships:rope_coil",
+    "minecraft:ink_sac"
+  ],
+  "result": {
+    "id": "neroships:captains_log",
+    "count": 1
+  }
+}

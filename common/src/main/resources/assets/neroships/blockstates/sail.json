@@ -1,0 +1,228 @@
+{
+  "variants": {
+    "axis=x,color=white,furled=false": {
+      "model": "neroships:block/sail_white"
+    },
+    "axis=x,color=white,furled=true": {
+      "model": "neroships:block/sail_white_furled"
+    },
+    "axis=x,color=orange,furled=false": {
+      "model": "neroships:block/sail_orange"
+    },
+    "axis=x,color=orange,furled=true": {
+      "model": "neroships:block/sail_orange_furled"
+    },
+    "axis=x,color=magenta,furled=false": {
+      "model": "neroships:block/sail_magenta"
+    },
+    "axis=x,color=magenta,furled=true": {
+      "model": "neroships:block/sail_magenta_furled"
+    },
+    "axis=x,color=light_blue,furled=false": {
+      "model": "neroships:block/sail_light_blue"
+    },
+    "axis=x,color=light_blue,furled=true": {
+      "model": "neroships:block/sail_light_blue_furled"
+    },
+    "axis=x,color=yellow,furled=false": {
+      "model": "neroships:block/sail_yellow"
+    },
+    "axis=x,color=yellow,furled=true": {
+      "model": "neroships:block/sail_yellow_furled"
+    },
+    "axis=x,color=lime,furled=false": {
+      "model": "neroships:block/sail_lime"
+    },
+    "axis=x,color=lime,furled=true": {
+      "model": "neroships:block/sail_lime_furled"
+    },
+    "axis=x,color=pink,furled=false": {
+      "model": "neroships:block/sail_pink"
+    },
+    "axis=x,color=pink,furled=true": {
+      "model": "neroships:block/sail_pink_furled"
+    },
+    "axis=x,color=gray,furled=false": {
+      "model": "neroships:block/sail_gray"
+    },
+    "axis=x,color=gray,furled=true": {
+      "model": "neroships:block/sail_gray_furled"
+    },
+    "axis=x,color=light_gray,furled=false": {
+      "model": "neroships:block/sail_light_gray"
+    },
+    "axis=x,color=light_gray,furled=true": {
+      "model": "neroships:block/sail_light_gray_furled"
+    },
+    "axis=x,color=cyan,furled=false": {
+      "model": "neroships:block/sail_cyan"
+    },
+    "axis=x,color=cyan,furled=true": {
+      "model": "neroships:block/sail_cyan_furled"
+    },
+    "axis=x,color=purple,furled=false": {
+      "model": "neroships:block/sail_purple"
+    },
+    "axis=x,color=purple,furled=true": {
+      "model": "neroships:block/sail_purple_furled"
+    },
+    "axis=x,color=blue,furled=false": {
+      "model": "neroships:block/sail_blue"
+    },
+    "axis=x,color=blue,furled=true": {
+      "model": "neroships:block/sail_blue_furled"
+    },
+    "axis=x,color=brown,furled=false": {
+      "model": "neroships:block/sail_brown"
+    },
+    "axis=x,color=brown,furled=true": {
+      "model": "neroships:block/sail_brown_furled"
+    },
+    "axis=x,color=green,furled=false": {
+      "model": "neroships:block/sail_green"
+    },
+    "axis=x,color=green,furled=true": {
+      "model": "neroships:block/sail_green_furled"
+    },
+    "axis=x,color=red,furled=false": {
+      "model": "neroships:block/sail_red"
+    },
+    "axis=x,color=red,furled=true": {
+      "model": "neroships:block/sail_red_furled"
+    },
+    "axis=x,color=black,furled=false": {
+      "model": "neroships:block/sail_black"
+    },
+    "axis=x,color=black,furled=true": {
+      "model": "neroships:block/sail_black_furled"
+    },
+    "axis=z,color=white,furled=false": {
+      "model": "neroships:block/sail_white",
+      "y": 90
+    },
+    "axis=z,color=white,furled=true": {
+      "model": "neroships:block/sail_white_furled",
+      "y": 90
+    },
+    "axis=z,color=orange,furled=false": {
+      "model": "neroships:block/sail_orange",
+      "y": 90
+    },
+    "axis=z,color=orange,furled=true": {
+      "model": "neroships:block/sail_orange_furled",
+      "y": 90
+    },
+    "axis=z,color=magenta,furled=false": {
+      "model": "neroships:block/sail_magenta",
+      "y": 90
+    },
+    "axis=z,color=magenta,furled=true": {
+      "model": "neroships:block/sail_magenta_furled",
+      "y": 90
+    },
+    "axis=z,color=light_blue,furled=false": {
+      "model": "neroships:block/sail_light_blue",
+      "y": 90
+    },
+    "axis=z,color=light_blue,furled=true": {
+      "model": "neroships:block/sail_light_blue_furled",
+      "y": 90
+    },
+    "axis=z,color=yellow,furled=false": {
+      "model": "neroships:block/sail_yellow",
+      "y": 90
+    },
+    "axis=z,color=yellow,furled=true": {
+      "model": "neroships:block/sail_yellow_furled",
+      "y": 90
+    },
+    "axis=z,color=lime,furled=false": {
+      "model": "neroships:block/sail_lime",
+      "y": 90
+    },
+    "axis=z,color=lime,furled=true": {
+      "model": "neroships:block/sail_lime_furled",
+      "y": 90
+    },
+    "axis=z,color=pink,furled=false": {
+      "model": "neroships:block/sail_pink",
+      "y": 90
+    },
+    "axis=z,color=pink,furled=true": {
+      "model": "neroships:block/sail_pink_furled",
+      "y": 90
+    },
+    "axis=z,color=gray,furled=false": {
+      "model": "neroships:block/sail_gray",
+      "y": 90
+    },
+    "axis=z,color=gray,furled=true": {
+      "model": "neroships:block/sail_gray_furled",
+      "y": 90
+    },
+    "axis=z,color=light_gray,furled=false": {
+      "model": "neroships:block/sail_light_gray",
+      "y": 90
+    },
+    "axis=z,color=light_gray,furled=true": {
+      "model": "neroships:block/sail_light_gray_furled",
+      "y": 90
+    },
+    "axis=z,color=cyan,furled=false": {
+      "model": "neroships:block/sail_cyan",
+      "y": 90
+    },
+    "axis=z,color=cyan,furled=true": {
+      "model": "neroships:block/sail_cyan_furled",
+      "y": 90
+    },
+    "axis=z,color=purple,furled=false": {
+      "model": "neroships:block/sail_purple",
+      "y": 90
+    },
+    "axis=z,color=purple,furled=true": {
+      "model": "neroships:block/sail_purple_furled",
+      "y": 90
+    },
+    "axis=z,color=blue,furled=false": {
+      "model": "neroships:block/sail_blue",
+      "y": 90
+    },
+    "axis=z,color=blue,furled=true": {
+      "model": "neroships:block/sail_blue_furled",
+      "y": 90
+    },
+    "axis=z,color=brown,furled=false": {
+      "model": "neroships:block/sail_brown",
+      "y": 90
+    },
+    "axis=z,color=brown,furled=true": {
+      "model": "neroships:block/sail_brown_furled",
+      "y": 90
+    },
+    "axis=z,color=green,furled=false": {
+      "model": "neroships:block/sail_green",
+      "y": 90
+    },
+    "axis=z,color=green,furled=true": {
+      "model": "neroships:block/sail_green_furled",
+      "y": 90
+    },
+    "axis=z,color=red,furled=false": {
+      "model": "neroships:block/sail_red",
+      "y": 90
+    },
+    "axis=z,color=red,furled=true": {
+      "model": "neroships:block/sail_red_furled",
+      "y": 90
+    },
+    "axis=z,color=black,furled=false": {
+      "model": "neroships:block/sail_black",
+      "y": 90
+    },
+    "axis=z,color=black,furled=true": {
+      "model": "neroships:block/sail_black_furled",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MM"
+  ],
+  "key": {
+    "M": "neroships:wooden_mast"
+  },
+  "result": {
+    "id": "neroships:spar",
+    "count": 4
+  }
+}

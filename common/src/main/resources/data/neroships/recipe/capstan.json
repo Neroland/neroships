@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMS",
+    "RMR",
+    "DDD"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "M": "neroships:wooden_mast",
+    "R": "neroships:rope_coil",
+    "D": "#neroships:deck_planking"
+  },
+  "result": {
+    "id": "neroships:capstan",
+    "count": 1
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "neroships:ships_lantern",
+      "required": false
+    },
+    {
+      "id": "neroships:signal_lamp",
+      "required": false
+    },
+    {
+      "id": "neroships:channel_buoy_red",
+      "required": false
+    },
+    {
+      "id": "neroships:channel_buoy_green",
+      "required": false
+    },
+    {
+      "id": "neroships:harbour_light",
+      "required": false
+    },
+    {
+      "id": "neroships:berth_marker",
+      "required": false
+    }
+  ]
+}

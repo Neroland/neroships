@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB"
+  ],
+  "key": {
+    "B": "neroships:brass_fittings"
+  },
+  "result": {
+    "id": "neroships:ship_plaque",
+    "count": 2
+  }
+}
