@@ -21,6 +21,17 @@ neroland {
     legacyDependencyBelow = "1.20.5"
     // 1.20.x Fabric cells share the 1.21.1 access widener (fabric/src/main/accesswidener/).
     fabricLegacyAccessWidener = { if (it == "1.20" || it.startsWith("1.20.")) "1.21.1.accesswidener" else "$it.accesswidener" }
+    // Below 1.20.5 a stonecutting recipe names its result by id with a separate count ("result": "<id>", "count": n);
+    // the shared rewrite gives every result the crafting object form, so turn the stonecutter's back.
+    legacyRecipes {
+        transform { json, _ ->
+            val result = json["result"]
+            if (json["type"] == "minecraft:stonecutting" && result is Map<*, *> && result["item"] is String) {
+                json["count"] = result["count"] ?: 1
+                json["result"] = result["item"]
+            }
+        }
+    }
     // Item models are generated per line by tools/gen_resources.py, not derived by the build.
     legacyItemModels = false
     legacyLootMatchTool = false
@@ -134,4 +145,50 @@ neroland {
     rename("1.21.2", """\.getDeltaTracker\(\)""", ".getTimer()")
     rename("1.21.2", """\bminecraft\.options\.highContrastBlockOutline\(\)\.get\(\)""", "false")
     rename("1.21.2", """\bRenderType\.secondaryBlockOutline\(\)""", "RenderType.lines()")
+
+    // --- 1.20.x (checked against the Mojang-named 1.20 to 1.20.6 jars). ---
+    // 1.21 added DeltaTracker; before it the frame's partial tick is Minecraft.getFrameTime() (pause-aware).
+    rename("1.21", """\.getTimer\(\)\.getGameTimeDeltaPartialTick\(\w+\)""", ".getFrameTime()")
+    // 1.21 added RenderType.sortOnUpload(); before it the translucent chunk layer is the one sorted on upload.
+    rename("1.21", """((?:[\w.]+\.)?ItemBlockRenderTypes\.getChunkRenderType\(\w+\))\s*\.sortOnUpload\(\)""", "(\$1 == net.minecraft.client.renderer.RenderType.translucent())")
+    // 1.20.4 and older (before 1.20.5's data components and block interaction split, checked against the 1.20.4 jar).
+    // A block's BlockBehaviour overrides are public, and a use is one use(..) with the hand (no useItemOn/
+    // useWithoutItem); isPathfindable also takes the level and position.
+    rename("1.20.5", """\bprotected (\S+ (?:canSurvive|updateShape|getFluidState|getShape|getCollisionShape|onRemove|hasAnalogOutputSignal|getAnalogOutputSignal|neighborChanged|rotate|mirror|tick|randomTick|getRenderShape|onPlace|entityInside|getSignal|isSignalSource)\(BlockState )""", "public \$1")
+    rename("1.20.5", """protected boolean isPathfindable\(BlockState (\w+), PathComputationType (\w+)\)""", "public boolean isPathfindable(BlockState \$1, net.minecraft.world.level.BlockGetter pathLevel, BlockPos pathPos, PathComputationType \$2)")
+    rename("1.20.5", """protected InteractionResult useWithoutItem\(BlockState (\w+), Level (\w+), BlockPos (\w+), Player (\w+),(\s*)BlockHitResult (\w+)\)""", "public InteractionResult use(BlockState \$1, Level \$2, BlockPos \$3, Player \$4,\$5net.minecraft.world.InteractionHand hand, BlockHitResult \$6)")
+    rename("1.20.5", """super\.useWithoutItem\((\w+), (\w+), (\w+), (\w+), (\w+)\)""", "super.use(\$1, \$2, \$3, \$4, hand, \$5)")
+    // An item's tooltip gets the level (nullable), not a TooltipContext.
+    rename("1.20.5", """appendHoverText\(ItemStack (\w+), TooltipContext (\w+),""", "appendHoverText(ItemStack \$1, net.minecraft.world.level.Level \$2,")
+    // Block entities save to a tag without the registries: load(tag), saveAdditional(tag), saveWithFullMetadata().
+    rename("1.20.5", """protected void loadAdditional\(((?:net\.minecraft\.nbt\.)?CompoundTag \w+), (?:net\.minecraft\.core\.)?HolderLookup\.Provider registries\)""", "public void load(\$1)")
+    rename("1.20.5", """void saveAdditional\(((?:net\.minecraft\.nbt\.)?CompoundTag \w+), (?:net\.minecraft\.core\.)?HolderLookup\.Provider registries\)""", "void saveAdditional(\$1)")
+    rename("1.20.5", """super\.loadAdditional\((\w+), registries\)""", "super.load(\$1)")
+    rename("1.20.5", """super\.saveAdditional\((\w+), registries\)""", "super.saveAdditional(\$1)")
+    rename("1.20.5", """ContainerHelper\.(loadAllItems|saveAllItems)\((\w+), (\w+), registries\)""", "ContainerHelper.\$1(\$2, \$3)")
+    rename("1.20.5", """BlockEntity\.loadStatic\((\w+), (\w+), ([^;]+?), \w+\.registryAccess\(\)\)""", "BlockEntity.loadStatic(\$1, \$2, \$3)")
+    rename("1.20.5", """\.saveWithFullMetadata\(\w+\.registryAccess\(\)\)""", ".saveWithFullMetadata()")
+    // An entity defines its synched data without a builder.
+    rename("1.20.5", """void defineSynchedData\(SynchedEntityData\.Builder \w+\)""", "void defineSynchedData()")
+    // ChunkStatus moved into world.level.chunk.status at 1.20.5.
+    rename("1.20.5", """net([./])minecraft\1world\1level\1chunk\1status\1ChunkStatus""", "net\$1minecraft\$1world\$1level\$1chunk\$1ChunkStatus")
+    // No block interaction range attribute: survival reach is 4.5 blocks, creative 5 (the client's pick range).
+    rename("1.20.5", """\b(\w+)\.blockInteractionRange\(\)""", "(\$1.isCreative() ? 5.0 : 4.5)")
+    // No Player.canInteractWithBlock: compat.LegacyReach measures it the 1.20.5 way (and asks the ships).
+    rename("1.20.5", """\b(\w+)\.canInteractWithBlock\(""", "za.co.neroland.neroships.compat.LegacyReach.canInteractWithBlock(\$1, ")
+    // Components go on the wire through FriendlyByteBuf, and a legacy payload type names its class.
+    rename("1.20.5", """ComponentSerialization\.TRUSTED_CONTEXT_FREE_STREAM_CODEC\.encode\((\w+), """, "\$1.writeComponent(")
+    rename("1.20.5", """ComponentSerialization\.TRUSTED_CONTEXT_FREE_STREAM_CODEC\.decode\((\w+)\)""", "\$1.readComponent()")
+    rename("1.20.5", """import net\.minecraft\.network\.chat\.ComponentSerialization;\r?\n""", "")
+    rename("1.20.5", """(Type<(\w+)> TYPE\s*=\s*payloadType\([^;\r\n]+)\);""", "\$1, \$2.class);")
+    rename("1.20.5", """\.getOrThrow\(\)""", ".getOrThrow(false, error -> { })")
+    // 1.20.2 and older: TransparentBlock was AbstractGlassBlock, door and trapdoor constructors took the properties
+    // first, and Containers had no dropContentsOnDestroy (compat.LegacyContainers stands in).
+    rename("1.20.3", """\bTransparentBlock\b""", "AbstractGlassBlock")
+    rename("1.20.3", """super\(BlockSetType\.(\w+), (\w+)\)""", "super(\$2, BlockSetType.\$1)")
+    rename("1.20.3", """\bContainers\.dropContentsOnDestroy\(""", "za.co.neroland.neroships.compat.LegacyContainers.dropContentsOnDestroy(")
+    // 1.20.1 and older: a player has no chunk tracking view (compat.LegacyChunkView answers the same question), and
+    // the forget-chunk packet takes the chunk coordinates.
+    rename("1.20.2", """([\w.]+)\.getChunkTrackingView\(\)\.contains\(""", "za.co.neroland.neroships.compat.LegacyChunkView.tracks(\$1, ")
+    rename("1.20.2", """new ClientboundForgetLevelChunkPacket\(new ChunkPos\((\w+), (\w+)\)\)""", "new ClientboundForgetLevelChunkPacket(\$1, \$2)")
 }

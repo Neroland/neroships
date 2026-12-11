@@ -21,7 +21,7 @@ recipes, tags and English names (`python3 tools/gen_textures.py`, then `python3 
 
 ## Requirements
 
-- Minecraft 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4 (builds for 1.20 to 1.20.6 are being ported)
+- Minecraft 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4 (NeoForge from 1.20.2, Forge on every line but 1.20.5)
 - Fabric (with Fabric API), NeoForge or Forge
 - [Neroland Core](https://github.com/Neroland/neroland-core) 1.32.0 or newer (below 2.0)
 
@@ -41,7 +41,7 @@ A ship afloat records its owner, captains and crew as UUIDs, and its name, until
 
 Build each cell explicitly (`:<loader>:<minecraft>:build`); a plain `build` is not supported. The matrix is the same
 as Neroland Core's: Fabric on every line in `mc_versions` (1.20 to 26.4), NeoForge from 1.20.2 and Forge on every
-line but 1.20.5. The 1.21.x and 26.x lines are ported; the 1.20.x cells do not build yet. Neroland Core is resolved from
+line but 1.20.5. Every line from 1.20 to 26.4 is ported. Neroland Core is resolved from
 `mavenLocal()` or GitHub Packages, see [USING-CORE.md](USING-CORE.md).
 
 Tests:

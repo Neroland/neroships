@@ -33,12 +33,13 @@ public abstract class PlayerMixin {
     @Inject(method = "canFallAtLeast(DDD)Z", at = @At("HEAD"), cancellable = true)
     private void neroships$shipUnderFeet(double deltaX, double deltaZ, double minHeight,
             CallbackInfoReturnable<Boolean> cir) {
-    //?} else {
+    //?} else if >=1.20.5 {
     /*// Before 1.21.5 the height is a float.
     @Inject(method = "canFallAtLeast(DDF)Z", at = @At("HEAD"), cancellable = true)
     private void neroships$shipUnderFeet(double deltaX, double deltaZ, float minHeight,
             CallbackInfoReturnable<Boolean> cir) {
     *///?}
+    //? if >=1.20.5 {
         Player self = (Player) (Object) this;
         AABB b = self.getBoundingBox();
         // The same box vanilla tests.
@@ -48,7 +49,19 @@ public abstract class PlayerMixin {
             cir.setReturnValue(false);
         }
     }
+    //?} else {
+    /*// Before 1.20.5 the edge test is the level's noCollision on the player's box stepped down, inside
+    // maybeBackOffFromEdge; a ship block in that box is a collision too.
+    @org.spongepowered.asm.mixin.injection.Redirect(method = "maybeBackOffFromEdge", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/Level;noCollision(Lnet/minecraft/world/entity/Entity;"
+                    + "Lnet/minecraft/world/phys/AABB;)Z"))
+    private boolean neroships$shipUnderFeet(net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity entity,
+            AABB box) {
+        return level.noCollision(entity, box) && !ShipBodies.anyShipBlock(entity, level, box);
+    }
+    *///?}
 
+    //? if >=1.20.5 {
     @Inject(method = "isWithinBlockInteractionRange(Lnet/minecraft/core/BlockPos;D)Z", at = @At("RETURN"),
             cancellable = true)
     private void neroships$reachShipBlocks(BlockPos pos, double buffer, CallbackInfoReturnable<Boolean> cir) {
@@ -56,4 +69,8 @@ public abstract class PlayerMixin {
             cir.setReturnValue(true);
         }
     }
+    //?}
+    // Before 1.20.5 there is no such method: compat.LegacyReach is the rule, asked by the packet handlers
+    // (ServerGamePacketListenerImplMixin, ServerPlayerGameModeMixin) and the containers (ContainerReachMixin,
+    // MenuReachMixin).
 }

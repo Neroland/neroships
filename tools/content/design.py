@@ -38,7 +38,9 @@ VANILLA_MASS = {
               "minecraft:mossy_cobblestone", "minecraft:smooth_stone", "minecraft:bricks", "minecraft:deepslate",
               "minecraft:cobbled_deepslate", "minecraft:furnace", "minecraft:blast_furnace", "minecraft:smoker",
               "minecraft:iron_bars", "minecraft:cauldron", "minecraft:iron_door", "minecraft:iron_trapdoor",
-              "minecraft:iron_chain"],
+              # The chain is minecraft:iron_chain from 1.21.9 and minecraft:chain before it: both optional, so the
+              # tag loads on every line (a missing required entry would fail the whole tag).
+              {"id": "minecraft:iron_chain", "required": False}, {"id": "minecraft:chain", "required": False}],
     "very_heavy": ["#minecraft:anvil", "minecraft:iron_block", "minecraft:raw_iron_block", "minecraft:gold_block",
                    "minecraft:copper_block", "minecraft:netherite_block", "minecraft:diamond_block",
                    "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:lodestone"],

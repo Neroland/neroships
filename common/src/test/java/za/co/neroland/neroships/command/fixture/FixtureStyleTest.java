@@ -53,6 +53,10 @@ class FixtureStyleTest {
             return;
         }
         JsonObject json = resource("data/" + namespace + "/tags/block/" + tag + ".json");
+        if (json == null) {
+            // Before 1.21 the tag folders are plural (the game's own, and this mod's after the legacy data rewrite).
+            json = resource("data/" + namespace + "/tags/blocks/" + tag + ".json");
+        }
         assertNotNull(json, "no tag " + namespace + ":" + tag);
         for (JsonElement v : json.getAsJsonArray("values")) {
             String id = v.isJsonObject() ? v.getAsJsonObject().get("id").getAsString() : v.getAsString();

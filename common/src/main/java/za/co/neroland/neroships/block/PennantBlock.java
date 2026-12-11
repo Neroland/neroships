@@ -46,7 +46,7 @@ public class PennantBlock extends FittingBlock {
         }
         return InteractionResult.SUCCESS;
     }
-    //?} else {
+    //?} else if >=1.20.5 {
     /*// Before 1.21.2 a use with an item answers an ItemInteractionResult.
     @Override
     protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
@@ -59,6 +59,21 @@ public class PennantBlock extends FittingBlock {
             Dyes.apply(state, level, pos, player, stack, colour);
         }
         return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+    *///?} else {
+    /*// Before 1.20.5 a block has one use method, with the item in the hand.
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+            BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        DyeColor colour = Dyes.of(stack);
+        if (colour == null) {
+            return super.use(state, level, pos, player, hand, hit);
+        }
+        if (!level.isClientSide()) {
+            Dyes.apply(state, level, pos, player, stack, colour);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
     }
     *///?}
 }

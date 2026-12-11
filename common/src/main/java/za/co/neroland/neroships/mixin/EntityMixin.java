@@ -29,11 +29,12 @@ public abstract class EntityMixin {
     @Inject(method = "collectCollidersIgnoringWorldBorder(Lnet/minecraft/world/entity/Entity;"
             + "Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
             at = @At("RETURN"), cancellable = true)
-    //?} else {
+    //?} else if >=1.21 {
     /*@Inject(method = "collectColliders(Lnet/minecraft/world/entity/Entity;"
             + "Lnet/minecraft/world/level/Level;Ljava/util/List;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;",
             at = @At("RETURN"), cancellable = true)
     *///?}
+    //? if >=1.21 {
     private static void neroships$collideWithShips(Entity source, Level level, List<VoxelShape> entityColliders,
             AABB boundingBox, CallbackInfoReturnable<List<VoxelShape>> cir) {
         List<VoxelShape> vanilla = cir.getReturnValue();
@@ -42,4 +43,29 @@ public abstract class EntityMixin {
             cir.setReturnValue(withShips);
         }
     }
+    //?} else {
+    /*// Before 1.21 the colliders are gathered inside collideBoundingBox itself: the ships' shapes join the entity
+    // colliders it starts from, and vanilla adds the world border and the level's blocks as usual (one re-entry).
+    @Inject(method = "collideBoundingBox(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;"
+            + "Lnet/minecraft/world/phys/AABB;Lnet/minecraft/world/level/Level;Ljava/util/List;)"
+            + "Lnet/minecraft/world/phys/Vec3;", at = @At("HEAD"), cancellable = true)
+    private static void neroships$collideWithShips(Entity source, net.minecraft.world.phys.Vec3 movement,
+            AABB boundingBox, Level level, List<VoxelShape> entityColliders,
+            CallbackInfoReturnable<net.minecraft.world.phys.Vec3> cir) {
+        boolean[] inner = ShipBodies.LEGACY_COLLIDING.get();
+        if (inner[0]) {
+            return;
+        }
+        List<VoxelShape> withShips = ShipBodies.withShips(source, level, entityColliders,
+                boundingBox.expandTowards(movement));
+        if (withShips != entityColliders) {
+            inner[0] = true;
+            try {
+                cir.setReturnValue(Entity.collideBoundingBox(source, movement, boundingBox, level, withShips));
+            } finally {
+                inner[0] = false;
+            }
+        }
+    }
+    *///?}
 }

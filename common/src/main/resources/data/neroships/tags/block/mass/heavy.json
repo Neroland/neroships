@@ -17,7 +17,14 @@
     "minecraft:cauldron",
     "minecraft:iron_door",
     "minecraft:iron_trapdoor",
-    "minecraft:iron_chain",
+    {
+      "id": "minecraft:iron_chain",
+      "required": false
+    },
+    {
+      "id": "minecraft:chain",
+      "required": false
+    },
     "neroships:brass_helm",
     "neroships:steel_helm",
     "neroships:steel_hull_plating",

@@ -98,7 +98,8 @@ public abstract class LevelRendererMixin {
     private net.minecraft.client.renderer.RenderBuffers renderBuffers;
 
     // Before 1.21.2 renderLevel draws everything inline: the ships go in where the block entities start.
-    @Inject(method = "renderLevel(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;"
+    *///? if >=1.21 {
+    /*@Inject(method = "renderLevel(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;"
             + "Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;"
             + "Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
             at = @At(value = "INVOKE_STRING",
@@ -111,8 +112,38 @@ public abstract class LevelRendererMixin {
         ShipRenderer.render(this.renderBuffers.bufferSource(), camera,
                 deltaTracker.getGameTimeDeltaPartialTick(false));
     }
+    *///?} else if >=1.20.5 {
+    /*// 1.20.5 and 1.20.6: the frame's partial tick is a float, the pose a matrix.
+    @Inject(method = "renderLevel(FJZLnet/minecraft/client/Camera;"
+            + "Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;"
+            + "Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+            at = @At(value = "INVOKE_STRING",
+                    target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V",
+                    args = "ldc=blockentities"))
+    private void neroships$renderShips(float partialTick, long finishNanoTime, boolean renderBlockOutline,
+            net.minecraft.client.Camera camera, net.minecraft.client.renderer.GameRenderer gameRenderer,
+            net.minecraft.client.renderer.LightTexture lightTexture, org.joml.Matrix4f frustumMatrix,
+            org.joml.Matrix4f projectionMatrix, CallbackInfo ci) {
+        ShipRenderer.render(this.renderBuffers.bufferSource(), camera, partialTick);
+    }
+    *///?} else {
+    /*// 1.20.4 and older: the frame starts from a PoseStack.
+    @Inject(method = "renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;"
+            + "Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;"
+            + "Lorg/joml/Matrix4f;)V",
+            at = @At(value = "INVOKE_STRING",
+                    target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V",
+                    args = "ldc=blockentities"))
+    private void neroships$renderShips(PoseStack poseStack, float partialTick, long finishNanoTime,
+            boolean renderBlockOutline, net.minecraft.client.Camera camera,
+            net.minecraft.client.renderer.GameRenderer gameRenderer,
+            net.minecraft.client.renderer.LightTexture lightTexture, org.joml.Matrix4f projectionMatrix,
+            CallbackInfo ci) {
+        ShipRenderer.render(this.renderBuffers.bufferSource(), camera, partialTick);
+    }
+    *///?}
 
-    // The one outline call of the frame, for the block under the crosshair.
+    /*// The one outline call of the frame, for the block under the crosshair.
     @Inject(method = "renderHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDD"
             + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V",

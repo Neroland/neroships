@@ -47,7 +47,7 @@ public class FaceFittingBlock extends FaceAttachedHorizontalDirectionalBlock imp
 
     // Up to 26.2 every block declares a codec (abstract on this supertype); 26.3 dropped block codecs. A content block
     // is built from its table row, so its codec only hands back this block.
-    //? if <26.3 {
+    //? if >=1.20.3 <26.3 {
     /*@Override
     protected com.mojang.serialization.MapCodec<? extends FaceFittingBlock> codec() {
         return com.mojang.serialization.MapCodec.unit(this);

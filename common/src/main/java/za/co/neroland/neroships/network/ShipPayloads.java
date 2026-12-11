@@ -27,9 +27,17 @@ public final class ShipPayloads {
     private ShipPayloads() {
     }
 
+    //? if >=1.20.5 {
     static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payloadType(String path) {
         return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, path));
     }
+    //?} else {
+    /*// Before 1.20.5 a payload type (Core's LegacyPayload.Type) also names its class (a rename adds it at each TYPE).
+    static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payloadType(String path, Class<T> payloadClass) {
+        return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, path),
+                payloadClass);
+    }
+    *///?}
 
     static void writeCell(FriendlyByteBuf b, Cell c) {
         b.writeVarInt(c.x());

@@ -44,9 +44,18 @@ public final class NeroShipsForge {
                 NeroShipsCommon.registerCommands(event.getDispatcher()));
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent event) ->
                 NeroShipsCommon.onServerStarted(event.getServer()));
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent.Post event) ->
+        *///? if >=1.20.4 {
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent.Post event) ->
                 NeroShipsCommon.onServerTick(event.getServer()));
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStoppingEvent event) ->
+        *///?} else {
+        /*// Before 1.20.4 (Forge 49.0) the server tick is one event with a phase.
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
+            if (event.phase == TickEvent.Phase.END) {
+                NeroShipsCommon.onServerTick(event.getServer());
+            }
+        });
+        *///?}
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((ServerStoppingEvent event) ->
                 NeroShipsCommon.onServerStopping(event.getServer()));
         *///?}
         // Client-only wiring; never loaded on a dedicated server.

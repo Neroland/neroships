@@ -30,6 +30,14 @@ import za.co.neroland.neroships.fleet.ShipHandles;
 /** Core's map-layer conformance fixture over NeroShips' layers, with a seeded fleet and a third player. */
 class NeroShipsMapLayersTest {
 
+    //? if <1.20.3 {
+    /*// Before 1.20.3 creating any registry key initialises the built-in registries, which needs the game bootstrapped.
+    static {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+    *///?}
+
     static final ResourceKey<Level> OVERWORLD =
             ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("overworld"));
     static final ResourceKey<Level> NETHER =

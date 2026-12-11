@@ -331,9 +331,19 @@ public final class ShipRenderer {
             nx /= length;
             ny /= length;
             nz /= length;
-            consumer.addVertex(last, (float) x1, (float) y1, (float) z1).setColor(colour).setNormal(last, nx, ny, nz);
+            *///? if >=1.21 {
+            /*consumer.addVertex(last, (float) x1, (float) y1, (float) z1).setColor(colour).setNormal(last, nx, ny, nz);
             consumer.addVertex(last, (float) x2, (float) y2, (float) z2).setColor(colour).setNormal(last, nx, ny, nz);
-        });
+            *///?} else if >=1.20.5 {
+            /*consumer.vertex(last, (float) x1, (float) y1, (float) z1).color(colour).normal(last, nx, ny, nz).endVertex();
+            consumer.vertex(last, (float) x2, (float) y2, (float) z2).color(colour).normal(last, nx, ny, nz).endVertex();
+            *///?} else {
+            /*consumer.vertex(last.pose(), (float) x1, (float) y1, (float) z1).color(colour)
+                    .normal(last.normal(), nx, ny, nz).endVertex();
+            consumer.vertex(last.pose(), (float) x2, (float) y2, (float) z2).color(colour)
+                    .normal(last.normal(), nx, ny, nz).endVertex();
+            *///?}
+        /*});
     }
     *///?}
 

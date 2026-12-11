@@ -75,4 +75,17 @@ public abstract class ServerPlayerGameModeMixin {
             cir.setReturnValue(InteractionResult.FAIL);
         }
     }
+
+    //? if <1.20.5 {
+    /*// Before 1.20.5 breaking measures from the eyes to the block's centre with a fixed limit; a ship block passes when
+    // the 1.20.5 rule passes from the eyes carried into plot space (buffer 1 like 1.20.5's handler).
+    @org.spongepowered.asm.mixin.injection.Redirect(method = "handleBlockBreakAction", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
+    private double neroships$eyesToShipBlock(net.minecraft.world.phys.Vec3 eyes, net.minecraft.world.phys.Vec3 centre) {
+        if (ShipUse.reaches(player, BlockPos.containing(centre), 1.0)) {
+            return 0.0;
+        }
+        return eyes.distanceToSqr(centre);
+    }
+    *///?}
 }

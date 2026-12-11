@@ -13,9 +13,17 @@ public record Cell(int x, int y, int z) {
     public static final Cell ZERO = new Cell(0, 0, 0);
 
     /** Stored as a three-int list. */
+    //? if >=1.20.5 {
     public static final Codec<Cell> CODEC = Codec.INT.listOf(3, 3).xmap(
             l -> new Cell(l.get(0), l.get(1), l.get(2)),
             c -> List.of(c.x, c.y, c.z));
+    //?} else {
+    /*// Before 1.20.5 (DataFixerUpper 6) a list codec has no size bounds: checked here.
+    public static final Codec<Cell> CODEC = Codec.INT.listOf().comapFlatMap(
+            l -> l.size() == 3 ? com.mojang.serialization.DataResult.success(new Cell(l.get(0), l.get(1), l.get(2)))
+                    : com.mojang.serialization.DataResult.error(() -> "a cell is three integers, not " + l.size()),
+            c -> List.of(c.x, c.y, c.z));
+    *///?}
 
     public Cell offset(int dx, int dy, int dz) {
         return new Cell(x + dx, y + dy, z + dz);

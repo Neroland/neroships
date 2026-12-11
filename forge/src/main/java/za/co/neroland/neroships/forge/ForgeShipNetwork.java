@@ -1,5 +1,6 @@
 package za.co.neroland.neroships.forge;
 
+//? if >=1.20.5 {
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -14,10 +15,8 @@ import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.platform.NetworkPlatform;
 
-/**
- * Forge registration of NeroShips' payloads on one optional bidirectional channel, {@code neroships:main}, and the
- * {@link NetworkPlatform} seam. Built right after common init (Forge seals a channel at {@code build()}).
- */
+// Forge registration of NeroShips' payloads on one optional bidirectional channel, neroships:main, and the
+// NetworkPlatform seam. Built right after common init (Forge seals a channel at build()).
 public final class ForgeShipNetwork implements NetworkPlatform {
 
     private static Channel<CustomPacketPayload> channel;
@@ -82,3 +81,112 @@ public final class ForgeShipNetwork implements NetworkPlatform {
         }
     }
 }
+//?} else {
+/*import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
+*///? if >=1.20.2 {
+/*import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.SimpleChannel;
+*///?} else {
+/*import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+*///?}
+
+/*import za.co.neroland.nerolandcore.network.legacy.LegacyPayload;
+import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.network.ShipNetwork;
+import za.co.neroland.neroships.platform.NetworkPlatform;
+
+// Before 1.20.5 Forge's channels carry message classes: one optional simple channel, neroships:main, with each payload
+// numbered by its place in the declared lists (clientbound first) and written through its declared codec.
+public final class ForgeShipNetwork implements NetworkPlatform {
+
+    private static final int PROTOCOL_VERSION = Integer.parseInt(ShipNetwork.PROTOCOL_VERSION);
+    private static SimpleChannel channel;
+
+    public static void register() {
+        if (!ShipNetwork.hasPayloads()) {
+            return;
+        }
+        ResourceLocation name = new ResourceLocation(NeroShipsCommon.MOD_ID, ShipNetwork.CHANNEL);
+        *///? if >=1.20.2 {
+        /*channel = ChannelBuilder.named(name).networkProtocolVersion(PROTOCOL_VERSION).optional().simpleChannel();
+        *///?} else {
+        /*channel = NetworkRegistry.newSimpleChannel(name, () -> Integer.toString(PROTOCOL_VERSION),
+                ForgeShipNetwork::acceptVersion, ForgeShipNetwork::acceptVersion);
+        *///?}
+        /*int id = 0;
+        for (ShipNetwork.Clientbound<?> cb : ShipNetwork.clientbound()) {
+            registerClientbound(cb, id++);
+        }
+        for (ShipNetwork.Serverbound<?> sb : ShipNetwork.serverbound()) {
+            registerServerbound(sb, id++);
+        }
+    }
+
+    *///? if <1.20.2 {
+    /*private static boolean acceptVersion(String version) {
+        return Integer.toString(PROTOCOL_VERSION).equals(version) || NetworkRegistry.ABSENT.version().equals(version)
+                || NetworkRegistry.ACCEPTVANILLA.equals(version);
+    }
+    *///?}
+
+    /*private static <T extends LegacyPayload> void registerClientbound(ShipNetwork.Clientbound<T> cb, int id) {
+        channel.messageBuilder(cb.type().payloadClass(), id, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((payload, buffer) -> cb.codec().encode(buffer, payload))
+                .decoder(cb.codec()::decode)
+                .consumerMainThread((payload, context) -> cb.handler().accept(payload))
+                .add();
+    }
+
+    private static <T extends LegacyPayload> void registerServerbound(ShipNetwork.Serverbound<T> sb, int id) {
+        channel.messageBuilder(sb.type().payloadClass(), id, NetworkDirection.PLAY_TO_SERVER)
+                .encoder((payload, buffer) -> sb.codec().encode(buffer, payload))
+                .decoder(sb.codec()::decode)
+                .consumerMainThread((payload, context) -> {
+                    *///? if >=1.20.2 {
+                    /*ServerPlayer player = context.getSender();
+                    *///?} else {
+                    /*ServerPlayer player = context.get().getSender();
+                    *///?}
+                    /*if (player != null) {
+                        sb.handler().accept(payload, player);
+                    }
+                })
+                .add();
+    }
+
+    @Override
+    public boolean sendToPlayer(ServerPlayer player, LegacyPayload payload) {
+        *///? if >=1.20.2 {
+        /*var connection = player.connection.getConnection();
+        *///?} else {
+        /*var connection = player.connection.connection;
+        *///?}
+        /*if (channel == null || !channel.isRemotePresent(connection)) {
+            return false;
+        }
+        *///? if >=1.20.2 {
+        /*channel.send(payload, connection);
+        *///?} else {
+        /*channel.send(PacketDistributor.PLAYER.with(() -> player), payload);
+        *///?}
+        /*return true;
+    }
+
+    @Override
+    public void sendToServer(LegacyPayload payload) {
+        var connection = Minecraft.getInstance().getConnection();
+        if (channel != null && connection != null && channel.isRemotePresent(connection.getConnection())) {
+            *///? if >=1.20.2 {
+            /*channel.send(payload, connection.getConnection());
+            *///?} else {
+            /*channel.sendToServer(payload);
+            *///?}
+        /*}
+    }
+}
+*///?}

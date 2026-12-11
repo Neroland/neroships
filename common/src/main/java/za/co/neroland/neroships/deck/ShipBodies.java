@@ -139,6 +139,11 @@ public final class ShipBodies {
         return plotBodyAt(level, pos.getX(), pos.getY(), pos.getZ(), 0);
     }
 
+    //? if <1.21 {
+    /*// Before 1.21: set while EntityMixin re-runs collideBoundingBox with the ships' shapes added (no second pass).
+    public static final ThreadLocal<boolean[]> LEGACY_COLLIDING = ThreadLocal.withInitial(() -> new boolean[1]);
+    *///?}
+
     /**
      * {@code colliders} plus the ship collision boxes (in world space, see {@link DeckGeometry}) that meet {@code box},
      * for an entity's movement. The list is returned unchanged when no ship is near.

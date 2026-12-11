@@ -30,8 +30,10 @@ import za.co.neroland.neroships.use.ShipUse;
 @Mixin(ContainerOpenersCounter.class)
 public abstract class ContainerOpenersCounterMixin {
 
+    //? if >=1.20.5 {
     @Shadow
     private double maxInteractionRange;
+    //?}
 
     //? if >=1.21.10 {
     @Inject(method = "getEntitiesWithContainerOpen(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)"
@@ -51,7 +53,7 @@ public abstract class ContainerOpenersCounterMixin {
         }
         cir.setReturnValue(users);
     }
-    //?} else {
+    //?} else if >=1.20.5 {
     /*// On 1.21.8 and older the openers are the players that vanilla's isOwnContainer accepts.
     @Shadow
     protected abstract boolean isOwnContainer(net.minecraft.world.entity.player.Player player);
@@ -70,6 +72,21 @@ public abstract class ContainerOpenersCounterMixin {
             players.add((net.minecraft.world.entity.player.Player) entity);
         }
         cir.setReturnValue(players);
+    }
+    *///?} else {
+    /*// Before 1.20.5 the openers are counted in getOpenCount, within 5 blocks of the container.
+    @Shadow
+    protected abstract boolean isOwnContainer(net.minecraft.world.entity.player.Player player);
+
+    @Inject(method = "getOpenCount(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)I",
+            at = @At("HEAD"), cancellable = true)
+    private void neroships$openersAtTheShip(Level level, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+        AABB box = ShipUse.openersSearchBox(level, pos, 5.0 + 4.0);
+        if (box == null) {
+            return;
+        }
+        cir.setReturnValue(level.getEntities((Entity) null, box,
+                e -> e instanceof net.minecraft.world.entity.player.Player player && isOwnContainer(player)).size());
     }
     *///?}
 }

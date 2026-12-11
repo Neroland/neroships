@@ -142,8 +142,10 @@ all of them, NeoForge the lines with a `neo_version_<mc>` pin (1.20.2 on) and Fo
 vcsVersion is 26.4 (`neroland.vcsVersion` in `gradle.properties`): the source stays in the 26.4 state, and older lines
 use `//? if <26.x {` blocks, the `rename(...)` list in `stonecutter.gradle.kts` and `common/src/main/resources-<mc>/`
 overlays (`resources-26.3/` holds the 26.3+ loot table format; the base copy is the older one, both written by
-`tools/gen_resources.py`). The 1.21.x (1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11) and 26.1 to 26.4 lines
-are ported; the 1.20.x cells do not build yet. On 1.21.8 and older there is no submission stage, so `ShipRenderer`
+`tools/gen_resources.py`). Every line is ported: 1.20 to 1.20.6, the 1.21.x lines (1.21.1, 1.21.3, 1.21.4, 1.21.5,
+1.21.8, 1.21.10, 1.21.11) and 26.1 to 26.4. Below 1.20.5 there is no block interaction range, so reach to a ship block
+goes through redirects and the container and menu `stillValid` mixins instead (see "Mixins and access"); the
+`compat.Legacy*` classes stand in for missing vanilla helpers and are compiled only on the lines that need them. On 1.21.8 and older there is no submission stage, so `ShipRenderer`
 tessellates each ship's blocks through the block renderer into the level's buffers every frame (nothing cached; cost
 grows with the block count) and draws its block entities directly. Java 25 for
 26.x, Java 21 for 1.20.5 to 1.21.x, Java 17 for 1.20 to 1.20.4. Mappings are the official Mojang names (26.x ships
@@ -167,7 +169,7 @@ the cells explicitly:
 ./gradlew :fabric:26.4:ecjCheck
 ```
 
-Every ported cell (1.21.1 to 26.4) must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
+Every cell must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
 analyzer with `tools/ecj.prefs` (the same settings VS Code uses) and fails only on errors. The unit tests in
 `common/src/test/java` run as part of `:neoforge:26.4:build` (`:neoforge:26.4:test` alone). Server GameTests run with
 `./gradlew :neoforge:26.4:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
@@ -178,8 +180,8 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 
 ## Mixins and access
 
-The same fourteen mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
-the 1.21.1 to 26.4 jars with full descriptors). There are no loader-specific mixins and no access transformer entries.
+The same sixteen mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
+the 1.20 to 26.4 jars with full descriptors; `ContainerReachMixin` and `MenuReachMixin` carry hooks only below 1.20.5). There are no loader-specific mixins and no access transformer entries.
 The Fabric access wideners open `BlockEntityType`'s constructor, which is private on 1.21.3 to 26.1.2 (1.21.1 uses its
 builder; the per-line files are `fabric/src/main/accesswidener/<mc>.accesswidener`). Where a target
 differs on an older line, the mixin carries a `//?` block: `EntityMixin` targets `collectColliders` below 26.2;
@@ -191,7 +193,18 @@ below 26.3, and the `replaceWithPacketData(int, int, FriendlyByteBuf, CompoundTa
 the `popPush("blockentities")` call in `renderLevel` and `renderHitOutline`; `LocalPlayerMixin` targets
 `GameRenderer.pick(Entity, double, double, float)` below 1.21.11; `ContainerOpenersCounterMixin` targets
 `getPlayersWithContainerOpen(Level, BlockPos)` below 1.21.10; `PlayerMixin` targets `canFallAtLeast(double, double,
-float)` below 1.21.5.
+float)` below 1.21.5. Below 1.21 `EntityMixin` joins the ship shapes at the head of `collideBoundingBox(Entity, Vec3,
+AABB, Level, List)`; `LevelRendererMixin` targets `renderLevel(float, long, boolean, Camera, ...)` on 1.20.5 and
+1.20.6 and `renderLevel(PoseStack, float, long, boolean, Camera, ...)` below. Below 1.20.5 (no block interaction
+range): `PlayerMixin` redirects `Level.noCollision` in `maybeBackOffFromEdge` (the sneak edge) instead of
+`canFallAtLeast`, and has no reach hook; `ServerGamePacketListenerImplMixin` redirects the two distance tests in
+`handleUseItemOn` and `ServerPlayerGameModeMixin` the one in `handleBlockBreakAction`, answering in range when
+`ShipUse.reaches`; `ContainerReachMixin` (`RandomizableContainerBlockEntity`, `AbstractFurnaceBlockEntity`,
+`BrewingStandBlockEntity`) and `MenuReachMixin` (`AbstractContainerMenu.stillValid(ContainerLevelAccess, Player,
+Block)`) turn a false `stillValid` true for a ship block in reach; `ContainerOpenersCounterMixin` targets
+`getOpenCount(Level, BlockPos)`; `LocalPlayerMixin` targets the RETURN of `GameRenderer.pick(float)`. Below 1.20.2
+`ChunkMapMixin` adds the delivered players to `getPlayers(ChunkPos, boolean)` (there is no `isChunkTracked`) and
+`ClientChunkCacheMixin` targets `drop(int, int)`.
 
 | Mixin | Side | Target | Why |
 |-------|------|--------|-----|
@@ -204,6 +217,7 @@ float)` below 1.21.5.
 | `mixin.ServerLevelMixin` | both (server logic) | `ServerLevel.addFreshEntity(Entity)` HEAD | Moves an item or experience orb spawned in a ship's plot to the matching place at the ship, its motion and yaw turned with it. |
 | `mixin.ContainerOpenersCounterMixin` | both (server logic) | `ContainerOpenersCounter.getEntitiesWithContainerOpen(Level, BlockPos)` HEAD, cancellable | For a ship container, looks for its openers around the ship rather than around the plot, so an open chest aboard stays open. |
 | `mixin.ServerGamePacketListenerImplMixin` | both (server logic) | `ServerGamePacketListenerImpl.noBlocksAround(Entity)` HEAD and `forceSendPlayerSupportBlocks()` HEAD, cancellable | A player standing on a ship is not flying (no floating kick), and is not treated as on ground with nothing below (vanilla logs the player's name and resends the blocks under them for that). |
+| `mixin.ContainerReachMixin`, `mixin.MenuReachMixin` | both (server logic) | below 1.20.5 only: `stillValid(Player)` RETURN of three container block entities; `AbstractContainerMenu.stillValid(ContainerLevelAccess, Player, Block)` RETURN | Vanilla has no block interaction range there, so a menu aboard would close at once; a ship block within `ShipUse.reaches` stays valid. Empty mixins on 1.20.5 and newer. |
 | `mixin.LevelMixin` | both | `Level.setBlock(BlockPos, BlockState, int, int)` RETURN | Tells `ShipBodies.blockChanged` that a block changed, so a ship's weight is counted again (server) and its hull cache rebuilt (client) only when something aboard changed; returns at once for a position in no ship's plot. |
 | `mixin.BlockEntityMixin` | both | `BlockEntity.setChanged(Level, BlockPos, BlockState)` (static) HEAD | A container aboard changed: `ShipBuoyancy.blockEntityChanged` marks its ship's cargo to be counted again. |
 | `mixin.client.ClientChunkCacheMixin` | client | `ClientChunkCache.replaceWithPacketData` (HEAD, and the out-of-range `Logger.warn` call, cancellable), `getChunk(int, int, ChunkStatus, boolean)` RETURN, `drop(ChunkPos)` HEAD | Keeps a plot chunk the client was told to expect (`ClientShips.expectsChunk`) in a side map when it is outside the view area, instead of dropping it; returns it from `getChunk`; unloads it on drop. |

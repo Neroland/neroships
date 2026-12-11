@@ -137,8 +137,14 @@ public abstract class ClientChunkCacheMixin {
     }
 
     /** A forget (the server's chunk forget packet) drops a side-map chunk too. */
+    //? if >=1.20.2 {
     @Inject(method = "drop(Lnet/minecraft/world/level/ChunkPos;)V", at = @At("HEAD"))
     private void neroships$dropPlotChunk(ChunkPos pos, CallbackInfo ci) {
+    //?} else {
+    /*@Inject(method = "drop(II)V", at = @At("HEAD"))
+    private void neroships$dropPlotChunk(int chunkX, int chunkZ, CallbackInfo ci) {
+        ChunkPos pos = new ChunkPos(chunkX, chunkZ);
+    *///?}
         if (neroships$plotChunks.isEmpty()) {
             return;
         }

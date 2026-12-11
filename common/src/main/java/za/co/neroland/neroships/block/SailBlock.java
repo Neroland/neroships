@@ -87,7 +87,7 @@ public class SailBlock extends Block {
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
-    //?} else {
+    //?} else if >=1.20.5 {
     /*// Before 1.21.2 a use with an item answers an ItemInteractionResult.
     @Override
     protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
@@ -107,8 +107,28 @@ public class SailBlock extends Block {
         }
         return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
+    *///?} else {
+    /*// Before 1.20.5 a block has one use method, with the item in the hand: a dye colours the sail, anything else
+    // (shears included) furls or unfurls it.
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+            BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        DyeColor colour = Dyes.of(stack);
+        if (colour != null) {
+            if (!level.isClientSide()) {
+                Dyes.apply(state, level, pos, player, stack, colour);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (!level.isClientSide()) {
+            furl(state, level, pos);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
     *///?}
 
+    //? if >=1.20.5 {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
@@ -117,6 +137,7 @@ public class SailBlock extends Block {
         }
         return InteractionResult.SUCCESS;
     }
+    //?}
 
     /** Furls or unfurls the sail at {@code pos} and its column (server side). */
     public static void furl(BlockState state, Level level, BlockPos pos) {

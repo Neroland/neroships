@@ -23,8 +23,13 @@ public final class ToggleLights {
         boolean lit = !state.getValue(BlockStateProperties.LIT);
         level.setBlock(pos, state.setValue(BlockStateProperties.LIT, lit), Block.UPDATE_ALL);
         Vec3 at = ShipBlockPlaces.seen(level, pos, 0);
+        //? if >=1.20.3 {
         level.playSound(null, at.x, at.y, at.z, lit ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF,
                 SoundSource.BLOCKS, 0.6F, 1.0F);
+        //?} else {
+        /*// Before 1.20.3 there is no copper bulb: a lever's click, higher when lit.
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, lit ? 0.6F : 0.5F);
+        *///?}
     }
 
     /** Follows a change of the redstone signal (server side). */
