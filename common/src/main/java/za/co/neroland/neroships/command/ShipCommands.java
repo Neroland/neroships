@@ -22,8 +22,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+//? if >=1.21.11 {
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
+//?}
 
 import za.co.neroland.nerolandcore.command.CommandArguments;
 import za.co.neroland.neroships.NeroShipsCommon;
@@ -78,7 +80,11 @@ public final class ShipCommands {
 
     private static LiteralArgumentBuilder<CommandSourceStack> operators(
             LiteralArgumentBuilder<CommandSourceStack> node) {
+        //? if >=1.21.11 {
         return node.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)));
+        //?} else {
+        /*return node.requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS));
+        *///?}
     }
 
     /** Seconds between two exports by one player. */

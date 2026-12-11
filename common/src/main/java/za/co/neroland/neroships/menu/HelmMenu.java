@@ -248,7 +248,12 @@ public class HelmMenu extends AbstractContainerMenu {
         if (manage) {
             flags |= ShipPayloads.HelmView.CAN_MANAGE;
         }
+        //? if >=1.21.6 {
         if (!crew.owned() && ShipAccess.mayClaim(viewer, ship, viewer.level())) {
+        //?} else {
+        /*// Before 1.21.6 a server player's level is typed as Level.
+        if (!crew.owned() && ShipAccess.mayClaim(viewer, ship, viewer.serverLevel())) {
+        *///?}
             flags |= ShipPayloads.HelmView.CAN_CLAIM;
         }
         ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
@@ -280,7 +285,13 @@ public class HelmMenu extends AbstractContainerMenu {
             return online.getGameProfile().name();
         }
         try {
+            //? if >=1.21.10 {
             return server.services().nameToIdCache().get(id).map(n -> n.name()).orElse("?");
+            //?} else {
+            /*// On 1.21.8 and older the name cache is the server's profile cache.
+            net.minecraft.server.players.GameProfileCache cache = server.getProfileCache();
+            return cache == null ? "?" : cache.get(id).map(p -> p.getName()).orElse("?");
+            *///?}
         } catch (RuntimeException e) {
             return "?";
         }

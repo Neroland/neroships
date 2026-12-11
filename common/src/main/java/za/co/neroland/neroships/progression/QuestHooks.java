@@ -121,6 +121,11 @@ public final class QuestHooks {
     }
 
     private static void place(ServerPlayer player, ItemStack stack) {
+        //? if >=26.3 {
         player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+        //?} else {
+        /*// Before 26.3 the one-argument form sends the slot to the client itself.
+        player.getInventory().placeItemBackInInventory(stack);
+        *///?}
     }
 }

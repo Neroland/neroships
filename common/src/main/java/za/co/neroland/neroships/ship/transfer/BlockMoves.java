@@ -20,7 +20,14 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class BlockMoves {
 
     /** {@code UPDATE_CLIENTS} plus every "skip" flag: known shape, suppress drops, skip block-entity side effects, skip onPlace. */
+    //? if >=1.21.5 {
     public static final int MOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+    //?} else {
+    /*// Before 1.21.5 there are no skip-onPlace or skip-block-entity flags: the move is marked as a piston move, so
+    // blocks that react to being placed or removed treat it as one; containers are already emptied.
+    public static final int MOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS
+            | Block.UPDATE_MOVE_BY_PISTON;
+    *///?}
 
     private BlockMoves() {
     }

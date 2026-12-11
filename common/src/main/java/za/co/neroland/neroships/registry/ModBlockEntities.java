@@ -18,8 +18,14 @@ public final class ModBlockEntities {
             RegistrationProvider.get(Registries.BLOCK_ENTITY_TYPE, NeroShipsCommon.MOD_ID);
 
     public static final RegistryEntry<BlockEntityType<CargoBlockEntity>> CARGO = BLOCK_ENTITIES.register("cargo",
+            //? if >=1.21.2 {
             key -> new BlockEntityType<>(CargoBlockEntity::new,
                     Set.of(ModBlocks.block("cargo_crate"), ModBlocks.block("cargo_barrel_rack"))));
+            //?} else {
+            /*// Before 1.21.2 a block entity type is built through its builder.
+            key -> BlockEntityType.Builder.of(CargoBlockEntity::new,
+                    ModBlocks.block("cargo_crate"), ModBlocks.block("cargo_barrel_rack")).build(null));
+            *///?}
 
     private ModBlockEntities() {
     }

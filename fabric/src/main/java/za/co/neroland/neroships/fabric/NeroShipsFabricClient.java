@@ -3,7 +3,9 @@ package za.co.neroland.neroships.fabric;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//? if >=1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+//?}
 //? if >=26.4 {
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.core.registries.ClientRegistries;
@@ -57,7 +59,13 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
         /*// Before 26.4 there are no client registries: vanilla's maps, opened by Fabric API's transitive wideners.
         MenuScreens.register(ModMenus.HELM.get(), helm);
         EntityRendererRegistry.register(ModEntities.SEAT.get(), seat);
-        HudElementRegistry.addLast(PilotPanel.ID, (graphics, delta) -> PilotPanel.render(graphics));
+        *///?}
+        //? if >=1.21.6 <26.4 {
+        /*HudElementRegistry.addLast(PilotPanel.ID, (graphics, delta) -> PilotPanel.render(graphics));
+        *///?} else if <1.21.6 {
+        /*// Before 1.21.6 Fabric API has one HUD callback, drawn after vanilla's HUD.
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register(
+                (graphics, delta) -> PilotPanel.render(graphics));
         *///?}
     }
 }

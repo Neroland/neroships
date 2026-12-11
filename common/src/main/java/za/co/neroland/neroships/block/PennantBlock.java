@@ -33,6 +33,7 @@ public class PennantBlock extends FittingBlock {
         builder.add(Dyes.COLOR);
     }
 
+    //? if >=1.21.2 {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
@@ -45,4 +46,19 @@ public class PennantBlock extends FittingBlock {
         }
         return InteractionResult.SUCCESS;
     }
+    //?} else {
+    /*// Before 1.21.2 a use with an item answers an ItemInteractionResult.
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
+            BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        DyeColor colour = Dyes.of(stack);
+        if (colour == null) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide()) {
+            Dyes.apply(state, level, pos, player, stack, colour);
+        }
+        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+    *///?}
 }

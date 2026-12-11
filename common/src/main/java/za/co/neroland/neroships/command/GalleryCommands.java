@@ -16,7 +16,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=1.21.6 {
 import net.minecraft.world.level.storage.TagValueInput;
+//?}
 import net.minecraft.world.phys.AABB;
 
 import za.co.neroland.neroships.ship.ShipLifecycle;
@@ -172,7 +174,11 @@ public final class GalleryCommands {
         // through load(), which also resets the position.
         CompoundTag marker = new CompoundTag();
         marker.putBoolean("Marker", true);
+        //? if >=1.21.6 {
         stand.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), marker));
+        //?} else {
+        /*stand.load(marker);
+        *///?}
         stand.refreshDimensions();
         stand.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         stand.setCustomName(text);

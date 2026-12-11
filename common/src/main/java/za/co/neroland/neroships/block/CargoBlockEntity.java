@@ -55,6 +55,7 @@ public class CargoBlockEntity extends RandomizableContainerBlockEntity {
         return ChestMenu.threeRows(id, inventory, this);
     }
 
+    //? if >=1.21.6 {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -71,4 +72,23 @@ public class CargoBlockEntity extends RandomizableContainerBlockEntity {
             ContainerHelper.saveAllItems(output, items);
         }
     }
+    //?} else {
+    /*// Before 1.21.6 a block entity saves to a tag with the registries.
+    @Override
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
+        if (!tryLoadLootTable(tag)) {
+            ContainerHelper.loadAllItems(tag, items, registries);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!trySaveLootTable(tag)) {
+            ContainerHelper.saveAllItems(tag, items, registries);
+        }
+    }
+    *///?}
 }

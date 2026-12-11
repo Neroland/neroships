@@ -85,4 +85,53 @@ neroland {
     rename("1.21.5", """import net\.minecraft\.client\.renderer\.RenderPipelines;\r?\n""", "")
     // 26.1 renamed the GUI render passes to extract*.
     rename("26.1", """\bextractLabels\(""", "renderLabels(")
+
+    // --- 1.21.x (checked against the Mojang-named 1.21.x jars). ---
+    // 26.1 moved the level render states into renderer.state.level.
+    rename("26.1", """net\.minecraft\.client\.renderer\.state\.level\.""", "net.minecraft.client.renderer.state.")
+    rename("26.1", """net/minecraft/client/renderer/state/level/""", "net/minecraft/client/renderer/state/")
+    // 26.1 renamed ChunkPos.asLong(x, z) to pack and Entity.getTags() to entityTags().
+    rename("26.1", """\bChunkPos\.pack\(""", "ChunkPos.asLong(")
+    rename("26.1", """\.entityTags\(\)""", ".getTags()")
+    // 26.1 split Player.displayClientMessage(Component, boolean) into sendOverlayMessage and (client) sendSystemMessage.
+    rename("26.1", """\b([\w.]+)\.sendOverlayMessage\(""", "za.co.neroland.neroships.compat.PlayerMessages.overlay(\$1, ")
+    rename("26.1", """\bmc\.player\.sendSystemMessage\(""", "za.co.neroland.neroships.compat.PlayerMessages.chat(mc.player, ")
+    // 26.1 renamed GuiGraphics.drawWordWrap to textWithWordWrap, and gave AbstractContainerScreen its size in the
+    // constructor and an extractBackground pass (compat.LegacyContainerScreen below it).
+    rename("26.1", """\.textWithWordWrap\(""", ".drawWordWrap(")
+    rename("26.1", """extends(\s+)AbstractContainerScreen<""", "extends\$1za.co.neroland.neroships.compat.LegacyContainerScreen<")
+    // 1.21.11 renamed Player.canInteractWithBlock to isWithinBlockInteractionRange (also the PlayerMixin target), named
+    // the block rotations of OctahedralGroup, and made RenderType's line factories RenderTypes'.
+    rename("1.21.11", """\bisWithinBlockInteractionRange\b""", "canInteractWithBlock")
+    rename("1.21.11", """\bOctahedralGroup\.BLOCK_ROT_X_90\b""", "OctahedralGroup.ROT_90_X_NEG")
+    rename("1.21.11", """\bOctahedralGroup\.BLOCK_ROT_Y_90\b""", "OctahedralGroup.ROT_90_Y_NEG")
+    rename("1.21.11", """\bRenderTypes\.(lines|secondaryBlockOutline)\(""", "RenderType.\$1(")
+    // 1.21.8 and older: a comparator reads a block without the side it reads from.
+    rename("1.21.10", """(getAnalogOutputSignal\(BlockState \w+, Level \w+, BlockPos \w+), Direction \w+\)""", "\$1)")
+    // 1.21.4 and older: a tooltip is a list (no TooltipDisplay), and click and hover events are built from an action.
+    rename("1.21.5", """import net\.minecraft\.world\.item\.component\.TooltipDisplay;\r?\n""", "")
+    rename("1.21.5", """TooltipDisplay display,(\s*)Consumer<Component> lines, TooltipFlag flag\) \{""", "java.util.List<Component> list,\$1TooltipFlag flag) {\n        Consumer<Component> lines = list::add;")
+    rename("1.21.5", """new ClickEvent\.CopyToClipboard\(""", "new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, ")
+    rename("1.21.5", """new HoverEvent\.ShowText\(""", "new HoverEvent(HoverEvent.Action.SHOW_TEXT, ")
+    // 1.21.1 and older: updateShape has no tick access (the level schedules ticks) and takes the direction first,
+    // neighborChanged gets the neighbour's position rather than an orientation, a server-side success is SUCCESS,
+    // build height is minBuildHeight/maxBuildHeight (exclusive), a seat is hurt without a level, and a solid render
+    // test asks the level.
+    rename("1.21.2", """import net\.minecraft\.world\.level\.ScheduledTickAccess;\r?\n""", "")
+    rename("1.21.2", """(updateShape\(BlockState \w+), LevelReader (\w+), ScheduledTickAccess \w+, (BlockPos \w+),(\s+)(Direction \w+), (BlockPos \w+), (BlockState \w+), RandomSource \w+\)""", "\$1, \$5, \$7,\$4net.minecraft.world.level.LevelAccessor \$2, \$3, \$6)")
+    rename("1.21.2", """super\.updateShape\((\w+), (\w+), \w+, (\w+), (\w+), (\w+), (\w+), \w+\)""", "super.updateShape(\$1, \$4, \$6, \$2, \$3, \$5)")
+    rename("1.21.2", """Waterlog\.tick\((\w+), (\w+), \w+, (\w+)\)""", "Waterlog.tick(\$1, \$2, \$3)")
+    rename("1.21.2", """import net\.minecraft\.world\.level\.redstone\.Orientation;\r?\n""", "")
+    rename("1.21.2", """Block (\w+), Orientation \w+,""", "Block \$1, BlockPos neighbourPos,")
+    rename("1.21.2", """\bInteractionResult\.SUCCESS_SERVER\b""", "InteractionResult.SUCCESS")
+    rename("1.21.2", """\blevel\.getMinY\(\)""", "level.getMinBuildHeight()")
+    rename("1.21.2", """\blevel\.getMaxY\(\)""", "(level.getMaxBuildHeight() - 1)")
+    rename("1.21.2", """public boolean hurtServer\(ServerLevel \w+, """, "public boolean hurt(")
+    rename("1.21.2", """\.isSolidRender\(\)""", ".isSolidRender(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)")
+    rename("1.21.2", """\.build\(key\)\);""", ".build(key.location().toString()));")
+    // 1.21.1 and older: the frame timer is getTimer(), and there is no high-contrast block outline (always off; the
+    // high-contrast pass then never runs, so its line type is the plain one).
+    rename("1.21.2", """\.getDeltaTracker\(\)""", ".getTimer()")
+    rename("1.21.2", """\bminecraft\.options\.highContrastBlockOutline\(\)\.get\(\)""", "false")
+    rename("1.21.2", """\bRenderType\.secondaryBlockOutline\(\)""", "RenderType.lines()")
 }

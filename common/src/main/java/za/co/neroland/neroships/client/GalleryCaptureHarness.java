@@ -230,8 +230,14 @@ public final class GalleryCaptureHarness {
     }
 
     private static void grab(Minecraft mc, String name) {
+        //? if >=1.21.6 {
         Screenshot.grab(mc.gameDirectory, SUBFOLDER + "/" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1,
                 msg -> say(mc, msg));
+        //?} else {
+        /*// Before 1.21.6 a screenshot has no downscale factor.
+        Screenshot.grab(mc.gameDirectory, SUBFOLDER + "/" + name + ".png", mc.gameRenderer.mainRenderTarget(),
+                msg -> say(mc, msg));
+        *///?}
     }
 
     private static void finish(Minecraft mc) {

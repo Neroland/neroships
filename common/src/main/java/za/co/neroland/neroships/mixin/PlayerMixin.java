@@ -29,9 +29,16 @@ import za.co.neroland.neroships.use.ShipUse;
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 
+    //? if >=1.21.5 {
     @Inject(method = "canFallAtLeast(DDD)Z", at = @At("HEAD"), cancellable = true)
     private void neroships$shipUnderFeet(double deltaX, double deltaZ, double minHeight,
             CallbackInfoReturnable<Boolean> cir) {
+    //?} else {
+    /*// Before 1.21.5 the height is a float.
+    @Inject(method = "canFallAtLeast(DDF)Z", at = @At("HEAD"), cancellable = true)
+    private void neroships$shipUnderFeet(double deltaX, double deltaZ, float minHeight,
+            CallbackInfoReturnable<Boolean> cir) {
+    *///?}
         Player self = (Player) (Object) this;
         AABB b = self.getBoundingBox();
         // The same box vanilla tests.

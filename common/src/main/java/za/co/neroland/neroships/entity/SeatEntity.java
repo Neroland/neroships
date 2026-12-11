@@ -144,6 +144,7 @@ public class SeatEntity extends Entity {
         return false;
     }
 
+    //? if >=1.21.6 {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
     }
@@ -151,4 +152,13 @@ public class SeatEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
     }
+    //?} else {
+    /*@Override
+    protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+    }
+    *///?}
 }

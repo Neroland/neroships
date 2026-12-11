@@ -20,11 +20,21 @@ public class CaptainsLogItem extends ShipItem {
     }
 
     @Override
+    //? if >=1.21.2 {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    //?} else {
+    /*public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(Level level,
+            Player player, InteractionHand hand) {
+    *///?}
         if (player instanceof ServerPlayer serverPlayer) {
             ShipNotices.info(serverPlayer, Component.translatable("item.neroships.captains_log"),
                     Component.translatable("neroships.log.page"));
         }
+        //? if >=1.21.2 {
         return InteractionResult.SUCCESS;
+        //?} else {
+        /*// Before 1.21.2 an item's use answers with the stack held.
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
+        *///?}
     }
 }

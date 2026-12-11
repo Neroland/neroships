@@ -102,11 +102,17 @@ them and rise and fall gently on the water.
 - The network protocol is now version 3: clients and servers must both run 0.1.0-alpha.2.
 - New ships are stored in larger plots (ten chunks square, 96 blocks tall), every chunk of the hull held loaded while
   afloat; ships launched earlier keep their old plots until they moor.
-- Built against NeoForge 26.4.0.16-beta.
-- Builds for Minecraft 26.1, 26.1.1, 26.1.2, 26.2 and 26.3 as well as 26.4, on Fabric, Forge and NeoForge. The build
-  matrix now lists every line from 1.20 to 26.4 like the other Neroland mods; the 1.20 to 1.21.11 cells are not ported
-  yet and do not build. On the older 26.x lines a few things differ: below 26.3 the block outline on a ship is a plain
-  line and the server has no support-block resend to stop; below 26.2 ships are drawn after entities.
+- Built against NeoForge 26.4.0.5-beta, the newest NeoForge 26.4 that Neroland Core 1.32.0 loads on (6-beta renamed
+  the HUD layer event Core registers with).
+- Ported to Minecraft 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2 and 26.3
+  as well as 26.4, on Fabric, Forge and NeoForge. The build matrix now lists every line from 1.20 to 26.4 like the
+  other Neroland mods; the 1.20 to 1.20.6 cells are not ported yet and do not build. On the older lines a few things
+  differ: below 26.3 the block outline on a ship is a plain line and the server has no support-block resend to stop;
+  below 26.2 ships are drawn after entities; on 1.21.8 and older a ship's blocks are drawn through the block renderer
+  every frame (large ships cost more there) and take their tint from the plot's biome; below 1.21.11 the outline uses
+  the default line width, and on 1.21.1 there is no high-contrast outline; on 1.21.4 and older blocks moved by a
+  launch or mooring see the move as a piston move; below 1.21.6 the Fabric pilot panel draws through the older HUD
+  callback.
 
 ## [0.1.0-alpha.1]
 

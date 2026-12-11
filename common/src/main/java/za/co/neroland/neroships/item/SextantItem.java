@@ -22,13 +22,23 @@ public class SextantItem extends ShipItem {
     }
 
     @Override
+    //? if >=1.21.2 {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    //?} else {
+    /*public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(Level level,
+            Player player, InteractionHand hand) {
+    *///?}
         if (player instanceof ServerPlayer serverPlayer) {
             int bearing = Soundings.bearing(player.getYRot());
             ShipNotices.info(serverPlayer, Component.translatable("item.neroships.sextant"),
                     Component.translatable("neroships.sextant.reading", bearing,
                             Component.translatable(Compass.pointKey(bearing))));
         }
+        //? if >=1.21.2 {
         return InteractionResult.SUCCESS;
+        //?} else {
+        /*// Before 1.21.2 an item's use answers with the stack held.
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
+        *///?}
     }
 }

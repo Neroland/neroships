@@ -60,11 +60,19 @@ public final class Waterlog {
     }
 
     /** Keeps the water flowing on a shape update. */
+    //? if >=1.21.2 {
     public static void tick(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos) {
         if (wet(state)) {
             ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
     }
+    //?} else {
+    /*public static void tick(BlockState state, net.minecraft.world.level.LevelAccessor level, BlockPos pos) {
+        if (wet(state)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+    }
+    *///?}
 
     /** The fluid of a waterlogged state, or null to defer to the block. */
     public static FluidState fluid(BlockState state) {

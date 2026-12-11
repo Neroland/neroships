@@ -53,10 +53,18 @@ public abstract class ClientChunkCacheMixin {
             + "Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"))
     private void neroships$replacePlotChunk(int x, int z, ClientboundLevelChunkPacketData data,
             CallbackInfoReturnable<LevelChunk> cir) {
-    //?} else {
+    //?} else if >=1.21.5 {
     /*@Inject(method = "replaceWithPacketData(IILnet/minecraft/network/FriendlyByteBuf;Ljava/util/Map;"
             + "Ljava/util/function/Consumer;)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"))
     private void neroships$replacePlotChunk(int x, int z, FriendlyByteBuf buffer, Map<Heightmap.Types, long[]> heightmaps,
+            Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
+            CallbackInfoReturnable<LevelChunk> cir) {
+    *///?} else {
+    /*// Before 1.21.5 the heightmaps arrive as a tag.
+    @Inject(method = "replaceWithPacketData(IILnet/minecraft/network/FriendlyByteBuf;Lnet/minecraft/nbt/CompoundTag;"
+            + "Ljava/util/function/Consumer;)Lnet/minecraft/world/level/chunk/LevelChunk;", at = @At("HEAD"))
+    private void neroships$replacePlotChunk(int x, int z, FriendlyByteBuf buffer,
+            net.minecraft.nbt.CompoundTag heightmaps,
             Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
             CallbackInfoReturnable<LevelChunk> cir) {
     *///?}
@@ -77,13 +85,22 @@ public abstract class ClientChunkCacheMixin {
             cancellable = true)
     private void neroships$keepPlotChunk(int x, int z, ClientboundLevelChunkPacketData data,
             CallbackInfoReturnable<LevelChunk> cir) {
-    //?} else {
+    //?} else if >=1.21.5 {
     /*@Inject(method = "replaceWithPacketData(IILnet/minecraft/network/FriendlyByteBuf;Ljava/util/Map;"
             + "Ljava/util/function/Consumer;)Lnet/minecraft/world/level/chunk/LevelChunk;",
             at = @At(value = "INVOKE",
                     target = "Lorg/slf4j/Logger;warn(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V"),
             cancellable = true)
     private void neroships$keepPlotChunk(int x, int z, FriendlyByteBuf buffer, Map<Heightmap.Types, long[]> heightmaps,
+            Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
+            CallbackInfoReturnable<LevelChunk> cir) {
+    *///?} else {
+    /*@Inject(method = "replaceWithPacketData(IILnet/minecraft/network/FriendlyByteBuf;Lnet/minecraft/nbt/CompoundTag;"
+            + "Ljava/util/function/Consumer;)Lnet/minecraft/world/level/chunk/LevelChunk;",
+            at = @At(value = "INVOKE",
+                    target = "Lorg/slf4j/Logger;warn(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V"),
+            cancellable = true)
+    private void neroships$keepPlotChunk(int x, int z, FriendlyByteBuf buffer, net.minecraft.nbt.CompoundTag heightmaps,
             Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities,
             CallbackInfoReturnable<LevelChunk> cir) {
     *///?}
@@ -125,7 +142,11 @@ public abstract class ClientChunkCacheMixin {
         if (neroships$plotChunks.isEmpty()) {
             return;
         }
+        //? if >=26.1 {
         LevelChunk old = neroships$plotChunks.remove(pos.pack());
+        //?} else {
+        /*LevelChunk old = neroships$plotChunks.remove(pos.toLong());
+        *///?}
         if (old != null) {
             level.unload(old);
         }

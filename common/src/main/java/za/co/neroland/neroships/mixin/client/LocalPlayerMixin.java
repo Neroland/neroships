@@ -17,9 +17,15 @@ import za.co.neroland.neroships.client.ShipPick;
  * is nearer than vanilla's answer and within reach, the hit on that block in the ship's plot replaces it
  * ({@link ShipPick}).
  */
+//? if >=1.21.11 {
 @Mixin(LocalPlayer.class)
+//?} else {
+/*// Before 1.21.11 the look pick is GameRenderer's private pick(Entity, double, double, float), for the local player.
+@Mixin(net.minecraft.client.renderer.GameRenderer.class)
+*///?}
 public abstract class LocalPlayerMixin {
 
+    //? if >=1.21.11 {
     @Inject(method = "raycastHitResult(FLnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/HitResult;",
             at = @At("RETURN"), cancellable = true)
     private void neroships$pickShips(float partialTick, Entity camera, CallbackInfoReturnable<HitResult> cir) {
@@ -28,4 +34,19 @@ public abstract class LocalPlayerMixin {
             cir.setReturnValue(ship);
         }
     }
+    //?} else {
+    /*@Inject(method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
+            at = @At("RETURN"), cancellable = true)
+    private void neroships$pickShips(Entity camera, double blockRange, double entityRange, float partialTick,
+            CallbackInfoReturnable<HitResult> cir) {
+        LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        HitResult ship = ShipPick.pick(player, camera, partialTick, cir.getReturnValue());
+        if (ship != null) {
+            cir.setReturnValue(ship);
+        }
+    }
+    *///?}
 }

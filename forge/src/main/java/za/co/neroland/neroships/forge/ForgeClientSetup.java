@@ -13,8 +13,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+//? if >=1.21.6 {
 import net.minecraftforge.eventbus.api.bus.BusGroup;
+//?}
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
@@ -38,8 +41,10 @@ final class ForgeClientSetup {
     private ForgeClientSetup() {
     }
 
-    static void init(BusGroup modBusGroup) {
+    static void init(FMLJavaModLoadingContext context) {
         ShipClient.init();
+        //? if >=1.21.6 {
+        BusGroup modBusGroup = context.getModBusGroup();
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> {
             ShipClient.tick();
             GalleryCaptureHarness.tick();
@@ -47,15 +52,35 @@ final class ForgeClientSetup {
         RegisterClientCommandsEvent.BUS.addListener(event ->
                 GalleryCaptureHarness.registerClientCommands(event.getDispatcher()));
         FMLClientSetupEvent.getBus(modBusGroup).addListener(event -> event.enqueueWork(ForgeClientSetup::screens));
+        //?} else {
+        /*// Before 1.21.6 Forge has one global event bus and one mod event bus.
+        net.minecraftforge.eventbus.api.IEventBus modBus = context.getModEventBus();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> {
+            ShipClient.tick();
+            GalleryCaptureHarness.tick();
+        });
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) ->
+                GalleryCaptureHarness.registerClientCommands(event.getDispatcher()));
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(ForgeClientSetup::screens));
+        *///?}
         //? if <26.4 {
         /*// Before 26.4 the seat's renderer goes through Forge's renderer event.
         EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
-        EntityRenderersEvent.RegisterRenderers.BUS.addListener(event ->
+        *///?}
+        //? if >=1.21.9 <26.4 {
+        /*EntityRenderersEvent.RegisterRenderers.BUS.addListener(event ->
+                event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
+        *///?} else if >=1.21.6 <1.21.9 {
+        /*// Before 1.21.9 the renderer event is on the mod bus group.
+        EntityRenderersEvent.RegisterRenderers.getBus(modBusGroup).addListener(event ->
+                event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
+        *///?} else if <1.21.6 {
+        /*modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
         *///?}
         try {
             Class.forName(ForgePilotHud.EVENT_CLASS, false, ForgeClientSetup.class.getClassLoader());
-            ForgePilotHud.register();
+            ForgePilotHud.register(context);
         } catch (ClassNotFoundException | LinkageError e) {
             NeroShipsCommon.LOGGER.warn("[NeroShips] This Forge build has no GUI overlay layer event; the pilot panel "
                     + "is off. Update Forge to the latest build for your version.");

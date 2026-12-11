@@ -10,7 +10,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.21.10 {
 import net.minecraft.world.entity.ContainerUser;
+//?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
@@ -31,6 +33,7 @@ public abstract class ContainerOpenersCounterMixin {
     @Shadow
     private double maxInteractionRange;
 
+    //? if >=1.21.10 {
     @Inject(method = "getEntitiesWithContainerOpen(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)"
             + "Ljava/util/List;", at = @At("HEAD"), cancellable = true)
     private void neroships$openersAtTheShip(Level level, BlockPos pos,
@@ -48,4 +51,25 @@ public abstract class ContainerOpenersCounterMixin {
         }
         cir.setReturnValue(users);
     }
+    //?} else {
+    /*// On 1.21.8 and older the openers are the players that vanilla's isOwnContainer accepts.
+    @Shadow
+    protected abstract boolean isOwnContainer(net.minecraft.world.entity.player.Player player);
+
+    @Inject(method = "getPlayersWithContainerOpen(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)"
+            + "Ljava/util/List;", at = @At("HEAD"), cancellable = true)
+    private void neroships$openersAtTheShip(Level level, BlockPos pos,
+            CallbackInfoReturnable<List<net.minecraft.world.entity.player.Player>> cir) {
+        AABB box = ShipUse.openersSearchBox(level, pos, maxInteractionRange + 4.0);
+        if (box == null) {
+            return;
+        }
+        List<net.minecraft.world.entity.player.Player> players = new ArrayList<>();
+        for (Entity entity : level.getEntities((Entity) null, box,
+                e -> e instanceof net.minecraft.world.entity.player.Player player && isOwnContainer(player))) {
+            players.add((net.minecraft.world.entity.player.Player) entity);
+        }
+        cir.setReturnValue(players);
+    }
+    *///?}
 }

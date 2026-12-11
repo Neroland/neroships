@@ -33,11 +33,20 @@ public class CargoRackBlock extends FittingBlock implements EntityBlock {
         return Cargo.open(level, pos, player);
     }
 
+    //? if >=1.21.5 {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos,
             boolean movedByPiston) {
         Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
+    //?} else {
+    /*// Before 1.21.5 a container block drops its contents and updates its neighbours when it is removed.
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        Containers.dropContentsOnDestroy(state, newState, level, pos);
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+    *///?}
 
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {

@@ -142,7 +142,10 @@ all of them, NeoForge the lines with a `neo_version_<mc>` pin (1.20.2 on) and Fo
 vcsVersion is 26.4 (`neroland.vcsVersion` in `gradle.properties`): the source stays in the 26.4 state, and older lines
 use `//? if <26.x {` blocks, the `rename(...)` list in `stonecutter.gradle.kts` and `common/src/main/resources-<mc>/`
 overlays (`resources-26.3/` holds the 26.3+ loot table format; the base copy is the older one, both written by
-`tools/gen_resources.py`). The 26.1 to 26.4 lines are ported; the 1.20.x and 1.21.x cells do not build yet. Java 25 for
+`tools/gen_resources.py`). The 1.21.x (1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11) and 26.1 to 26.4 lines
+are ported; the 1.20.x cells do not build yet. On 1.21.8 and older there is no submission stage, so `ShipRenderer`
+tessellates each ship's blocks through the block renderer into the level's buffers every frame (nothing cached; cost
+grows with the block count) and draws its block entities directly. Java 25 for
 26.x, Java 21 for 1.20.5 to 1.21.x, Java 17 for 1.20 to 1.20.4. Mappings are the official Mojang names (26.x ships
 de-obfuscated; the older Fabric lines are remapped and read `fabric/src/main/accesswidener/<mc>.accesswidener`).
 
@@ -164,7 +167,7 @@ the cells explicitly:
 ./gradlew :fabric:26.4:ecjCheck
 ```
 
-Every ported cell (26.1 to 26.4) must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
+Every ported cell (1.21.1 to 26.4) must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
 analyzer with `tools/ecj.prefs` (the same settings VS Code uses) and fails only on errors. The unit tests in
 `common/src/test/java` run as part of `:neoforge:26.4:build` (`:neoforge:26.4:test` alone). Server GameTests run with
 `./gradlew :neoforge:26.4:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
@@ -176,12 +179,19 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 ## Mixins and access
 
 The same fourteen mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
-the 26.1 to 26.4 jars with full descriptors). There are no loader-specific mixins and no access transformer entries.
-The Fabric access widener opens `BlockEntityType`'s constructor, which is private on 26.1 to 26.1.2. Where a target
+the 1.21.1 to 26.4 jars with full descriptors). There are no loader-specific mixins and no access transformer entries.
+The Fabric access wideners open `BlockEntityType`'s constructor, which is private on 1.21.3 to 26.1.2 (1.21.1 uses its
+builder; the per-line files are `fabric/src/main/accesswidener/<mc>.accesswidener`). Where a target
 differs on an older line, the mixin carries a `//?` block: `EntityMixin` targets `collectColliders` below 26.2;
 `ServerGamePacketListenerImplMixin` has no `forceSendPlayerSupportBlocks` hook below 26.3 (vanilla has no such resend
 there); `ClientChunkCacheMixin` targets the older `replaceWithPacketData(int, int, FriendlyByteBuf, Map, Consumer)`
-below 26.3; `LevelRendererMixin` targets `submitBlockEntities` and `renderBlockOutline` below 26.2.
+below 26.3, and the `replaceWithPacketData(int, int, FriendlyByteBuf, CompoundTag, Consumer)` heightmap tag form below
+1.21.5; `LevelRendererMixin` targets `submitBlockEntities` and `renderBlockOutline` below 26.2, the heads of
+`renderBlockEntities` and `renderBlockOutline(Camera, BufferSource, PoseStack, boolean)` below 1.21.9, and on 1.21.1
+the `popPush("blockentities")` call in `renderLevel` and `renderHitOutline`; `LocalPlayerMixin` targets
+`GameRenderer.pick(Entity, double, double, float)` below 1.21.11; `ContainerOpenersCounterMixin` targets
+`getPlayersWithContainerOpen(Level, BlockPos)` below 1.21.10; `PlayerMixin` targets `canFallAtLeast(double, double,
+float)` below 1.21.5.
 
 | Mixin | Side | Target | Why |
 |-------|------|--------|-----|

@@ -5,7 +5,9 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+//? if >=1.21.11 {
 import net.minecraft.server.permissions.Permissions;
+//?}
 
 import za.co.neroland.nerolandcore.protection.ClaimChecks;
 
@@ -28,7 +30,12 @@ public final class ShipAccess {
 
     /** Operators (game-master level) pass every crew check in game. */
     public static boolean isOperator(ServerPlayer player) {
+        //? if >=1.21.11 {
         return player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        //?} else {
+        /*// Before 1.21.11 permissions are the integer op levels.
+        return player.hasPermissions(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS);
+        *///?}
     }
 
     /** The afloat ship whose plot holds {@code pos} in {@code level}. */

@@ -8,11 +8,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.renderer.LevelRenderer;
+//? if >=1.21.9 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
+//?}
 //? if <26.2 {
 /*import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.SubmitNodeStorage;
+*///?}
+//? if >=1.21.9 <26.2 {
+/*import net.minecraft.client.renderer.SubmitNodeStorage;
 *///?}
 
 import za.co.neroland.neroships.client.ShipRenderer;
@@ -24,6 +28,10 @@ import za.co.neroland.neroships.client.ShipRenderer;
  * drawn at the ship ({@code submitBlockOutline}); vanilla's would be at the block's plot position, out of sight.
  * Before 26.2 the frame has no {@code submitFeatures}: the ships go in with the block entities
  * ({@code submitBlockEntities}), and the outline replaces {@code renderBlockOutline} (called once per pass).
+ * On 1.21.8 and older nothing is submitted: the ships are drawn into the level's buffers at the head of
+ * {@code renderBlockEntities}, and the outline replaces that line's {@code renderBlockOutline}. On 1.21.1 the frame
+ * is one {@code renderLevel}: the ships are drawn where its block entities start, and the outline replaces
+ * {@code renderHitOutline}.
  */
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
@@ -45,7 +53,7 @@ public abstract class LevelRendererMixin {
             ci.cancel();
         }
     }
-    //?} else {
+    //?} else if >=1.21.9 {
     /*@Inject(method = "submitBlockEntities(Lcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/state/level/LevelRenderState;"
             + "Lnet/minecraft/client/renderer/SubmitNodeStorage;)V", at = @At("HEAD"))
@@ -60,6 +68,63 @@ public abstract class LevelRendererMixin {
     private void neroships$outlineAtTheShip(MultiBufferSource.BufferSource bufferSource, PoseStack poseStack,
             boolean onlyTranslucentBlocks, LevelRenderState levelRenderState, CallbackInfo ci) {
         if (ShipRenderer.renderOutline(levelRenderState, bufferSource, onlyTranslucentBlocks)) {
+            ci.cancel();
+        }
+    }
+    *///?} else if >=1.21.2 {
+    /*@Inject(method = "renderBlockEntities(Lcom/mojang/blaze3d/vertex/PoseStack;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/Camera;F)V",
+            at = @At("HEAD"))
+    private void neroships$renderShips(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
+            MultiBufferSource.BufferSource crumblingBufferSource, net.minecraft.client.Camera camera,
+            float partialTick, CallbackInfo ci) {
+        ShipRenderer.render(bufferSource, camera, partialTick);
+    }
+
+    @Inject(method = "renderBlockOutline(Lnet/minecraft/client/Camera;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lcom/mojang/blaze3d/vertex/PoseStack;Z)V",
+            at = @At("HEAD"), cancellable = true)
+    private void neroships$outlineAtTheShip(net.minecraft.client.Camera camera,
+            MultiBufferSource.BufferSource bufferSource, PoseStack poseStack, boolean translucentPass,
+            CallbackInfo ci) {
+        if (ShipRenderer.renderOutline(camera, bufferSource, translucentPass)) {
+            ci.cancel();
+        }
+    }
+    *///?} else {
+    /*@org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private net.minecraft.client.renderer.RenderBuffers renderBuffers;
+
+    // Before 1.21.2 renderLevel draws everything inline: the ships go in where the block entities start.
+    @Inject(method = "renderLevel(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;"
+            + "Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;"
+            + "Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+            at = @At(value = "INVOKE_STRING",
+                    target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V",
+                    args = "ldc=blockentities"))
+    private void neroships$renderShips(net.minecraft.client.DeltaTracker deltaTracker, boolean renderBlockOutline,
+            net.minecraft.client.Camera camera, net.minecraft.client.renderer.GameRenderer gameRenderer,
+            net.minecraft.client.renderer.LightTexture lightTexture, org.joml.Matrix4f frustumMatrix,
+            org.joml.Matrix4f projectionMatrix, CallbackInfo ci) {
+        ShipRenderer.render(this.renderBuffers.bufferSource(), camera,
+                deltaTracker.getGameTimeDeltaPartialTick(false));
+    }
+
+    // The one outline call of the frame, for the block under the crosshair.
+    @Inject(method = "renderHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;"
+            + "Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDD"
+            + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V",
+            at = @At("HEAD"), cancellable = true)
+    private void neroships$outlineAtTheShip(PoseStack poseStack, com.mojang.blaze3d.vertex.VertexConsumer consumer,
+            net.minecraft.world.entity.Entity entity, double cameraX, double cameraY, double cameraZ,
+            net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+            CallbackInfo ci) {
+        boolean translucent = net.minecraft.client.renderer.ItemBlockRenderTypes.getChunkRenderType(state)
+                .sortOnUpload();
+        if (ShipRenderer.renderOutline(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera(),
+                this.renderBuffers.bufferSource(), translucent)) {
             ci.cancel();
         }
     }
