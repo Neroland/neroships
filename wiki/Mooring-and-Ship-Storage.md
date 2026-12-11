@@ -4,9 +4,11 @@
 
 A launched hull's blocks are kept, unchanged, in a plot in a reserved region far out in the same dimension: by
 default from X 20,000,000 and Z 20,000,000, with the hull's lowest layer at Y 200 (see the configuration on the
-[home page](Home.md)). Plots are three chunks square with one chunk of gap between them, on a grid of 64 plots per
-row. The middle chunk of a plot is held loaded while its ship is afloat, so its blocks keep their state; the plot is
-released when the ship moors.
+[home page](Home.md)). Each plot is ten chunks square (160 blocks) with one chunk of gap between plots, holds a hull up
+to 128 blocks across and 96 tall, and sits on a grid of 64 plots per row; these rows begin 4,096 chunks south of the
+storage origin. Every chunk a ship's hull fills is held loaded while it is afloat, so its blocks keep their state; the
+plot is released when the ship moors. A ship launched by an earlier version keeps its smaller plot (three chunks
+square, the middle chunk held loaded) until it moors.
 
 The plot area is cleared before a hull is moved in. Keep the storage region away from anything you build: it is
 meant to be empty, far from any base.
@@ -26,6 +28,7 @@ block in the way, the block.
 ## If the server stops part way
 
 Every launch and mooring is written down before the first block moves, and its progress is saved after the blocks
-are copied and again after the old copy is removed. If the server stops in between, the next start resolves it:
+are copied and again after the old copy is removed. A large hull is copied and removed a slice at a time over several ticks; the progress is saved the same way. If
+the server stops in between, the next start resolves it:
 a transfer that had not yet removed the old copy is undone, and one that had is finished. Either way exactly one
 copy of the ship is left, with all its blocks and items.

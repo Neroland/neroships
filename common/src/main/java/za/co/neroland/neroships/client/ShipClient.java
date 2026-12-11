@@ -3,6 +3,7 @@ package za.co.neroland.neroships.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 
+import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.network.ClientSink;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.platform.Services;
@@ -24,6 +25,7 @@ public final class ShipClient implements ClientSink {
     /** Installs the client sink. Called once from each loader's client entry point. */
     public static void init() {
         ClientSink.Holder.install(new ShipClient());
+        ShipBodies.onClientChange((level, body) -> ClientShips.blockChanged(body));
     }
 
     /** Each client tick (end of tick). */
@@ -93,6 +95,11 @@ public final class ShipClient implements ClientSink {
     @Override
     public void pilotHud(ShipPayloads.PilotHud p) {
         PilotPanel.update(p);
+    }
+
+    @Override
+    public void buoy(ShipPayloads.ShipBuoy p) {
+        ClientShips.buoy(p);
     }
 
     @Override

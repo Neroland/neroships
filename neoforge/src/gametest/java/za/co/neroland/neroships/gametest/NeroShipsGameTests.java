@@ -15,7 +15,9 @@ import za.co.neroland.neroships.NeroShipsCommon;
 /**
  * Development-only server GameTests for NeroShips (26.4 NeoForge cell). Each test is a vanilla
  * {@code test_function} paired with a data-driven {@code test_instance} under
- * {@code data/neroships_gametest/test_instance}. Run with {@code gradlew :neoforge:26.4:runGameTestServer}.
+ * {@code data/neroships_gametest/test_instance}. Tests that hold the server's one transfer slot over several ticks
+ * (sliced launches and moorings, the gallery's fleet) use the test environment
+ * {@code neroships_gametest:sliced_transfers}, so they run in a batch of their own. Run with {@code gradlew :neoforge:26.4:runGameTestServer}.
  */
 @Mod(NeroShipsGameTests.MOD_ID)
 public final class NeroShipsGameTests {
@@ -38,6 +40,10 @@ public final class NeroShipsGameTests {
         FUNCTIONS.register("owner_pilots_and_anchors", () -> ShipCrewTests::ownerPilotsAndAnchors);
         FUNCTIONS.register("stranger_cannot_pilot_or_open", () -> ShipCrewTests::strangerCannotPilotOrOpen);
         FUNCTIONS.register("crew_opens_containers", () -> ShipCrewTests::crewOpensContainers);
+        FUNCTIONS.register("multi_chunk_launch_sails_and_moors",
+                () -> ShipFleetTests::multiChunkLaunchSailsAndMoors);
+        FUNCTIONS.register("heavy_ship_floats_deeper", () -> ShipFleetTests::heavyShipFloatsDeeper);
+        FUNCTIONS.register("sliced_transfer_recovers", () -> ShipFleetTests::slicedTransferRecovers);
     }
 
     public NeroShipsGameTests(IEventBus modEventBus) {

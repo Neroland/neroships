@@ -11,6 +11,19 @@ six-step telegraph, and each ship has an owner, captains and crew who decide who
 
 ### Added
 
+- **Multi-deck ships.** A hull may now be up to 64 blocks across, 48 tall and 16,384 blocks by default (server
+  settings `maxShipSpan`, `maxShipHeight` and `maxShipBlocks`, up to 128, 96 and 65,536). A large hull launches and
+  moors a slice at a time over a few ticks (`transferBlocksPerTick`, 2,048 by default); its blocks are locked while it
+  moves, and a server that stops part way still leaves exactly one copy.
+- **Weight and draft.** A ship weighs what its blocks and cargo weigh (block tags `neroships:mass/light`, `medium`,
+  `heavy` and `very_heavy`; server setting `massMultiplier`) and floats as deep as that weight makes it. A heavier
+  ship gathers way, stops and turns more slowly and has a lower top speed; an overloaded one is slower still. It
+  needs water down to its draft plus `keelClearance` (1 block by default).
+- **Bob and wake.** A ship afloat rises and falls gently on the water, a light one more than a heavy one, and its
+  deck and riders with it (server setting `shipBobbing`, 0 to hold ships still). A ship under way leaves a wake.
+- The helm screen and the pilot panel show the ship's weight and draft, and warn when it is overloaded.
+- The gallery has a fleet basin east of the harbour with three larger ships of two, three and four decks, labelled
+  with their weight and draft; `/neroships gallery clear` removes them.
 - **Owners, captains and crew.** The player who launches a ship owns it. The owner can name up to 16 captains, who
   may steer, anchor, moor and build on the ship, and up to 32 crew, who may use its blocks and open its containers.
   A **Visitors** setting (on for a new ship) lets anyone else use the doors, levers and buttons aboard, never its
@@ -44,7 +57,9 @@ six-step telegraph, and each ship has an owner, captains and crew who decide who
 - Steering is now set by the telegraph: forward and back step it one place per tap instead of being held.
 - `/neroships pilot` stays as an operator tool for taking any ship's wheel from a distance. `/neroships privacy` is the
   only subcommand open to every player; the others still need operator permission.
-- The network protocol is now version 2: clients and servers must both run 0.1.0-alpha.2.
+- The network protocol is now version 3: clients and servers must both run 0.1.0-alpha.2.
+- New ships are stored in larger plots (ten chunks square, 96 blocks tall), every chunk of the hull held loaded while
+  afloat; ships launched earlier keep their old plots until they moor.
 - Built against NeoForge 26.4.0.16-beta.
 
 ## [0.1.0-alpha.1]

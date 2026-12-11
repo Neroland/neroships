@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:heavy_ship_floats_deeper",
+  "environment": "neroships_gametest:sliced_transfers",
+  "structure": "neroships_gametest:fleet_yard",
+  "max_ticks": 1200
+}

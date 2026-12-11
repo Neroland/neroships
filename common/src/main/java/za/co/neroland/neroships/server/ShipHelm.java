@@ -64,7 +64,18 @@ public final class ShipHelm {
     }
 
     private static void launch(ServerLevel level, BlockPos pos, ServerPlayer player) {
-        ShipTransfer.Result result = ShipTransfer.launch(level, pos, ShipTransfer.StopAt.NONE, player);
+        // The outcome is told once, when it comes: at once for a small ship, after the last slice for a large one.
+        ShipTransfer.Result result = ShipTransfer.launch(level, pos, ShipTransfer.StopAt.NONE, player,
+                done -> launched(player, done));
+        if (result.pending()) {
+            ShipNotices.info(player, Component.translatable("neroships.notice.launching"), result.message());
+        }
+    }
+
+    private static void launched(ServerPlayer player, ShipTransfer.Result result) {
+        if (player.isRemoved()) {
+            return;
+        }
         if (result.ok()) {
             ShipNotices.good(player, Component.translatable("neroships.notice.launched"),
                     Component.translatable("neroships.notice.launched.body"));
@@ -135,13 +146,16 @@ public final class ShipHelm {
         if (!ShipAccess.mayMoor(player, ship)) {
             return Outcome.no("neroships.refuse.moor");
         }
-        ShipTransfer.Result result = ShipServer.moor(player.level().getServer(), ship.id());
-        if (result.ok()) {
-            ShipNotices.good(player, Component.translatable("neroships.notice.moored"),
-                    Component.translatable("neroships.notice.moored.body"));
-            return new Outcome(true, result.message());
+        ShipTransfer.Result result = ShipServer.moor(player.level().getServer(), ship.id(), done -> {
+            if (done.ok() && !player.isRemoved()) {
+                ShipNotices.good(player, Component.translatable("neroships.notice.moored"),
+                        Component.translatable("neroships.notice.moored.body"));
+            }
+        });
+        if (result.pending()) {
+            ShipNotices.info(player, Component.translatable("neroships.notice.mooring"), result.message());
         }
-        return new Outcome(false, result.message());
+        return new Outcome(result.ok(), result.message());
     }
 
     public static Outcome claim(ServerPlayer player, ShipRecord ship) {

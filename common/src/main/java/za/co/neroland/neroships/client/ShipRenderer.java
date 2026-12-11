@@ -140,15 +140,18 @@ public final class ShipRenderer {
     private static void submitBlockEntities(ClientLevel level, ClientShips.Ship ship, ShipPose pose, Vec3 camera,
             float partialTick, BlockEntityRenderDispatcher dispatcher, PoseStack poseStack,
             SubmitNodeCollector collector, LevelRenderState state) {
-        LevelChunk chunk = level.getChunkSource().getChunk(ChunkPos.getX(ship.chunk), ChunkPos.getZ(ship.chunk),
-                false);
-        if (chunk == null) {
-            return;
+        for (long key : ship.chunks) {
+            LevelChunk chunk = level.getChunkSource().getChunk(ChunkPos.getX(key), ChunkPos.getZ(key), false);
+            if (chunk != null && !chunk.getBlockEntities().isEmpty()) {
+                submitBlockEntities(ship, chunk.getBlockEntities(), pose, camera, partialTick, dispatcher, poseStack,
+                        collector, state);
+            }
         }
-        Map<BlockPos, BlockEntity> found = chunk.getBlockEntities();
-        if (found.isEmpty()) {
-            return;
-        }
+    }
+
+    private static void submitBlockEntities(ClientShips.Ship ship, Map<BlockPos, BlockEntity> found, ShipPose pose,
+            Vec3 camera, float partialTick, BlockEntityRenderDispatcher dispatcher, PoseStack poseStack,
+            SubmitNodeCollector collector, LevelRenderState state) {
         Cell origin = ship.plotOrigin();
         Point3 pivot = ship.pivot();
         Point3 local = new ShipTransform(pose, pivot).toShip(new Point3(camera.x, camera.y, camera.z));

@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.server.ShipAccess;
+import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipHelm;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
@@ -250,12 +251,18 @@ public class HelmMenu extends AbstractContainerMenu {
         if (!crew.owned() && ShipAccess.mayClaim(viewer, ship, viewer.level())) {
             flags |= ShipPayloads.HelmView.CAN_CLAIM;
         }
+        ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
+        float tonnes = buoy == null ? 0f : (float) buoy.tonnes();
+        float draft = buoy == null ? 0f : (float) buoy.draft();
+        if (buoy != null && buoy.overloaded()) {
+            flags |= ShipPayloads.HelmView.OVERLOADED;
+        }
         String owner = crew.owner().isPresent() && (op || role != Role.NONE)
                 ? nameOf(server, crew.owner().get()) : "";
         List<String> captains = manage ? names(server, crew.captains()) : List.of();
         List<String> hands = manage ? names(server, crew.crew()) : List.of();
         ShipNetwork.send(viewer, new ShipPayloads.HelmView(containerId, ship.id(), ship.name(), flags, role.ordinal(),
-                blocks, ship.size(), owner, captains, hands, status));
+                blocks, ship.size(), tonnes, draft, owner, captains, hands, status));
     }
 
     private static List<String> names(MinecraftServer server, List<UUID> ids) {

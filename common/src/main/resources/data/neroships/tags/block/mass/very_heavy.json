@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:anvil",
+    "minecraft:iron_block",
+    "minecraft:raw_iron_block",
+    "minecraft:gold_block",
+    "minecraft:copper_block",
+    "minecraft:netherite_block",
+    "minecraft:diamond_block",
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:lodestone"
+  ]
+}

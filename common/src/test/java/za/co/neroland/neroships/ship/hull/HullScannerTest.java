@@ -54,7 +54,7 @@ class HullScannerTest {
         assertTrue(HullScanner.scan(Cell.ZERO, probe(box(16, 1, 1), 1000), HullScanner.PROOF_LIMITS).ok());
         assertEquals(HullScanner.Status.TOO_LARGE,
                 HullScanner.scan(Cell.ZERO, probe(box(17, 1, 1), 1000), HullScanner.PROOF_LIMITS).status());
-        assertEquals(HullScanner.Status.TOO_LARGE,
+        assertEquals(HullScanner.Status.TOO_TALL,
                 HullScanner.scan(Cell.ZERO, probe(box(1, 17, 1), 1000), HullScanner.PROOF_LIMITS).status());
         assertEquals(HullScanner.Status.TOO_LARGE,
                 HullScanner.scan(Cell.ZERO, probe(box(1, 1, 17), 1000), HullScanner.PROOF_LIMITS).status());
@@ -91,5 +91,26 @@ class HullScannerTest {
         assertTrue(HullScanner.scan(Cell.ZERO, probe(box(2, 1, 2), 1000), tiny).ok());
         assertEquals(HullScanner.Status.TOO_MANY_BLOCKS,
                 HullScanner.scan(Cell.ZERO, probe(box(3, 1, 2), 1000), tiny).status());
+    }
+
+    @Test
+    void heightAndSpanAreLimitedApart() {
+        HullScanner.Limits limits = new HullScanner.Limits(64, 4, 100_000);
+        assertTrue(HullScanner.scan(Cell.ZERO, probe(box(64, 4, 3), 100_000), limits).ok());
+        assertEquals(HullScanner.Status.TOO_TALL,
+                HullScanner.scan(Cell.ZERO, probe(box(2, 5, 2), 100_000), limits).status());
+        assertEquals(HullScanner.Status.TOO_LARGE,
+                HullScanner.scan(Cell.ZERO, probe(box(65, 1, 1), 100_000), limits).status());
+    }
+
+    @Test
+    void aLargeHullIsFoundWhole() {
+        HullScanner.Limits limits = new HullScanner.Limits(64, 48, 16_384);
+        HullScanner.Result r = HullScanner.scan(new Cell(3, 1, 7), probe(box(64, 4, 64), 100_000), limits);
+        assertTrue(r.ok());
+        assertEquals(64 * 4 * 64, r.cells().size());
+        assertEquals(new Cell(64, 4, 64), r.size());
+        assertEquals(HullScanner.Status.TOO_MANY_BLOCKS,
+                HullScanner.scan(Cell.ZERO, probe(box(64, 5, 64), 100_000), limits).status());
     }
 }

@@ -98,6 +98,21 @@ public final class Steering {
      * {@value #COAST_TICKS}, and reversing or braking {@value #BRAKE_TICKS}.
      */
     public static State stepToward(State now, double targetSpeed, int flags, double topSpeed, double turnRate) {
+        return stepToward(now, targetSpeed, flags, topSpeed, turnRate, 1.0);
+    }
+
+    /** The least share of the brake a heavy ship keeps. */
+    public static final double MIN_BRAKE = 0.4;
+
+    /**
+     * {@link #stepToward(State, double, int, double, double)} for a ship whose mass scales its acceleration by
+     * {@code accel} (0 to 1, see {@code Handling}): gaining and easing off speed take {@code 1 / accel} times as long,
+     * braking and reversing {@code 1 / max(accel, }{@value #MIN_BRAKE}{@code )} times.
+     */
+    public static State stepToward(State now, double targetSpeed, int flags, double topSpeed, double turnRate,
+            double accel) {
+        double a = Math.max(1.0e-3, Math.min(1.0, accel));
+        double brake = Math.max(MIN_BRAKE, a);
         int f = flags & MASK;
         double top = Math.max(0, topSpeed);
         double rate = Math.max(0, turnRate);
@@ -106,18 +121,18 @@ public final class Steering {
         double targetTurn;
         if ((f & STOP) != 0) {
             target = 0;
-            speedStep = top / BRAKE_TICKS;
+            speedStep = top / BRAKE_TICKS * brake;
             targetTurn = 0;
         } else {
             target = Math.max(-top, Math.min(top, targetSpeed));
             boolean sameWay = now.speed() == 0 || target == 0
                     ? now.speed() == 0 : Math.signum(now.speed()) == Math.signum(target);
             if (sameWay && Math.abs(target) >= Math.abs(now.speed())) {
-                speedStep = top / ACCEL_TICKS;
+                speedStep = top / ACCEL_TICKS * a;
             } else if (sameWay || target == 0) {
-                speedStep = top / COAST_TICKS;
+                speedStep = top / COAST_TICKS * a;
             } else {
-                speedStep = top / BRAKE_TICKS;
+                speedStep = top / BRAKE_TICKS * brake;
             }
             boolean left = (f & LEFT) != 0;
             boolean right = (f & RIGHT) != 0;

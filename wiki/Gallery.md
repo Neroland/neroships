@@ -17,15 +17,27 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   from the quay, right-click its helm to take the wheel, and sneak and right-click the helm with an empty hand to
   open the helm screen and weigh anchor (see [Sailing](Sailing.md)). Its chest, furnace and lever work as on land,
   and you can break and place blocks on it (see [Using a Ship](Using-a-Ship.md));
-- floating labels over each, with how to take the wheel and open the helm screen over the ship afloat.
+- floating labels over each, with how to take the wheel and open the helm screen over the ship afloat;
+- a **fleet basin** east of the harbour and reaching north of it: a deep basin inside a stone quay with sea
+  lanterns, and three larger ships with several decks, bows east, built from ordinary blocks:
+  - a **two-deck coaster** (21 blocks long), about 290 tonnes;
+  - a **three-deck tall ship** (41 blocks long) with masts and sails of wool, about 1,330 tonnes;
+  - a **four-deck steamer** (57 blocks long) with funnels, about 3,540 tonnes.
 
-The footprint runs 15 blocks east and west of you, 24 blocks north and 1 block south, from 4 blocks below your feet
-to 7 above. Running `/neroships gallery` again somewhere else clears the earlier gallery first.
+  The gallery launches them one after another, which takes a few seconds; until then they stand in the basin as
+  blocks. Afloat they have no owner, so anyone may sail them, and each floats as deep as its weight makes it, the
+  steamer deepest (see [Weight and Draft](Weight-and-Draft.md)). A label over each gives its name, its weight and its
+  draft.
+
+The harbour's footprint runs 15 blocks east and west of you, 24 blocks north and 1 block south, from 4 blocks below
+your feet to 7 above. The fleet basin's runs from 16 to 84 blocks east of you and from 49 blocks north to 1 block
+south, from 10 blocks below your feet to 26 above. Running `/neroships gallery` again somewhere else clears the earlier gallery first.
 
 ## Clearing it
 
-`/neroships gallery clear` moors the gallery's ship back into its place, then empties the whole footprint and removes
-the labels. Nothing drops. If the ship cannot be moored back because something is in the way, the clear is refused
+`/neroships gallery clear` removes the fleet's three ships, moors the gallery's workboat back into its place, then
+empties the whole footprint, fleet basin included, and removes the labels. It is refused while a ship is still being
+launched or moored; try again a moment later. Nothing drops. If the ship cannot be moored back because something is in the way, the clear is refused
 and the message names the ship; move what is in the way and try again. A ship you launched yourself from the moored
 workboat is yours: moor it with `/neroships moor` before clearing, or it stays afloat.
 

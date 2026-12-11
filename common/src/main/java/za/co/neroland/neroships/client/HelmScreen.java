@@ -2,6 +2,7 @@ package za.co.neroland.neroships.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -17,9 +18,9 @@ import za.co.neroland.neroships.ship.crew.Role;
 import za.co.neroland.neroships.ship.crew.ShipNames;
 
 /**
- * The helm screen: the ship's name, size and state, and the bridge buttons (wheel, anchor, moor, claim); for the owner
- * also the name field, public boarding and a crew page to add players by name and remove them. The client decides
- * nothing: it draws the server's {@link ShipPayloads.HelmView}, sends the button index through vanilla's menu-button
+ * The helm screen: the ship's name, size, state, weight and draft (with a warning when overloaded), and the bridge
+ * buttons (wheel, anchor, moor, claim); for the owner also the name field, public boarding and a crew page to add
+ * players by name and remove them. The client decides nothing: it draws the server's {@link ShipPayloads.HelmView}, sends the button index through vanilla's menu-button
  * packet and each edit as one {@link ShipPayloads.HelmEdit}; the server checks both. Client only.
  */
 public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
@@ -33,6 +34,7 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
     private static final int ACCENT = 0xFF52D9F2;
     private static final int TEXT = 0xFFE6F2FF;
     private static final int SUBTLE = 0xFF93A4BF;
+    private static final int WARN = 0xFFF2C94C;
 
     private ShipPayloads.HelmView view;
     private boolean crewPage;
@@ -252,6 +254,14 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
             graphics.text(font, Component.translatable("neroships.helm.size", view.blocks(), view.size().x(),
                     view.size().y(), view.size().z()), 8, 32, TEXT, false);
             graphics.text(font, Component.translatable(stateKey), 140, 32, TEXT, false);
+            if (view.tonnes() > 0) {
+                graphics.text(font, Component.translatable("neroships.helm.weight",
+                        String.format(Locale.ROOT, "%.1f", view.tonnes()),
+                        String.format(Locale.ROOT, "%.2f", view.draft())), 8, 42, SUBTLE, false);
+                if (view.has(ShipPayloads.HelmView.OVERLOADED)) {
+                    graphics.text(font, Component.translatable("neroships.helm.overloaded"), 140, 42, WARN, false);
+                }
+            }
         }
         graphics.textWithWordWrap(font, view.status(), 8, H - 20, crewPage ? 148 : W - 16, TEXT);
     }
