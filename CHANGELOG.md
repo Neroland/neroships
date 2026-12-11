@@ -106,6 +106,8 @@ them and rise and fall gently on the water.
 
 ### Changed
 
+- The Steel Porthole is crafted from Steel Hull Plating around glass instead of iron ingots, so its recipe no longer
+  matches NeroDecor's Porthole.
 - While you steer a ship your own movement is held: the movement keys only steer, so you stay at the wheel. Sneak
   still leaves it.
 - The helm screen is redrawn in one flat style: the ship's name large with a coloured state chip, figure tiles for

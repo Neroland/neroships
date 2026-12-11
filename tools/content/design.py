@@ -240,7 +240,7 @@ block("rope_fence", "Rope Fence", "access", "pane", "Posts strung with two ropes
       properties={d: ["true", "false"] for d in ("north", "east", "south", "west")}, shape="vanilla",
       waterloggable=True, tags=["railings"], model="rope_fence_inventory",
       behaviour="Vanilla IronBarsBlock (pane) connection rules, like the deck railings.")
-for key, label, material, frame in (("brass", "Brass", BRASS, B), ("steel", "Steel", HULL, I), ("wooden", "Wooden", WOOD, P)):
+for key, label, material, frame in (("brass", "Brass", BRASS, B), ("steel", "Steel", HULL, H), ("wooden", "Wooden", WOOD, P)):
     block(key + "_porthole", label + " Porthole", "access", "glass_cube", "A round window set in %s." % {"wooden": "wood"}.get(key, key),
           "The %s Porthole is a full hull block with a round glass window through it." % label,
           dict(material, sound="GLASS" if key == "wooden" else material["sound"]),

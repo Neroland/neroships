@@ -3166,7 +3166,7 @@
             " F "
           ],
           "key": {
-            "F": "minecraft:iron_ingot",
+            "F": "neroships:steel_hull_plating",
             "G": "minecraft:glass"
           },
           "result": {
