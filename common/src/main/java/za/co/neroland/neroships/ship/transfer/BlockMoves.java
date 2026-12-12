@@ -83,7 +83,12 @@ public final class BlockMoves {
             BlockState state = level.getBlockState(pos);
             level.updateNeighborsAt(pos, state.getBlock());
             state.updateNeighbourShapes(level, pos, Block.UPDATE_ALL);
+            //? if >=1.21.2 {
             level.neighborChanged(pos, state.getBlock(), null);
+            //?} else {
+            /*// Before 1.21.2 the update names the cell it came from; the cell itself is that source here.
+            level.neighborChanged(pos, state.getBlock(), pos);
+            *///?}
         }
     }
 }
