@@ -4,6 +4,17 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.2] - 2026-12-12
+
+### Fixed
+
+- Launching or mooring a ship no longer crashes the server on Minecraft 1.21.1 and older (a null neighbour position
+  in the settling block updates after the move).
+
+### Changed
+
+- Requires Neroland Core 1.34.0. Updated NeoForge for 26.4 to 26.4.0.21-beta and Forge for 26.4 to 26.4-67.0.4.
+
 ## [0.1.0-beta.1]
 
 Ships get owners, a bridge, a content set and weight: the Ship Helm now launches, steers and anchors a ship, the engine
