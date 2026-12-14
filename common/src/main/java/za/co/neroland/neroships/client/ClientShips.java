@@ -61,6 +61,10 @@ public final class ClientShips {
         /** The ship's drawable blocks (plot positions and states), rebuilt only when something aboard changed. */
         List<BlockPos> blockPositions = List.of();
         List<BlockState> blockStates = List.of();
+        /** Bumped whenever the drawable blocks are rebuilt, so a cached mesh of them (1.21.8 and older) is too. */
+        int blocksVersion;
+        /** {@code ShipMeshCache}'s recorded mesh of the drawable blocks (1.21.8 and older), or null. */
+        Object mesh;
         /** The ship's weight as the server last sent it, or null before the first. */
         ShipPayloads.ShipBuoy buoy;
         Heave.Swell swell;
@@ -379,6 +383,7 @@ public final class ClientShips {
         if (loaded == 0) {
             ship.blockPositions = List.of();
             ship.blockStates = List.of();
+            ship.blocksVersion++;
             setWaterGrid(ship, null);
             return;
         }
@@ -411,6 +416,7 @@ public final class ClientShips {
         }
         ship.blockPositions = positions;
         ship.blockStates = states;
+        ship.blocksVersion++;
         if (loaded < ship.chunks.length) {
             setWaterGrid(ship, null);
             return;

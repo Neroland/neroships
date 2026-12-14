@@ -101,22 +101,48 @@ def build():
         box(5.5, 5, 5.5, 10.5, 6, 10.5, W), box(4, 10, 4, 12, 11, 12, BR, up="brass_helm_top"),
         box(7.5, 9, 10, 8.5, 10, 12, BR),
     ] + wheel(12, 9.5, BR, W), BR)
+    # steel helm: a plinth and column, a sloped desk toward the pilot, a hooded screen at the bow edge and a small
+    # steel wheel on the stern side
+    cy = 6.5
     m["steel_helm"] = model([
-        box(2, 0, 3, 14, 9, 12, ST), box(1, 0, 2, 15, 1, 13, IR),
-        box(2, 9, 3, 14, 13, 7, ST, south="steel_helm_screen"), box(2, 9, 7, 14, 10, 12, ST, up="steel_helm_desk"),
-        box(7.5, 10, 9.5, 8.5, 12, 10.5, IR), box(5, 12, 9.5, 11, 13, 10.5, IR),
-        box(4, 11, 9.5, 5, 14.5, 10.5, "glow_azure"), box(11, 11, 9.5, 12, 14.5, 10.5, "glow_azure"),
+        box(2, 0, 3, 14, 1, 13, IR), box(3, 1, 4, 13, 2, 12, ST), box(5, 2, 5.5, 11, 8, 10.5, ST),
+        box(4.9, 4, 5.4, 11.1, 4.75, 10.6, "glow_azure"),
+        box(2, 8, 3, 14, 10, 12, ST), box(1.5, 9.5, 2.5, 14.5, 10.25, 12.5, IR),
+        box(2.5, 10, 4, 13.5, 11.5, 11.5, ST, rot=("x", 22.5, [8, 10, 11.5]),
+            up={"texture": "steel_helm_desk", "uv": [2.5, 7, 13.5, 14.5]}),
+        box(2, 10, 2.5, 14, 16, 4, ST, south={"texture": "steel_helm_screen", "uv": [2, 2, 14, 8]}),
+        box(1.5, 15.5, 2, 14.5, 16, 5, IR), box(1.5, 10, 2.25, 2, 15.5, 4.5, IR), box(14, 10, 2.25, 14.5, 15.5, 4.5, IR),
+        # throttle
+        box(12, 10.5, 8, 13, 13.5, 9, IR, rot=("x", -22.5, [12.5, 10.5, 8.5])),
+        box(11.75, 13, 6.4, 13.25, 14.25, 7.9, "glow_azure"),
+        # wheel
+        box(7.5, cy - 0.5, 10.5, 8.5, cy + 0.5, 13, IR),
+        box(6.5, cy + 3, 13, 9.5, cy + 4, 14, ST), box(6.5, cy - 4, 13, 9.5, cy - 3, 14, ST),
+        box(4, cy - 1.5, 13, 5, cy + 1.5, 14, ST), box(11, cy - 1.5, 13, 12, cy + 1.5, 14, ST),
+        box(5, cy + 1.5, 13, 6.5, cy + 3, 14, ST), box(9.5, cy + 1.5, 13, 11, cy + 3, 14, ST),
+        box(5, cy - 3, 13, 6.5, cy - 1.5, 14, ST), box(9.5, cy - 3, 13, 11, cy - 1.5, 14, ST),
+        box(5, cy - 0.4, 13.15, 11, cy + 0.4, 13.85, IR), box(7.6, cy - 3, 13.1, 8.4, cy + 3, 13.9, IR),
+        box(7, cy - 1, 12.75, 9, cy + 1, 14.25, "glow_azure"),
     ], ST)
 
     # --- face-attached, drawn lying on the floor; on a wall the model's south end points up ---
+    # anchor: ring and stock at the south (upper) end, the crown and two flukes at the north end
+    def arm(sign):
+        a, o = 45 * sign, [8, 1, 2.75]
+        x = lambda v: 8 - sign * (8 - v)
+        lo = lambda p, q: (min(x(p), x(q)), max(x(p), x(q)))
+        (a1, a2), (f1, f2), (t1, t2) = lo(2.5, 8), lo(1.25, 3.5), lo(0.5, 1.25)
+        return [box(a1, 0.1, 1.9, a2, 1.9, 3.6, IR, rot=("y", a, o)),
+                box(f1, 0, 1.4, f2, 1.5, 4.1, IR, rot=("y", a, o)),
+                box(t1, 0.2, 2.1, t2, 1.3, 3.4, IR, rot=("y", a, o))]
     m["anchor"] = model([
-        box(7, 0, 3, 9, 2, 13, IR), box(4, 0.25, 10.5, 12, 1.75, 11.5, IR),
-        box(6, 0, 13, 10, 2, 14, IR), box(6, 0, 15, 10, 2, 16, IR), box(6, 0, 14, 7, 2, 15, IR), box(9, 0, 14, 10, 2, 15, IR),
-        box(3, 0, 2, 7, 2, 3.5, IR), box(9, 0, 2, 13, 2, 3.5, IR), box(7, 0, 1, 9, 2, 3, IR),
-        box(2, 0, 3.5, 3.5, 2, 6, IR), box(12.5, 0, 3.5, 14, 2, 6, IR),
-        box(1, 0.25, 5, 2, 1.75, 7, IR), box(3.5, 0.25, 5, 4.5, 1.75, 6.5, IR),
-        box(14, 0.25, 5, 15, 1.75, 7, IR), box(11.5, 0.25, 5, 12.5, 1.75, 6.5, IR),
-    ], IR)
+        box(7, 0, 2.5, 9, 2.25, 12.5, IR), box(6.5, 0, 1.25, 9.5, 2, 3.25, IR),
+        box(6.75, 0.1, 9, 9.25, 2.4, 9.75, BR),
+        box(2.5, 0.25, 10.5, 13.5, 2.25, 12, W), box(2, 0, 10.25, 3, 2.5, 12.25, IR), box(13, 0, 10.25, 14, 2.5, 12.25, IR),
+        box(7.25, 0.4, 12.5, 8.75, 1.9, 13.25, IR),
+        box(5.75, 0.5, 13, 10.25, 1.75, 14, BR), box(5.75, 0.5, 15, 10.25, 1.75, 16, BR),
+        box(5.75, 0.5, 14, 6.75, 1.75, 15, BR), box(9.25, 0.5, 14, 10.25, 1.75, 15, BR),
+    ] + arm(1) + arm(-1), IR)
     ring = dict(up="life_ring", down="life_ring")
     m["life_ring"] = model([
         box(5, 0, 2, 11, 2.5, 5, CV, **ring), box(5, 0, 11, 11, 2.5, 14, CV, **ring),
@@ -215,19 +241,44 @@ def build():
 
     # --- figureheads: facing = the way it looks; mounted against the block behind (south) ---
     SB, SP = "figurehead_seabird", "figurehead_serpent"
+    def wing(sign):
+        x = lambda v: 8 + sign * v
+        b = lambda p, q, *r: (min(x(p), x(q)), max(x(p), x(q)))
+        rz = lambda: ("z", 22.5 * sign, [x(2.5), 9, 12])
+        (s1, s2), (m1, m2), (t1, t2) = b(2, 5.5), b(4.5, 7.5), b(6.5, 8)
+        return [box(s1, 8.5, 6.5, s2, 10, 14, SB, rot=rz()),
+                box(m1, 8.75, 8.5, m2, 9.75, 15.5, SB, rot=rz()),
+                box(t1, 8.9, 11, t2, 9.6, 16, IR, rot=rz())]
     m["seabird_figurehead"] = model([
-        box(5, 3, 9, 11, 9, 16, SB), box(6, 7, 5, 10, 13, 10, SB), box(6, 11, 1.5, 10, 15, 6, SB),
-        box(7, 12, 0, 9, 13.5, 1.5, BR), box(7.5, 11.5, 0.5, 8.5, 12, 1.5, BR),
-        box(5.8, 13, 3, 6.2, 14, 4, IR), box(9.8, 13, 3, 10.2, 14, 4, IR),
-        box(2, 5, 9, 5, 11, 16, SB), box(11, 5, 9, 14, 11, 16, SB),
-        box(1, 8, 12, 2, 12, 16, SB), box(14, 8, 12, 15, 12, 16, SB), box(7, 15, 2.5, 9, 16, 5, BR),
-    ], SB)
+        # scroll bracket against the hull
+        box(5.5, 1, 14, 10.5, 9, 16, W), box(6.5, 0, 12, 9.5, 3, 14, W), box(7, 0.5, 10.5, 9, 2, 12, BR),
+        # body, chest lifted toward the bow
+        box(5.5, 4.5, 6, 10.5, 10, 14.5, SB, rot=("x", 22.5, [8, 6, 13])),
+        box(6.5, 9.5, 14, 9.5, 10.5, 16, SB), box(7, 9.75, 15, 9, 11.25, 16, IR),
+        # neck, head, beak
+        box(6.5, 10, 3.5, 9.5, 13.5, 6.5, SB), box(6, 12.5, 1.5, 10, 16, 6, SB),
+        box(7, 13, 0, 9, 14.5, 1.5, BR), box(7.5, 12.25, 0, 8.5, 13, 0.75, BR),
+        box(5.9, 14, 2.5, 6.1, 15, 3.5, IR), box(9.9, 14, 2.5, 10.1, 15, 3.5, IR),
+    ] + wing(1) + wing(-1), SB)
+    fin = "sail_light_blue"
+    neck = ("x", -22.5, [8, 4, 11])
+    jaw = ("x", -22.5, [8, 11, 7.5])
     m["serpent_figurehead"] = model([
-        box(5.5, 0, 11, 10.5, 6, 16, SP), box(6, 4, 7, 10, 10, 12, SP), box(6, 8, 3, 10, 14, 8, SP),
-        box(5, 11, 0, 11, 16, 5, SP), box(6, 9.5, 0, 10, 11, 3, SP),
-        box(4.8, 13.5, 1.5, 5.2, 14.5, 2.5, "glow_azure"), box(10.8, 13.5, 1.5, 11.2, 14.5, 2.5, "glow_azure"),
-        box(7.5, 14, 5, 8.5, 16, 8, "sail_light_blue"), box(7.5, 10, 8, 8.5, 13, 9, "sail_light_blue"),
-        box(7.5, 6, 12, 8.5, 9, 13, "sail_light_blue"),
+        # coil against the hull, with two side fins
+        box(5, 0, 10.5, 11, 5, 16, SP), box(6, 5, 12.5, 10, 7, 16, SP),
+        box(2.5, 1.5, 12, 5, 2.5, 16, fin, rot=("z", -22.5, [5, 2, 14])),
+        box(11, 1.5, 12, 13.5, 2.5, 16, fin, rot=("z", 22.5, [11, 2, 14])),
+        # neck rising toward the bow, with a dorsal fin
+        box(6, 4, 9, 10, 13, 13, SP, rot=neck), box(7.5, 5, 13, 8.5, 12, 14.5, fin, rot=neck),
+        # head and snout, brow ridge, horns
+        box(5, 11.5, 2.5, 11, 15.5, 8.5, SP), box(5.5, 11.5, 0, 10.5, 14, 2.5, SP),
+        box(4.75, 14.5, 3, 11.25, 15.75, 5, SP), box(7.5, 15.5, 4, 8.5, 16, 8.5, fin),
+        box(5, 15, 6.5, 5.75, 16, 9.5, BR), box(10.25, 15, 6.5, 11, 16, 9.5, BR),
+        box(4.8, 13.25, 3.5, 5.2, 14.25, 4.75, "glow_azure"), box(10.8, 13.25, 3.5, 11.2, 14.25, 4.75, "glow_azure"),
+        # open lower jaw and teeth
+        box(5.75, 9.5, 0.5, 10.25, 11, 7.5, SP, rot=jaw),
+        box(5.75, 11, 0.25, 6.5, 11.5, 0.9, "paint_white"), box(9.5, 11, 0.25, 10.25, 11.5, 0.9, "paint_white"),
+        box(7.6, 10.9, 0.3, 8.4, 11.4, 2.5, "paint_red"),
     ], SP)
 
     # --- rigging ---
@@ -261,9 +312,15 @@ def build():
         box(10, 6, 5.5, 16, 10, 6.5, BR, rot=("x", -22.5, [13, 8, 6])),
     ], BR)
     m["funnel"] = model([box(2, 0, 2, 14, 16, 14, "funnel_side", up="funnel_top", down="funnel_top")], "funnel_side")
+    # fender: a rounded rubber cylinder in a rope net, hung from a rope eye against the hull behind it
     m["fender"] = model([
-        box(5, 2, 11, 11, 12, 16, "fender"), box(6, 12, 12, 10, 13, 15, "fender"), box(6, 1, 12, 10, 2, 15, "fender"),
-        box(7.5, 13, 13, 8.5, 16, 14, RP),
+        box(5, 2.5, 11.5, 11, 11.5, 15.5, "fender"), box(6, 2.5, 10.5, 10, 11.5, 16, "fender"),
+        box(6, 11.5, 11.5, 10, 12.75, 15.5, "fender"), box(6, 1.25, 11.5, 10, 2.5, 15.5, "fender"),
+        box(7, 12.75, 12.5, 9, 13.5, 14.5, IR), box(7, 0.5, 12.5, 9, 1.25, 14.5, IR),
+        box(4.75, 4.25, 11.25, 11.25, 5.25, 15.75, RP), box(5.75, 4.25, 10.25, 10.25, 5.25, 16, RP),
+        box(4.75, 8.75, 11.25, 11.25, 9.75, 15.75, RP), box(5.75, 8.75, 10.25, 10.25, 9.75, 16, RP),
+        box(7.6, 2, 10.2, 8.4, 12.25, 10.6, RP), box(4.7, 2, 13.1, 5.1, 12.25, 13.9, RP), box(10.9, 2, 13.1, 11.3, 12.25, 13.9, RP),
+        box(7.6, 13.5, 13.1, 8.4, 15.25, 13.9, RP), box(7.6, 15.25, 13.1, 8.4, 16, 16, RP),
     ], "fender")
     m["gangway"] = model([
         box(1, 0, 0, 15, 2, 16, "oiled_deck_planking"), box(0, 0, 0, 1, 4, 16, W), box(15, 0, 0, 16, 4, 16, W),
@@ -288,9 +345,14 @@ def build():
         box(3, 0, 3, 13, 2, 13, IR), box(5, 2, 5, 11, 9, 11, IR), box(4, 9, 4, 12, 11, 12, IR),
         box(2, 6, 7, 14, 7.5, 9, IR), box(6, 11, 6, 10, 11.5, 10, "glow_azure"),
     ], IR)
+    # mooring post: a tarred pile with an iron band and cap, a cross pin, and two turns of rope with a hanging end
     m["mooring_post"] = model([
-        box(5, 0, 5, 11, 14, 11, "mooring_post_side", up="wooden_mast_end", down="wooden_mast_end"),
-        box(4.5, 8, 4.5, 11.5, 11, 11.5, RP), box(4.5, 14, 4.5, 11.5, 15, 11.5, IR), box(5.5, 15, 5.5, 10.5, 16, 10.5, IR),
+        box(5, 0, 5, 11, 13, 11, "mooring_post_side", down="wooden_mast_end"),
+        box(5.5, 13, 5.5, 10.5, 14, 10.5, "mooring_post_side", up="wooden_mast_end"),
+        box(4.5, 11.75, 4.5, 11.5, 12.75, 11.5, IR), box(2.5, 10, 7.25, 13.5, 11.25, 8.75, IR),
+        box(5.25, 14, 5.25, 10.75, 15, 10.75, IR), box(6.5, 15, 6.5, 9.5, 16, 9.5, IR),
+        box(4.25, 6.5, 4.25, 11.75, 8, 11.75, RP), box(4.5, 8, 4.5, 11.5, 9.5, 11.5, RP),
+        box(11.75, 6.75, 6.5, 13, 8.25, 8.5, RP), box(12, 2.5, 7, 12.75, 6.75, 7.75, RP),
     ], "mooring_post_side")
     for colour in ("red", "green"):
         hull, lamp = "buoy_" + colour, "glow_" + colour

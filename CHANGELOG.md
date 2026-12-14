@@ -4,6 +4,21 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.3] - 2026-12-14
+
+### Changed
+
+- **Better models** for the Steel Helm (a console on a column with a sloped desk, a hooded heading screen, a throttle
+  and a steel wheel), the Anchor (shank, wooden stock, brass ring and two angled flukes), the Seabird and Serpent
+  Figureheads (a gull with swept wings on a scroll bracket; a rearing serpent with an open jaw, horns and fins), the
+  Fender (a rounded rubber cylinder in a rope net) and the Mooring Post (iron band and cap, a cross pin and two turns
+  of rope with a hanging end). Ids, shapes and recipes are unchanged.
+- **Faster ships on Minecraft 1.21.8 and older.** A ship's blocks are now built into a mesh once and redrawn from it
+  each frame, instead of being rebuilt from their block models every frame. The mesh is rebuilt when a block aboard
+  changes and every five seconds for light.
+- Requires Neroland Core 1.35.1. Updated NeoForge for 26.4 to 26.4.0.31-beta, Forge for 26.2 to 26.2-65.1.8 and the
+  Fabric API for 26.4 to 0.169.4+26.4.
+
 ## [0.1.0-beta.2] - 2026-12-12
 
 ### Fixed

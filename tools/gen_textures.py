@@ -86,16 +86,18 @@ BLOCK["glow_green"] = lambda: glow(GREEN[1:] + [(200, 255, 214)], 44)
 
 @block("fender")
 def fender():
-    img = metal(RUBBER, 45, level=2.0)
-    def weave(x, y):
-        if (x + y) % 8 == 0 or (x - y) % 8 == 0:
-            return at(ROPE, 2.2 + noise(x, y, 46) * 1.2)
-        if (x + y) % 8 == 1 or (x - y) % 8 == 7:
-            return at(RUBBER, 0.6)
+    # dark rubber, rounded left to right, with moulded ribs and scuffed ends
+    def fn(x, y):
+        round_ = math.cos((x - 6.5) / 16.0 * math.pi * 1.6) * 1.2
+        t = 1.4 + round_ + (noise(x, y, 45) - 0.5) * 0.5
+        if x % 4 == 1:
+            t -= 0.55
         if y in (0, 15):
-            return at(RUBBER, 3.4 if y == 0 else 0.8)
-        return None
-    return img.each(weave)
+            t += 0.7
+        if noise(x // 2, y // 3, 46) > 0.86:
+            t += 0.6
+        return at(RUBBER, t)
+    return Img().each(fn)
 
 
 # --- masts -----------------------------------------------------------------------------------------------

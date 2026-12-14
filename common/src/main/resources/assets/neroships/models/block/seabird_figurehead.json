@@ -4,18 +4,158 @@
     "particle": "neroships:block/figurehead_seabird",
     "brass": "neroships:block/brass",
     "dark_iron": "neroships:block/dark_iron",
-    "figurehead_seabird": "neroships:block/figurehead_seabird"
+    "figurehead_seabird": "neroships:block/figurehead_seabird",
+    "mahogany": "neroships:block/mahogany"
   },
   "elements": [
     {
       "from": [
-        5,
-        3,
-        9
+        5.5,
+        1,
+        14
       ],
       "to": [
-        11,
+        10.5,
         9,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        0,
+        12
+      ],
+      "to": [
+        9.5,
+        3,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0.5,
+        10.5
+      ],
+      "to": [
+        9,
+        2,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        4.5,
+        6
+      ],
+      "to": [
+        10.5,
+        10,
+        14.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_seabird"
+        },
+        "up": {
+          "texture": "#figurehead_seabird"
+        },
+        "north": {
+          "texture": "#figurehead_seabird"
+        },
+        "south": {
+          "texture": "#figurehead_seabird"
+        },
+        "west": {
+          "texture": "#figurehead_seabird"
+        },
+        "east": {
+          "texture": "#figurehead_seabird"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          6,
+          13
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        6.5,
+        9.5,
+        14
+      ],
+      "to": [
+        9.5,
+        10.5,
         16
       ],
       "faces": {
@@ -42,14 +182,47 @@
     },
     {
       "from": [
-        6,
         7,
-        5
+        9.75,
+        15
       ],
       "to": [
+        9,
+        11.25,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
         10,
-        13,
-        10
+        3.5
+      ],
+      "to": [
+        9.5,
+        13.5,
+        6.5
       ],
       "faces": {
         "down": {
@@ -75,12 +248,12 @@
     {
       "from": [
         6,
-        11,
+        12.5,
         1.5
       ],
       "to": [
         10,
-        15,
+        16,
         6
       ],
       "faces": {
@@ -88,7 +261,8 @@
           "texture": "#figurehead_seabird"
         },
         "up": {
-          "texture": "#figurehead_seabird"
+          "texture": "#figurehead_seabird",
+          "cullface": "up"
         },
         "north": {
           "texture": "#figurehead_seabird"
@@ -107,12 +281,12 @@
     {
       "from": [
         7,
-        12,
+        13,
         0
       ],
       "to": [
         9,
-        13.5,
+        14.5,
         1.5
       ],
       "faces": {
@@ -140,262 +314,344 @@
     {
       "from": [
         7.5,
-        11.5,
-        0.5
+        12.25,
+        0
       ],
       "to": [
         8.5,
-        12,
-        1.5
-      ],
-      "faces": {
-        "down": {
-          "texture": "#brass"
-        },
-        "up": {
-          "texture": "#brass"
-        },
-        "north": {
-          "texture": "#brass"
-        },
-        "south": {
-          "texture": "#brass"
-        },
-        "west": {
-          "texture": "#brass"
-        },
-        "east": {
-          "texture": "#brass"
-        }
-      }
-    },
-    {
-      "from": [
-        5.8,
         13,
-        3
+        0.75
       ],
-      "to": [
-        6.2,
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "north": {
+          "texture": "#brass",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        5.9,
         14,
-        4
-      ],
-      "faces": {
-        "down": {
-          "texture": "#dark_iron"
-        },
-        "up": {
-          "texture": "#dark_iron"
-        },
-        "north": {
-          "texture": "#dark_iron"
-        },
-        "south": {
-          "texture": "#dark_iron"
-        },
-        "west": {
-          "texture": "#dark_iron"
-        },
-        "east": {
-          "texture": "#dark_iron"
-        }
-      }
-    },
-    {
-      "from": [
-        9.8,
-        13,
-        3
-      ],
-      "to": [
-        10.2,
-        14,
-        4
-      ],
-      "faces": {
-        "down": {
-          "texture": "#dark_iron"
-        },
-        "up": {
-          "texture": "#dark_iron"
-        },
-        "north": {
-          "texture": "#dark_iron"
-        },
-        "south": {
-          "texture": "#dark_iron"
-        },
-        "west": {
-          "texture": "#dark_iron"
-        },
-        "east": {
-          "texture": "#dark_iron"
-        }
-      }
-    },
-    {
-      "from": [
-        2,
-        5,
-        9
-      ],
-      "to": [
-        5,
-        11,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#figurehead_seabird"
-        },
-        "up": {
-          "texture": "#figurehead_seabird"
-        },
-        "north": {
-          "texture": "#figurehead_seabird"
-        },
-        "south": {
-          "texture": "#figurehead_seabird",
-          "cullface": "south"
-        },
-        "west": {
-          "texture": "#figurehead_seabird"
-        },
-        "east": {
-          "texture": "#figurehead_seabird"
-        }
-      }
-    },
-    {
-      "from": [
-        11,
-        5,
-        9
-      ],
-      "to": [
-        14,
-        11,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#figurehead_seabird"
-        },
-        "up": {
-          "texture": "#figurehead_seabird"
-        },
-        "north": {
-          "texture": "#figurehead_seabird"
-        },
-        "south": {
-          "texture": "#figurehead_seabird",
-          "cullface": "south"
-        },
-        "west": {
-          "texture": "#figurehead_seabird"
-        },
-        "east": {
-          "texture": "#figurehead_seabird"
-        }
-      }
-    },
-    {
-      "from": [
-        1,
-        8,
-        12
-      ],
-      "to": [
-        2,
-        12,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#figurehead_seabird"
-        },
-        "up": {
-          "texture": "#figurehead_seabird"
-        },
-        "north": {
-          "texture": "#figurehead_seabird"
-        },
-        "south": {
-          "texture": "#figurehead_seabird",
-          "cullface": "south"
-        },
-        "west": {
-          "texture": "#figurehead_seabird"
-        },
-        "east": {
-          "texture": "#figurehead_seabird"
-        }
-      }
-    },
-    {
-      "from": [
-        14,
-        8,
-        12
-      ],
-      "to": [
-        15,
-        12,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#figurehead_seabird"
-        },
-        "up": {
-          "texture": "#figurehead_seabird"
-        },
-        "north": {
-          "texture": "#figurehead_seabird"
-        },
-        "south": {
-          "texture": "#figurehead_seabird",
-          "cullface": "south"
-        },
-        "west": {
-          "texture": "#figurehead_seabird"
-        },
-        "east": {
-          "texture": "#figurehead_seabird"
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        15,
         2.5
       ],
       "to": [
-        9,
-        16,
-        5
+        6.1,
+        15,
+        3.5
       ],
       "faces": {
         "down": {
-          "texture": "#brass"
+          "texture": "#dark_iron"
         },
         "up": {
-          "texture": "#brass",
-          "cullface": "up"
+          "texture": "#dark_iron"
         },
         "north": {
-          "texture": "#brass"
+          "texture": "#dark_iron"
         },
         "south": {
-          "texture": "#brass"
+          "texture": "#dark_iron"
         },
         "west": {
-          "texture": "#brass"
+          "texture": "#dark_iron"
         },
         "east": {
-          "texture": "#brass"
+          "texture": "#dark_iron"
         }
+      }
+    },
+    {
+      "from": [
+        9.9,
+        14,
+        2.5
+      ],
+      "to": [
+        10.1,
+        15,
+        3.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        8.5,
+        6.5
+      ],
+      "to": [
+        13.5,
+        10,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_seabird"
+        },
+        "up": {
+          "texture": "#figurehead_seabird"
+        },
+        "north": {
+          "texture": "#figurehead_seabird"
+        },
+        "south": {
+          "texture": "#figurehead_seabird"
+        },
+        "west": {
+          "texture": "#figurehead_seabird"
+        },
+        "east": {
+          "texture": "#figurehead_seabird"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          9,
+          12
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        12.5,
+        8.75,
+        8.5
+      ],
+      "to": [
+        15.5,
+        9.75,
+        15.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_seabird"
+        },
+        "up": {
+          "texture": "#figurehead_seabird"
+        },
+        "north": {
+          "texture": "#figurehead_seabird"
+        },
+        "south": {
+          "texture": "#figurehead_seabird"
+        },
+        "west": {
+          "texture": "#figurehead_seabird"
+        },
+        "east": {
+          "texture": "#figurehead_seabird"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          9,
+          12
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        14.5,
+        8.9,
+        11
+      ],
+      "to": [
+        16,
+        9.6,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          9,
+          12
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        2.5,
+        8.5,
+        6.5
+      ],
+      "to": [
+        6,
+        10,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_seabird"
+        },
+        "up": {
+          "texture": "#figurehead_seabird"
+        },
+        "north": {
+          "texture": "#figurehead_seabird"
+        },
+        "south": {
+          "texture": "#figurehead_seabird"
+        },
+        "west": {
+          "texture": "#figurehead_seabird"
+        },
+        "east": {
+          "texture": "#figurehead_seabird"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.5,
+          9,
+          12
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        0.5,
+        8.75,
+        8.5
+      ],
+      "to": [
+        3.5,
+        9.75,
+        15.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_seabird"
+        },
+        "up": {
+          "texture": "#figurehead_seabird"
+        },
+        "north": {
+          "texture": "#figurehead_seabird"
+        },
+        "south": {
+          "texture": "#figurehead_seabird"
+        },
+        "west": {
+          "texture": "#figurehead_seabird"
+        },
+        "east": {
+          "texture": "#figurehead_seabird"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.5,
+          9,
+          12
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        0,
+        8.9,
+        11
+      ],
+      "to": [
+        1.5,
+        9.6,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.5,
+          9,
+          12
+        ],
+        "axis": "z",
+        "angle": -22.5
       }
     }
   ]

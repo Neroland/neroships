@@ -6,8 +6,8 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-beta.2 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
-ship content set, and multi-deck hulls with weight, draft and heave** (`mod_version`; Core pin 1.34.0).
+**Status: 0.1.0-beta.3 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+ship content set, and multi-deck hulls with weight, draft and heave** (`mod_version`; Core pin 1.35.1).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
 128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
@@ -148,7 +148,7 @@ Common packages so far:
 | `map` | Core map API: `NeroShipsMapLayers` (`neroships:ships` MEMBERS markers with a `MapCard` on link section `ships`; `neroships:course` OWNER line for the player at the wheel), the `NeroShipsMapSource` seam and `ServerMapSource`; the anchor `MapAlert` is raised by `FleetIntegrations` to the owner only |
 | `link` | NeroLink module (`USING-NEROLINK.md`, schema 1, registered last in a try/catch): `ShipLinkModule`, `ShipLinkSnapshots` (`ships`, `fleet_summary`; no position, dimension, UUID or name), `ShipLinkActions` (`anchor`: online, owner or captain, request-id dedup, 6/min), `ShipLinkEvents` (anchored, weighed, moored to the owner: handle + crew count), the `ShipLinkSource` seam and `ServerShipLinkSource` |
 | `progression` | `ShipMilestones` (eight player record gates, written and never read for access), `LaunchThresholds` (pure; channel `neroships:ships_launched`, scope a dimension id), `QuestHooks` (the `hook/starter_rigging` gate: rigging to the player, then close) |
-| `client` | Client only, reached from the loader client entries and the client mixins: `ShipClient` (the `ClientSink`, pilot keys → `PilotInput` on change, sneak = leave the wheel), `PilotPanel` (the pilot HUD layer, reserved in Core's notification corner), `ClientNotices`, `ClientHelm` + `HelmScreen` (the helm screen and its crew page; drawn flat by `HelmStyle` (flat `Button` subclass, switch row, chips, fitted text) on the grid and rules of the pure `HelmLayout`), `ClientShips` (tracked ships, expected plot chunks, pose interpolation plus heave, the client's `ShipBodies`, carrying the local player, the wake), `ShipRenderer` (blocks through `submitMovingBlock`, block entities through their renderers with a plot-space camera, the block outline at the ship's pose), `ShipWater` (the water mask over a ship's dry columns at the waterline and the flood water in its breached cells), `ShipPick` (the crosshair pick against nearby ships' plots; the hit carries the plot position), `ShipFunnels` (smoke from funnels on ships under way), `GalleryCaptureHarness` (client command `/nshipsgallery capture`: fixed screenshot pass over the gallery) |
+| `client` | Client only, reached from the loader client entries and the client mixins: `ShipClient` (the `ClientSink`, pilot keys → `PilotInput` on change, sneak = leave the wheel), `PilotPanel` (the pilot HUD layer, reserved in Core's notification corner), `ClientNotices`, `ClientHelm` + `HelmScreen` (the helm screen and its crew page; drawn flat by `HelmStyle` (flat `Button` subclass, switch row, chips, fitted text) on the grid and rules of the pure `HelmLayout`), `ClientShips` (tracked ships, expected plot chunks, pose interpolation plus heave, the client's `ShipBodies`, carrying the local player, the wake), `ShipRenderer` (blocks through `submitMovingBlock`, block entities through their renderers with a plot-space camera, the block outline at the ship's pose), `ShipMeshCache` (1.21.8 and older only: each ship's blocks tessellated once into a recorded mesh, replayed each frame through the ship's pose; rebuilt when the drawable blocks change, at most one ship a frame) over the pure `VertexStore` (the recorded vertices in flat arrays), `ShipWater` (the water mask over a ship's dry columns at the waterline and the flood water in its breached cells), `ShipPick` (the crosshair pick against nearby ships' plots; the hit carries the plot position), `ShipFunnels` (smoke from funnels on ships under way), `GalleryCaptureHarness` (client command `/nshipsgallery capture`: fixed screenshot pass over the gallery) |
 | `mixin` | `BlockEntityMixin`, `BlockItemMixin`, `ChunkMapMixin`, `ContainerOpenersCounterMixin`, `EntityMixin`, `ItemStackMixin`, `LevelMixin`, `LivingEntityMixin`, `PlayerMixin`, `ServerGamePacketListenerImplMixin`, `ServerLevelMixin`, `ServerPlayerGameModeMixin`; `mixin.client`: `ClientChunkCacheMixin`, `LevelRendererMixin`, `LocalPlayerMixin` (see "Mixins and access") |
 
 ## Build
@@ -163,8 +163,10 @@ overlays (`resources-26.3/` holds the 26.3+ loot table format; the base copy is 
 1.21.8, 1.21.10, 1.21.11) and 26.1 to 26.4. Below 1.20.5 there is no block interaction range, so reach to a ship block
 goes through redirects and the container and menu `stillValid` mixins instead (see "Mixins and access"); the
 `compat.Legacy*` classes stand in for missing vanilla helpers and are compiled only on the lines that need them. On 1.21.8 and older there is no submission stage, so `ShipRenderer`
-tessellates each ship's blocks through the block renderer into the level's buffers every frame (nothing cached; cost
-grows with the block count) and draws its block entities directly. Java 25 for
+tessellates each ship's blocks once through the block renderer into a recorded ship-space mesh (`ShipMeshCache`, one
+`VertexStore` per render type) and replays it into the level's buffers through the frame's pose; the mesh is rebuilt
+when the ship's drawable blocks are (a change aboard, a chunk, every 100 ticks for light), at most one ship a frame.
+Block entities are still drawn directly every frame. Java 25 for
 26.x, Java 21 for 1.20.5 to 1.21.x, Java 17 for 1.20 to 1.20.4. Mappings are the official Mojang names (26.x ships
 de-obfuscated; the older Fabric lines are remapped and read `fabric/src/main/accesswidener/<mc>.accesswidener`).
 
