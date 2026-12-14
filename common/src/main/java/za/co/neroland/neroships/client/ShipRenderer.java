@@ -53,10 +53,12 @@ import za.co.neroland.neroships.ship.pose.ShipTransform;
  * dark by night, their own light sources), and tints use the biome under the ship. The block outline of a ship block
  * under the crosshair is drawn the same way, at the ship.
  * <p>
- * On 1.21.8 and older there is no submission stage: each frame the ships' blocks are tessellated through the block
- * renderer straight into the level's buffers with the block entities, and their block entities drawn by their
- * renderers. Nothing is cached, so the cost grows with the ship's block count every frame. The tint there is the
- * plot's biome.
+ * On 1.21.8 and older there is no submission stage: each ship's blocks are tessellated once through the block renderer
+ * into a recorded mesh in ship space ({@code ShipMeshCache}, one vertex store per render type), and each frame that
+ * mesh is replayed into the level's buffers through the frame's pose, so the per-frame cost is a transform per vertex,
+ * not a block model per block. The mesh is rebuilt when the ship's drawable blocks are (a block aboard changed, a chunk
+ * came or went, and every {@code ClientShips.RESCAN_TICKS} for light), at most one ship a frame. Block entities are
+ * still drawn by their renderers every frame. The tint and light there are the plot's.
  */
 public final class ShipRenderer {
 
@@ -131,31 +133,16 @@ public final class ShipRenderer {
         net.minecraft.client.renderer.block.BlockRenderDispatcher blocks = minecraft.getBlockRenderer();
         BlockEntityRenderDispatcher blockEntities = minecraft.getBlockEntityRenderDispatcher();
         PoseStack poseStack = new PoseStack();
+        ShipMeshCache.beginFrame();
         for (ClientShips.Ship ship : ClientShips.ships()) {
             if (ship.blockPositions.isEmpty()) {
                 continue;
             }
             ShipPose pose = ship.pose(partialTick);
-            Point3 pivot = ship.pivot();
-            Cell origin = ship.plotOrigin();
             poseStack.pushPose();
             poseStack.translate(pose.x() - camera.x, pose.y() - camera.y, pose.z() - camera.z);
             poseStack.mulPose(Axis.YP.rotationDegrees((float) -pose.yaw()));
-            List<BlockPos> positions = ship.blockPositions;
-            List<BlockState> states = ship.blockStates;
-            for (int i = 0; i < positions.size(); i++) {
-                BlockState block = states.get(i);
-                if (block.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) {
-                    continue;
-                }
-                BlockPos pos = positions.get(i);
-                poseStack.pushPose();
-                poseStack.translate(pos.getX() - origin.x() - pivot.x(), pos.getY() - origin.y() - pivot.y(),
-                        pos.getZ() - origin.z() - pivot.z());
-                tesselate(blocks, level, block, pos, poseStack, buffers.getBuffer(
-                        net.minecraft.client.renderer.ItemBlockRenderTypes.getMovingBlockRenderType(block)));
-                poseStack.popPose();
-            }
+            ShipMeshCache.draw(ship, level, blocks, poseStack, buffers);
             renderBlockEntities(level, ship, pose, camera, partialTick, blockEntities, poseStack, buffers);
             ShipWater.render(level, ship, pose, poseStack, buffers);
             poseStack.popPose();
@@ -472,8 +459,9 @@ public final class ShipRenderer {
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, plotCamera);
     }
 
-    // One block's model at the pose, lit and tinted from its plot position (what a falling block does).
-    private static void tesselate(net.minecraft.client.renderer.block.BlockRenderDispatcher blocks,
+    // One block's model at the pose, lit and tinted from its plot position (what a falling block does); ShipMeshCache
+    // records it once into its mesh.
+    static void tesselate(net.minecraft.client.renderer.block.BlockRenderDispatcher blocks,
             ClientLevel level, BlockState block, BlockPos pos, PoseStack poseStack,
             com.mojang.blaze3d.vertex.VertexConsumer consumer) {
         blocks.getModelRenderer().tesselateBlock(level,
@@ -488,8 +476,9 @@ public final class ShipRenderer {
                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
     }
 
-    // One block's model at the pose, lit and tinted from its plot position (what a falling block does).
-    private static void tesselate(net.minecraft.client.renderer.block.BlockRenderDispatcher blocks,
+    // One block's model at the pose, lit and tinted from its plot position (what a falling block does); ShipMeshCache
+    // records it once into its mesh.
+    static void tesselate(net.minecraft.client.renderer.block.BlockRenderDispatcher blocks,
             ClientLevel level, BlockState block, BlockPos pos, PoseStack poseStack,
             com.mojang.blaze3d.vertex.VertexConsumer consumer) {
         blocks.getModelRenderer().tesselateBlock(level, blocks.getBlockModel(block), block, pos, poseStack, consumer,
