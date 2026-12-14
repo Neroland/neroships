@@ -25,5 +25,5 @@ dependencies {
     // it compiles against the API here; each loader BUNDLES the jar (NeoForge JarJar / Fabric include).
     // The core 'sentry' artifact is dependency-free. Privacy: opt-out config + neroships-only filter +
     // PII scrubbing (see PRIVACY.md).
-    compileOnly("io.sentry:sentry:8.64.0")
+    compileOnly("io.sentry:sentry:8.68.0")
 }
