@@ -4,6 +4,18 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.5] - 2026-12-15
+
+### Fixed
+
+- On Minecraft 26.3 and 26.4, the helm screen's text fields answer the right keys again: Enter renames the ship,
+  Escape closes the screen and Tab moves on while you are typing.
+
+### Changed
+
+- Requires Neroland Core 1.35.2. Built against NeoForge 26.4.0.34-beta and Forge 26.1.2-64.1.7, 26.2-65.1.9,
+  26.3-66.1.12 and 26.4-67.0.5.
+
 ## [0.1.0-beta.4] - 2026-12-14
 
 ### Changed
