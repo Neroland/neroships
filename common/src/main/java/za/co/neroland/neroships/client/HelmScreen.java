@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 //? if >=1.21.9 {
@@ -38,10 +40,6 @@ import static za.co.neroland.neroships.client.HelmLayout.span;
  */
 public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
 
-    private static final int KEY_ESCAPE = 256;
-    private static final int KEY_ENTER = 257;
-    private static final int KEY_TAB = 258;
-    private static final int KEY_KP_ENTER = 335;
 
     private ShipPayloads.HelmView view;
     private boolean crewPage;
@@ -313,10 +311,10 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
         EditBox box = typingBox();
-        if (box == null || key == KEY_ESCAPE || key == KEY_TAB) {
+        if (box == null || key == InputConstants.KEY_ESCAPE || key == InputConstants.KEY_TAB) {
             return super.keyPressed(event);
         }
-        if (box == nameBox && (key == KEY_ENTER || key == KEY_KP_ENTER)) {
+        if (box == nameBox && (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER)) {
             rename();
             return true;
         }
@@ -327,10 +325,10 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
     /*@Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         EditBox box = typingBox();
-        if (box == null || key == KEY_ESCAPE || key == KEY_TAB) {
+        if (box == null || key == InputConstants.KEY_ESCAPE || key == InputConstants.KEY_TAB) {
             return super.keyPressed(key, scanCode, modifiers);
         }
-        if (box == nameBox && (key == KEY_ENTER || key == KEY_KP_ENTER)) {
+        if (box == nameBox && (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER)) {
             rename();
             return true;
         }
