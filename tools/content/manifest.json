@@ -6832,7 +6832,7 @@
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
-      "mass": "very_heavy",
+      "mass": "heavy",
       "properties": {
         "facing": [
           "north",

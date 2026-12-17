@@ -466,7 +466,7 @@ block("ventilator_cowl", "Ventilator Cowl", "deck_fittings", "horizontal", "A de
       waterloggable=True, tags=["deck_fittings"], behaviour="Decorative. The mouth is on the facing side.")
 block("signal_cannon", "Signal Cannon", "deck_fittings", "horizontal", "Use it with gunpowder to fire a salute.",
       "The Signal Cannon is a small iron gun on a wooden carriage; use it with gunpowder in hand to fire a blank with a bang and a puff of smoke. It harms nothing.",
-      dict(STEEL, mass="very_heavy"), [shaped(["  I", "III", "D D"], {"I": "minecraft:iron_block", "D": D})],
+      STEEL, [shaped(["  I", "III", "D D"], {"I": "minecraft:iron_block", "D": D})],
       properties=FACING, facing_rule="player", shape=[[3, 0, 1, 13, 9, 15]], waterloggable=True,
       tags=["deck_fittings"], highlight="machines", traits=["signal_cannon"],
       behaviour="On use with minecraft:gunpowder in the used hand: consume one outside creative, play an "
