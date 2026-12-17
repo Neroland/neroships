@@ -35,7 +35,7 @@ public final class Nameplates {
         //? if >=1.20.5 {
         return stack.get(DataComponents.CUSTOM_NAME);
         //?} else {
-        /*return stack.hasCustomName() ? stack.getHoverName() : null;
+        /*return stack.hasCustomHoverName() ? stack.getHoverName() : null;
         *///?}
     }
 
