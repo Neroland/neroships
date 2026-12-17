@@ -4,6 +4,13 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.7] - 2026-12-17
+
+### Added
+
+- Gallery images in `art/gallery/`, taken by the new `captureGallery` Gradle task (a Fabric 26.4 client game test that
+  builds the gallery scene and saves 1920x1080 screenshots; see `art/gallery/README.md`).
+
 ## [0.1.0-beta.6] - 2026-12-17
 
 ### Fixed
