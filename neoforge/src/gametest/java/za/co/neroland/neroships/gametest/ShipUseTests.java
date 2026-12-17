@@ -8,10 +8,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.LeverBlock;
@@ -21,6 +23,8 @@ import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.neroships.block.ShipHelmBlock;
 import za.co.neroland.neroships.command.Workboat;
+import za.co.neroland.neroships.entity.SeatEntity;
+import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.server.ServerShipBodies;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.ship.ShipRecord;
@@ -38,7 +42,8 @@ import za.co.neroland.neroships.ship.use.PlotSpace;
  * away does not reach it, and once the ship has moved away the open menu is no longer valid. The player then pulls the
  * lever, places a furnace (which lands in the plot, facing the way the player looks on board), is refused a block
  * that would stand outside the ship, breaks the placed furnace in creative, and is refused breaking the helm; the far
- * player is refused a break. Right-clicking the afloat helm does not launch it again. The ship then moors.
+ * player is refused a break. Right-clicking the afloat helm does not launch it again, and a captain's chair set
+ * aboard seats the player on the ship afloat. The ship then moors.
  */
 final class ShipUseTests {
 
@@ -164,7 +169,23 @@ final class ShipUseTests {
             helper.assertFalse(again.ok(), "an afloat ship's helm should not launch again");
             helper.assertTrue(store.ship(id).isPresent() && store.snapshot().size() == shipsBefore,
                     "a refused launch should not add a ship");
+
+            // Sit: a captain's chair aboard seats the player on the ship afloat; the seat goes with the chair.
+            BlockPos plotChair = plot(ship, new BlockPos(6, 1, 2));
+            level.setBlock(plotChair, ModBlocks.block("captains_chair").defaultBlockState(), Block.UPDATE_ALL);
+            aboard.gameMode.useItemOn(aboard, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit(plotChair,
+                    Direction.UP));
+            helper.assertTrue(aboard.getVehicle() instanceof SeatEntity, "a chair aboard should seat the player");
+            Entity seat = aboard.getVehicle();
+            aboard.stopRiding();
+            if (seat != null) {
+                seat.discard();
+            }
+            level.setBlock(plotChair, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         } finally {
+            if (aboard.getVehicle() != null) {
+                aboard.getVehicle().discard();
+            }
             server.getPlayerList().remove(aboard);
             server.getPlayerList().remove(far);
         }

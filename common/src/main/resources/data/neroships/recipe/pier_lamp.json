@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "X",
+    "I",
+    "I"
+  ],
+  "key": {
+    "X": "neroships:ships_lantern",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "neroships:pier_lamp",
+    "count": 1
+  }
+}

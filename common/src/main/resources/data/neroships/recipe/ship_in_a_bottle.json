@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "SGS",
+    " D "
+  ],
+  "key": {
+    "C": "neroships:canvas_bolt",
+    "S": "minecraft:stick",
+    "G": "minecraft:glass_bottle",
+    "D": "#neroships:deck_planking"
+  },
+  "result": {
+    "id": "neroships:ship_in_a_bottle",
+    "count": 1
+  }
+}

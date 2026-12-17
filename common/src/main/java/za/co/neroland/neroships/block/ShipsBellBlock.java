@@ -20,8 +20,9 @@ import net.minecraft.world.phys.Vec3;
 import za.co.neroland.neroships.registry.ContentTable;
 
 /**
- * The Ship's Bell rings when used or on a rising redstone edge, then rests {@link #COOLDOWN_TICKS} before it rings
- * again. The rest is the block's own scheduled tick, so nothing is stored. Aboard a ship the ring is heard at the ship.
+ * The Ship's Bell (and the Harbour Bell) rings when used or on a rising redstone edge, then rests
+ * {@link #COOLDOWN_TICKS} before it rings again. The rest is the block's own scheduled tick, so nothing is stored.
+ * Aboard a ship the ring is heard at the ship. The Fog Horn is the same block with its own sound and rest.
  */
 public class ShipsBellBlock extends FittingBlock {
 
@@ -56,10 +57,19 @@ public class ShipsBellBlock extends FittingBlock {
         if (level.getBlockTicks().hasScheduledTick(pos, this)) {
             return false;
         }
-        Vec3 at = ShipBlockPlaces.seen(level, pos, 0);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
-        level.scheduleTick(pos, this, COOLDOWN_TICKS);
+        sound(level, ShipBlockPlaces.seen(level, pos, 0));
+        level.scheduleTick(pos, this, cooldownTicks());
         return true;
+    }
+
+    /** Ticks this block rests after it sounded. */
+    protected int cooldownTicks() {
+        return COOLDOWN_TICKS;
+    }
+
+    /** Plays this block's sound at world point {@code at}. */
+    protected void sound(ServerLevel level, Vec3 at) {
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
     }
 
     @Override

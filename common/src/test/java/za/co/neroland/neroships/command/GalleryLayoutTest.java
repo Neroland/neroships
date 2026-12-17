@@ -17,7 +17,7 @@ class GalleryLayoutTest {
     void theFootprintGrewWestOnlyForTheContentWall() {
         assertEquals(-39, GalleryLayout.MIN_X);
         assertEquals(15, GalleryLayout.MAX_X);
-        assertEquals(-24, GalleryLayout.MIN_Z);
+        assertEquals(-36, GalleryLayout.MIN_Z);
         assertEquals(1, GalleryLayout.MAX_Z);
         assertEquals(Kind.QUAY, GalleryLayout.shell(GalleryLayout.MIN_X, GalleryLayout.FLOOR_Y, -12));
         assertEquals(Kind.OUTSIDE, GalleryLayout.shell(GalleryLayout.MIN_X - 1, GalleryLayout.FLOOR_Y, -12));

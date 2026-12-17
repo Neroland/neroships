@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "HHH",
+    "HBH"
+  ],
+  "key": {
+    "H": "neroships:steel_hull_plating",
+    "B": "neroships:brass_fittings"
+  },
+  "result": {
+    "id": "neroships:steel_deck_hatch",
+    "count": 2
+  }
+}

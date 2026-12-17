@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/steel_mast_side",
+    "steel_mast_end": "neroships:block/steel_mast_end",
+    "steel_mast_side": "neroships:block/steel_mast_side"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        16,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#steel_mast_end",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#steel_mast_end",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#steel_mast_side"
+        },
+        "south": {
+          "texture": "#steel_mast_side"
+        },
+        "west": {
+          "texture": "#steel_mast_side"
+        },
+        "east": {
+          "texture": "#steel_mast_side"
+        }
+      }
+    }
+  ]
+}

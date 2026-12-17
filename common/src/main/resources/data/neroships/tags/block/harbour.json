@@ -5,8 +5,13 @@
     "neroships:mooring_post",
     "neroships:channel_buoy_red",
     "neroships:channel_buoy_green",
+    "neroships:channel_buoy_yellow",
     "neroships:harbour_light",
     "neroships:pier_nameboard",
-    "neroships:berth_marker"
+    "neroships:berth_marker",
+    "neroships:pier_lamp",
+    "neroships:dock_cleat",
+    "neroships:tyre_fender",
+    "neroships:harbour_bell"
   ]
 }

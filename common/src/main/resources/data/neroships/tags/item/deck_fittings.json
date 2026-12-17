@@ -2,9 +2,13 @@
   "replace": false,
   "values": [
     "neroships:rope_ladder",
+    "neroships:shrouds",
     "neroships:gangway",
     "neroships:deck_hatch",
     "neroships:ships_door",
+    "neroships:steel_deck_hatch",
+    "neroships:steel_ships_door",
+    "neroships:ships_ladder",
     "neroships:anchor",
     "neroships:capstan",
     "neroships:ships_bell",
@@ -18,10 +22,22 @@
     "neroships:cargo_barrel_rack",
     "neroships:ships_lantern",
     "neroships:signal_lamp",
+    "neroships:deck_chair",
+    "neroships:mess_table",
+    "neroships:sea_chest",
+    "neroships:searchlight",
+    "neroships:deck_winch",
+    "neroships:ventilator_cowl",
+    "neroships:signal_cannon",
+    "neroships:fog_horn",
     "neroships:propeller",
     "neroships:funnel",
     "neroships:life_ring",
     "neroships:fender",
-    "neroships:ship_plaque"
+    "neroships:ship_plaque",
+    "neroships:stern_lantern",
+    "neroships:rope_pile",
+    "neroships:cargo_net",
+    "neroships:ship_in_a_bottle"
   ]
 }

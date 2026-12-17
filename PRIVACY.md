@@ -29,6 +29,18 @@ played for that long is erased as below.
 **Names**: player names are looked up only to show the lists on the owner's helm screen, and the owner's name to the
 players listed on the ship. They are never stored, logged or sent to anyone else.
 
+### Name plates (block data, no player id)
+
+A Pier Nameboard or Ship Plaque keeps the one line of text a player lettered it with (from a renamed item, at most 24
+characters, cleaned of formatting) with the block itself, in the world's chunk data, like a sign's text. It stores no
+player id and no name of who lettered it. The text is sent to players who can see the block, like any block, and is
+never logged or put in telemetry. It stays until someone clears it (sneak-use with an empty hand) or breaks the block;
+because it is free text that is not tied to anyone, Neroland Core's erasure does not reach it, so do not letter a
+plate with personal details.
+
+A Ship Plaque on a ship afloat shows that ship's name, which is sent to the players who can see the ship (the same
+players who are sent its blocks) and is not stored on the plaque.
+
 ### Export
 
 - `/neroships privacy export` (any player) shows you, as JSON you can copy, every ship afloat that lists you: its

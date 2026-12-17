@@ -10,8 +10,12 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.block.CargoBlockEntity;
+import za.co.neroland.neroships.block.NameplateBlockEntity;
 
-/** NeroShips' block entity types: one, the 27-slot cargo shared by the Cargo Crate and the Cargo Barrel Rack. */
+/**
+ * NeroShips' block entity types: the 27-slot cargo shared by the Cargo Crate, the Cargo Barrel Rack and the Sea Chest,
+ * and the one-line nameplate shared by the Pier Nameboard and the Ship Plaque.
+ */
 public final class ModBlockEntities {
 
     public static final RegistrationProvider<BlockEntityType<?>> BLOCK_ENTITIES =
@@ -20,11 +24,23 @@ public final class ModBlockEntities {
     public static final RegistryEntry<BlockEntityType<CargoBlockEntity>> CARGO = BLOCK_ENTITIES.register("cargo",
             //? if >=1.21.2 {
             key -> new BlockEntityType<>(CargoBlockEntity::new,
-                    Set.of(ModBlocks.block("cargo_crate"), ModBlocks.block("cargo_barrel_rack"))));
+                    Set.of(ModBlocks.block("cargo_crate"), ModBlocks.block("cargo_barrel_rack"),
+                            ModBlocks.block("sea_chest"))));
             //?} else {
             /*// Before 1.21.2 a block entity type is built through its builder.
             key -> BlockEntityType.Builder.of(CargoBlockEntity::new,
-                    ModBlocks.block("cargo_crate"), ModBlocks.block("cargo_barrel_rack")).build(null));
+                    ModBlocks.block("cargo_crate"), ModBlocks.block("cargo_barrel_rack"), ModBlocks.block("sea_chest"))
+                    .build(null));
+            *///?}
+
+    public static final RegistryEntry<BlockEntityType<NameplateBlockEntity>> NAMEPLATE =
+            BLOCK_ENTITIES.register("nameplate",
+            //? if >=1.21.2 {
+            key -> new BlockEntityType<>(NameplateBlockEntity::new,
+                    Set.of(ModBlocks.block("pier_nameboard"), ModBlocks.block("ship_plaque"))));
+            //?} else {
+            /*key -> BlockEntityType.Builder.of(NameplateBlockEntity::new,
+                    ModBlocks.block("pier_nameboard"), ModBlocks.block("ship_plaque")).build(null));
             *///?}
 
     private ModBlockEntities() {

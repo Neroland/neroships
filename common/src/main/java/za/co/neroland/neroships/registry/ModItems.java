@@ -21,6 +21,7 @@ import za.co.neroland.neroships.item.SextantItem;
 import za.co.neroland.neroships.item.ShipBlockItem;
 import za.co.neroland.neroships.item.ShipDoorItem;
 import za.co.neroland.neroships.item.ShipItem;
+import za.co.neroland.neroships.item.WhistleItem;
 
 /**
  * NeroShips' items: one per row of {@link ContentTable} (a block's item, or an item of its own), all in NeroShips'
@@ -87,6 +88,7 @@ public final class ModItems {
         return switch (row.id()) {
             case "sextant" -> new SextantItem(p);
             case "captains_log" -> new CaptainsLogItem(p);
+            case "boatswains_whistle" -> new WhistleItem(p);
             default -> new ShipItem(p);
         };
     }

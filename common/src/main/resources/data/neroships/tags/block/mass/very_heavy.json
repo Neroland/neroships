@@ -10,6 +10,7 @@
     "minecraft:diamond_block",
     "minecraft:obsidian",
     "minecraft:crying_obsidian",
-    "minecraft:lodestone"
+    "minecraft:lodestone",
+    "neroships:signal_cannon"
   ]
 }

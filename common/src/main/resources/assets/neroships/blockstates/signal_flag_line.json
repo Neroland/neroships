@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "color=white,facing=north": {
+      "model": "neroships:block/signal_flag_line_white"
+    },
+    "color=orange,facing=north": {
+      "model": "neroships:block/signal_flag_line_orange"
+    },
+    "color=magenta,facing=north": {
+      "model": "neroships:block/signal_flag_line_magenta"
+    },
+    "color=light_blue,facing=north": {
+      "model": "neroships:block/signal_flag_line_light_blue"
+    },
+    "color=yellow,facing=north": {
+      "model": "neroships:block/signal_flag_line_yellow"
+    },
+    "color=lime,facing=north": {
+      "model": "neroships:block/signal_flag_line_lime"
+    },
+    "color=pink,facing=north": {
+      "model": "neroships:block/signal_flag_line_pink"
+    },
+    "color=gray,facing=north": {
+      "model": "neroships:block/signal_flag_line_gray"
+    },
+    "color=light_gray,facing=north": {
+      "model": "neroships:block/signal_flag_line_light_gray"
+    },
+    "color=cyan,facing=north": {
+      "model": "neroships:block/signal_flag_line_cyan"
+    },
+    "color=purple,facing=north": {
+      "model": "neroships:block/signal_flag_line_purple"
+    },
+    "color=blue,facing=north": {
+      "model": "neroships:block/signal_flag_line_blue"
+    },
+    "color=brown,facing=north": {
+      "model": "neroships:block/signal_flag_line_brown"
+    },
+    "color=green,facing=north": {
+      "model": "neroships:block/signal_flag_line_green"
+    },
+    "color=red,facing=north": {
+      "model": "neroships:block/signal_flag_line_red"
+    },
+    "color=black,facing=north": {
+      "model": "neroships:block/signal_flag_line_black"
+    },
+    "color=white,facing=east": {
+      "model": "neroships:block/signal_flag_line_white",
+      "y": 90
+    },
+    "color=orange,facing=east": {
+      "model": "neroships:block/signal_flag_line_orange",
+      "y": 90
+    },
+    "color=magenta,facing=east": {
+      "model": "neroships:block/signal_flag_line_magenta",
+      "y": 90
+    },
+    "color=light_blue,facing=east": {
+      "model": "neroships:block/signal_flag_line_light_blue",
+      "y": 90
+    },
+    "color=yellow,facing=east": {
+      "model": "neroships:block/signal_flag_line_yellow",
+      "y": 90
+    },
+    "color=lime,facing=east": {
+      "model": "neroships:block/signal_flag_line_lime",
+      "y": 90
+    },
+    "color=pink,facing=east": {
+      "model": "neroships:block/signal_flag_line_pink",
+      "y": 90
+    },
+    "color=gray,facing=east": {
+      "model": "neroships:block/signal_flag_line_gray",
+      "y": 90
+    },
+    "color=light_gray,facing=east": {
+      "model": "neroships:block/signal_flag_line_light_gray",
+      "y": 90
+    },
+    "color=cyan,facing=east": {
+      "model": "neroships:block/signal_flag_line_cyan",
+      "y": 90
+    },
+    "color=purple,facing=east": {
+      "model": "neroships:block/signal_flag_line_purple",
+      "y": 90
+    },
+    "color=blue,facing=east": {
+      "model": "neroships:block/signal_flag_line_blue",
+      "y": 90
+    },
+    "color=brown,facing=east": {
+      "model": "neroships:block/signal_flag_line_brown",
+      "y": 90
+    },
+    "color=green,facing=east": {
+      "model": "neroships:block/signal_flag_line_green",
+      "y": 90
+    },
+    "color=red,facing=east": {
+      "model": "neroships:block/signal_flag_line_red",
+      "y": 90
+    },
+    "color=black,facing=east": {
+      "model": "neroships:block/signal_flag_line_black",
+      "y": 90
+    },
+    "color=white,facing=south": {
+      "model": "neroships:block/signal_flag_line_white",
+      "y": 180
+    },
+    "color=orange,facing=south": {
+      "model": "neroships:block/signal_flag_line_orange",
+      "y": 180
+    },
+    "color=magenta,facing=south": {
+      "model": "neroships:block/signal_flag_line_magenta",
+      "y": 180
+    },
+    "color=light_blue,facing=south": {
+      "model": "neroships:block/signal_flag_line_light_blue",
+      "y": 180
+    },
+    "color=yellow,facing=south": {
+      "model": "neroships:block/signal_flag_line_yellow",
+      "y": 180
+    },
+    "color=lime,facing=south": {
+      "model": "neroships:block/signal_flag_line_lime",
+      "y": 180
+    },
+    "color=pink,facing=south": {
+      "model": "neroships:block/signal_flag_line_pink",
+      "y": 180
+    },
+    "color=gray,facing=south": {
+      "model": "neroships:block/signal_flag_line_gray",
+      "y": 180
+    },
+    "color=light_gray,facing=south": {
+      "model": "neroships:block/signal_flag_line_light_gray",
+      "y": 180
+    },
+    "color=cyan,facing=south": {
+      "model": "neroships:block/signal_flag_line_cyan",
+      "y": 180
+    },
+    "color=purple,facing=south": {
+      "model": "neroships:block/signal_flag_line_purple",
+      "y": 180
+    },
+    "color=blue,facing=south": {
+      "model": "neroships:block/signal_flag_line_blue",
+      "y": 180
+    },
+    "color=brown,facing=south": {
+      "model": "neroships:block/signal_flag_line_brown",
+      "y": 180
+    },
+    "color=green,facing=south": {
+      "model": "neroships:block/signal_flag_line_green",
+      "y": 180
+    },
+    "color=red,facing=south": {
+      "model": "neroships:block/signal_flag_line_red",
+      "y": 180
+    },
+    "color=black,facing=south": {
+      "model": "neroships:block/signal_flag_line_black",
+      "y": 180
+    },
+    "color=white,facing=west": {
+      "model": "neroships:block/signal_flag_line_white",
+      "y": 270
+    },
+    "color=orange,facing=west": {
+      "model": "neroships:block/signal_flag_line_orange",
+      "y": 270
+    },
+    "color=magenta,facing=west": {
+      "model": "neroships:block/signal_flag_line_magenta",
+      "y": 270
+    },
+    "color=light_blue,facing=west": {
+      "model": "neroships:block/signal_flag_line_light_blue",
+      "y": 270
+    },
+    "color=yellow,facing=west": {
+      "model": "neroships:block/signal_flag_line_yellow",
+      "y": 270
+    },
+    "color=lime,facing=west": {
+      "model": "neroships:block/signal_flag_line_lime",
+      "y": 270
+    },
+    "color=pink,facing=west": {
+      "model": "neroships:block/signal_flag_line_pink",
+      "y": 270
+    },
+    "color=gray,facing=west": {
+      "model": "neroships:block/signal_flag_line_gray",
+      "y": 270
+    },
+    "color=light_gray,facing=west": {
+      "model": "neroships:block/signal_flag_line_light_gray",
+      "y": 270
+    },
+    "color=cyan,facing=west": {
+      "model": "neroships:block/signal_flag_line_cyan",
+      "y": 270
+    },
+    "color=purple,facing=west": {
+      "model": "neroships:block/signal_flag_line_purple",
+      "y": 270
+    },
+    "color=blue,facing=west": {
+      "model": "neroships:block/signal_flag_line_blue",
+      "y": 270
+    },
+    "color=brown,facing=west": {
+      "model": "neroships:block/signal_flag_line_brown",
+      "y": 270
+    },
+    "color=green,facing=west": {
+      "model": "neroships:block/signal_flag_line_green",
+      "y": 270
+    },
+    "color=red,facing=west": {
+      "model": "neroships:block/signal_flag_line_red",
+      "y": 270
+    },
+    "color=black,facing=west": {
+      "model": "neroships:block/signal_flag_line_black",
+      "y": 270
+    }
+  }
+}

@@ -19,7 +19,12 @@ public final class ShipBlockPlaces {
 
     /** The world point where the centre of block {@code pos} (plus {@code dy}) is seen. */
     public static Vec3 seen(Level level, BlockPos pos, double dy) {
-        Point3 plot = new Point3(pos.getX() + 0.5, pos.getY() + 0.5 + dy, pos.getZ() + 0.5);
+        return seen(level, pos, 0, dy, 0);
+    }
+
+    /** The world point where the centre of block {@code pos} plus the block-space offset is seen. */
+    public static Vec3 seen(Level level, BlockPos pos, double dx, double dy, double dz) {
+        Point3 plot = new Point3(pos.getX() + 0.5 + dx, pos.getY() + 0.5 + dy, pos.getZ() + 0.5 + dz);
         ShipBodies.Body body = ShipBodies.hullAt(level, pos);
         if (body == null) {
             return new Vec3(plot.x(), plot.y(), plot.z());

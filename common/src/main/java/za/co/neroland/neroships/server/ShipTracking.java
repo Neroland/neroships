@@ -51,6 +51,7 @@ public final class ShipTracking {
         final long[] chunks;
         ShipPose sent;
         ShipPayloads.ShipBuoy buoy;
+        String name;
         boolean ready;
 
         Tracked(long[] chunks, ShipPose sent) {
@@ -178,10 +179,12 @@ public final class ShipTracking {
                     t = new Tracked(chunks, pose);
                     v.ships.put(ship.id(), t);
                     sendBuoy(player, t, ship, bobbing);
+                    sendName(player, t, ship);
                 }
                 continue;
             }
             sendBuoy(player, t, ship, bobbing);
+            sendName(player, t, ship);
             if (!samePose(t.sent, pose)) {
                 ShipNetwork.send(player, new ShipPayloads.ShipMove(ship.id(), pose));
                 t.sent = pose;
@@ -226,6 +229,14 @@ public final class ShipTracking {
                 (float) (Math.round(s.localWaterline() * 20) / 20.0), (float) flood);
         if (!now.equals(t.buoy) && ShipNetwork.send(player, now)) {
             t.buoy = now;
+        }
+    }
+
+    /** Sends the ship's name to a tracking player when it is new or has changed. */
+    private static void sendName(ServerPlayer player, Tracked t, ShipRecord ship) {
+        String name = ship.name() == null ? "" : ship.name();
+        if (!name.equals(t.name) && ShipNetwork.send(player, new ShipPayloads.ShipName(ship.id(), name))) {
+            t.name = name;
         }
     }
 

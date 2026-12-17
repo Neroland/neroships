@@ -1,0 +1,690 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/figurehead_dolphin",
+    "brass": "neroships:block/brass",
+    "dark_iron": "neroships:block/dark_iron",
+    "figurehead_dolphin": "neroships:block/figurehead_dolphin",
+    "mahogany": "neroships:block/mahogany",
+    "paint_white": "neroships:block/paint_white"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        13
+      ],
+      "to": [
+        10,
+        4.5,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        3.5,
+        13.5
+      ],
+      "to": [
+        10.5,
+        4.5,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        14.5
+      ],
+      "to": [
+        13,
+        3.25,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2.5,
+        13.25
+      ],
+      "to": [
+        6.5,
+        3.5,
+        14.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        2.5,
+        13.25
+      ],
+      "to": [
+        12,
+        3.5,
+        14.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        3,
+        12
+      ],
+      "to": [
+        9.5,
+        6,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        4.5,
+        8.5
+      ],
+      "to": [
+        10,
+        9.5,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          6.5,
+          11.5
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        5.5,
+        8,
+        4.5
+      ],
+      "to": [
+        10.5,
+        13.5,
+        10.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        7.5,
+        5
+      ],
+      "to": [
+        10,
+        8.25,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#paint_white"
+        },
+        "up": {
+          "texture": "#paint_white"
+        },
+        "north": {
+          "texture": "#paint_white"
+        },
+        "south": {
+          "texture": "#paint_white"
+        },
+        "west": {
+          "texture": "#paint_white"
+        },
+        "east": {
+          "texture": "#paint_white"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        8,
+        1.5
+      ],
+      "to": [
+        10,
+        12.75,
+        5.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          10,
+          5
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        6.5,
+        7.6,
+        2
+      ],
+      "to": [
+        9.5,
+        8.4,
+        5.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#paint_white"
+        },
+        "up": {
+          "texture": "#paint_white"
+        },
+        "north": {
+          "texture": "#paint_white"
+        },
+        "south": {
+          "texture": "#paint_white"
+        },
+        "west": {
+          "texture": "#paint_white"
+        },
+        "east": {
+          "texture": "#paint_white"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          10,
+          5
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        7,
+        6.75,
+        0
+      ],
+      "to": [
+        9,
+        8.5,
+        2.75
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        6.5,
+        0.25
+      ],
+      "to": [
+        8.75,
+        6.75,
+        2.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#paint_white"
+        },
+        "up": {
+          "texture": "#paint_white"
+        },
+        "north": {
+          "texture": "#paint_white"
+        },
+        "south": {
+          "texture": "#paint_white"
+        },
+        "west": {
+          "texture": "#paint_white"
+        },
+        "east": {
+          "texture": "#paint_white"
+        }
+      }
+    },
+    {
+      "from": [
+        5.9,
+        10.5,
+        3
+      ],
+      "to": [
+        6.1,
+        11.4,
+        3.9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          10,
+          5
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        9.9,
+        10.5,
+        3
+      ],
+      "to": [
+        10.1,
+        11.4,
+        3.9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#dark_iron"
+        },
+        "up": {
+          "texture": "#dark_iron"
+        },
+        "north": {
+          "texture": "#dark_iron"
+        },
+        "south": {
+          "texture": "#dark_iron"
+        },
+        "west": {
+          "texture": "#dark_iron"
+        },
+        "east": {
+          "texture": "#dark_iron"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          10,
+          5
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        7.5,
+        13.5,
+        6
+      ],
+      "to": [
+        8.5,
+        15.25,
+        9.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        15,
+        7.75
+      ],
+      "to": [
+        8.5,
+        16,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      }
+    },
+    {
+      "from": [
+        3.25,
+        7,
+        5.5
+      ],
+      "to": [
+        5.5,
+        8,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.5,
+          8,
+          7
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        10.5,
+        7,
+        5.5
+      ],
+      "to": [
+        12.75,
+        8,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#figurehead_dolphin"
+        },
+        "up": {
+          "texture": "#figurehead_dolphin"
+        },
+        "north": {
+          "texture": "#figurehead_dolphin"
+        },
+        "south": {
+          "texture": "#figurehead_dolphin"
+        },
+        "west": {
+          "texture": "#figurehead_dolphin"
+        },
+        "east": {
+          "texture": "#figurehead_dolphin"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          8,
+          7
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "neroships:sextant",
-    "neroships:captains_log"
+    "neroships:captains_log",
+    "neroships:boatswains_whistle"
   ]
 }

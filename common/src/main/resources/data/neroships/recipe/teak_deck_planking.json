@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "X": "minecraft:brown_dye"
+  },
+  "result": {
+    "id": "neroships:teak_deck_planking",
+    "count": 8
+  }
+}

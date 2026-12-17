@@ -22,8 +22,9 @@ sys.path.insert(0, str(TOOLS))
 from art import png  # noqa: E402
 from art.paint import (CLEAR, Img, at, blend, canvas, glow, grain, metal, noise, planks, plating, ring_shade,  # noqa: E402
                        rivet, rope, shade, sprite)
-from art.palette import (AZURE, BLACK, BRASS, CANVAS, DYES, GLASS, GREEN, IRON, MAHOGANY, OAK, PAPER, PINE, RED,  # noqa: E402
-                         ROPE, RUBBER, STEEL, TARRED, WARM, WEATHERED, WHITE, dye_ramp, mix)
+from art.palette import (AZURE, BLACK, BOTTLE, BRASS, CANVAS, COPPER, DOLPHIN, DYES, GLASS, GOLD, GREEN, IRON,  # noqa: E402
+                         LIMED, MAHOGANY, OAK, PAPER, PINE, RED, ROPE, RUBBER, STEEL, TARRED, TEAK, VERDIGRIS,
+                         WARM, WEATHERED, WHITE, YELLOW, dye_ramp, mix)
 
 TEXTURES = REPO / "common" / "src" / "main" / "resources" / "assets" / "neroships" / "textures"
 SHEET = REPO / "art" / "content_sheet.png"
@@ -365,12 +366,7 @@ def nameboard():
     for y in range(2, 7):
         for x in range(1, 15):
             img.set(x, y, at(AZURE, 1.9 + (noise(x, y, 93) - 0.5) * 0.5))
-    plate_frame(img, WHITE, 0, 1, 15, 7)
-    letters = ("WW.W.WW.WWW.W", "W.WW.W..W.W.W", "WW.W.WW.W.W.W")
-    for gy, row in enumerate(letters):
-        for gx, ch in enumerate(row):
-            if ch == "W":
-                img.set(2 + gx, 3 + gy, at(WHITE, 3.8))
+    plate_frame(img, WHITE, 0, 1, 15, 7)                     # rows 2..6 stay a clean field: the renderer letters it
     return img
 
 
@@ -455,12 +451,9 @@ def ship_plaque():
     for y in range(5, 11):
         for x in range(3, 13):
             img.set(x, y, at(BRASS, 2.6 + (noise(x // 4, y, 102) - 0.5) * 0.7))
-    plate_frame(img, BRASS, 3, 5, 12, 10)
-    for x in range(5, 11):
-        img.set(x, 7, at(BRASS, 0.5 if x not in (7,) else 2.6))
-    for x in range(6, 10):
-        img.set(x, 8, at(BRASS, 0.9))
-    img.set(4, 6, at(AZURE, 2.4)); img.set(11, 9, at(AZURE, 2.4))
+    plate_frame(img, BRASS, 3, 5, 12, 10)                    # the field inside stays clean: the renderer letters it
+    for x, y in ((4, 6), (11, 6), (4, 9), (11, 9)):          # corner screws
+        img.set(x, y, at(BRASS, 0.7))
     return img
 
 
@@ -593,6 +586,268 @@ for _i, (_name, _colour) in enumerate(DYES):
     BLOCK["sail_" + _name] = (lambda c=_colour, s=_i: sail_tex(c, 120 + s))
     BLOCK["pennant_" + _name] = (lambda c=_colour, s=_i: pennant_tex(c, 140 + s))
 
+
+
+# --- 0.1.0-beta.8: more planking, plating and fittings ----------------------------------------------------
+
+BLOCK["teak_deck_planking"] = lambda: planks(TEAK, 201, offsets=(12, 5, 9, 1), seam=(*TARRED[0], 255))
+BLOCK["whitewashed_deck_planking"] = lambda: planks(LIMED, 202, offsets=(4, 12, 8, 0))
+BLOCK["green_hull_plating"] = lambda: plating(GREEN, 203, chips=STEEL)
+BLOCK["yellow_hull_plating"] = lambda: plating(YELLOW, 204, chips=STEEL)
+BLOCK["glow_yellow"] = lambda: glow(YELLOW[1:] + [(255, 250, 200)], 205)
+BLOCK["buoy_yellow"] = lambda: buoy(YELLOW, 206)
+BLOCK["paint_black"] = lambda: metal(BLACK, 208, level=1.6, streak=0.3)
+BLOCK["gilt"] = lambda: metal(GOLD, 207, level=2.5, streak=0.9)
+
+
+@block("copper_sheathing")
+def copper_sheathing():
+    # overlapping nailed sheets, four rows of two, each row offset; a little verdigris in the laps
+    def fn(x, y):
+        row, ry = y // 4, y % 4
+        off = (0, 5, 10, 3)[row]
+        sx = (x - off) % 8
+        t = 2.3 + (noise((x - off) // 8 + row * 3, row, 211) - 0.5) * 0.9 + (noise(x, y, 212) - 0.5) * 0.4
+        if ry == 0:
+            t += 0.9
+        if ry == 3:
+            t = 0.5 + noise(x, y, 213) * 0.4
+            if noise(x // 2, y, 214) > 0.72:
+                return at(VERDIGRIS, 1.4 + noise(x, y, 215) * 1.2)
+        elif sx == 0:
+            t = 0.8
+        elif sx == 1:
+            t += 0.5
+        if ry == 1 and sx in (3, 6):
+            t = 3.9                                          # nail heads
+        if ry == 2 and sx in (3, 6):
+            t -= 0.7
+        return at(COPPER, t)
+    return Img().each(fn)
+
+
+@block("shrouds")
+def shrouds():
+    img = Img()
+    for y in range(16):
+        for x in range(16):
+            d1, d2 = (x + y) % 8, (x - y) % 8
+            if d1 == 0 or d2 == 0:
+                img.set(x, y, at(TARRED, 2.6 + ((x + y) % 2) * 0.9 + (0.6 if d1 == 0 else 0.0)))
+            elif d1 == 1 or d2 == 1:
+                img.set(x, y, at(TARRED, 0.9))
+    for ry in (3, 11):                                       # ratlines
+        for x in range(16):
+            img.set(x, ry, at(ROPE, 2.4 + (x % 2) * 1.0)); img.set(x, ry + 1, at(ROPE, 0.9))
+    for x, y in ((0, 0), (8, 8), (0, 8), (8, 0), (4, 4), (12, 12), (4, 12), (12, 4)):      # knots
+        img.set(x, y, at(ROPE, 3.8))
+    return img
+
+
+@block("ships_ladder")
+def ships_ladder():
+    img = Img()
+    for y in range(16):
+        for rx in (2, 12):
+            img.set(rx, y, at(STEEL, 3.6)); img.set(rx + 1, y, at(STEEL, 1.6))
+    for ry in (1, 5, 9, 13):
+        for x in range(2, 14):
+            img.set(x, ry, at(STEEL, 3.9 if x not in (2, 13) else 2.8)); img.set(x, ry + 1, at(STEEL, 1.0))
+        for rx in (2, 12):
+            img.set(rx, ry, at(WHITE, 3.6)); img.set(rx + 1, ry + 1, at(IRON, 1.5))
+    return img
+
+
+@block("chain")
+def chain():
+    # links two pixels long, alternately seen flat and edge on; tiles in both directions
+    def fn(x, y):
+        k = (x + y * 3) % 4
+        return at(IRON, (3.9, 2.6, 1.0, 2.2)[k] + (noise(x, y, 221) - 0.5) * 0.4)
+    return Img().each(fn)
+
+
+@block("steel_deck_hatch")
+def steel_deck_hatch():
+    img = metal(WHITE, 222, level=2.5, streak=0.3)
+    plate_frame(img, STEEL, 0, 0, 15, 15)
+    plate_frame(img, [WHITE[0], WHITE[1], WHITE[2], WHITE[4], WHITE[4]], 2, 2, 13, 13)
+    def fn(x, y, d):                                         # the locking wheel
+        if 2.6 <= d <= 3.9:
+            return at(STEEL, 2.2 + ring_shade(x - 7.5, y - 7.5) * 1.6)
+        if d < 1.3:
+            return at(AZURE, 2.6 - d)
+        if (abs(x - 7.5) < 1 or abs(y - 7.5) < 1) and d < 2.6:
+            return at(STEEL, 1.4)
+        return None
+    disc(img, 7.5, 7.5, 3.9, fn)
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14), (7, 1), (8, 14)):
+        img.set(x, y, at(STEEL, 0.6))
+    for x in (4, 5, 10, 11):                                 # hinges along the top edge
+        img.set(x, 0, at(IRON, 2.6)); img.set(x, 1, at(IRON, 1.2))
+    return img
+
+
+def steel_door_base(seed):
+    img = metal(WHITE, seed, level=2.6, streak=0.3)
+    for y in range(16):
+        img.set(0, y, at(STEEL, 3.6)); img.set(1, y, at(WHITE, 1.2))
+        img.set(15, y, at(STEEL, 0.8)); img.set(14, y, at(WHITE, 1.6))
+    return img
+
+
+@block("steel_ships_door_top")
+def steel_ships_door_top():
+    img = steel_door_base(223)
+    for x in range(16):
+        img.set(x, 0, at(STEEL, 3.6)); img.set(x, 1, at(WHITE, 1.2))
+    def fn(x, y, d):
+        if d <= 2.6:
+            return CLEAR if d <= 2.2 else (40, 70, 100, 255)
+        return at(STEEL, 2.2 + ring_shade(x - 7.5, y - 7.5) * 1.6)
+    disc(img, 7.5, 7.5, 4.3, fn)
+    for ang in range(0, 360, 60):
+        img.set(int(round(7.5 + math.cos(math.radians(ang)) * 3.6)), int(round(7.5 + math.sin(math.radians(ang)) * 3.6)),
+                at(STEEL, 0.6))
+    for y in (3, 13):                                        # dog levers
+        img.set(12, y, at(IRON, 3.0)); img.set(13, y, at(IRON, 2.0)); img.set(13, y + 1, at(IRON, 1.0))
+    for x in range(3, 13):
+        img.set(x, 15, at(AZURE, 2.2))
+    return img
+
+
+@block("steel_ships_door_bottom")
+def steel_ships_door_bottom():
+    img = steel_door_base(224)
+    for x in range(3, 13):
+        img.set(x, 0, at(AZURE, 1.6))
+    def fn(x, y, d):                                         # the locking wheel
+        if 2.4 <= d <= 3.6:
+            return at(STEEL, 2.0 + ring_shade(x - 7.5, y - 5.5) * 1.6)
+        if d < 1.2:
+            return at(IRON, 2.6)
+        if (abs(x - 7.5) < 1 or abs(y - 5.5) < 1) and d < 2.4:
+            return at(STEEL, 1.2)
+        return None
+    disc(img, 7.5, 5.5, 3.6, fn)
+    for y in (2, 11):
+        img.set(12, y, at(IRON, 3.0)); img.set(13, y, at(IRON, 2.0)); img.set(13, y + 1, at(IRON, 1.0))
+    for x in range(1, 15):                                   # the sill: a raised coaming with hazard paint
+        img.set(x, 13, at(STEEL, 3.4)); img.set(x, 14, at(YELLOW if (x // 2) % 2 else BLACK, 2.6))
+        img.set(x, 15, at(STEEL, 0.8))
+    return img
+
+
+@block("cargo_net")
+def cargo_net():
+    img = Img()
+    for y in range(16):
+        for x in range(16):
+            d1, d2 = (x + y) % 5, (x - y) % 5
+            if d1 == 0 or d2 == 0:
+                img.set(x, y, at(ROPE, 2.2 + ((x * 3 + y) % 2) * 0.9 + (0.7 if d1 == 0 and d2 == 0 else 0.0)))
+    for i in range(16):                                      # a bound edge
+        t = 2.6 + (i % 2) * 0.9
+        img.set(i, 0, at(ROPE, t + 0.5)); img.set(0, i, at(ROPE, t + 0.5))
+        img.set(i, 15, at(ROPE, t - 1.0)); img.set(15, i, at(ROPE, t - 1.0))
+    return img
+
+
+@block("figurehead_dolphin")
+def figurehead_dolphin():
+    # smooth grey skin, lighter across the top of every face, with a few carved flow lines
+    def fn(x, y):
+        t = 2.5 + (7.5 - y) / 16.0 * 1.4 + (noise(x // 4, y // 2, 231) - 0.5) * 0.5 + (noise(x, y, 232) - 0.5) * 0.25
+        if (x + y * 2) % 11 == 0:
+            t -= 0.6
+        return at(DOLPHIN, t)
+    return Img().each(fn)
+
+
+@block("figurehead_lion")
+def figurehead_lion():
+    # gilded fur: short carved locks, each lit at the top left
+    def fn(x, y):
+        lock = (x + (y // 2) * 3) % 4
+        t = 2.4 + (0.9, 0.2, -0.7, 0.0)[lock] + (0.4 if y % 2 == 0 else -0.2) + (noise(x, y, 233) - 0.5) * 0.4
+        return at(GOLD, t)
+    return Img().each(fn)
+
+
+def searchlight_lens(lit):
+    img = metal(STEEL, 234, level=2.1)
+    def fn(x, y, d):
+        if d > 5.4:
+            return at(STEEL, 2.4 + ring_shade(x - 7.5, y - 7.5) * 1.6)
+        if d > 4.6:
+            return at(IRON, 1.6)
+        if lit:
+            return at(WARM, 4.4 - d * 0.55 + (0.3 if (x + y) % 3 == 0 else 0.0))
+        if x == 7 or y == 7:
+            return at(STEEL, 1.2)                            # the guard bars
+        c = GLASS[1] if x + y in (11, 12) else GLASS[0]
+        return blend(at(IRON, 1.2), c, 0.55 if x + y in (11, 12) else 0.35)
+    disc(img, 7.5, 7.5, 6.4, fn)
+    return img
+
+
+BLOCK["searchlight_lens"] = lambda: searchlight_lens(False)
+BLOCK["searchlight_lens_lit"] = lambda: searchlight_lens(True)
+
+
+@block("tyre")
+def tyre():
+    def fn(x, y):
+        t = 1.5 + (noise(x, y, 235) - 0.5) * 0.5 + (7.5 - y) / 16.0 * 0.9
+        if (x + y) % 4 == 0:
+            t -= 0.8                                         # tread
+        elif (x + y) % 4 == 1:
+            t += 0.5
+        return at(RUBBER, t)
+    return Img().each(fn)
+
+
+@block("bottle_glass")
+def bottle_glass():
+    img = Img()
+    for y in range(16):
+        for x in range(16):
+            c = BOTTLE[0]
+            if (x + y) % 9 == 0:
+                c = BOTTLE[2]
+            elif (x + y) % 9 == 1 or y % 8 == 0:
+                c = BOTTLE[1]
+            img.set(x, y, c)
+    return img
+
+
+@block("deck_chair_canvas")
+def deck_chair_canvas():
+    base = canvas(dye_ramp((236, 232, 218)), 236)
+    blue = canvas(dye_ramp((64, 156, 255)), 237)
+    return Img().each(lambda x, y: (blue if (x // 2) % 2 else base).get(x, y))
+
+
+def flag_line_tex(colour, seed):
+    # read by a plane 16 wide and 8 high: the line across the top, five small pointed flags beneath it
+    ramp, white = dye_ramp(colour), dye_ramp((236, 232, 218))
+    img = Img()
+    sag = (0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 0, 0)
+    for x in range(16):
+        img.set(x, sag[x], at(ROPE, 2.4 + (x % 2) * 1.0))
+    for n in range(5):
+        x0 = n * 3 + 1
+        r = ramp if n % 2 == 0 else white
+        for dx, depth in ((0, 4), (1, 5), (2, 3)):
+            x = x0 + dx
+            for dy in range(depth):
+                t = 3.2 - dy * 0.35 + (0.5 if dx == 0 else -0.4 if dx == 2 else 0.0) + (noise(x, dy, seed) - 0.5) * 0.3
+                img.set(x, sag[x] + 1 + dy, at(r, t))
+    return img
+
+
+for _i, (_name, _colour) in enumerate(DYES):
+    BLOCK["signal_flag_line_" + _name] = (lambda c=_colour, s=_i: flag_line_tex(c, 240 + s))
 
 # --- item sprites ----------------------------------------------------------------------------------------
 
@@ -843,6 +1098,52 @@ def ships_lantern_item():
         "....oooooooo....",
         "................",
     ], legend(o=(BRASS, 0), H=(BRASS, 4), B=(BRASS, 3), b=(BRASS, 2), Y=(WARM, 2), y=(WARM, 1.4), W=(WARM, 4)))
+
+
+@item("steel_ships_door")
+def steel_ships_door_item():
+    return sprite([
+        "....oooooooo....",
+        "....oWWWWWWo....",
+        "....oWoSSoWd....",
+        "....oWSGgSWd....",
+        "....oWSggSWo....",
+        "....oWoSSoWd....",
+        "....oWWWWWWo....",
+        "....oAAAAAAo....",
+        "....oWWssWWo....",
+        "....oWsWWsWd....",
+        "....oWsWWsWo....",
+        "....oWWssWWd....",
+        "....oWWWWWWo....",
+        "....oSSSSSSo....",
+        "....oYBYBYBo....",
+        "....oooooooo....",
+    ], legend(o=(STEEL, 0), W=(WHITE, 3.2), S=(STEEL, 3), s=(STEEL, 1.6), d=(IRON, 2), A=(AZURE, 2), Y=(YELLOW, 2.6),
+              B=(BLACK, 2), G=(208, 234, 255, 255), g=(132, 198, 255, 255)))
+
+
+@item("boatswains_whistle")
+def boatswains_whistle():
+    return sprite([
+        "................",
+        "..........rr....",
+        ".........r..r...",
+        "........r....r..",
+        "........r....r..",
+        ".........r..r...",
+        "..........oo....",
+        ".........oHo....",
+        "........oHBo....",
+        ".......oHBo.....",
+        "......oHBo......",
+        "..ooooHBo.......",
+        ".oHHBBBboo......",
+        ".oBboobBBBo.....",
+        ".obo..obbbo.....",
+        "..o....ooo......",
+    ], legend(o=(BRASS, 0), H=(BRASS, 4), B=(BRASS, 3), b=(BRASS, 1.8), r=(AZURE, 2)))
+
 
 
 # --- contact sheet ---------------------------------------------------------------------------------------

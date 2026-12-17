@@ -58,6 +58,42 @@ Dark Deck Planking Slab is the half-height form of Dark Deck Planking.
 
 - Crafting, shaped 3 by 1 (makes 6): one row Dark Deck Planking, Dark Deck Planking, Dark Deck Planking.
 
+### Teak Deck Planking
+
+Teak Deck Planking is a golden-brown deck board with fine dark seams, for a yacht's deck.
+
+- Crafting, shaped 3 by 3 (makes 8): top row any planks, any planks, any planks; middle row any planks, Brown Dye, any planks; bottom row any planks, any planks, any planks.
+
+### Teak Deck Planking Stairs
+
+Teak Deck Planking Stairs are the stair form of Teak Deck Planking.
+
+- Crafting, shaped 3 by 3 (makes 4): top row Teak Deck Planking, empty, empty; middle row Teak Deck Planking, Teak Deck Planking, empty; bottom row Teak Deck Planking, Teak Deck Planking, Teak Deck Planking.
+
+### Teak Deck Planking Slab
+
+Teak Deck Planking Slab is the half-height form of Teak Deck Planking.
+
+- Crafting, shaped 3 by 1 (makes 6): one row Teak Deck Planking, Teak Deck Planking, Teak Deck Planking.
+
+### Whitewashed Deck Planking
+
+Whitewashed Deck Planking is a limed, off-white deck board for a clean bright deck.
+
+- Crafting, shaped 3 by 3 (makes 8): top row any planks, any planks, any planks; middle row any planks, Bone Meal, any planks; bottom row any planks, any planks, any planks.
+
+### Whitewashed Deck Planking Stairs
+
+Whitewashed Deck Planking Stairs are the stair form of Whitewashed Deck Planking.
+
+- Crafting, shaped 3 by 3 (makes 4): top row Whitewashed Deck Planking, empty, empty; middle row Whitewashed Deck Planking, Whitewashed Deck Planking, empty; bottom row Whitewashed Deck Planking, Whitewashed Deck Planking, Whitewashed Deck Planking.
+
+### Whitewashed Deck Planking Slab
+
+Whitewashed Deck Planking Slab is the half-height form of Whitewashed Deck Planking.
+
+- Crafting, shaped 3 by 1 (makes 6): one row Whitewashed Deck Planking, Whitewashed Deck Planking, Whitewashed Deck Planking.
+
 ### Caulked Planks
 
 Caulked Planks are pale hull boards with black tarred seams between them.
@@ -166,6 +202,66 @@ Black Hull Plating Slab is the half-height form of Black Hull Plating.
 - Crafting, shaped 3 by 1 (makes 6): one row Black Hull Plating, Black Hull Plating, Black Hull Plating.
 - Stonecutter: one Black Hull Plating makes 2.
 
+### Green Hull Plating
+
+Green Hull Plating is Steel Hull Plating painted green.
+
+- Crafting, shaped 3 by 3 (makes 8): top row Steel Hull Plating, Steel Hull Plating, Steel Hull Plating; middle row Steel Hull Plating, Green Dye, Steel Hull Plating; bottom row Steel Hull Plating, Steel Hull Plating, Steel Hull Plating.
+
+### Green Hull Plating Stairs
+
+Green Hull Plating Stairs are the stair form of Green Hull Plating.
+
+- Crafting, shaped 3 by 3 (makes 4): top row Green Hull Plating, empty, empty; middle row Green Hull Plating, Green Hull Plating, empty; bottom row Green Hull Plating, Green Hull Plating, Green Hull Plating.
+- Stonecutter: one Green Hull Plating makes 1.
+
+### Green Hull Plating Slab
+
+Green Hull Plating Slab is the half-height form of Green Hull Plating.
+
+- Crafting, shaped 3 by 1 (makes 6): one row Green Hull Plating, Green Hull Plating, Green Hull Plating.
+- Stonecutter: one Green Hull Plating makes 2.
+
+### Yellow Hull Plating
+
+Yellow Hull Plating is Steel Hull Plating painted yellow.
+
+- Crafting, shaped 3 by 3 (makes 8): top row Steel Hull Plating, Steel Hull Plating, Steel Hull Plating; middle row Steel Hull Plating, Yellow Dye, Steel Hull Plating; bottom row Steel Hull Plating, Steel Hull Plating, Steel Hull Plating.
+
+### Yellow Hull Plating Stairs
+
+Yellow Hull Plating Stairs are the stair form of Yellow Hull Plating.
+
+- Crafting, shaped 3 by 3 (makes 4): top row Yellow Hull Plating, empty, empty; middle row Yellow Hull Plating, Yellow Hull Plating, empty; bottom row Yellow Hull Plating, Yellow Hull Plating, Yellow Hull Plating.
+- Stonecutter: one Yellow Hull Plating makes 1.
+
+### Yellow Hull Plating Slab
+
+Yellow Hull Plating Slab is the half-height form of Yellow Hull Plating.
+
+- Crafting, shaped 3 by 1 (makes 6): one row Yellow Hull Plating, Yellow Hull Plating, Yellow Hull Plating.
+- Stonecutter: one Yellow Hull Plating makes 2.
+
+### Copper Sheathing
+
+Copper Sheathing is a skin of overlapping nailed copper sheets, the classic cladding below a wooden ship's waterline.
+
+- Crafting, shaped 3 by 3 (makes 8): top row Copper Ingot, Copper Ingot, Copper Ingot; middle row Copper Ingot, any planks, Copper Ingot; bottom row Copper Ingot, Copper Ingot, Copper Ingot.
+
+### Copper Sheathing Stairs
+
+Copper Sheathing Stairs are the stair form of Copper Sheathing.
+
+- Crafting, shaped 3 by 3 (makes 4): top row Copper Sheathing, empty, empty; middle row Copper Sheathing, Copper Sheathing, empty; bottom row Copper Sheathing, Copper Sheathing, Copper Sheathing.
+- Stonecutter: one Copper Sheathing makes 1.
+
+### Copper Sheathing Slab
+
+Copper Sheathing Slab is the half-height form of Copper Sheathing.
+
+- Crafting, shaped 3 by 1 (makes 6): one row Copper Sheathing, Copper Sheathing, Copper Sheathing.
+- Stonecutter: one Copper Sheathing makes 2.
+
 ## Railings, windows and ways through
 
 ### Wooden Deck Railing
@@ -233,5 +329,35 @@ The Ship's Door is a mahogany cabin door with a brass-rimmed porthole and a bras
 Use it to open and close it. It is two blocks tall.
 
 - Crafting, shaped 2 by 3 (makes 3): top row any deck planking, any deck planking; middle row any deck planking, any deck planking; bottom row any deck planking, any deck planking.
+
+### Chain Railing
+
+The Chain Railing is a row of iron stanchions with two chains between them; it connects like a glass pane.
+
+- Crafting, shaped 3 by 2 (makes 6): top row Iron Nugget, Iron Nugget, Iron Nugget; bottom row Iron Ingot, empty, Iron Ingot.
+
+### Steel Deck Hatch
+
+The Steel Deck Hatch is a solid steel hatch with a locking wheel that opens like a trapdoor; shut, it keeps water out of a hull.
+
+Use it to open and close it, as with a trapdoor. A shut hatch keeps water out of a hull (see [Flooding and Sinking](Flooding-and-Sinking.md)).
+
+- Crafting, shaped 3 by 2 (makes 2): top row Steel Hull Plating, Steel Hull Plating, Steel Hull Plating; bottom row Steel Hull Plating, Brass Fittings, Steel Hull Plating.
+
+### Steel Ship's Door
+
+The Steel Ship's Door is a white steel bulkhead door with a round porthole, a locking wheel and dog levers.
+
+Use it to open and close it. It is two blocks tall.
+
+- Crafting, shaped 2 by 3 (makes 3): top row Steel Hull Plating, Steel Hull Plating; middle row Steel Hull Plating, Steel Hull Plating; bottom row Steel Hull Plating, Steel Hull Plating.
+
+### Ship's Ladder
+
+The Ship's Ladder is a steel ladder with round rungs, for bulkheads, funnels and steel masts.
+
+Place it against a block's side. You can climb it like a ladder.
+
+- Crafting, shaped 3 by 3 (makes 4): top row Iron Nugget, empty, Iron Nugget; middle row Iron Nugget, Iron Nugget, Iron Nugget; bottom row Iron Nugget, empty, Iron Nugget.
 
 Back to [Home](Home.md).

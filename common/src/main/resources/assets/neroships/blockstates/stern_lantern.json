@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "neroships:block/stern_lantern"
+    },
+    "hanging=true": {
+      "model": "neroships:block/stern_lantern_hanging"
+    }
+  }
+}

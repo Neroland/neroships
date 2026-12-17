@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "HH",
+    "HH",
+    "HH"
+  ],
+  "key": {
+    "H": "neroships:steel_hull_plating"
+  },
+  "result": {
+    "id": "neroships:steel_ships_door",
+    "count": 3
+  }
+}

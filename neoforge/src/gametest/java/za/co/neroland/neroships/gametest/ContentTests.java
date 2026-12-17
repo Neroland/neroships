@@ -7,7 +7,9 @@ import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -31,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.neroships.block.CargoBlockEntity;
 import za.co.neroland.neroships.block.Dyes;
+import za.co.neroland.neroships.block.NameplateBlockEntity;
 import za.co.neroland.neroships.block.SailBlock;
 import za.co.neroland.neroships.block.ShipHelmBlock;
 import za.co.neroland.neroships.entity.SeatEntity;
@@ -41,15 +44,16 @@ import za.co.neroland.neroships.registry.ModItems;
 /**
  * Every NeroShips block placed on land through its own item, as a player places it, then the interactive ones used:
  * seat, cargo crate (menu, comparator, contents dropped on break), bell, signal lamp (use and redstone), harbour
- * light, sail (furl, unfurl, dye), pennant dye, door and the deck instruments; and the sextant, the tar bucket's
- * remainder and the helm tag. Structure {@code content_yard}: a 25 x 25 stone floor. Counts only inside the test's own
+ * light, sail (furl, unfurl, dye), pennant dye, door, the deck instruments, the sea chest, the signal cannon and fog
+ * horn cooldowns and the pier nameboard (lettered from a named item, cleared by a sneak-use); and the sextant, the tar
+ * bucket's remainder and the helm tag. Structure {@code content_yard}: a 25 x 25 stone floor. Counts only inside the test's own
  * bounds, since the batch runs other tests at the same time.
  */
 final class ContentTests {
 
     /** Exhibits per row (2 blocks apart along x) and the row step (along z, north to south). */
     private static final int PER_ROW = 12;
-    private static final int ROW_STEP = 4;
+    private static final int ROW_STEP = 2;
 
     private ContentTests() {
     }
@@ -198,6 +202,41 @@ final class ContentTests {
         BlockPos door = placed.get("ships_door");
         useEmpty(player, level, door);
         helper.assertTrue(level.getBlockState(door).getValue(BlockStateProperties.OPEN), "the door opens");
+
+        // Sea chest: a 27-slot menu like the crate.
+        useEmpty(player, level, placed.get("sea_chest"));
+        helper.assertTrue(player.containerMenu instanceof ChestMenu, "the sea chest should open");
+        player.closeContainer();
+        helper.assertTrue(level.getBlockEntity(placed.get("sea_chest")) instanceof CargoBlockEntity,
+                "the sea chest holds cargo");
+
+        // Signal cannon: gunpowder fires it, then it rests; creative keeps the gunpowder.
+        BlockPos cannon = placed.get("signal_cannon");
+        ItemStack powder = new ItemStack(Items.GUNPOWDER, 4);
+        useWith(player, level, cannon, powder);
+        helper.assertTrue(level.getBlockTicks().hasScheduledTick(cannon, ModBlocks.block("signal_cannon")),
+                "a fired cannon rests for its cooldown");
+        helper.assertTrue(powder.getCount() == 4, "creative fires without spending gunpowder");
+
+        // Fog horn: sounds, then rests.
+        BlockPos horn = placed.get("fog_horn");
+        useEmpty(player, level, horn);
+        helper.assertTrue(level.getBlockTicks().hasScheduledTick(horn, ModBlocks.block("fog_horn")),
+                "a sounded fog horn rests for its cooldown");
+
+        // Pier nameboard: a named item letters it and is kept; a sneak-use with an empty hand clears it.
+        BlockPos board = placed.get("pier_nameboard");
+        ItemStack tag = new ItemStack(Items.NAME_TAG);
+        tag.set(DataComponents.CUSTOM_NAME, Component.literal("North Pier"));
+        useWith(player, level, board, tag);
+        helper.assertTrue(tag.getCount() == 1, "lettering a nameboard keeps the named item");
+        helper.assertTrue(level.getBlockEntity(board) instanceof NameplateBlockEntity plate
+                && plate.text().equals("North Pier"), "a named item letters the nameboard");
+        player.setShiftKeyDown(true);
+        useEmpty(player, level, board);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(level.getBlockEntity(board) instanceof NameplateBlockEntity plate
+                && plate.text().isEmpty(), "a sneak-use clears the nameboard");
 
         // Deck instruments and the capstan answer on land with a notice; they must not fail.
         for (String id : List.of("binnacle", "depth_sounder", "chart_table", "capstan")) {

@@ -54,4 +54,14 @@ class ShipPayloadsTest {
         ShipPayloads.HelmEdit e = new ShipPayloads.HelmEdit(3, ShipPayloads.HelmEdit.ADD_CREW, 0, "Anna");
         assertEquals(e, roundTrip(ShipPayloads.HelmEdit.STREAM_CODEC, e));
     }
+
+    @Test
+    void shipNameRoundTrips() {
+        ShipPayloads.ShipName n = new ShipPayloads.ShipName(5, "Sea Wren");
+        assertEquals(n, roundTrip(ShipPayloads.ShipName.STREAM_CODEC, n));
+        ShipPayloads.ShipName blank = new ShipPayloads.ShipName(6, null);
+        assertEquals("", blank.name());
+        assertEquals(blank, roundTrip(ShipPayloads.ShipName.STREAM_CODEC, blank));
+        assertEquals("ship_name", ShipPayloads.ShipName.TYPE.id().getPath());
+    }
 }

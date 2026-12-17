@@ -1,18 +1,63 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,frame=0": {
       "model": "neroships:block/propeller"
     },
-    "facing=east": {
+    "facing=north,frame=1": {
+      "model": "neroships:block/propeller_1"
+    },
+    "facing=north,frame=2": {
+      "model": "neroships:block/propeller_2"
+    },
+    "facing=north,frame=3": {
+      "model": "neroships:block/propeller_3"
+    },
+    "facing=east,frame=0": {
       "model": "neroships:block/propeller",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,frame=1": {
+      "model": "neroships:block/propeller_1",
+      "y": 90
+    },
+    "facing=east,frame=2": {
+      "model": "neroships:block/propeller_2",
+      "y": 90
+    },
+    "facing=east,frame=3": {
+      "model": "neroships:block/propeller_3",
+      "y": 90
+    },
+    "facing=south,frame=0": {
       "model": "neroships:block/propeller",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,frame=1": {
+      "model": "neroships:block/propeller_1",
+      "y": 180
+    },
+    "facing=south,frame=2": {
+      "model": "neroships:block/propeller_2",
+      "y": 180
+    },
+    "facing=south,frame=3": {
+      "model": "neroships:block/propeller_3",
+      "y": 180
+    },
+    "facing=west,frame=0": {
       "model": "neroships:block/propeller",
+      "y": 270
+    },
+    "facing=west,frame=1": {
+      "model": "neroships:block/propeller_1",
+      "y": 270
+    },
+    "facing=west,frame=2": {
+      "model": "neroships:block/propeller_2",
+      "y": 270
+    },
+    "facing=west,frame=3": {
+      "model": "neroships:block/propeller_3",
       "y": 270
     }
   }

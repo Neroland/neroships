@@ -55,6 +55,8 @@ public final class ShipPlan {
         FIGUREHEAD,
         /** A pennant hung on a {@link #MASTHEAD}, flying the way it faces. */
         PENNANT,
+        /** A lookout basket set on top of a mast. */
+        CROWS_NEST,
         HELM;
 
         /** Whether the part is a container (its filled slots add cargo weight). */

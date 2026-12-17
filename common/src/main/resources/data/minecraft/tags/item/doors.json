@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "neroships:ships_door"
+    "neroships:ships_door",
+    "neroships:steel_ships_door"
   ]
 }

@@ -9,8 +9,8 @@ import za.co.neroland.neroships.command.fixture.ShipPlan.Part;
  * The three-deck tall ship: a 41 by 11 hull with a hold (barrel racks, cargo crates, and stone ballast in the bottom
  * of the bilge and along the keel), a gun deck of cabins with portholes in the hull, a weather deck with a stern cabin
  * under the quarterdeck, the wooden Ship Helm before it, three wooden masts with spars and sails, a pennant on the main
- * mast and a seabird figurehead. Its solid bottom reaches up to {@link #BILGE_TOP}, so the hold floor lies above the
- * waterline. Pure.
+ * mast, a crow's nest on the fore mast, shrouds for its ladders and a lion figurehead. Its solid bottom reaches up to
+ * {@link #BILGE_TOP}, so the hold floor lies above the waterline. Pure.
  */
 public final class TallShip {
 
@@ -87,6 +87,8 @@ public final class TallShip {
         int mainTop = WEATHER_DECK_Y + MASTS[1][1];
         p.set(MASTS[1][0], mainTop, c, Part.MASTHEAD);
         p.set(MASTS[1][0] - 1, mainTop, c, Part.PENNANT, Facing.WEST);
+        // A crow's nest set on the fore mast's top.
+        p.set(MASTS[0][0], WEATHER_DECK_Y + MASTS[0][1] + 1, c, Part.CROWS_NEST);
         p.rail(up);
         return p;
     }

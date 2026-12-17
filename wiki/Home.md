@@ -3,13 +3,15 @@
 NeroShips is the ship mod of the Neroland mod family: build a ship out of ordinary blocks and sail it as those same
 live blocks.
 
-**Current version: 0.1.0-beta.5.** A hull can be launched into ship storage with the Ship Helm, sailed on water
+**Current version: 0.1.0-beta.8.** A hull can be launched into ship storage with the Ship Helm, sailed on water
 from its helm with a six-step engine telegraph, anchored, and moored back into the world, turned to any of the four
 headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land. A
 ship may be up to 64 blocks across and 48 tall, with several decks; its weight sets how deep it floats and how it
 handles, and it rises and falls gently on the water. A whole hull keeps the water out; a holed one fills and sinks.
-It adds 72 ship blocks and 6 items to build and fit out a ship and its harbour.
+It adds 114 ship blocks and 7 items to build and fit out a ship and its harbour.
+
+![The blocks and item new in 0.1.0-beta.8](images/new-content-beta8.png)
 
 ## Pages
 
@@ -33,12 +35,16 @@ It adds 72 ship blocks and 6 items to build and fit out a ship and its harbour.
 Blocks and items, with their recipes:
 
 - [Helms](Helms.md): the Ship Helm, Brass Helm and Steel Helm.
-- [Hull and Decking](Hull-and-Decking.md): deck planking, hull plating, railings, portholes, the gangway, hatch and
-  door.
-- [Rigging and Sails](Rigging-and-Sails.md): masts, spars, sails, pennants and the rope ladder.
-- [Deck Fittings](Deck-Fittings.md): instruments, the capstan, bell, seats, hammock, cargo, lamps and decoration.
-- [Harbour](Harbour.md): bollards, mooring posts, buoys, the harbour light and berth markers.
-- [Items and Materials](Items-and-Materials.md): rope, canvas, brass fittings, tar, the sextant and the captain's log.
+- [Hull and Decking](Hull-and-Decking.md): deck planking, hull plating, copper sheathing, railings, portholes, the
+  gangway, hatches, doors and the ship's ladder.
+- [Rigging and Sails](Rigging-and-Sails.md): masts, spars, sails, pennants, signal flags, the crow's nest, shrouds
+  and the rope ladder.
+- [Deck Fittings](Deck-Fittings.md): instruments, the anchor and capstan, bell, signal cannon, fog horn, seats,
+  hammock, cargo, lamps, the ship plaque and decoration.
+- [Harbour](Harbour.md): bollards, mooring posts, cleats, fenders, buoys, the harbour light and bell, pier lamps,
+  the pier nameboard and berth markers.
+- [Items and Materials](Items-and-Materials.md): rope, canvas, brass fittings, tar, the sextant, the captain's log
+  and the boatswain's whistle.
 
 Showcase:
 
@@ -48,7 +54,7 @@ Showcase:
 
 - Minecraft 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 or 26.4 (NeoForge from 1.20.2, Forge on every line but 1.20.5)
 - Fabric (with Fabric API), NeoForge or Forge
-- Neroland Core 1.35.2 or newer
+- Neroland Core 1.35.3 or newer
 
 ## Configuration
 

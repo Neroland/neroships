@@ -13,9 +13,10 @@ manifest.json schema (version 1). Generated; never edit it by hand.
     mass           "light" | "medium" | "heavy" | "very_heavy": the neroships:mass/<class> block tag it goes in
     hardness, resistance, tool ("axe" | "pickaxe"), requires_tool (always false: every block drops by hand)
     occludes       true only for full opaque cubes
-    waterloggable, block_entity (null | "container_27"), render_layer ("solid" | "cutout" | "translucent")
+    waterloggable, block_entity (null | "container_27" | "nameplate"), render_layer ("solid" | "cutout" | "translucent")
     traits[]       behaviour flags: helm, seat, bed, container, toggle, dyeable, climbable, floats, rings_on_use,
-                   shows_heading, shows_depth, no_collision, needs_support
+                   shows_heading, shows_depth, no_collision, needs_support, anchor_point, nameplate, spins,
+                   signal_cannon, fog_horn, whistle, lists_ships
     behaviour      the rule to implement, in a sentence or two
     model, item_model ("block" | "generated"), item_texture, stack_size, craft_remainder
     loot           "self" | "slab" | "door" | "two_cell"; loot_table and mineable_tag name the files
@@ -57,7 +58,7 @@ PNGs. `tools/gen_recipe_unlocks.py` is the family's recipe-unlock generator; `ge
 | `toggle_light` | horizontal facing, lit on use or power | `facing`, `lit` |
 | `two_cell` | bed-like pair | `facing`, `part` |
 | `dyeable_panel` | the sail: a dye sets `color`, use toggles `furled` | `axis` (x, z), `furled`, `color` |
-| `dyeable_wall` | the pennant: a dye sets `color` | `facing`, `color` |
+| `dyeable_wall` | the pennant and the signal flag line (`model_prefix` names its models): a dye sets `color` | `facing`, `color` |
 | `floor_axis` | the gangway | `axis` (x, z) |
 | `floats_on_water` | the buoys, placed on water like a lily pad | none |
 | `plain` | a shaped block with no state (the harbour light adds `lit`, with an unlit model `<id>_off`) | none, or `lit` |
@@ -69,9 +70,28 @@ PNGs. `tools/gen_recipe_unlocks.py` is the family's recipe-unlock generator; `ge
   missing id fails to load as a whole. `ContentTableTest` compares the table with this manifest.
 - Colours are blockstate values with one model and texture each; nothing uses a tint index, so no colour
   provider is needed.
-- Render layers: `cutout` for `pennant`, `rope_ladder`, `deck_hatch`, `ships_door`, `life_ring`, `ship_plaque`;
-  `translucent` for the three portholes; everything else is solid.
+- Render layers: `cutout` for `pennant`, `rope_ladder`, `deck_hatch`, `ships_door`, `life_ring`, `ship_plaque`, `shrouds`,
+  `ships_ladder`, `steel_deck_hatch`, `steel_ships_door`, `signal_flag_line`, `cargo_net`;
+  `translucent` for the three portholes and `ship_in_a_bottle`; everything else is solid.
 - Face-attached models are drawn lying on the floor with their top toward the south, which is the end that
   points up on a wall.
+- The propeller is `horizontal` with an extra `frame` property (0 to 3): four models, the blades turned 0, 22.5,
+  45 and 67.5 degrees about the shaft (`propeller`, `propeller_1..3`). A placed propeller is frame 0. Aboard a ship
+  under way the frame steps 0, 1, 2, 3, 0 (the blades have four-fold symmetry, so the cycle is one quarter turn).
 - The strings are in `tools/lang/content.en_us.json`: `block.neroships.<id>`, `item.neroships.<id>` and the same
   key with `.tooltip`.
+
+## Nameplates
+
+The Pier Nameboard and the Ship Plaque have the block entity `nameplate` (one line of text) and a clear field in
+their texture for a renderer to write on. Positions are in model units (1/16 block), for the model facing north,
+before the blockstate rotation.
+
+| Block | Face | Text box | Text |
+|-------|------|----------|------|
+| `pier_nameboard` | both faces of the board: planes z = 7.5 (north) and z = 8.5 (south) | x 1 to 15, y 9 to 14 (14 x 5) | white, on azure enamel |
+| `ship_plaque` | the up face of the plate, plane y = 1 | x 4 to 12, z 6 to 10 (8 x 4) | dark, engraved in brass |
+
+The plaque is `face_attached`: on a wall the blockstate turns the model x = 90, so the model's south (+z) end points
+up and the top of the text goes toward +z; on a ceiling x = 180. Scale the text to fit the box; never let it run
+past it.

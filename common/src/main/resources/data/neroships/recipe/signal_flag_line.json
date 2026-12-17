@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "neroships:canvas_bolt",
+    "neroships:rope_coil",
+    "neroships:rope_coil"
+  ],
+  "result": {
+    "id": "neroships:signal_flag_line",
+    "count": 3
+  }
+}

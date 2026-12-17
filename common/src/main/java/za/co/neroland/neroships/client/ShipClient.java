@@ -107,6 +107,11 @@ public final class ShipClient implements ClientSink {
     }
 
     @Override
+    public void name(ShipPayloads.ShipName p) {
+        ClientShips.name(p);
+    }
+
+    @Override
     public void notice(ShipPayloads.ShipNotice p) {
         ClientNotices.show(p);
     }

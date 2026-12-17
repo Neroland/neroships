@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "neroships:block/copper_sheathing_slab"
+    },
+    "type=double": {
+      "model": "neroships:block/copper_sheathing"
+    },
+    "type=top": {
+      "model": "neroships:block/copper_sheathing_slab_top"
+    }
+  }
+}

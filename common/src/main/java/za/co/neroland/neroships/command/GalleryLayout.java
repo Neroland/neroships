@@ -24,7 +24,8 @@ public final class GalleryLayout {
     /** The west edge: the quay runs on under {@link GalleryContentLayout}'s content wall. */
     public static final int MIN_X = -39;
     public static final int MAX_X = 15;
-    public static final int MIN_Z = -24;
+    /** The north edge: far enough north for the content wall's columns of {@link GalleryContentLayout#SLOTS}. */
+    public static final int MIN_Z = -36;
     public static final int MAX_Z = 1;
     /**
      * The whole gallery's footprint with the fleet basin ({@link GalleryFleetLayout}): the harbour's, widened east and

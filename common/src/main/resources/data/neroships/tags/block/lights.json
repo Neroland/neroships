@@ -3,9 +3,13 @@
   "values": [
     "neroships:ships_lantern",
     "neroships:signal_lamp",
+    "neroships:searchlight",
+    "neroships:stern_lantern",
     "neroships:channel_buoy_red",
     "neroships:channel_buoy_green",
+    "neroships:channel_buoy_yellow",
     "neroships:harbour_light",
-    "neroships:berth_marker"
+    "neroships:berth_marker",
+    "neroships:pier_lamp"
   ]
 }

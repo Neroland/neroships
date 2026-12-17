@@ -36,10 +36,18 @@ Use it to read the way you face, in degrees and as a compass point, in a notice.
 
 ### Captain's Log
 
-The Captain's Log is a bound azure log book; use it to read its first page, a short note on launching and sailing. A later phase lets it list the voyages of your own ships.
+The Captain's Log is a bound azure log book; use it to list your own ships that are afloat, each with its name, your role aboard and whether it is anchored or under way. It never shows a position.
 
-Use it to read its first page in a notice.
+Use it to list, in your chat, every afloat ship you own, captain or crew: its name, your role, whether it is under way, at rest, anchored, taking on water or in transfer, and its weight. With no ship afloat it reads its first page, a short note on launching and sailing. It never shows where a ship is or who else sails it.
 
 - Crafting, any arrangement (makes 1): Book, Rope Coil and Ink Sac.
+
+### Boatswain's Whistle
+
+The Boatswain's Whistle is a brass pipe on a lanyard; use it to pipe a short high call that everyone nearby hears.
+
+Use it to pipe a call. It then rests for a second and a half before it sounds again.
+
+- Crafting, shaped 2 by 2 (makes 1): top row Rope Coil, empty; bottom row Brass Fittings, Brass Fittings.
 
 Back to [Home](Home.md).

@@ -21,7 +21,7 @@ import za.co.neroland.neroships.ship.use.PlotSpace;
 
 /**
  * What the deck fittings tell the player who uses them: the binnacle's heading, the depth sounder's water, the chart
- * table's ship and the capstan's anchor. Every answer is a notice for that player alone, built on the server; none
+ * table's ship and the anchor of the capstan and the Anchor block. Every answer is a notice for that player alone, built on the server; none
  * names a coordinate, and nothing is logged or stored. A fitting reads only loaded chunks.
  */
 public final class Fittings {
@@ -122,6 +122,28 @@ public final class Fittings {
             ShipNotices.refused(player, "neroships.refuse.pilot");
             return;
         }
+        letGoOrWeigh(player, ship, title);
+    }
+
+    /**
+     * The Anchor block: aboard an afloat ship it lets go or weighs her anchor exactly like the capstan. Returns false
+     * on land, where it does nothing.
+     */
+    public static boolean anchor(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        Optional<ShipRecord> found = ShipAccess.shipAt(level, pos);
+        if (found.isEmpty()) {
+            return false;
+        }
+        ShipRecord ship = found.get();
+        if (!ShipAccess.mayPilot(player, ship)) {
+            ShipNotices.refused(player, "neroships.refuse.pilot");
+            return true;
+        }
+        letGoOrWeigh(player, ship, Component.translatable("neroships.capstan.title"));
+        return true;
+    }
+
+    private static void letGoOrWeigh(ServerPlayer player, ShipRecord ship, Component title) {
         boolean weighing = ship.anchored();
         ShipHelm.Outcome out = weighing ? ShipHelm.weigh(player, ship) : ShipHelm.anchor(player, ship);
         if (out.ok()) {

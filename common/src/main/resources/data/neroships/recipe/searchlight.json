@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "GXG",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "X": "neroships:ships_lantern",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "neroships:searchlight",
+    "count": 1
+  }
+}

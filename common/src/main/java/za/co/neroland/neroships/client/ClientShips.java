@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
+import za.co.neroland.neroships.block.PropellerBlock;
 import za.co.neroland.neroships.deck.DeckCarry;
 import za.co.neroland.neroships.deck.HullWater;
 import za.co.neroland.neroships.deck.LevelDeckShapes;
@@ -29,6 +30,7 @@ import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.platform.Services;
 import za.co.neroland.neroships.ship.buoyancy.Flooding;
 import za.co.neroland.neroships.ship.buoyancy.Heave;
+import za.co.neroland.neroships.ship.fitting.PropellerSpin;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.deck.DeckRule;
@@ -61,6 +63,18 @@ public final class ClientShips {
         /** The ship's drawable blocks (plot positions and states), rebuilt only when something aboard changed. */
         List<BlockPos> blockPositions = List.of();
         List<BlockState> blockStates = List.of();
+        /**
+         * The ship's spinning blocks (propellers), kept apart from the drawable blocks so a cached mesh never holds
+         * them: they are drawn every frame with {@link #spinFrame}.
+         */
+        List<BlockPos> spinPositions = List.of();
+        List<BlockState> spinStates = List.of();
+        /** The frame the propellers are drawn with this tick ({@link PropellerSpin}); 0 at rest. */
+        int spinFrame;
+        /** Ticks the ship still counts as under way after it last moved (moves can arrive a tick or two apart). */
+        int underWayTicks;
+        /** The ship's name as the server sent it (for its plaques), empty for none. */
+        String name = "";
         /** Bumped whenever the drawable blocks are rebuilt, so a cached mesh of them (1.21.8 and older) is too. */
         int blocksVersion;
         /** {@code ShipMeshCache}'s recorded mesh of the drawable blocks (1.21.8 and older), or null. */
@@ -105,6 +119,16 @@ public final class ClientShips {
 
         public int id() {
             return id;
+        }
+
+        /** The ship's name, empty for none. */
+        public String name() {
+            return name;
+        }
+
+        /** Whether the ship is under way (moved within the last few ticks). */
+        public boolean underWay() {
+            return underWayTicks > 0;
         }
 
         public Cell plotOrigin() {
@@ -152,6 +176,9 @@ public final class ClientShips {
             return h == 0 ? pose : new ShipPose(pose.x(), pose.y() + h, pose.z(), pose.yaw());
         }
     }
+
+    /** Ticks a ship counts as under way after its last move. */
+    static final int UNDER_WAY_HOLD = 10;
 
     /** Above this speed (blocks per tick) a ship leaves a wake. */
     static final double WAKE_SPEED = 0.08;
@@ -228,6 +255,18 @@ public final class ClientShips {
         }
     }
 
+    static void name(ShipPayloads.ShipName p) {
+        Ship ship = SHIPS.get(p.shipId());
+        if (ship != null) {
+            ship.name = p.name();
+        }
+    }
+
+    /** A tracked ship by id, or null. */
+    public static Ship ship(int shipId) {
+        return SHIPS.get(shipId);
+    }
+
     /** A block of a tracked ship changed: its drawable blocks are rebuilt on the next tick. */
     static void blockChanged(ShipBodies.Body body) {
         Ship ship = SHIPS.get(body.shipId());
@@ -268,6 +307,15 @@ public final class ClientShips {
             ShipPose to = ship.heaved(ship.current, now);
             ship.shownBefore = from;
             ship.shown = to;
+            double mx = ship.current.x() - ship.previous.x();
+            double mz = ship.current.z() - ship.previous.z();
+            if (PropellerSpin.underWay(Math.sqrt(mx * mx + mz * mz))
+                    || Math.abs(ship.current.yaw() - ship.previous.yaw()) > 0.01) {
+                ship.underWayTicks = UNDER_WAY_HOLD;
+            } else if (ship.underWayTicks > 0) {
+                ship.underWayTicks--;
+            }
+            ship.spinFrame = PropellerSpin.frame(now, ship.underWay());
             if (!carried && !samePose(from, to)) {
                 carried = carry(level, player, ship, from, to);
             }
@@ -383,6 +431,8 @@ public final class ClientShips {
         if (loaded == 0) {
             ship.blockPositions = List.of();
             ship.blockStates = List.of();
+            ship.spinPositions = List.of();
+            ship.spinStates = List.of();
             ship.blocksVersion++;
             setWaterGrid(ship, null);
             return;
@@ -402,6 +452,8 @@ public final class ClientShips {
         }
         List<BlockPos> positions = new ArrayList<>();
         List<BlockState> states = new ArrayList<>();
+        List<BlockPos> spinPositions = new ArrayList<>();
+        List<BlockState> spinStates = new ArrayList<>();
         for (int y = 0; y < sy; y++) {
             for (int x = 0; x < sx; x++) {
                 for (int z = 0; z < sz; z++) {
@@ -409,13 +461,21 @@ public final class ClientShips {
                     if (state.getRenderShape() != RenderShape.MODEL || hidden(grid, sx, sy, sz, x, y, z)) {
                         continue;
                     }
-                    positions.add(new BlockPos(o.x() + x, o.y() + y, o.z() + z));
-                    states.add(state);
+                    BlockPos pos = new BlockPos(o.x() + x, o.y() + y, o.z() + z);
+                    if (state.getBlock() instanceof PropellerBlock) {
+                        spinPositions.add(pos);
+                        spinStates.add(state);
+                    } else {
+                        positions.add(pos);
+                        states.add(state);
+                    }
                 }
             }
         }
         ship.blockPositions = positions;
         ship.blockStates = states;
+        ship.spinPositions = spinPositions;
+        ship.spinStates = spinStates;
         ship.blocksVersion++;
         if (loaded < ship.chunks.length) {
             setWaterGrid(ship, null);

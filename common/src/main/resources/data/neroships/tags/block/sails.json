@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "neroships:sail",
-    "neroships:pennant"
+    "neroships:pennant",
+    "neroships:signal_flag_line"
   ]
 }

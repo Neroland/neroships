@@ -112,6 +112,9 @@ def blockstate(e):
     if arch == "pillar":
         return {"variants": {"axis=x": ref(id_, x=90, y=90), "axis=y": ref(id_), "axis=z": ref(id_, x=90)}}, extra
     if arch == "horizontal":
+        if "frame" in e["properties"]:                            # the propeller: one model per blade angle
+            return {"variants": {"facing=%s,frame=%s" % (f, n): ref(id_ if n == "0" else "%s_%s" % (id_, n), y=y)
+                                 for f, y in Y.items() for n in e["properties"]["frame"]}}, extra
         return {"variants": {"facing=" + f: ref(id_, y=y) for f, y in Y.items()}}, extra
     if arch == "face_attached":
         v = {}
@@ -145,7 +148,7 @@ def blockstate(e):
         v = {}
         for f, y in Y.items():
             for colour in DYE_NAMES:
-                v["color=%s,facing=%s" % (colour, f)] = ref("pennant_" + colour, y=y)
+                v["color=%s,facing=%s" % (colour, f)] = ref("%s_%s" % (e.get("model_prefix", "pennant"), colour), y=y)
         return {"variants": v}, extra
     if arch == "floor_axis":
         return {"variants": {"axis=x": ref(id_, y=90), "axis=z": ref(id_)}}, extra

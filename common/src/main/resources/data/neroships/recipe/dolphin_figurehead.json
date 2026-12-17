@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XL ",
+    "LLL",
+    " L "
+  ],
+  "key": {
+    "X": "minecraft:prismarine_shard",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "neroships:dolphin_figurehead",
+    "count": 1
+  }
+}

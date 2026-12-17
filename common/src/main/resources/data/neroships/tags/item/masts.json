@@ -4,6 +4,8 @@
     "neroships:wooden_mast",
     "neroships:steel_mast",
     "neroships:spar",
-    "neroships:flagpole"
+    "neroships:flagpole",
+    "neroships:steel_spar",
+    "neroships:crows_nest"
   ]
 }

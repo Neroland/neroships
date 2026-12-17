@@ -4,6 +4,43 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.8] - 2026-12-17
+
+### Added
+
+- **42 new blocks and one new item** (114 blocks and 7 items in all):
+  - Planking: Teak and Whitewashed Deck Planking, each with stairs and a slab.
+  - Hull: Green and Yellow Hull Plating and Copper Sheathing, each with stairs and a slab.
+  - Rigging: Steel Spar, Crow's Nest, Shrouds (climbable) and Signal Flag Line.
+  - Access: Chain Railing, Steel Deck Hatch, Steel Ship's Door and Ship's Ladder.
+  - Deck fittings: Deck Chair, Mess Table, Sea Chest (27 slots, like the Cargo Crate), Searchlight, Deck Winch,
+    Ventilator Cowl, Signal Cannon (fires a blank with gunpowder, then rests 2 seconds) and Fog Horn (a long low note,
+    by hand or on a redstone pulse, then rests 3 seconds).
+  - Decor: Dolphin and Lion Figureheads, Stern Lantern, Rope Pile, Cargo Net and Ship in a Bottle.
+  - Harbour: Yellow Channel Buoy, Pier Lamp, Dock Cleat, Tyre Fender and Harbour Bell.
+  - Item: the Boatswain's Whistle, which pipes a call on use.
+- **Name plates.** Use a named item (a renamed Name Tag, for example) on a Pier Nameboard or a Ship Plaque to letter it
+  with that name; the item is kept. Sneak-use with an empty hand to clear it. On land anyone who may build there may
+  letter a plate; aboard, the owner and captains may. A Ship Plaque on an afloat ship shows the ship's name instead.
+  The text is drawn on the plate up to 16 blocks away.
+- **Captain's Log.** Using it lists the afloat ships you own, captain or crew, with each ship's name, your role, its
+  state (under way, at rest, anchored, taking on water or in transfer) and its weight. It never shows where a ship is.
+- **Anchor block aboard.** On an afloat ship the Anchor works like the capstan: owners and captains let go or weigh
+  anchor with it.
+- **Propellers turn.** A propeller on a ship under way spins, faster at higher speed.
+- **Seats afloat.** The Captain's Chair, the Deck Bench and the new Deck Chair now seat you on a ship afloat; the seat
+  travels with the ship and is set down on the moored deck. The hammock still refuses on a ship afloat.
+
+### Changed
+
+- The gallery's content wall shows every new block and item; the harbour footprint reaches further north to make room.
+- The gallery fleet uses the new blocks: the coaster has a teak deck and a stern lantern, the tall ship shrouds, a
+  crow's nest and a lion figurehead, and the steamer green topsides with a yellow funnel.
+- The Colony Harbour's nameboard is now a Pier Lamp.
+- Network protocol 5 (a new message carries a ship's name to players who can see it, for Ship Plaques). Server and
+  clients must both run 0.1.0-beta.8.
+- Requires Neroland Core 1.35.3. Forge for 26.4 updated to 26.4-67.0.6.
+
 ## [0.1.0-beta.7] - 2026-12-17
 
 ### Added
