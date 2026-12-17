@@ -23,6 +23,7 @@ if (mc == "26.4") {
         modId.set("neroships_clientgametest")
         enableGameTests.set(false)
         enableClientGameTests.set(true)
+        clearRunDirectory.set(false) // the gallery capture prepares its run dir before the game starts
     }
 }
 
