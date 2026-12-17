@@ -4,6 +4,12 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.6] - 2026-12-17
+
+### Fixed
+
+- Forge 1.21 and newer: decks, carrying, using blocks aboard, ship chunks and drawing ships did not work. Forge reads mixin configs only from the jar manifest, which did not name them, so these mixins never ran there. The jar now lists them (Neroland convention plugins 0.6.0).
+
 ## [0.1.0-beta.5] - 2026-12-15
 
 ### Fixed
