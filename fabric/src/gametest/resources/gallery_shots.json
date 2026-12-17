@@ -1,0 +1,25 @@
+{
+  "prefix": "neroships",
+  "origin": { "pos": [0.5, 200.0, 0.5], "yaw": 0.0, "pitch": 0.0 },
+  "setup": [
+    "forceload add -48 -64 100 16",
+    "wait 20",
+    "/neroships gallery",
+    "wait 400",
+    "kill @e[type=armor_stand,tag=neroships_gallery]",
+    "kill @e[type=item]",
+    "wait 20"
+  ],
+  "shots": [
+    { "slug": "fleet_afloat", "camera": [82.0, 214.0, 6.0], "yaw": 134.1, "pitch": 13.4, "settleTicks": 100 },
+    { "slug": "holed_launch_sinking", "camera": [60.0, 205.0, 0.0], "yaw": 141.3, "pitch": 28.0, "settleTicks": 80 },
+    { "slug": "tall_ship_sails", "camera": [70.0, 211.0, -9.0], "yaw": 114.9, "pitch": 5.0, "settleTicks": 80 },
+    { "slug": "steamer_bow", "camera": [90.0, 212.0, -22.0], "yaw": 124.3, "pitch": 14.0, "settleTicks": 80 },
+    { "slug": "coaster_wheelhouse", "camera": [26.0, 207.0, 2.0], "yaw": -153.4, "pitch": 13.1, "settleTicks": 80 },
+    { "slug": "harbour_workboats", "camera": [14.0, 208.0, 4.0], "yaw": 137.0, "pitch": 25.1 },
+    { "slug": "workboat_afloat", "camera": [9.5, 204.0, -2.5], "yaw": 139.1, "pitch": 27.3 },
+    { "slug": "helms_and_rigging", "camera": [-6.0, 202.5, -13.5], "yaw": 90.0, "pitch": 15.8 },
+    { "slug": "content_wall", "camera": [-11.5, 208.0, 6.5], "yaw": 140.2, "pitch": 21.3 },
+    { "slug": "fleet_at_night", "commands": ["time set midnight"], "camera": [0.0, 213.0, -25.0], "yaw": -90.0, "pitch": 12.2, "settleTicks": 100 }
+  ]
+}
