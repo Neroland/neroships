@@ -51,7 +51,7 @@ VANILLA_MASS = {
 # every full cube keeps it out anyway. The grated Deck Hatch is in #minecraft:trapdoors but not in
 # #minecraft:wooden_trapdoors, so it lets water through.
 WATERTIGHT = ["#minecraft:stairs", "#minecraft:slabs", "#minecraft:doors", "#minecraft:wooden_trapdoors",
-              "minecraft:iron_trapdoor", "minecraft:glass_pane", {"id": "#c:glass_panes", "required": False}]
+              "minecraft:iron_trapdoor", "neroships:steel_deck_hatch", "minecraft:glass_pane", {"id": "#c:glass_panes", "required": False}]
 
 P, S, D = "#minecraft:planks", "minecraft:stick", "#neroships:deck_planking"
 R, C, B, T = "neroships:rope_coil", "neroships:canvas_bolt", "neroships:brass_fittings", "neroships:tar_bucket"
@@ -158,13 +158,21 @@ family("weathered_deck_planking", "Weathered Deck Planking", "planking", "Deck b
        ring("minecraft:light_gray_dye"), "deck_planking", False)
 family("dark_deck_planking", "Dark Deck Planking", "planking", "Deck boards sealed with tar.",
        "Dark Deck Planking is a tar-sealed, near-black deck board.", DARK, ring(T), "deck_planking", False)
+family("teak_deck_planking", "Teak Deck Planking", "planking", "Golden-brown teak deck boards.",
+       "Teak Deck Planking is a golden-brown deck board with fine dark seams, for a yacht's deck.",
+       dict(WOOD, map_color="COLOR_ORANGE"), ring("minecraft:brown_dye"), "deck_planking", False)
+family("whitewashed_deck_planking", "Whitewashed Deck Planking", "planking", "Deck boards scrubbed and limed white.",
+       "Whitewashed Deck Planking is a limed, off-white deck board for a clean bright deck.",
+       dict(WOOD, map_color="QUARTZ"), ring("minecraft:bone_meal"), "deck_planking", False)
 block("caulked_planks", "Caulked Planks", "planking", "cube", "Pale hull planks with tarred seams.",
       "Caulked Planks are pale hull boards with black tarred seams between them.", dict(WOOD, map_color="SAND"),
       [shapeless([P, P, P, P, R, T], 4, "building")], tags=["deck_planking"], occludes=True)
 
 HULL_COLOURS = [("steel", "Steel", "METAL", None), ("azure", "Azure", "COLOR_LIGHT_BLUE", "minecraft:light_blue_dye"),
                 ("white", "White", "SNOW", "minecraft:white_dye"), ("red", "Red", "COLOR_RED", "minecraft:red_dye"),
-                ("black", "Black", "COLOR_BLACK", "minecraft:black_dye")]
+                ("black", "Black", "COLOR_BLACK", "minecraft:black_dye"),
+                ("green", "Green", "COLOR_GREEN", "minecraft:green_dye"),
+                ("yellow", "Yellow", "COLOR_YELLOW", "minecraft:yellow_dye")]
 for key, label, colour, dye in HULL_COLOURS:
     if dye is None:
         rec = shaped(["III", "ICI", "III"], {"I": I, "C": "#minecraft:coals"}, 16, "building")
@@ -175,6 +183,11 @@ for key, label, colour, dye in HULL_COLOURS:
         wiki = "%s Hull Plating is Steel Hull Plating painted %s." % (label, label.lower())
     family(key + "_hull_plating", label + " Hull Plating", "hull", tip, wiki, dict(HULL, map_color=colour), rec,
            "hull_plating", True)
+
+family("copper_sheathing", "Copper Sheathing", "hull", "Overlapping copper sheets for a hull's bottom.",
+       "Copper Sheathing is a skin of overlapping nailed copper sheets, the classic cladding below a wooden ship's waterline.",
+       dict(HULL, sound="COPPER", map_color="COLOR_ORANGE", hardness=3.0, resistance=6.0),
+       shaped(["CCC", "CPC", "CCC"], {"C": "minecraft:copper_ingot", "P": P}, 8, "building"), "hull_plating", True)
 
 # ---------------------------------------------------------------------------------------------------------
 # 3. Rigging.
@@ -222,6 +235,36 @@ block("rope_ladder", "Rope Ladder", "rigging", "ladder", "A climbable rope ladde
       item_model="generated", item_texture="block/rope_ladder", traits=["climbable"],
       behaviour="Vanilla LadderBlock. Suggested later: hangs without a wall while a rope ladder is above it.")
 
+block("steel_spar", "Steel Spar", "rigging", "pillar", "A thin steel yard. Place it along any axis.",
+      "The Steel Spar is a six-pixel white steel yard with an azure band, the metal counterpart of the Spar.",
+      STEEL, [shaped(["MM"], {"M": "neroships:steel_mast"}, 4, "building")], properties=AXIS,
+      shape=[[5, 0, 5, 11, 16, 11]], waterloggable=True, tags=["masts"])
+block("crows_nest", "Crow's Nest", "rigging", "plain", "A lookout basket for the top of a mast.",
+      "The Crow's Nest is a railed lookout basket with a mast stub through its floor; set it on top of a mast and stand in it.",
+      WOOD, [shaped(["R R", "D D", "DMD"], {"R": R, "D": D, "M": "neroships:wooden_mast"})],
+      shape=[[0, 0, 0, 16, 2, 16], [0, 2, 0, 16, 12, 1], [0, 2, 15, 16, 12, 16], [0, 2, 1, 1, 12, 15],
+             [15, 2, 1, 16, 12, 15]],
+      waterloggable=True, tags=["masts"],
+      behaviour="Plain block. Collision is the floor plus four 1-pixel walls 12 pixels high, so a player stands "
+                "inside it; the outline may be the full box up to y=12.")
+block("shrouds", "Shrouds", "rigging", "ladder", "A climbable net of tarred rope.",
+      "Shrouds are a climbable net of tarred rope with rope rungs, for the side of a mast or hull.",
+      ROPE, [shaped(["RRR", "RRR"], {"R": R}, 6, "misc")], properties=FACING,
+      shape="vanilla", waterloggable=True, render_layer="cutout", vanilla_tags=["climbable"], tags=["deck_fittings"],
+      item_model="generated", item_texture="block/shrouds", traits=["climbable"],
+      behaviour="Vanilla LadderBlock, like rope_ladder.")
+block("signal_flag_line", "Signal Flag Line", "rigging", "dyeable_wall",
+      "A string of signal flags for a wall or rail. Use a dye to colour it.",
+      "The Signal Flag Line is a string of small flags, alternately dyed and white, that hangs flat along a wall, rail or mast; use any dye on it to recolour it.",
+      CLOTH, [shapeless([C, R, R], 3, "misc")],
+      properties={"facing": FACING["facing"], "color": DYE_NAMES}, shape=[[0, 8, 14, 16, 16, 16]],
+      facing_rule="wall", render_layer="cutout", tags=["sails"], item_model="generated",
+      item_texture="block/signal_flag_line_white", model_prefix="signal_flag_line", model="signal_flag_line_white",
+      traits=["dyeable", "no_collision", "needs_support"],
+      behaviour="Same class and rules as pennant (facing points away from the supporting block behind it; no "
+                "collision; a dye sets color). Unlike the pennant its flags lie flat against the support, in the "
+                "2 pixels nearest it. Drops a plain signal_flag_line.")
+
 # ---------------------------------------------------------------------------------------------------------
 # 4. Access: railings, portholes, gangway, hatch, door.
 # ---------------------------------------------------------------------------------------------------------
@@ -267,17 +310,48 @@ block("ships_door", "Ship's Door", "access", "door", "A mahogany cabin door with
       item_model="generated", item_texture="item/ships_door",
       behaviour="Vanilla DoorBlock with a wooden BlockSetType (opens by hand).")
 
+block("chain_railing", "Chain Railing", "access", "pane", "Iron stanchions hung with chain.",
+      "The Chain Railing is a row of iron stanchions with two chains between them; it connects like a glass pane.",
+      dict(STEEL, sound="CHAIN"), [shaped(["NNN", "I I"], {"N": N, "I": I}, 6, "misc")],
+      properties={d: ["true", "false"] for d in ("north", "east", "south", "west")}, shape="vanilla",
+      waterloggable=True, tags=["railings"], model="chain_railing_inventory",
+      behaviour="Vanilla IronBarsBlock (pane) connection rules, like the deck railings.")
+block("steel_deck_hatch", "Steel Deck Hatch", "access", "trapdoor", "A watertight steel hatch with a wheel.",
+      "The Steel Deck Hatch is a solid steel hatch with a locking wheel that opens like a trapdoor; shut, it keeps water out of a hull.",
+      STEEL, [shaped(["HHH", "HBH"], {"H": H, "B": B}, 2, "redstone")],
+      properties={"facing": FACING["facing"], "half": ["top", "bottom"], "open": ["true", "false"]},
+      shape="vanilla", waterloggable=True, render_layer="cutout", vanilla_tags=["trapdoors"], tags=["deck_fittings"],
+      model="steel_deck_hatch_bottom",
+      behaviour="Vanilla TrapDoorBlock that opens by hand (a BlockSetType with canOpenByHand, metal sounds; "
+                "BlockSetType.COPPER where it exists, else a wooden set type). It is in the block tag "
+                "neroships:watertight, so a shut hatch keeps water out.")
+block("steel_ships_door", "Steel Ship's Door", "access", "door", "A steel bulkhead door with a porthole.",
+      "The Steel Ship's Door is a white steel bulkhead door with a round porthole, a locking wheel and dog levers.",
+      STEEL, [shaped(["HH", "HH", "HH"], {"H": H}, 3, "redstone")],
+      properties={"facing": FACING["facing"], "half": ["upper", "lower"], "hinge": ["left", "right"], "open": ["true", "false"]},
+      shape="vanilla", render_layer="cutout", loot="door", vanilla_tags=["doors"], tags=["deck_fittings"],
+      item_model="generated", item_texture="item/steel_ships_door",
+      behaviour="Vanilla DoorBlock that opens by hand (a BlockSetType with canOpenByHand, metal sounds; "
+                "BlockSetType.COPPER where it exists, else a wooden set type).")
+block("ships_ladder", "Ship's Ladder", "access", "ladder", "A climbable steel ladder.",
+      "The Ship's Ladder is a steel ladder with round rungs, for bulkheads, funnels and steel masts.",
+      STEEL, [shaped(["N N", "NNN", "N N"], {"N": N}, 4, "misc")], properties=FACING,
+      shape="vanilla", waterloggable=True, render_layer="cutout", vanilla_tags=["climbable"], tags=["deck_fittings"],
+      item_model="generated", item_texture="block/ships_ladder", traits=["climbable"],
+      behaviour="Vanilla LadderBlock, like rope_ladder.")
+
 # ---------------------------------------------------------------------------------------------------------
 # 5. Deck fittings.
 # ---------------------------------------------------------------------------------------------------------
-block("anchor", "Anchor", "deck_fittings", "face_attached", "An iron anchor. Lies on deck or hangs on a wall.",
-      "The Anchor lies flat on a deck or hangs against a wall; later it becomes the point a ship anchors from.",
+block("anchor", "Anchor", "deck_fittings", "face_attached", "An iron anchor. Use it aboard to drop or weigh anchor.",
+      "The Anchor lies flat on a deck or hangs against a wall; used aboard a launched ship by its owner or a captain, it drops or weighs the anchor.",
       dict(STEEL, sound="CHAIN"), [shaped([" R ", " I ", "III"], {"R": R, "I": I})],
       properties={"face": ["floor", "wall", "ceiling"], "facing": FACING["facing"]}, shape=[[1, 0, 1, 15, 2, 16]],
       waterloggable=True, tags=["deck_fittings"], item_model="generated", item_texture="item/anchor",
-      traits=["no_collision"], highlight="machines",
+      traits=["no_collision", "anchor_point"], highlight="machines",
       behaviour="Vanilla FaceAttachedHorizontalDirectionalBlock placement (face + facing). Shape is the 2-pixel slab "
-                "against the attached face. Decorative now; reserved as the anchoring point.")
+                "against the attached face. anchor_point: used aboard an afloat ship it drops or weighs the anchor, "
+                "exactly like the capstan (ShipHelm, behind mayPilot); on land it does nothing.")
 block("capstan", "Capstan", "deck_fittings", "plain", "A winding drum. Use it aboard to drop or weigh the anchor.",
       "The Capstan is a rope-wound drum with four bars; used aboard a launched ship by its owner or a captain, it drops or weighs the anchor.",
       WOOD, [shaped(["SMS", "RMR", "DDD"], {"S": S, "M": "neroships:wooden_mast", "R": R, "D": D})],
@@ -308,14 +382,14 @@ block("chart_table", "Chart Table", "deck_fittings", "horizontal", "A navigator'
       properties=FACING, facing_rule="player", shape=[[0, 0, 0, 16, 14, 16]], waterloggable=True, tags=["deck_fittings"],
       behaviour="Decorative. A later phase may open the ship's own map from it.")
 block("captains_chair", "Captain's Chair", "deck_fittings", "horizontal", "Use it to sit down.",
-      "The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a moored ship.",
+      "The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a ship, moored or afloat.",
       WOOD, [shaped(["D  ", "DCD", "S S"], {"D": D, "C": C, "S": S})],
       properties=FACING, facing_rule="player", shape=[[2, 0, 3, 14, 8, 13], [3, 8, 11, 13, 16, 13]],
       waterloggable=True, tags=["deck_fittings", "seats"], traits=["seat"],
-      behaviour="Seat: facing is the way the sitter looks. Seat height 8 pixels. Needs a seat entity that is "
-                "carried with the ship (not designed here).")
+      behaviour="Seat: facing is the way the sitter looks. Seat height 8 pixels. Works aboard a ship afloat: the "
+                "seat entity is carried with the ship.")
 block("deck_bench", "Deck Bench", "deck_fittings", "horizontal", "A slatted bench. Use it to sit down.",
-      "The Deck Bench is a wooden bench on iron legs that joins end to end; use it to sit, on land or aboard a moored ship.",
+      "The Deck Bench is a wooden bench on iron legs that joins end to end; use it to sit, on land or aboard a ship, moored or afloat.",
       WOOD, [shaped(["DDD", "S S"], {"D": D, "S": S}, 2)],
       properties=FACING, facing_rule="player", shape=[[0, 0, 3, 16, 8, 12], [0, 8, 12, 16, 15, 13]],
       waterloggable=True, tags=["deck_fittings", "seats"], traits=["seat"],
@@ -355,11 +429,68 @@ block("signal_lamp", "Signal Lamp", "deck_fittings", "toggle_light", "Use it to 
       highlight="machines", traits=["toggle"],
       behaviour="Use toggles lit (click sound); a redstone signal also sets lit. The lens is on the facing side.")
 
+block("deck_chair", "Deck Chair", "deck_fittings", "horizontal", "A folding canvas chair. Use it to sit down.",
+      "The Deck Chair is a folding wooden frame with a striped canvas sling; use it to sit, on land or aboard a ship, moored or afloat.",
+      WOOD, [shaped(["S  ", "SCS", "S S"], {"S": S, "C": C})],
+      properties=FACING, facing_rule="player", shape=[[2, 0, 1, 14, 6, 14], [2, 6, 10, 14, 15, 15]],
+      waterloggable=True, tags=["deck_fittings", "seats"], traits=["seat"],
+      behaviour="Seat, like captains_chair. Seat height 6 pixels.")
+block("mess_table", "Mess Table", "deck_fittings", "plain", "A trestle table with a raised rim.",
+      "The Mess Table is a trestle table whose raised rim keeps plates aboard in a swell.",
+      WOOD, [shaped(["DDD", "S S", "S S"], {"D": D, "S": S}, 2)],
+      shape=[[0, 11, 0, 16, 14, 16], [1, 0, 2, 15, 11, 14]], waterloggable=True, tags=["deck_fittings"])
+block("sea_chest", "Sea Chest", "deck_fittings", "horizontal", "A brass-bound chest. Holds 27 stacks.",
+      "The Sea Chest is a brass-bound mahogany chest with rope handles and 27 slots.",
+      WOOD, [shaped(["DBD", "D D", "DDD"], {"D": D, "B": B})],
+      properties=FACING, facing_rule="player", shape=[[1, 0, 2, 15, 12, 14]], block_entity="container_27",
+      waterloggable=True, tags=["deck_fittings", "containers"], highlight="machines", traits=["container"],
+      behaviour="27-slot container, same block entity type as cargo_crate (CargoRackBlock rules: facing toward "
+                "the placer, opens through MenuOpener, drops its contents, comparator output). The lock is on "
+                "the facing side.")
+block("searchlight", "Searchlight", "deck_fittings", "toggle_light", "A big deck lamp. Use or power it to switch it.",
+      "The Searchlight is a drum lamp in a steel yoke with a glass lens: use it, or power it, to switch its light on and off.",
+      STEEL, [shaped(["IGI", "GXG", "IRI"], {"I": I, "G": G, "X": "neroships:ships_lantern", "R": "minecraft:redstone"})],
+      properties={"facing": FACING["facing"], "lit": ["true", "false"]}, light={"lit=true": 15},
+      facing_rule="player", shape=[[2, 0, 2, 14, 15, 14]], waterloggable=True, tags=["deck_fittings", "lights"],
+      highlight="machines", traits=["toggle"],
+      behaviour="Same class and rules as signal_lamp. The lens is on the facing side.")
+block("deck_winch", "Deck Winch", "deck_fittings", "horizontal", "A hand winch wound with rope.",
+      "The Deck Winch is a rope drum between two steel cheeks with a crank handle, for the look of a working deck.",
+      STEEL, [shaped(["IRI", "ISI", "HHH"], {"I": I, "R": R, "S": S, "H": H})],
+      properties=FACING, facing_rule="player", shape=[[1, 0, 3, 15, 11, 13]], waterloggable=True,
+      tags=["deck_fittings"], behaviour="Decorative.")
+block("ventilator_cowl", "Ventilator Cowl", "deck_fittings", "horizontal", "A deck ventilator with a red mouth.",
+      "The Ventilator Cowl is a white deck ventilator whose trumpet mouth, painted red inside, faces the way you place it.",
+      STEEL, [shaped(["HH ", "HX ", " H "], {"H": H, "X": "minecraft:red_dye"}, 2)],
+      properties=FACING, facing_rule="player", shape=[[4, 0, 4, 12, 16, 12], [3, 7, 0, 13, 16, 4]],
+      waterloggable=True, tags=["deck_fittings"], behaviour="Decorative. The mouth is on the facing side.")
+block("signal_cannon", "Signal Cannon", "deck_fittings", "horizontal", "Use it with gunpowder to fire a salute.",
+      "The Signal Cannon is a small iron gun on a wooden carriage; use it with gunpowder in hand to fire a blank with a bang and a puff of smoke. It harms nothing.",
+      STEEL, [shaped(["  I", "III", "D D"], {"I": "minecraft:iron_block", "D": D})],
+      properties=FACING, facing_rule="player", shape=[[3, 0, 1, 13, 9, 15]], waterloggable=True,
+      tags=["deck_fittings"], highlight="machines", traits=["signal_cannon"],
+      behaviour="On use with minecraft:gunpowder in the used hand: consume one outside creative, play an "
+                "explosion-like sound (minecraft:entity.generic.explode, low volume pitch ~1.4) and spawn smoke "
+                "particles at the muzzle (the facing side, 3 pixels beyond the block, y 7.5/16), 40-tick "
+                "cooldown per block. Without gunpowder: an overlay hint. No projectile, no damage, no block "
+                "change. Aboard a ship the sound and smoke play at the ship's world position.")
+block("fog_horn", "Fog Horn", "deck_fittings", "horizontal", "Use it to sound the horn.",
+      "The Fog Horn is a brass trumpet on a bracket; use it, or power it, to sound a long low note.",
+      BRASS, [shaped(["BB ", "BBG", " S "], {"B": B, "G": "minecraft:copper_block", "S": S})],
+      properties=FACING, facing_rule="player", shape=[[4, 0, 0, 12, 13, 16]], waterloggable=True,
+      tags=["deck_fittings"], highlight="machines", traits=["fog_horn"],
+      behaviour="On use: play a low horn (a goat horn sound event, e.g. the first of "
+                "SoundEvents.GOAT_HORN_SOUND_VARIANTS, pitch ~0.6; a note-block didgeridoo below 1.19 is not "
+                "needed) at the block, 60-tick cooldown; a rising redstone edge sounds it too. Works afloat "
+                "(sound at the ship's world position). The bell mouth is on the facing side.")
+
 # ---------------------------------------------------------------------------------------------------------
 # 6. Decoration.
 # ---------------------------------------------------------------------------------------------------------
 for key, label, extra, desc in (("seabird", "Seabird", "minecraft:feather", "a white seabird with a brass beak"),
-                                ("serpent", "Serpent", "minecraft:kelp", "a sea serpent with glowing azure eyes")):
+                                ("serpent", "Serpent", "minecraft:kelp", "a sea serpent with glowing azure eyes"),
+                                ("dolphin", "Dolphin", "minecraft:prismarine_shard", "a leaping grey dolphin with a pale belly"),
+                                ("lion", "Lion", "minecraft:gold_nugget", "a gilded lion with a full mane and one raised paw")):
     block(key + "_figurehead", label + " Figurehead", "decor", "horizontal", "A carved %s for the bow." % key,
           "The %s Figurehead is %s, mounted on the bow and looking ahead." % (label, desc),
           WOOD, [shaped(["XL ", "LLL", " L "], {"X": extra, "L": L})],
@@ -367,12 +498,15 @@ for key, label, extra, desc in (("seabird", "Seabird", "minecraft:feather", "a w
           tags=["figureheads"], traits=["needs_support"],
           behaviour="facing is the way it looks; it is placed on the side of a block and needs that block behind it.")
 block("propeller", "Propeller", "decor", "horizontal", "A brass four-blade propeller.",
-      "The Propeller is a brass four-blade screw on a shaft, mounted on the stern; a later phase makes it spin under way.",
+      "The Propeller is a brass four-blade screw on a shaft, mounted on the stern; aboard a ship that is under way it spins.",
       BRASS, [shaped([" I ", "IBI", " I "], {"I": I, "B": B})],
-      properties=FACING, facing_rule="wall", shape=[[0, 0, 3, 16, 16, 8], [7, 7, 8, 9, 9, 16]], waterloggable=True,
-      tags=["deck_fittings"], traits=["needs_support"],
-      behaviour="facing is the way the hub points (away from the block it is mounted on). Decorative; reserve a "
-                "boolean 'spinning' state for a later phase (not in the blockstate file yet).")
+      properties={"facing": FACING["facing"], "frame": ["0", "1", "2", "3"]}, facing_rule="wall",
+      shape=[[0, 0, 3, 16, 16, 8], [7, 7, 8, 9, 9, 16]], waterloggable=True,
+      tags=["deck_fittings"], traits=["needs_support", "spins"],
+      behaviour="facing is the way the hub points (away from the block it is mounted on). frame (integer 0..3, "
+                "default 0) turns the blades 0, 22.5, 45 and 67.5 degrees about the shaft. The world only ever "
+                "holds frame 0; the client draws a propeller aboard a ship that is under way with the frame "
+                "swapped by time, so it spins without a block update.")
 block("funnel", "Funnel", "decor", "plain", "A ship's funnel. Stacks; smokes when powered or under way.",
       "The Funnel is a black smokestack section with an azure band; stack sections for height. It smokes while powered, and aboard a ship that is under way.",
       HULL | {"map_color": "COLOR_BLACK"}, [shaped(["H H", "H H", "HFH"], {"H": H, "F": "minecraft:furnace"}, 2)],
@@ -390,13 +524,39 @@ block("fender", "Fender", "decor", "horizontal", "A rope-netted bumper for a hul
       properties=FACING, facing_rule="wall", shape=[[5, 1, 11, 11, 16, 16]], waterloggable=True,
       tags=["deck_fittings"], traits=["needs_support"],
       behaviour="Hangs on the side of the block behind it (opposite of facing).")
-block("ship_plaque", "Ship Plaque", "decor", "face_attached", "A brass name plate for your ship.",
-      "The Ship Plaque is a small brass name plate for a wall or deck; a later phase lets it show the ship's name.",
+block("ship_plaque", "Ship Plaque", "decor", "face_attached", "A brass name plate. Shows the ship's name aboard.",
+      "The Ship Plaque is a small brass name plate for a wall or deck. Aboard a ship it shows the ship's name; on land, use it with a renamed item or a Name Tag to copy that name onto it.",
       BRASS, [shaped(["BB"], {"B": B}, 2, "misc")],
       properties={"face": ["floor", "wall", "ceiling"], "facing": FACING["facing"]}, shape=[[3, 0, 5, 13, 1, 11]],
       waterloggable=True, render_layer="cutout", tags=["deck_fittings"], item_model="generated",
-      item_texture="block/ship_plaque", traits=["no_collision"],
-      behaviour="Decorative now. Naming needs a stored string, so it waits for the ship-name feature; no block entity yet.")
+      item_texture="block/ship_plaque", traits=["no_collision", "nameplate"], block_entity="nameplate",
+      behaviour="Block entity 'nameplate' (shared with pier_nameboard): one stored line, cleaned with "
+                "ShipNames.clean, at most 24 characters, drawn by a block-entity renderer on the plate. Aboard an "
+                "afloat ship it shows that ship's name and stores nothing; elsewhere, use with a renamed item or a "
+                "Name Tag copies the item's name (nothing consumed), sneak-use with an empty hand clears it. Text "
+                "box: tools/content/README.md, 'Nameplates'.")
+
+block("stern_lantern", "Stern Lantern", "decor", "lantern", "A tall crowned stern lamp. Stands or hangs.",
+      "The Stern Lantern is a tall brass lamp with a crown, of light level 15, for the taffrail or a cabin ceiling; it stands on a surface or hangs beneath one.",
+      dict(BRASS, sound="LANTERN"), [shaped([" B ", "GTG", " B "], {"B": B, "G": G, "T": TORCH})],
+      properties={"hanging": ["true", "false"]}, light=15, shape=[[4, 0, 4, 12, 14, 12]], waterloggable=True,
+      tags=["deck_fittings", "lights"], behaviour="Vanilla LanternBlock. Hanging shape: [4, 1, 4, 12, 16, 12].")
+block("rope_pile", "Rope Pile", "decor", "plain", "A neat coil of heavy rope.",
+      "The Rope Pile is a flaked-down coil of heavy mooring rope with its end laid across the top.",
+      ROPE, [shaped(["RR", "RR"], {"R": R})], shape=[[1, 0, 1, 15, 7, 15]], waterloggable=True,
+      tags=["deck_fittings"])
+block("cargo_net", "Cargo Net", "decor", "face_attached", "A rope net for a wall, deck or ceiling.",
+      "The Cargo Net is a knotted rope net that lies on a deck, hangs on a wall or is slung under a ceiling.",
+      ROPE, [shaped(["R R", " R ", "R R"], {"R": R}, 4, "misc")],
+      properties={"face": ["floor", "wall", "ceiling"], "facing": FACING["facing"]}, shape=[[0, 0, 0, 16, 1, 16]],
+      waterloggable=True, render_layer="cutout", tags=["deck_fittings"], item_model="generated",
+      item_texture="block/cargo_net", traits=["no_collision"])
+block("ship_in_a_bottle", "Ship in a Bottle", "decor", "horizontal", "A tiny ship under sail, in a bottle.",
+      "The Ship in a Bottle is a little two-masted ship in a corked glass bottle on a wooden stand, for the captain's cabin.",
+      dict(WOOD, sound="GLASS"), [shaped([" C ", "SGS", " D "], {"C": C, "S": S, "G": "minecraft:glass_bottle", "D": D})],
+      properties=FACING, facing_rule="player", shape=[[2, 0, 5, 14, 8, 11]], waterloggable=True,
+      render_layer="translucent", tags=["deck_fittings"], stack_size=16,
+      behaviour="Decorative. The bottle lies across the facing: its neck points to the placer's right.")
 
 # ---------------------------------------------------------------------------------------------------------
 # 7. Harbour.
@@ -409,11 +569,13 @@ block("mooring_post", "Mooring Post", "harbour", "plain", "A tarred post with a 
       "The Mooring Post is a tarred wooden pile with an iron cap and a rope wrap, at home standing in water.",
       DARK, [shaped(["R", "L", "L"], {"R": R, "L": L}, 2, "misc")], shape=[[5, 0, 5, 11, 16, 11]],
       waterloggable=True, tags=["harbour"])
-for key, label, dye, side in (("red", "Red", "minecraft:red_dye", "port"), ("green", "Green", "minecraft:green_dye", "starboard")):
+for key, label, dye, side in (("red", "Red", "minecraft:red_dye", "the port side of a channel"),
+                              ("green", "Green", "minecraft:green_dye", "the starboard side of a channel"),
+                              ("yellow", "Yellow", "minecraft:yellow_dye", "a hazard or an anchorage")):
     block("channel_buoy_" + key, label + " Channel Buoy", "harbour", "floats_on_water",
           "A lit %s buoy. Floats on water." % key,
-          "The %s Channel Buoy floats on water and marks the %s side of a channel with a dim %s light." % (label, side, key),
-          dict(STEEL, map_color="COLOR_RED" if key == "red" else "COLOR_GREEN"),
+          "The %s Channel Buoy floats on water and marks %s with a dim %s light." % (label, side, key),
+          dict(STEEL, map_color="COLOR_" + key.upper()),
           [shaped([" T ", "HXH", " H "], {"T": TORCH, "H": H, "X": dye}, 2, "misc")],
           light=7, shape=[[3, 0, 3, 13, 14, 13]], tags=["harbour", "lights"], traits=["floats"],
           behaviour="Placed like a lily pad: it sits in the air block above a water source and breaks if the water goes "
@@ -425,15 +587,42 @@ block("harbour_light", "Harbour Light", "harbour", "plain", "A striped beacon. U
       properties={"lit": ["true", "false"]}, light={"lit=true": 15}, shape=[[3, 0, 3, 13, 16, 13]],
       waterloggable=True, tags=["harbour", "lights"], traits=["toggle"],
       behaviour="Placed lit. Use toggles lit; a rising redstone edge switches it on, a falling edge off.")
-block("pier_nameboard", "Pier Nameboard", "harbour", "horizontal", "An enamel board on two posts.",
-      "The Pier Nameboard is an azure enamel board on two posts; a later phase lets it carry text.",
+block("pier_nameboard", "Pier Nameboard", "harbour", "horizontal", "An enamel board on two posts. Use a named item to letter it.",
+      "The Pier Nameboard is an azure enamel board on two posts; use it with a renamed item or a Name Tag to copy that name onto both sides, cleaned and at most 24 characters.",
       WOOD, [shaped(["DDD", "DDD", "S S"], {"D": D, "S": S}, 2, "misc")],
       properties=FACING, facing_rule="player", shape=[[0, 0, 7, 16, 16, 9]], waterloggable=True, tags=["harbour"],
-      stack_size=16, behaviour="Decorative now, the same board art on both sides. Editable text is deferred (it needs a block entity).")
+      stack_size=16, traits=["nameplate"], block_entity="nameplate",
+      behaviour="Block entity 'nameplate': one stored line (ShipNames.clean, at most 24 characters), drawn white "
+                "on both sides of the board by a block-entity renderer. Use with a renamed item or a Name Tag "
+                "copies the item's name (nothing consumed); sneak-use with an empty hand clears it. Never shows a "
+                "ship's name by itself. Text box: tools/content/README.md, 'Nameplates'.")
 block("berth_marker", "Berth Marker", "harbour", "plain", "A striped post with an azure lamp.",
       "The Berth Marker is an azure and white striped post with a small azure lamp, to mark where a ship moors.",
       STEEL, [shaped(["T", "X", "M"], {"T": TORCH, "X": "minecraft:light_blue_dye", "M": "neroships:mooring_post"})],
       light=5, shape=[[4, 0, 4, 12, 15, 12]], waterloggable=True, tags=["harbour", "lights"])
+
+block("pier_lamp", "Pier Lamp", "harbour", "plain", "An iron lamp post for a pier.",
+      "The Pier Lamp is an iron post with a glass lamp head of light level 15, to light a pier or a quay.",
+      STEEL, [shaped(["X", "I", "I"], {"X": "neroships:ships_lantern", "I": I})],
+      light=15, shape=[[6, 0, 6, 10, 9, 10], [4, 9, 4, 12, 16, 12]], waterloggable=True,
+      tags=["harbour", "lights"])
+block("dock_cleat", "Dock Cleat", "harbour", "horizontal", "A two-horned iron cleat with a turn of rope.",
+      "The Dock Cleat is a low two-horned iron cleat with a figure-of-eight of rope, for a pier's edge or a deck.",
+      STEEL, [shaped(["I I", "NRN"], {"I": I, "N": N, "R": R}, 2, "misc")],
+      properties=FACING, facing_rule="player", shape=[[1, 0, 5, 15, 5, 11]], waterloggable=True,
+      tags=["harbour"], behaviour="Decorative. The horns run across the facing (east-west when facing north).")
+block("tyre_fender", "Tyre Fender", "harbour", "horizontal", "An old tyre hung on a pier wall.",
+      "The Tyre Fender is an old tyre hung flat against a pier wall on two chains, to take a hull's knocks.",
+      dict(CLOTH, map_color="COLOR_BLACK", sound="WOOL"), [shaped(["N N", "CCC", "CCC"], {"N": N, "C": "#minecraft:coals"}, 2, "misc")],
+      properties=FACING, facing_rule="wall", shape=[[2, 1, 12, 14, 16, 16]], waterloggable=True,
+      tags=["harbour"], traits=["needs_support"],
+      behaviour="Hangs on the side of the block behind it (opposite of facing), like the fender.")
+block("harbour_bell", "Harbour Bell", "harbour", "horizontal", "A bell on a post. Use it to ring it.",
+      "The Harbour Bell is a brass bell hung from an iron bracket on a white post; it rings when used or powered.",
+      BRASS, [shaped(["II ", "BX ", " L "], {"I": I, "B": B, "X": "neroships:ships_bell", "L": L})],
+      properties=FACING, facing_rule="player", shape=[[5, 0, 2, 11, 16, 12]], waterloggable=True,
+      tags=["harbour"], highlight="machines", traits=["rings_on_use"],
+      behaviour="Same class and rules as ships_bell. The bell hangs on the facing side of the post.")
 
 # ---------------------------------------------------------------------------------------------------------
 # 8. Items.
@@ -456,10 +645,18 @@ item("sextant", "Sextant", "Use it to read your heading. Shows no coordinates.",
      [shaped(["B G", " B ", "BBB"], {"B": B, "G": G})], stack_size=1, tags=[], highlight="tools", traits=["shows_heading"],
      behaviour="On use: overlay message with the player's facing as a compass point and whole degrees, plus the "
                "ship's heading when standing on an afloat ship. Never coordinates. 20-tick cooldown.")
-item("captains_log", "Captain's Log", "A bound log book. Use it to read its first page.",
-     "The Captain's Log is a bound azure log book; use it to read its first page, a short note on launching and sailing. A later phase lets it list the voyages of your own ships.",
+item("captains_log", "Captain's Log", "A bound log book. Use it to list your ships afloat.",
+     "The Captain's Log is a bound azure log book; use it to list your own ships that are afloat, each with its name, your role aboard and whether it is anchored or under way. It never shows a position.",
      [shapeless(["minecraft:book", R, "minecraft:ink_sac"])], stack_size=1, tags=[], highlight="tools",
-     behaviour="Plain item for now (no stored data). A later phase may open a screen of the holder's own ships.")
+     traits=["lists_ships"],
+     behaviour="On use (server): list the holder's own ships afloat (owner, captain or crew; from the ship store), "
+               "one line each: name, the holder's role, anchored / under way / taking on water. No position, no "
+               "other player's name or id. Nothing is stored on the item. 20-tick cooldown.")
+item("boatswains_whistle", "Boatswain's Whistle", "Use it to pipe a call.",
+     "The Boatswain's Whistle is a brass pipe on a lanyard; use it to pipe a short high call that everyone nearby hears.",
+     [shaped(["R ", "BB"], {"R": R, "B": B})], stack_size=1, tags=[], highlight="tools", traits=["whistle"],
+     behaviour="On use: play a short high whistle at the player (a note-block flute or pling note, pitch ~1.8, "
+               "two notes 3 ticks apart if cheap), 30-tick item cooldown. No other effect, no damage.")
 
 GROUPS = [
     ("helms", "Helms"), ("planking", "Deck planking"), ("hull", "Hull plating"), ("rigging", "Rigging"),

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/ladder",
+  "textures": {
+    "particle": "neroships:block/shrouds",
+    "texture": "neroships:block/shrouds"
+  }
+}

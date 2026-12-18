@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neroships:yellow_hull_plating",
+  "result": {
+    "id": "neroships:yellow_hull_plating_slab",
+    "count": 2
+  }
+}

@@ -6,9 +6,9 @@ The working fittings of a ship's deck and the decoration for its hull. The instr
 
 ### Anchor
 
-The Anchor lies flat on a deck or hangs against a wall; later it becomes the point a ship anchors from.
+The Anchor lies flat on a deck or hangs against a wall; used aboard a launched ship by its owner or a captain, it drops or weighs the anchor.
 
-Place it on a floor, against a wall or under a ceiling. It does not anchor a ship yet; use the helm screen or a Capstan for that.
+Place it on a floor, against a wall or under a ceiling. Aboard a ship that is afloat it works like the Capstan: only the ship's owner and its captains may use it, and others get a notice. It does the same as the anchor button on the helm screen (see [Sailing](Sailing.md)). On land it does nothing.
 
 - Crafting, shaped 3 by 3 (makes 1): top row empty, Rope Coil, empty; middle row empty, Iron Ingot, empty; bottom row Iron Ingot, Iron Ingot, Iron Ingot.
 
@@ -54,17 +54,17 @@ Aboard a launched ship it shows the ship's name (or that it has none), its lengt
 
 ### Captain's Chair
 
-The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a moored ship.
+The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a ship, moored or afloat.
 
-Use it to sit on it; sneak to stand up. It seats you on land and aboard a moored ship. Aboard a ship that is afloat it shows a notice instead, because a seat does not yet move with a sailing ship.
+Use it to sit on it; sneak to stand up. It seats you on land and aboard a ship, moored or afloat; afloat, the seat moves with the ship, and when the ship moors you are set down on its moored deck.
 
 - Crafting, shaped 3 by 3 (makes 1): top row any deck planking, empty, empty; middle row any deck planking, Canvas Bolt, any deck planking; bottom row Stick, empty, Stick.
 
 ### Deck Bench
 
-The Deck Bench is a wooden bench on iron legs that joins end to end; use it to sit, on land or aboard a moored ship.
+The Deck Bench is a wooden bench on iron legs that joins end to end; use it to sit, on land or aboard a ship, moored or afloat.
 
-Use it to sit on it; sneak to stand up. It seats you on land and aboard a moored ship. Aboard a ship that is afloat it shows a notice instead, because a seat does not yet move with a sailing ship.
+Use it to sit on it; sneak to stand up. It seats you on land and aboard a ship, moored or afloat; afloat, the seat moves with the ship, and when the ship moors you are set down on its moored deck.
 
 - Crafting, shaped 3 by 2 (makes 2): top row any deck planking, any deck planking, any deck planking; bottom row Stick, empty, Stick.
 
@@ -108,6 +108,64 @@ It is placed unlit, facing you. Use it to switch it on or off. A redstone signal
 
 - Crafting, shaped 3 by 3 (makes 1): top row Brass Fittings, Glass, Brass Fittings; middle row Glass, Torch, Glass; bottom row Brass Fittings, Redstone, Brass Fittings.
 
+### Deck Chair
+
+The Deck Chair is a folding wooden frame with a striped canvas sling; use it to sit, on land or aboard a ship, moored or afloat.
+
+Use it to sit on it; sneak to stand up. It seats you on land and aboard a ship, moored or afloat; afloat, the seat moves with the ship.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Stick, empty, empty; middle row Stick, Canvas Bolt, Stick; bottom row Stick, empty, Stick.
+
+### Mess Table
+
+The Mess Table is a trestle table whose raised rim keeps plates aboard in a swell.
+
+- Crafting, shaped 3 by 3 (makes 2): top row any deck planking, any deck planking, any deck planking; middle row Stick, empty, Stick; bottom row Stick, empty, Stick.
+
+### Sea Chest
+
+The Sea Chest is a brass-bound mahogany chest with rope handles and 27 slots.
+
+Use it to open its 27 slots, as with a chest. Breaking it drops what it holds, and a comparator reads how full it is.
+
+- Crafting, shaped 3 by 3 (makes 1): top row any deck planking, Brass Fittings, any deck planking; middle row any deck planking, empty, any deck planking; bottom row any deck planking, any deck planking, any deck planking.
+
+### Searchlight
+
+The Searchlight is a drum lamp in a steel yoke with a glass lens: use it, or power it, to switch its light on and off.
+
+It is placed unlit, facing you. Use it to switch it on or off. A redstone signal lights it, and losing the signal puts it out.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Iron Ingot, Glass, Iron Ingot; middle row Glass, Ship's Lantern, Glass; bottom row Iron Ingot, Redstone, Iron Ingot.
+
+### Deck Winch
+
+The Deck Winch is a rope drum between two steel cheeks with a crank handle, for the look of a working deck.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Iron Ingot, Rope Coil, Iron Ingot; middle row Iron Ingot, Stick, Iron Ingot; bottom row Steel Hull Plating, Steel Hull Plating, Steel Hull Plating.
+
+### Ventilator Cowl
+
+The Ventilator Cowl is a white deck ventilator whose trumpet mouth, painted red inside, faces the way you place it.
+
+- Crafting, shaped 3 by 3 (makes 2): top row Steel Hull Plating, Steel Hull Plating, empty; middle row Steel Hull Plating, Red Dye, empty; bottom row empty, Steel Hull Plating, empty.
+
+### Signal Cannon
+
+The Signal Cannon is a small iron gun on a wooden carriage; use it with gunpowder in hand to fire a blank with a bang and a puff of smoke. It harms nothing.
+
+Use it with gunpowder in your hand to fire a blank: a bang and a puff of smoke at the muzzle, nothing more. It takes one gunpowder, except in creative mode, then rests for two seconds before it fires again. Without gunpowder it tells you it needs some.
+
+- Crafting, shaped 3 by 3 (makes 1): top row empty, empty, Iron Block; middle row Iron Block, Iron Block, Iron Block; bottom row any deck planking, empty, any deck planking.
+
+### Fog Horn
+
+The Fog Horn is a brass trumpet on a bracket; use it, or power it, to sound a long low note.
+
+Use it, or give it a redstone signal, to sound a long low note. It then rests for three seconds before it sounds again. Aboard a ship it is heard where the ship is.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Brass Fittings, Brass Fittings, empty; middle row Brass Fittings, Brass Fittings, Copper Block; bottom row empty, Stick, empty.
+
 ## Decoration
 
 ### Seabird Figurehead
@@ -128,9 +186,9 @@ It needs a block behind it: place it against a block's side. If that block goes,
 
 ### Propeller
 
-The Propeller is a brass four-blade screw on a shaft, mounted on the stern; a later phase makes it spin under way.
+The Propeller is a brass four-blade screw on a shaft, mounted on the stern; aboard a ship that is under way it spins.
 
-It needs a block behind it: place it against a block's side. If that block goes, it drops.
+It needs a block behind it: place it against a block's side. If that block goes, it drops. Aboard a ship that is under way its blades turn, faster the faster the ship goes.
 
 - Crafting, shaped 3 by 3 (makes 1): top row empty, Iron Ingot, empty; middle row Iron Ingot, Brass Fittings, Iron Ingot; bottom row empty, Iron Ingot, empty.
 
@@ -160,10 +218,54 @@ It needs a block behind it: place it against a block's side. If that block goes,
 
 ### Ship Plaque
 
-The Ship Plaque is a small brass name plate for a wall or deck; a later phase lets it show the ship's name.
+The Ship Plaque is a small brass name plate for a wall or deck. Aboard a ship it shows the ship's name; on land, use it with a renamed item or a Name Tag to copy that name onto it.
+
+Place it on a floor, against a wall or under a ceiling. Aboard a ship that is afloat it shows the ship's name (or nothing, if the ship has none) and cannot be lettered. Elsewhere, use it with a renamed item or a Name Tag to letter it with that name, cleaned and at most 24 characters; the item is kept. Sneak and use it with an empty hand to clear it. On land anyone who may use blocks there may letter it. The name is drawn on the plaque from up to 16 blocks away.
+
+- Crafting, shaped 2 by 1 (makes 2): one row Brass Fittings, Brass Fittings.
+
+### Dolphin Figurehead
+
+The Dolphin Figurehead is a leaping grey dolphin with a pale belly, mounted on the bow and looking ahead.
+
+It needs a block behind it: place it against a block's side. If that block goes, it drops.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Prismarine Shard, any log, empty; middle row any log, any log, any log; bottom row empty, any log, empty.
+
+### Lion Figurehead
+
+The Lion Figurehead is a gilded lion with a full mane and one raised paw, mounted on the bow and looking ahead.
+
+It needs a block behind it: place it against a block's side. If that block goes, it drops.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Gold Nugget, any log, empty; middle row any log, any log, any log; bottom row empty, any log, empty.
+
+### Stern Lantern
+
+The Stern Lantern is a tall brass lamp with a crown, of light level 15, for the taffrail or a cabin ceiling; it stands on a surface or hangs beneath one.
+
+Place it on a floor or under a ceiling.
+
+- Crafting, shaped 3 by 3 (makes 1): top row empty, Brass Fittings, empty; middle row Glass, Torch, Glass; bottom row empty, Brass Fittings, empty.
+
+### Rope Pile
+
+The Rope Pile is a flaked-down coil of heavy mooring rope with its end laid across the top.
+
+- Crafting, shaped 2 by 2 (makes 1): top row Rope Coil, Rope Coil; bottom row Rope Coil, Rope Coil.
+
+### Cargo Net
+
+The Cargo Net is a knotted rope net that lies on a deck, hangs on a wall or is slung under a ceiling.
 
 Place it on a floor, against a wall or under a ceiling.
 
-- Crafting, shaped 2 by 1 (makes 2): one row Brass Fittings, Brass Fittings.
+- Crafting, shaped 3 by 3 (makes 4): top row Rope Coil, empty, Rope Coil; middle row empty, Rope Coil, empty; bottom row Rope Coil, empty, Rope Coil.
+
+### Ship in a Bottle
+
+The Ship in a Bottle is a little two-masted ship in a corked glass bottle on a wooden stand, for the captain's cabin.
+
+- Crafting, shaped 3 by 3 (makes 1): top row empty, Canvas Bolt, empty; middle row Stick, Glass Bottle, Stick; bottom row empty, any deck planking, empty.
 
 Back to [Home](Home.md).

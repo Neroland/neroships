@@ -62,13 +62,13 @@ public final class FixtureStyle {
         return m;
     }
 
-    /** The coaster: caulked planks, oiled decks, brass fittings and the Brass Helm. */
+    /** The coaster: caulked planks, teak decks, brass fittings, a stern lantern and the Brass Helm. */
     public static FixtureStyle coaster() {
         EnumMap<Part, Choice> m = base();
         m.put(Part.HULL, light("caulked_planks"));
         m.put(Part.TOPSIDE, light("caulked_planks"));
         m.put(Part.HULL_TRIM, light("dark_deck_planking"));
-        m.put(Part.DECK, light("oiled_deck_planking"));
+        m.put(Part.DECK, light("teak_deck_planking"));
         m.put(Part.KEEL, light("wooden_mast"));
         m.put(Part.BEAM, light("dark_deck_planking"));
         m.put(Part.MAST, light("wooden_mast"));
@@ -77,11 +77,15 @@ public final class FixtureStyle {
         m.put(Part.ROOF, light("dark_deck_planking_slab"));
         m.put(Part.WINDOW, heavy("brass_porthole"));
         m.put(Part.RAIL, heavy("brass_deck_railing"));
+        m.put(Part.LANTERN, heavy("stern_lantern"));
         m.put(Part.HELM, heavy("brass_helm"));
         return new FixtureStyle("coaster", m);
     }
 
-    /** The tall ship: dark planking, wooden masts, rope rails, a seabird figurehead, a pennant and the wooden wheel. */
+    /**
+     * The tall ship: dark planking, wooden masts with shrouds and a crow's nest, rope rails, a lion figurehead, a
+     * pennant and the wooden wheel.
+     */
     public static FixtureStyle tallShip() {
         EnumMap<Part, Choice> m = base();
         m.put(Part.HULL, light("dark_deck_planking"));
@@ -96,20 +100,22 @@ public final class FixtureStyle {
         m.put(Part.ROOF, light("oiled_deck_planking_slab"));
         m.put(Part.WINDOW, light("wooden_porthole"));
         m.put(Part.RAIL, light("wooden_deck_railing"));
-        m.put(Part.FIGUREHEAD, light("seabird_figurehead"));
+        m.put(Part.LADDER, light("shrouds"));
+        m.put(Part.CROWS_NEST, light("crows_nest"));
+        m.put(Part.FIGUREHEAD, light("lion_figurehead"));
         m.put(Part.PENNANT, light("pennant"));
         m.put(Part.HELM, light("ship_helm"));
         return new FixtureStyle("tall_ship", m);
     }
 
     /**
-     * The steamer: a planked underbody with black steel plating above it, a white superstructure, steel fittings, a
-     * plated stack capped by a funnel, and the Steel Helm. (A hull plated all over would outweigh its own hull.)
+     * The steamer: a planked underbody with green steel plating above it, a white superstructure, steel fittings, a
+     * yellow plated stack capped by a funnel, and the Steel Helm. (A hull plated all over would outweigh its own hull.)
      */
     public static FixtureStyle steamer() {
         EnumMap<Part, Choice> m = base();
         m.put(Part.HULL, light("dark_deck_planking"));
-        m.put(Part.TOPSIDE, heavy("black_hull_plating"));
+        m.put(Part.TOPSIDE, heavy("green_hull_plating"));
         m.put(Part.HULL_TRIM, heavy("white_hull_plating"));
         m.put(Part.DECK, light("oiled_deck_planking"));
         m.put(Part.KEEL, light("wooden_mast"));
@@ -120,7 +126,7 @@ public final class FixtureStyle {
         m.put(Part.ROOF, heavy("white_hull_plating_slab"));
         m.put(Part.WINDOW, heavy("steel_porthole"));
         m.put(Part.RAIL, heavy("steel_deck_railing"));
-        m.put(Part.FUNNEL, heavy("red_hull_plating"));
+        m.put(Part.FUNNEL, heavy("yellow_hull_plating"));
         m.put(Part.FUNNEL_TOP, heavy("funnel"));
         m.put(Part.HELM, heavy("steel_helm"));
         return new FixtureStyle("steamer", m);

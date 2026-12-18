@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MM"
+  ],
+  "key": {
+    "M": "neroships:steel_mast"
+  },
+  "result": {
+    "id": "neroships:steel_spar",
+    "count": 4
+  }
+}

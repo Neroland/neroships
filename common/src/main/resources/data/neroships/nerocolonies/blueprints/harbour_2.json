@@ -21,7 +21,7 @@
     "H": "neroships:life_ring[face=wall,facing=south]",
     "I": "neroships:mooring_post",
     "J": "neroships:oiled_deck_planking",
-    "K": "neroships:pier_nameboard[facing=south]",
+    "K": "neroships:pier_lamp",
     "L": "neroships:ships_lantern[hanging=true]",
     "_": "minecraft:air"
   },

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HH ",
+    "HX ",
+    " H "
+  ],
+  "key": {
+    "H": "neroships:steel_hull_plating",
+    "X": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "neroships:ventilator_cowl",
+    "count": 2
+  }
+}

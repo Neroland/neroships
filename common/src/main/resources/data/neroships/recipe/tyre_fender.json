@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N N",
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "C": "#minecraft:coals"
+  },
+  "result": {
+    "id": "neroships:tyre_fender",
+    "count": 2
+  }
+}

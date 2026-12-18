@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "neroships:block/copper_sheathing",
+    "side": "neroships:block/copper_sheathing",
+    "top": "neroships:block/copper_sheathing"
+  }
+}

@@ -4,10 +4,15 @@
     "neroships:oiled_deck_planking_stairs",
     "neroships:weathered_deck_planking_stairs",
     "neroships:dark_deck_planking_stairs",
+    "neroships:teak_deck_planking_stairs",
+    "neroships:whitewashed_deck_planking_stairs",
     "neroships:steel_hull_plating_stairs",
     "neroships:azure_hull_plating_stairs",
     "neroships:white_hull_plating_stairs",
     "neroships:red_hull_plating_stairs",
-    "neroships:black_hull_plating_stairs"
+    "neroships:black_hull_plating_stairs",
+    "neroships:green_hull_plating_stairs",
+    "neroships:yellow_hull_plating_stairs",
+    "neroships:copper_sheathing_stairs"
   ]
 }

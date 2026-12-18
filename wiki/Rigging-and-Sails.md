@@ -56,4 +56,36 @@ Place it against a block's side.
 
 - Crafting, shaped 3 by 3 (makes 6): top row Rope Coil, empty, Rope Coil; middle row Stick, Stick, Stick; bottom row Rope Coil, empty, Rope Coil.
 
+### Steel Spar
+
+The Steel Spar is a six-pixel white steel yard with an azure band, the metal counterpart of the Spar.
+
+It is placed along the axis of the face you click, like a log.
+
+- Crafting, shaped 2 by 1 (makes 4): one row Steel Mast, Steel Mast.
+
+### Crow's Nest
+
+The Crow's Nest is a railed lookout basket with a mast stub through its floor; set it on top of a mast and stand in it.
+
+You can stand inside it: its low walls are only a pixel thick.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Rope Coil, empty, Rope Coil; middle row any deck planking, empty, any deck planking; bottom row any deck planking, Wooden Mast, any deck planking.
+
+### Shrouds
+
+Shrouds are a climbable net of tarred rope with rope rungs, for the side of a mast or hull.
+
+Place it against a block's side. You can climb it like a ladder.
+
+- Crafting, shaped 3 by 2 (makes 6): top row Rope Coil, Rope Coil, Rope Coil; bottom row Rope Coil, Rope Coil, Rope Coil.
+
+### Signal Flag Line
+
+The Signal Flag Line is a string of small flags, alternately dyed and white, that hangs flat along a wall, rail or mast; use any dye on it to recolour it.
+
+It needs a block behind it: place it against a block's side. If that block goes, it drops. A dye recolours it and is used up, except in creative mode.
+
+- Crafting, any arrangement (makes 3): Canvas Bolt and 2 Rope Coil.
+
 Back to [Home](Home.md).

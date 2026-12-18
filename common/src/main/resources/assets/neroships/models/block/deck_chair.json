@@ -1,0 +1,419 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/mahogany",
+    "brass": "neroships:block/brass",
+    "deck_chair_canvas": "neroships:block/deck_chair_canvas",
+    "mahogany": "neroships:block/mahogany"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        -2.5,
+        7.5
+      ],
+      "to": [
+        3,
+        14.5,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          6,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        3,
+        -1.5,
+        9
+      ],
+      "to": [
+        4,
+        8.5,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.5,
+          3.5,
+          9.5
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        13,
+        -2.5,
+        7.5
+      ],
+      "to": [
+        14,
+        14.5,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          6,
+          8
+        ],
+        "axis": "x",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        12,
+        -1.5,
+        9
+      ],
+      "to": [
+        13,
+        8.5,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.5,
+          3.5,
+          9.5
+        ],
+        "axis": "x",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        2,
+        11.5,
+        13.5
+      ],
+      "to": [
+        14,
+        12.5,
+        14.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        1.5
+      ],
+      "to": [
+        14,
+        1,
+        2.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        12.5
+      ],
+      "to": [
+        13,
+        1,
+        13.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        6.5,
+        5.5
+      ],
+      "to": [
+        13,
+        7.5,
+        6.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#mahogany"
+        },
+        "up": {
+          "texture": "#mahogany"
+        },
+        "north": {
+          "texture": "#mahogany"
+        },
+        "south": {
+          "texture": "#mahogany"
+        },
+        "west": {
+          "texture": "#mahogany"
+        },
+        "east": {
+          "texture": "#mahogany"
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        6.05,
+        11
+      ],
+      "to": [
+        12.5,
+        12.45,
+        11.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#deck_chair_canvas"
+        },
+        "up": {
+          "texture": "#deck_chair_canvas"
+        },
+        "north": {
+          "texture": "#deck_chair_canvas"
+        },
+        "south": {
+          "texture": "#deck_chair_canvas"
+        },
+        "west": {
+          "texture": "#deck_chair_canvas"
+        },
+        "east": {
+          "texture": "#deck_chair_canvas"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          9.25,
+          11.25
+        ],
+        "axis": "x",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        3.5,
+        6,
+        5.3
+      ],
+      "to": [
+        12.5,
+        6.5,
+        9.4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#deck_chair_canvas"
+        },
+        "up": {
+          "texture": "#deck_chair_canvas"
+        },
+        "north": {
+          "texture": "#deck_chair_canvas"
+        },
+        "south": {
+          "texture": "#deck_chair_canvas"
+        },
+        "west": {
+          "texture": "#deck_chair_canvas"
+        },
+        "east": {
+          "texture": "#deck_chair_canvas"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          6.25,
+          7.25
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        4,
+        12.5,
+        13.75
+      ],
+      "to": [
+        12,
+        13,
+        14.25
+      ],
+      "faces": {
+        "down": {
+          "texture": "#brass"
+        },
+        "up": {
+          "texture": "#brass"
+        },
+        "north": {
+          "texture": "#brass"
+        },
+        "south": {
+          "texture": "#brass"
+        },
+        "west": {
+          "texture": "#brass"
+        },
+        "east": {
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

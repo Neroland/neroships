@@ -40,7 +40,9 @@ It is placed lit. Use it to switch it on or off. A redstone signal lights it, an
 
 ### Pier Nameboard
 
-The Pier Nameboard is an azure enamel board on two posts; a later phase lets it carry text.
+The Pier Nameboard is an azure enamel board on two posts; use it with a renamed item or a Name Tag to copy that name onto both sides, cleaned and at most 24 characters.
+
+Use it with a renamed item or a Name Tag to letter it; the item is kept. Sneak and use it with an empty hand to clear it. Anyone who may use blocks where it stands may letter it; aboard a ship, its owner and captains may. The name is drawn on both faces from up to 16 blocks away.
 
 - Crafting, shaped 3 by 3 (makes 2): top row any deck planking, any deck planking, any deck planking; middle row any deck planking, any deck planking, any deck planking; bottom row Stick, empty, Stick.
 
@@ -50,6 +52,40 @@ The Berth Marker is an azure and white striped post with a small azure lamp, to 
 
 - Crafting, shaped 1 by 3 (makes 1): top row Torch; middle row Light Blue Dye; bottom row Mooring Post.
 
-The Pier Nameboard does not show text yet.
+### Yellow Channel Buoy
+
+The Yellow Channel Buoy floats on water and marks a hazard or an anchorage with a dim yellow light.
+
+Place it on water, or on solid ground. It needs water or solid ground beneath it.
+
+- Crafting, shaped 3 by 3 (makes 2): top row empty, Torch, empty; middle row Steel Hull Plating, Yellow Dye, Steel Hull Plating; bottom row empty, Steel Hull Plating, empty.
+
+### Pier Lamp
+
+The Pier Lamp is an iron post with a glass lamp head of light level 15, to light a pier or a quay.
+
+- Crafting, shaped 1 by 3 (makes 1): top row Ship's Lantern; middle row Iron Ingot; bottom row Iron Ingot.
+
+### Dock Cleat
+
+The Dock Cleat is a low two-horned iron cleat with a figure-of-eight of rope, for a pier's edge or a deck.
+
+- Crafting, shaped 3 by 2 (makes 2): top row Iron Ingot, empty, Iron Ingot; bottom row Iron Nugget, Rope Coil, Iron Nugget.
+
+### Tyre Fender
+
+The Tyre Fender is an old tyre hung flat against a pier wall on two chains, to take a hull's knocks.
+
+It needs a block behind it: place it against a block's side. If that block goes, it drops.
+
+- Crafting, shaped 3 by 3 (makes 2): top row Iron Nugget, empty, Iron Nugget; middle row coal or charcoal, coal or charcoal, coal or charcoal; bottom row coal or charcoal, coal or charcoal, coal or charcoal.
+
+### Harbour Bell
+
+The Harbour Bell is a brass bell hung from an iron bracket on a white post; it rings when used or powered.
+
+Use it, or give it a redstone signal, to ring it. It then rests for half a second before it rings again.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Iron Ingot, Iron Ingot, empty; middle row Brass Fittings, Ship's Bell, empty; bottom row empty, any log, empty.
 
 Back to [Home](Home.md).

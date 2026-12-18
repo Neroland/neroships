@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
+import za.co.neroland.neroships.block.NameplateBlockEntity;
 import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.registry.ModItems;
 
@@ -22,6 +23,9 @@ import za.co.neroland.neroships.registry.ModItems;
  * gallery's clear removes it all.
  */
 final class GalleryContent {
+
+    /** The line the gallery's nameplates carry. */
+    static final String NAMEPLATE_TEXT = "NeroShips";
 
     private GalleryContent() {
     }
@@ -75,6 +79,10 @@ final class GalleryContent {
                     state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
         } else {
             GalleryCommands.write(level, pos, state);
+        }
+        // A nameplate is shown lettered (world text, no player in it).
+        if (level.getBlockEntity(pos) instanceof NameplateBlockEntity plate) {
+            plate.setText(NAMEPLATE_TEXT);
         }
     }
 }

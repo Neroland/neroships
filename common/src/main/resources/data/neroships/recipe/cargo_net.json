@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    " R ",
+    "R R"
+  ],
+  "key": {
+    "R": "neroships:rope_coil"
+  },
+  "result": {
+    "id": "neroships:cargo_net",
+    "count": 4
+  }
+}

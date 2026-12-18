@@ -12,7 +12,7 @@ NeroShips ships one chain there, the Harbour, levels I to III, and a building mo
 gates a NeroShips block, recipe or item.
 
 What it is: a quay of deck planking. Its north edge is the waterside: bollards and mooring posts along it, a berth
-marker in the middle and a Harbour Light on the corner, with a nameboard by the way in and stacked planks for crates.
+marker in the middle and a Harbour Light on the corner, with a pier lamp by the way in and stacked planks for crates.
 Level II adds a harbourmaster's shed (a lantern inside, a life ring and an anchor outside) and a taller light. Level
 III adds a berth north of the quay with a small fishing boat lying in it: a caulked hull, a weathered deck, a mast
 with a furled sail on a spar and a pennant at the top. The boat has no helm, so it is scenery and can never be
@@ -82,7 +82,8 @@ BOLLARD = ns("bollard")
 POST = ns("mooring_post")
 BERTH = ns("berth_marker")
 HARBOUR_LIGHT = ns("harbour_light[lit=true]")
-NAMEBOARD = ns("pier_nameboard[facing=south]")
+# A pier lamp, not the Pier Nameboard: the nameboard has a block entity (its text) and the Harbour places none.
+PIER_LAMP = ns("pier_lamp")
 LANTERN = ns("ships_lantern[hanging=true]")
 BENCH = ns("deck_bench[facing=south]")
 LIFE_RING = ns("life_ring[face=wall,facing=south]")
@@ -94,10 +95,10 @@ PENNANT = ns("pennant[facing=east,color=red]")
 FENDER = ns("fender[facing=south]")
 
 # The quay fittings: walkable to, priced one for one, counted per level.
-FIXTURES = {BOLLARD, POST, BERTH, block_id(HARBOUR_LIGHT), block_id(NAMEBOARD)}
+FIXTURES = {BOLLARD, POST, BERTH, block_id(HARBOUR_LIGHT), block_id(PIER_LAMP)}
 # Every NeroShips block the Harbour may use (none has a block entity; checked against the content manifest).
 ALLOWED_OWN = {block_id(s) for s in (QUAY, EDGE, CRATE, SHED_WALL, SHED_ROOF, HULL, DECK, BOLLARD, POST, BERTH,
-                                     HARBOUR_LIGHT, NAMEBOARD, LANTERN, BENCH, LIFE_RING, ANCHOR, MAST, SPAR, SAIL,
+                                     HARBOUR_LIGHT, PIER_LAMP, LANTERN, BENCH, LIFE_RING, ANCHOR, MAST, SPAR, SAIL,
                                      PENNANT, FENDER)}
 ONE_FOR_ONE = FIXTURES | {block_id(s) for s in (LANTERN, BENCH, LIFE_RING, ANCHOR, MAST, SPAR, SAIL, PENNANT,
                                                 FENDER)} | {LIGHT}
@@ -157,8 +158,8 @@ def harbour(level):
         b.set(lx, 1, quay_z, PLINTH)
         b.set(lx, 2, quay_z, PLINTH)
         b.set(lx, 3, quay_z, HARBOUR_LIGHT)
-    # The nameboard by the way in, and the stacked planks along the east side.
-    b.set(1, 1, d - 2, NAMEBOARD)
+    # The pier lamp by the way in, and the stacked planks along the east side.
+    b.set(1, 1, d - 2, PIER_LAMP)
     for z in (d - 4, d - 3):
         b.set(w - 2, 1, z, CRATE)
     b.set(w - 2, 2, d - 4, CRATE)

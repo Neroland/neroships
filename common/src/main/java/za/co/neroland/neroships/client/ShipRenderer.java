@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
+import za.co.neroland.neroships.block.PropellerBlock;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -80,7 +81,7 @@ public final class ShipRenderer {
         BlockEntityRenderDispatcher blockEntities = levelRenderer.blockEntityRenderDispatcher();
         PoseStack poseStack = new PoseStack();
         for (ClientShips.Ship ship : ClientShips.ships()) {
-            if (ship.blockPositions.isEmpty()) {
+            if (ship.blockPositions.isEmpty() && ship.spinPositions.isEmpty()) {
                 continue;
             }
             ShipPose pose = ship.pose(partialTick);
@@ -93,12 +94,15 @@ public final class ShipRenderer {
             Holder<Biome> biome = level.getBiome(BlockPos.containing(pose.x(), pose.y(), pose.z()));
             List<BlockPos> positions = ship.blockPositions;
             List<BlockState> states = ship.blockStates;
-            for (int i = 0; i < positions.size(); i++) {
-                BlockPos pos = positions.get(i);
+            int drawable = positions.size();
+            int total = drawable + ship.spinPositions.size();
+            for (int i = 0; i < total; i++) {
+                boolean spins = i >= drawable;
+                BlockPos pos = spins ? ship.spinPositions.get(i - drawable) : positions.get(i);
                 MovingBlockRenderState block = new MovingBlockRenderState();
                 block.randomSeedPos = pos;
                 block.blockPos = pos;
-                block.blockState = states.get(i);
+                block.blockState = spins ? spun(ship.spinStates.get(i - drawable), ship.spinFrame) : states.get(i);
                 block.biome = biome;
                 //? if >=26.1 {
                 block.cardinalLighting = level.cardinalLighting();
@@ -135,7 +139,7 @@ public final class ShipRenderer {
         PoseStack poseStack = new PoseStack();
         ShipMeshCache.beginFrame();
         for (ClientShips.Ship ship : ClientShips.ships()) {
-            if (ship.blockPositions.isEmpty()) {
+            if (ship.blockPositions.isEmpty() && ship.spinPositions.isEmpty()) {
                 continue;
             }
             ShipPose pose = ship.pose(partialTick);
@@ -143,12 +147,32 @@ public final class ShipRenderer {
             poseStack.translate(pose.x() - camera.x, pose.y() - camera.y, pose.z() - camera.z);
             poseStack.mulPose(Axis.YP.rotationDegrees((float) -pose.yaw()));
             ShipMeshCache.draw(ship, level, blocks, poseStack, buffers);
+            // Propellers are never in the cached mesh: they are tessellated every frame with their spin frame.
+            for (int i = 0; i < ship.spinPositions.size(); i++) {
+                BlockPos pos = ship.spinPositions.get(i);
+                BlockState spun = spun(ship.spinStates.get(i), ship.spinFrame);
+                poseStack.pushPose();
+                poseStack.translate(pos.getX() - ship.plotOrigin().x() - ship.pivot().x(),
+                        pos.getY() - ship.plotOrigin().y() - ship.pivot().y(),
+                        pos.getZ() - ship.plotOrigin().z() - ship.pivot().z());
+                tesselate(blocks, level, spun, pos, poseStack,
+                        buffers.getBuffer(net.minecraft.client.renderer.ItemBlockRenderTypes.getMovingBlockRenderType(spun)));
+                poseStack.popPose();
+            }
             renderBlockEntities(level, ship, pose, camera, partialTick, blockEntities, poseStack, buffers);
             ShipWater.render(level, ship, pose, poseStack, buffers);
             poseStack.popPose();
         }
     }
     *///?}
+
+    /** A propeller's state drawn at spin frame {@code frame} (the world holds frame 0). */
+    static BlockState spun(BlockState state, int frame) {
+        if (frame == 0 || !state.hasProperty(PropellerBlock.FRAME)) {
+            return state;
+        }
+        return state.setValue(PropellerBlock.FRAME, frame);
+    }
 
     /**
      * Draws the block outline when the crosshair is on a ship block (see {@code ShipPick}): at the block where the ship

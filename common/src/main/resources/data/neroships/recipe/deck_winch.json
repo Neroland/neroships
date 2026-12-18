@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IRI",
+    "ISI",
+    "HHH"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "neroships:rope_coil",
+    "S": "minecraft:stick",
+    "H": "neroships:steel_hull_plating"
+  },
+  "result": {
+    "id": "neroships:deck_winch",
+    "count": 1
+  }
+}

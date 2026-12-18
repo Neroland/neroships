@@ -9,10 +9,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.neroships.command.Workboat;
+import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.server.ServerShipBodies;
 import za.co.neroland.neroships.server.ShipHelm;
 import za.co.neroland.neroships.server.ShipPilots;
@@ -29,7 +32,8 @@ import za.co.neroland.neroships.use.ShipUse;
 
 /**
  * Ownership and roles against the real server, on the {@code sailing_basin} structure: a mock player launches the
- * workboat (and so owns it), and the helm, the anchor and the chest answer each player by their role. Every check goes
+ * workboat (and so owns it), and the helm, the anchor (also the Anchor block set aboard) and the chest answer each
+ * player by their role. Every check goes
  * through the same calls the helm block, the helm screen and vanilla's use packet make. Mock players are not
  * operators. Each test removes its mock players before it ends, and never counts the world's ships.
  */
@@ -155,6 +159,14 @@ final class ShipCrewTests {
                     hit(chest, Direction.UP));
             helper.assertFalse(stranger.containerMenu instanceof ChestMenu, "the chest should not open for a stranger");
             helper.assertTrue(!ShipHelm.claim(stranger, ship).ok(), "an owned ship cannot be claimed");
+            // The anchor block aboard answers like the capstan: a stranger is refused and the ship stays anchored.
+            BlockPos anchor = plot(ship, new BlockPos(6, 1, 1));
+            level.setBlock(anchor, ModBlocks.block("anchor").defaultBlockState(), Block.UPDATE_ALL);
+            helper.assertTrue(stranger.gameMode.useItemOn(stranger, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                    hit(anchor, Direction.UP)).consumesAction(), "the anchor block aboard should answer");
+            helper.assertTrue(ShipStore.get(server).ship(id).orElseThrow().anchored(),
+                    "a stranger at the anchor block should not weigh anchor");
+            level.setBlock(anchor, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
             mooredAndCleared(helper, level, server, id, origin);
         } finally {

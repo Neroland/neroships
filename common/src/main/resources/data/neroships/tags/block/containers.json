@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "neroships:cargo_crate",
-    "neroships:cargo_barrel_rack"
+    "neroships:cargo_barrel_rack",
+    "neroships:sea_chest"
   ]
 }

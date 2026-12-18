@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 
@@ -114,6 +115,28 @@ public final class ShipPayloads {
 
         @Override
         public Type<ShipForget> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * A tracked ship's name, sent when tracking starts and whenever it changes; empty for an unnamed ship. The name is
+     * world data (the owner chose it, cleaned by {@code ShipNames}); no player is named. A ship plaque aboard shows it.
+     */
+    public record ShipName(int shipId, String name) implements CustomPacketPayload {
+        public static final Type<ShipName> TYPE = payloadType("ship_name");
+        public static final StreamCodec<FriendlyByteBuf, ShipName> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.shipId);
+                    b.writeUtf(p.name, ShipNames.MAX_LENGTH);
+                }, b -> new ShipName(b.readVarInt(), b.readUtf(ShipNames.MAX_LENGTH)));
+
+        public ShipName {
+            name = name == null ? "" : name;
+        }
+
+        @Override
+        public Type<ShipName> type() {
             return TYPE;
         }
     }

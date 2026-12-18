@@ -7,8 +7,13 @@ flat face shading. It is a design aid, not the game's renderer: face ``rotation`
 pixels are drawn solid.
 
 Usage, from the repo root:  python3 tools/preview_models.py
+                            python3 tools/preview_models.py --sheet wiki/images/new-content-beta8.png <id> <id> ...
+
+With ``--sheet`` it draws one labelled cell per content id instead (front-left view, the block's display name
+under it). Ids without an element model are drawn from their archetype: a cube, a flat ladder or hatch, a door.
 """
 
+import json
 import math
 import sys
 from pathlib import Path
@@ -102,8 +107,12 @@ def render(model, textures, flip):
 def main():
     textures = {name: fn() for name, fn in gen_textures.BLOCK.items()}
     built = models.build()
-    names = [n for n in built if not ((n.startswith("sail_") or n.startswith("pennant_"))
-                                      and n.split("_", 1)[1].replace("_furled", "") not in ("white", "light_blue"))]
+    if "--sheet" in sys.argv:
+        at = sys.argv.index("--sheet")
+        return sheet(REPO / sys.argv[at + 1], sys.argv[at + 2:], built, textures)
+    dyed = ("sail_", "pennant_", "signal_flag_line_")
+    names = [n for n in built
+             if not any(n.startswith(d) and n[len(d):].replace("_furled", "") not in ("white", "light_blue") for d in dyed)]
     cols = 5
     rows = (len(names) + cols - 1) // cols
     out = Img(cols * CELL_W + 8, rows * CELL_H + 20, (22, 28, 38, 255))
@@ -118,6 +127,69 @@ def main():
     path.write_bytes(png.encode(out.w, out.h, out.px))
     png.decode(path.read_bytes())
     print("%d models drawn to %s" % (len(names), path.relative_to(REPO).as_posix()))
+
+
+def stand_in(e, built):
+    """The model drawn for one content row: its own element model, or a plain one for its archetype."""
+    name = e.get("model") or e["id"]
+    for candidate in (name, e["id"], e["id"] + "_inventory"):
+        if candidate in built:
+            return built[candidate]
+    arch, eid = e["archetype"], e["id"]
+    tex = lambda t: {"t": "neroships:block/" + t}
+    if arch in ("ladder", "face_attached"):
+        return {"textures": tex(eid), "elements": [{"from": [0, 0, 15.2], "to": [16, 16, 15.2], "faces": {
+            "north": {"texture": "#t", "uv": [0, 0, 16, 16]}}}]}
+    if arch == "trapdoor":
+        return {"textures": tex(eid), "elements": [models.box(0, 0, 0, 16, 3, 16, "t")]}
+    if arch == "door":
+        return {"textures": {"t": "neroships:block/%s_bottom" % eid, "u": "neroships:block/%s_top" % eid}, "elements": [
+            {"from": [0, 0, 13], "to": [16, 16, 16], "faces": {f: {"texture": "#t", "uv": [0, 0, 16, 16]} for f in SHADE}},
+            {"from": [0, 16, 13], "to": [16, 32, 16], "faces": {f: {"texture": "#u", "uv": [0, 0, 16, 16]} for f in SHADE}}]}
+    height = 8 if arch == "slab" else 16
+    els = [models.box(0, 0, 0, 16, height, 16, "t")]
+    if arch == "stairs":
+        els = [models.box(0, 0, 0, 16, 8, 16, "t"), models.box(0, 8, 8, 16, 16, 16, "t")]
+    base = eid.replace("_stairs", "").replace("_slab", "")
+    return {"textures": tex(base), "elements": els}
+
+
+def sheet(path, ids, built, textures):
+    from content import design
+    rows_by_id = {e["id"]: e for e in design.CONTENT}
+    lang = json.loads((TOOLS / "lang" / "content.en_us.json").read_text())
+    cols, cw, ch = 7, 126, 150
+    rows = (len(ids) + cols - 1) // cols
+    out = Img(cols * cw + 8, rows * ch + 8, (22, 28, 38, 255))
+    for n, eid in enumerate(ids):
+        e = rows_by_id[eid]
+        ox, oy = 8 + (n % cols) * cw, 4 + (n // cols) * ch
+        if e["kind"] == "item":
+            icon = gen_textures.ITEM[eid]()
+            for x in range(16 * 5):
+                for y in range(16 * 5):
+                    c = icon.get(x // 5, y // 5)
+                    if c[3] > 40:
+                        out.set(ox + 16 + x, oy + 34 + y, c)
+        else:
+            model = stand_in(e, built)
+            if e["archetype"] == "door":
+                model = {"textures": model["textures"], "elements": [
+                    dict(el, **{"from": [el["from"][0], el["from"][1] * 0.5, el["from"][2]],
+                                "to": [el["to"][0], el["to"][1] * 0.5, el["to"][2]]}) for el in model["elements"]]}
+            out.blit(render(model, textures, True), ox, oy)
+        name = lang.get("%s.neroships.%s" % (e["kind"], eid), eid)
+        words, lines = name.split(), [""]
+        for word in words:
+            if len(lines[-1]) + len(word) + 1 > 19:
+                lines.append("")
+            lines[-1] = (lines[-1] + " " + word).strip()
+        for i, line in enumerate(lines[:2]):
+            gen_textures.text(out, ox + 2, oy + 128 + i * 9, line.lower(), (226, 230, 236, 255))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(png.encode(out.w, out.h, out.px))
+    png.decode(path.read_bytes())
+    print("%d ids drawn to %s" % (len(ids), path.relative_to(REPO).as_posix()))
 
 
 if __name__ == "__main__":

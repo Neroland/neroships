@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DBD",
+    "D D",
+    "DDD"
+  ],
+  "key": {
+    "D": "#neroships:deck_planking",
+    "B": "neroships:brass_fittings"
+  },
+  "result": {
+    "id": "neroships:sea_chest",
+    "count": 1
+  }
+}

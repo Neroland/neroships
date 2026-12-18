@@ -18,7 +18,7 @@ public final class GalleryContentLayout {
 
     public static final int COLUMNS = 8;
     /** Exhibits per column, one every {@link #STEP} blocks from the footprint's north edge. */
-    public static final int SLOTS = 13;
+    public static final int SLOTS = 19;
     public static final int STEP = 2;
     /** The back wall's height above the quay. */
     public static final int WALL_HEIGHT = 2;
@@ -31,15 +31,15 @@ public final class GalleryContentLayout {
     record Segment(String group, int from, int to) {
     }
 
-    /** Each column's segments, top (north) to bottom; the hull is split over two columns. */
+    /** Each column's segments, top (north) to bottom; the hull and the deck fittings are split over two columns. */
     static final List<List<Segment>> PLAN = List.of(
             List.of(all("helms"), all("rigging")),
             List.of(all("planking")),
-            List.of(new Segment("hull", 0, 12)),
-            List.of(new Segment("hull", 12, 15), all("decor")),
+            List.of(new Segment("hull", 0, 19)),
+            List.of(new Segment("hull", 19, 24), all("decor")),
             List.of(all("access")),
-            List.of(all("deck_fittings")),
-            List.of(all("harbour")),
+            List.of(new Segment("deck_fittings", 0, 19)),
+            List.of(new Segment("deck_fittings", 19, 21), all("harbour")),
             List.of(all("items")));
 
     /**

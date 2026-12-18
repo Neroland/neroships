@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "neroships:deck_hatch"
+    "neroships:deck_hatch",
+    "neroships:steel_deck_hatch"
   ]
 }

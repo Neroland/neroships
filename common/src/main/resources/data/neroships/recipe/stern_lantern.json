@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "GTG",
+    " B "
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "G": "minecraft:glass",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "neroships:stern_lantern",
+    "count": 1
+  }
+}

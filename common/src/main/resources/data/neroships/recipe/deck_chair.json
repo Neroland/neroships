@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S  ",
+    "SCS",
+    "S S"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "C": "neroships:canvas_bolt"
+  },
+  "result": {
+    "id": "neroships:deck_chair",
+    "count": 1
+  }
+}

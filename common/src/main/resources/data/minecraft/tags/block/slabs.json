@@ -4,10 +4,15 @@
     "neroships:oiled_deck_planking_slab",
     "neroships:weathered_deck_planking_slab",
     "neroships:dark_deck_planking_slab",
+    "neroships:teak_deck_planking_slab",
+    "neroships:whitewashed_deck_planking_slab",
     "neroships:steel_hull_plating_slab",
     "neroships:azure_hull_plating_slab",
     "neroships:white_hull_plating_slab",
     "neroships:red_hull_plating_slab",
-    "neroships:black_hull_plating_slab"
+    "neroships:black_hull_plating_slab",
+    "neroships:green_hull_plating_slab",
+    "neroships:yellow_hull_plating_slab",
+    "neroships:copper_sheathing_slab"
   ]
 }

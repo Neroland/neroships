@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "II ",
+    "BX ",
+    " L "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "neroships:brass_fittings",
+    "X": "neroships:ships_bell",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "neroships:harbour_bell",
+    "count": 1
+  }
+}

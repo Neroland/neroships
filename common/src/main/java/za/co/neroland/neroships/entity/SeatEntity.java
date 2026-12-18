@@ -20,20 +20,39 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import za.co.neroland.neroships.block.SeatBlock;
+import za.co.neroland.neroships.block.ShipBlockPlaces;
+import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.registry.ModEntities;
+import za.co.neroland.neroships.ship.deck.SeatRules;
+import za.co.neroland.neroships.ship.pose.Point3;
+import za.co.neroland.neroships.ship.use.PlotSpace;
 
 /**
  * {@code neroships:seat}: the invisible, model-less vehicle a player rides while sitting on a seat block (Captain's
- * Chair, Deck Bench). Spawned by {@link #sit}, one per block. It is never written to chunk data, and it removes itself
- * the tick after its rider leaves, or as soon as the seat block is gone. Holds no player data.
+ * Chair, Deck Bench, Deck Chair). Spawned by {@link #sit}, one per block. It is never written to chunk data, and it
+ * removes itself the tick after its rider leaves, or as soon as the seat block is gone. Holds no player data.
+ *
+ * <p>Aboard an afloat ship the seat block lives in the ship's plot. The seat then sits at the matching point at the
+ * ship and is put there again every tick, on the server from its plot position and on each client from the seat block
+ * it finds in the ship's plot, so the rider moves and turns with the deck. When the ship moors the seat waits for the
+ * mooring to finish, then sets its rider down beside the moored seat and goes.
  */
 public class SeatEntity extends Entity {
 
     private static final int BLOCK_CHECK_INTERVAL = 10;
 
-    /** The seat block's position and block; set on the server by {@link #sit}, never saved. */
+    /** The seat block's position (in the plot, aboard) and block; set on the server by {@link #sit}, never saved. */
     private BlockPos seatPos;
     private Block seatBlock;
+    private double seatY = SeatRules.SEAT_Y;
+    /** The seat's yaw in plot space, aboard. */
+    private float plotYaw;
+    /** While its ship moors: the seat holds still and skips its block check. */
+    private boolean mooring;
+    /** Client only: the plot point the seat is drawn at, aboard; null on land or before it is found. */
+    private Point3 clientPlotPoint;
+    private int clientShipId = -1;
 
     public SeatEntity(EntityType<? extends SeatEntity> type, Level level) {
         super(type, level);
@@ -52,8 +71,9 @@ public class SeatEntity extends Entity {
         if (level.isClientSide()) {
             return true;
         }
+        Vec3 at = ShipBlockPlaces.seen(level, pos, seatY - 0.5);
         List<SeatEntity> existing = level.getEntitiesOfClass(SeatEntity.class,
-                new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1.5, pos.getZ() + 1));
+                new AABB(at.x - 0.5, at.y - seatY, at.z - 0.5, at.x + 0.5, at.y - seatY + 1.5, at.z + 0.5));
         for (SeatEntity seat : existing) {
             if (seat.isVehicle()) {
                 return false;
@@ -63,7 +83,11 @@ public class SeatEntity extends Entity {
         SeatEntity seat = new SeatEntity(ModEntities.SEAT.get(), level);
         seat.seatPos = pos.immutable();
         seat.seatBlock = level.getBlockState(pos).getBlock();
-        seat.setPos(pos.getX() + 0.5, pos.getY() + seatY, pos.getZ() + 0.5);
+        seat.seatY = seatY;
+        ShipBodies.Body body = ShipBodies.hullAt(level, pos);
+        seat.plotYaw = body == null ? player.getYRot()
+                : PlotSpace.yawToPlot(player.getYRot(), body.transform().pose().yaw());
+        seat.setPos(at.x, at.y, at.z);
         seat.setYRot(player.getYRot());
         if (!level.addFreshEntity(seat)) {
             return false;
@@ -79,6 +103,7 @@ public class SeatEntity extends Entity {
     public void tick() {
         super.tick();
         if (level().isClientSide()) {
+            followShipOnClient();
             return;
         }
         if (!isVehicle() || seatPos == null) {
@@ -86,10 +111,90 @@ public class SeatEntity extends Entity {
             discard();
             return;
         }
+        if (mooring) {
+            return;
+        }
         if (tickCount % BLOCK_CHECK_INTERVAL == 0 && !level().getBlockState(seatPos).is(seatBlock)) {
             ejectPassengers();
             discard();
+            return;
         }
+        ShipBodies.Body body = ShipBodies.hullAt(level(), seatPos);
+        if (body != null) {
+            Point3 world = PlotSpace.toWorld(body.transform(), body.plotOrigin(),
+                    SeatRules.seatPoint(seatPos.getX(), seatPos.getY(), seatPos.getZ(), seatY));
+            setPos(world.x(), world.y(), world.z());
+            setYRot(PlotSpace.yawToWorld(plotYaw, body.transform().pose().yaw()));
+        }
+    }
+
+    /**
+     * On a client: a seat aboard a ship is put at its seat block's point at the ship's pose as this client shows it, so
+     * the rider stays on the deck between the server's (infrequent) position updates. The seat block is found once,
+     * in the ship's plot near where the server last put the seat.
+     */
+    private void followShipOnClient() {
+        ShipBodies.Body body = null;
+        if (clientPlotPoint != null) {
+            for (ShipBodies.Body b : ShipBodies.bodies(level())) {
+                if (b.shipId() == clientShipId) {
+                    body = b;
+                    break;
+                }
+            }
+            if (body == null) {
+                clientPlotPoint = null;
+            }
+        }
+        if (clientPlotPoint == null) {
+            BlockPos guess = ShipBodies.plotCellAt(level(), getX(), getY(), getZ());
+            if (guess == null) {
+                return;
+            }
+            body = ShipBodies.hullAt(level(), guess);
+            if (body == null) {
+                return;
+            }
+            for (int[] c : SeatRules.candidates(new int[] {guess.getX(), guess.getY(), guess.getZ()})) {
+                BlockPos at = new BlockPos(c[0], c[1], c[2]);
+                if (level().getBlockState(at).getBlock() instanceof SeatBlock seat) {
+                    clientPlotPoint = SeatRules.seatPoint(c[0], c[1], c[2], seat.seatY());
+                    clientShipId = body.shipId();
+                    break;
+                }
+            }
+            if (clientPlotPoint == null) {
+                return;
+            }
+        }
+        Point3 world = PlotSpace.toWorld(body.transform(), body.plotOrigin(), clientPlotPoint);
+        setPos(world.x(), world.y(), world.z());
+    }
+
+    /** The plot position of this seat's block (server side), or null. */
+    public BlockPos seatPos() {
+        return seatPos;
+    }
+
+    /** Its ship has begun to moor: hold still and keep the rider until {@link #setDown} or {@link #release}. */
+    public void holdForMooring() {
+        mooring = true;
+    }
+
+    /** The mooring did not happen: carry on as a seat aboard. */
+    public void release() {
+        mooring = false;
+    }
+
+    /**
+     * Its ship has moored and its seat block now stands at {@code moored} in the world: sets the rider down beside it
+     * (vanilla's dismount, which asks {@link #getDismountLocationForPassenger}) and goes.
+     */
+    public void setDown(BlockPos moored) {
+        seatPos = moored.immutable();
+        setPos(moored.getX() + 0.5, moored.getY() + seatY, moored.getZ() + 0.5);
+        ejectPassengers();
+        discard();
     }
 
     @Override

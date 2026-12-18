@@ -11,6 +11,11 @@
     "neroships:depth_sounder",
     "neroships:cargo_crate",
     "neroships:cargo_barrel_rack",
-    "neroships:signal_lamp"
+    "neroships:signal_lamp",
+    "neroships:sea_chest",
+    "neroships:searchlight",
+    "neroships:signal_cannon",
+    "neroships:fog_horn",
+    "neroships:harbour_bell"
   ]
 }

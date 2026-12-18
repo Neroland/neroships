@@ -25,18 +25,23 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.block.AnchorBlock;
 import za.co.neroland.neroships.block.BuoyBlock;
 import za.co.neroland.neroships.block.CapstanBlock;
 import za.co.neroland.neroships.block.CargoCrateBlock;
 import za.co.neroland.neroships.block.CargoRackBlock;
 import za.co.neroland.neroships.block.FaceFittingBlock;
 import za.co.neroland.neroships.block.FittingBlock;
+import za.co.neroland.neroships.block.FogHornBlock;
 import za.co.neroland.neroships.block.FunnelBlock;
 import za.co.neroland.neroships.block.GangwayBlock;
 import za.co.neroland.neroships.block.HammockBlock;
 import za.co.neroland.neroships.block.HarbourLightBlock;
 import za.co.neroland.neroships.block.InstrumentBlock;
+import za.co.neroland.neroships.block.NameboardBlock;
 import za.co.neroland.neroships.block.PennantBlock;
+import za.co.neroland.neroships.block.PlaqueBlock;
+import za.co.neroland.neroships.block.PropellerBlock;
 import za.co.neroland.neroships.block.SailBlock;
 import za.co.neroland.neroships.block.SeatBlock;
 import za.co.neroland.neroships.block.ShapedBlock;
@@ -44,6 +49,7 @@ import za.co.neroland.neroships.block.ShipHelmBlock;
 import za.co.neroland.neroships.block.ShipLanternBlock;
 import za.co.neroland.neroships.block.ShipPillarBlock;
 import za.co.neroland.neroships.block.ShipsBellBlock;
+import za.co.neroland.neroships.block.SignalCannonBlock;
 import za.co.neroland.neroships.block.SignalLampBlock;
 import za.co.neroland.neroships.block.VanillaShapes;
 
@@ -104,11 +110,13 @@ public final class ModBlocks {
             case "glass_cube" -> new VanillaShapes.Porthole(p);
             case "pane" -> new VanillaShapes.Railing(p);
             case "ladder" -> new VanillaShapes.Ladder(p);
-            case "door" -> new VanillaShapes.Door(p);
-            case "trapdoor" -> new VanillaShapes.Hatch(p);
+            case "door" -> row.sound().equals("METAL") ? new VanillaShapes.Door(VanillaShapes.STEEL, p)
+                    : new VanillaShapes.Door(p);
+            case "trapdoor" -> row.sound().equals("METAL") ? new VanillaShapes.Hatch(VanillaShapes.STEEL, p)
+                    : new VanillaShapes.Hatch(p);
             case "pillar" -> new ShipPillarBlock(p, row);
-            case "lantern" -> new ShipLanternBlock(p);
-            case "face_attached" -> new FaceFittingBlock(p, row);
+            case "lantern" -> new ShipLanternBlock(p, "stern_lantern".equals(row.id()));
+            case "face_attached" -> faceAttached(row, p);
             case "toggle_light" -> new SignalLampBlock(p, row);
             case "two_cell" -> new HammockBlock(p, row);
             case "dyeable_panel" -> new SailBlock(p, row);
@@ -130,7 +138,32 @@ public final class ModBlocks {
         };
     }
 
+    private static Block faceAttached(ContentTable.Row row, BlockBehaviour.Properties p) {
+        if (row.has("anchor_point")) {
+            return new AnchorBlock(p, row);
+        }
+        if (row.has("nameplate")) {
+            return new PlaqueBlock(p, row);
+        }
+        return new FaceFittingBlock(p, row);
+    }
+
     private static Block horizontal(ContentTable.Row row, BlockBehaviour.Properties p) {
+        if (row.has("nameplate")) {
+            return new NameboardBlock(p, row);
+        }
+        if (row.has("spins")) {
+            return new PropellerBlock(p, row);
+        }
+        if (row.has("signal_cannon")) {
+            return new SignalCannonBlock(p, row);
+        }
+        if (row.has("fog_horn")) {
+            return new FogHornBlock(p, row);
+        }
+        if (row.has("rings_on_use")) {
+            return new ShipsBellBlock(p, row);
+        }
         if (row.has("helm")) {
             return new ShipHelmBlock(p, row);
         }
@@ -141,7 +174,6 @@ public final class ModBlocks {
             return new CargoRackBlock(p, row);
         }
         return switch (row.id()) {
-            case "ships_bell" -> new ShipsBellBlock(p, row);
             case "binnacle" -> new InstrumentBlock(p, row, InstrumentBlock.Instrument.BINNACLE);
             case "depth_sounder" -> new InstrumentBlock(p, row, InstrumentBlock.Instrument.DEPTH_SOUNDER);
             case "chart_table" -> new InstrumentBlock(p, row, InstrumentBlock.Instrument.CHART_TABLE);
@@ -221,6 +253,9 @@ public final class ModBlocks {
             case "COLOR_RED" -> MapColor.COLOR_RED;
             case "COLOR_BLACK" -> MapColor.COLOR_BLACK;
             case "COLOR_GREEN" -> MapColor.COLOR_GREEN;
+            case "COLOR_YELLOW" -> MapColor.COLOR_YELLOW;
+            case "COLOR_ORANGE" -> MapColor.COLOR_ORANGE;
+            case "QUARTZ" -> MapColor.QUARTZ;
             case "GOLD" -> MapColor.GOLD;
             case "WOOL" -> MapColor.WOOL;
             default -> throw new IllegalArgumentException("unknown map colour " + name);

@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/signal_flag_line_light_gray",
+    "signal_flag_line_light_gray": "neroships:block/signal_flag_line_light_gray"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        8,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#signal_flag_line_light_gray",
+          "uv": [
+            16,
+            0,
+            0,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#signal_flag_line_light_gray",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

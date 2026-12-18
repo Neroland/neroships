@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "neroships:block/signal_flag_line_green",
+    "signal_flag_line_green": "neroships:block/signal_flag_line_green"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        8,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#signal_flag_line_green",
+          "uv": [
+            16,
+            0,
+            0,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#signal_flag_line_green",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

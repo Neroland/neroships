@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  I",
+    "III",
+    "D D"
+  ],
+  "key": {
+    "I": "minecraft:iron_block",
+    "D": "#neroships:deck_planking"
+  },
+  "result": {
+    "id": "neroships:signal_cannon",
+    "count": 1
+  }
+}

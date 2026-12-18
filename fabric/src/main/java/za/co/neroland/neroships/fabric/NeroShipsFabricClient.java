@@ -13,7 +13,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 //?} else {
-/*import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+/*import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 *///?}
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -23,9 +24,11 @@ import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.PilotPanel;
 import za.co.neroland.neroships.client.ShipClient;
+import za.co.neroland.neroships.client.render.NameplateRenderer;
 import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.menu.ModMenus;
+import za.co.neroland.neroships.registry.ModBlockEntities;
 import za.co.neroland.neroships.registry.ModEntities;
 
 /**
@@ -54,11 +57,13 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
                 ResourceKey.create(ClientRegistries.ENTITY_RENDERER,
                         BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get())),
                 seat);
+        blockEntityRenderer(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         HudElementRegistry.addLast(PilotPanel.ID, graphics -> PilotPanel.render(graphics));
         //?} else {
         /*// Before 26.4 there are no client registries: vanilla's maps, opened by Fabric API's transitive wideners.
         MenuScreens.register(ModMenus.HELM.get(), helm);
         EntityRendererRegistry.register(ModEntities.SEAT.get(), seat);
+        BlockEntityRendererRegistry.register(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         *///?}
         //? if >=1.21.6 <26.4 {
         /*HudElementRegistry.addLast(PilotPanel.ID, (graphics, delta) -> PilotPanel.render(graphics));
@@ -68,4 +73,16 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
                 (graphics, delta) -> PilotPanel.render(graphics));
         *///?}
     }
+    //? if >=26.4 {
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity,
+            S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void blockEntityRenderer(
+            net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type,
+            net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                        BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)),
+                provider);
+    }
+    //?}
 }

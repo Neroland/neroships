@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "D D",
+    "DMD"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "D": "#neroships:deck_planking",
+    "M": "neroships:wooden_mast"
+  },
+  "result": {
+    "id": "neroships:crows_nest",
+    "count": 1
+  }
+}

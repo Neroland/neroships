@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 
 import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
@@ -74,12 +75,21 @@ public final class ShipServer {
         ServerLevel level = ship == null ? null : ShipTransfer.levelOf(server, ship.dimension());
         ShipPose from = ship == null || level == null ? null : ShipSailing.presented(ship, level.getGameTime());
         List<Entity> riders = from == null ? List.of() : ShipCarry.aboard(level, ship, from);
+        List<SeatEntity> seats = from == null ? List.of() : ShipCarry.seats(level, ship, from);
+        seats.forEach(SeatEntity::holdForMooring);
         return ShipTransfer.moor(server, shipId, ShipTransfer.StopAt.NONE, result -> {
-            if (result.ok() && !riders.isEmpty()) {
+            if (result.ok() && (!riders.isEmpty() || !seats.isEmpty())) {
                 ShipPose rest = ship.pose();
                 ShipPose moored = ShipPose.atCellCentre((int) Math.floor(rest.x()), (int) Math.floor(rest.y()),
                         (int) Math.floor(rest.z()), rest.nearestQuarterTurns());
                 ShipCarry.move(riders, ship, from, moored);
+                for (SeatEntity seat : seats) {
+                    if (seat.isAlive() && seat.seatPos() != null) {
+                        seat.setDown(ShipCarry.worldCell(ship, moored, seat.seatPos()));
+                    }
+                }
+            } else if (!result.ok()) {
+                seats.forEach(SeatEntity::release);
             }
             if (onDone != null) {
                 onDone.accept(result);

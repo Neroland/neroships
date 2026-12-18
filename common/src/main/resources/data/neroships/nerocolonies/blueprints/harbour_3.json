@@ -22,7 +22,7 @@
     "J": "neroships:mooring_post",
     "K": "neroships:oiled_deck_planking",
     "L": "neroships:pennant[facing=east,color=red]",
-    "M": "neroships:pier_nameboard[facing=south]",
+    "M": "neroships:pier_lamp",
     "N": "neroships:sail[axis=x,furled=true,color=white]",
     "O": "neroships:ships_lantern[hanging=true]",
     "P": "neroships:spar[axis=x]",

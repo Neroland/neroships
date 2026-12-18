@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "neroships:rope_ladder"
+    "neroships:rope_ladder",
+    "neroships:shrouds",
+    "neroships:ships_ladder"
   ]
 }

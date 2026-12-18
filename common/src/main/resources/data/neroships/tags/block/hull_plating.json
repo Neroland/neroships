@@ -15,6 +15,15 @@
     "neroships:red_hull_plating_slab",
     "neroships:black_hull_plating",
     "neroships:black_hull_plating_stairs",
-    "neroships:black_hull_plating_slab"
+    "neroships:black_hull_plating_slab",
+    "neroships:green_hull_plating",
+    "neroships:green_hull_plating_stairs",
+    "neroships:green_hull_plating_slab",
+    "neroships:yellow_hull_plating",
+    "neroships:yellow_hull_plating_stairs",
+    "neroships:yellow_hull_plating_slab",
+    "neroships:copper_sheathing",
+    "neroships:copper_sheathing_stairs",
+    "neroships:copper_sheathing_slab"
   ]
 }

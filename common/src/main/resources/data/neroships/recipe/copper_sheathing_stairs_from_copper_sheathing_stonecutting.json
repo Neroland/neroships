@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "neroships:copper_sheathing",
+  "result": {
+    "id": "neroships:copper_sheathing_stairs",
+    "count": 1
+  }
+}

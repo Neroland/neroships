@@ -10,6 +10,12 @@
     "neroships:dark_deck_planking",
     "neroships:dark_deck_planking_stairs",
     "neroships:dark_deck_planking_slab",
+    "neroships:teak_deck_planking",
+    "neroships:teak_deck_planking_stairs",
+    "neroships:teak_deck_planking_slab",
+    "neroships:whitewashed_deck_planking",
+    "neroships:whitewashed_deck_planking_stairs",
+    "neroships:whitewashed_deck_planking_slab",
     "neroships:caulked_planks"
   ]
 }

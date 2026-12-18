@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "NRN"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:iron_nugget",
+    "R": "neroships:rope_coil"
+  },
+  "result": {
+    "id": "neroships:dock_cleat",
+    "count": 2
+  }
+}

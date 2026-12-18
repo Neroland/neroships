@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R ",
+    "BB"
+  ],
+  "key": {
+    "R": "neroships:rope_coil",
+    "B": "neroships:brass_fittings"
+  },
+  "result": {
+    "id": "neroships:boatswains_whistle",
+    "count": 1
+  }
+}

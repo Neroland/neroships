@@ -27,8 +27,10 @@ import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.PilotPanel;
 import za.co.neroland.neroships.client.ShipClient;
+import za.co.neroland.neroships.client.render.NameplateRenderer;
 import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.menu.ModMenus;
+import za.co.neroland.neroships.registry.ModBlockEntities;
 import za.co.neroland.neroships.registry.ModEntities;
 
 /**
@@ -67,6 +69,8 @@ final class NeoForgeClientSetup {
                         (MenuScreens.ScreenConstructor<?, ?>) helm)));
         modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.ENTITY_RENDERER,
                 helper -> helper.register(BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get()), seat)));
+        modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
+                helper -> renderer(helper, ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer())));
         // NeoForge renamed gui layers to hud layers during the 26.4 beta (26.4.0.6-beta).
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) ->
                 event.registerAboveAll(PilotPanel.ID, graphics -> PilotPanel.render(graphics)));
@@ -77,6 +81,11 @@ final class NeoForgeClientSetup {
                 event.registerEntityRenderer(ModEntities.SEAT.get(), seat));
         modEventBus.addListener((RegisterGuiLayersEvent event) ->
                 event.registerAboveAll(PilotPanel.ID, (graphics, delta) -> PilotPanel.render(graphics)));
+        *///?}
+        //? if <26.4 {
+        /*// Before 26.4 block-entity renderers have their own NeoForge event.
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+                event.registerBlockEntityRenderer(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer()));
         *///?}
         //? if <1.20.5 >=1.20.4 {
         /*// Before 1.20.5 a HUD overlay is registered through RegisterGuiOverlaysEvent.
@@ -97,4 +106,15 @@ final class NeoForgeClientSetup {
                         (gui, graphics, partialTick, width, height) -> PilotPanel.render(graphics)));
         *///?}
     }
+    //? if >=26.4 {
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity,
+            S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void renderer(
+            RegisterEvent.RegisterHelper<
+                    net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>> helper,
+            net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type,
+            net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+        helper.register(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+    }
+    //?}
 }

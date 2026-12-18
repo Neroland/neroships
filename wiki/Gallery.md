@@ -7,7 +7,7 @@ creative build area: it replaces everything in its footprint.
 
 Stand where you want the harbour's south quay and run `/neroships gallery`. North of you it builds:
 
-- a stone harbour 31 blocks wide and 26 deep, with a basin of water three blocks deep and sea lanterns along the
+- a stone harbour 31 blocks wide and 38 deep, with a basin of water three blocks deep and sea lanterns along the
   basin's edge;
 - a **moored workboat** on the west side of the basin: an 11 by 5 plank deck with a Ship Helm, a chest with known
   items, a furnace with fuel and ore, and a lever, redstone dust and a redstone lamp. Right-click its helm to launch
@@ -26,14 +26,16 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   fixed: you can use them (sit on the chair, open the crate, ring the bell, furl the sail);
 - a **fleet basin** east of the harbour and reaching north of it: a deep basin inside a stone quay with sea
   lanterns, three larger ships with several decks and a holed launch, bows east, built from NeroShips blocks:
-  - a **two-deck coaster**, 21 blocks long: caulked planks and an oiled deck, a hold of cargo crates, a wheelhouse
-    aft with brass portholes and the Brass Helm, brass railings and one mast with a sail (about 210 t);
+  - a **two-deck coaster**, 21 blocks long: caulked planks and a teak deck, a hold of cargo crates, a wheelhouse
+    aft with brass portholes and the Brass Helm, a stern lantern, brass railings and one mast with a sail (about
+    210 t);
   - a **three-deck tall ship**, 41 blocks long: dark planking, stone ballast in the bilge, a hold of barrel racks and
-    crates, a gun deck with portholes, a stern cabin with the wooden Ship Helm before it, three wooden masts with
-    spars and sails, a pennant on the main mast and a seabird figurehead on the bow (about 1,040 t);
-  - a **four-deck steamer**, 57 blocks long: black steel hull plating above the waterline, an engine hold of furnaces
+    crates, a gun deck with portholes, shrouds from the gun deck up, a stern cabin with the wooden Ship Helm before
+    it, three wooden masts with spars and sails, a crow's nest on the fore mast, a pennant on the main mast and a
+    lion figurehead on the bow (about 1,040 t);
+  - a **four-deck steamer**, 57 blocks long: green hull plating above the waterline, an engine hold of furnaces
     and iron boilers, a cargo deck, a passenger deck lined with steel portholes, and a white bridge with the Steel
-    Helm, steel railings and a plated stack capped by a funnel (about 3,540 t);
+    Helm, steel railings and a yellow plated stack capped by a funnel (about 3,540 t);
   - a **holed launch** east of the coaster, 13 blocks long: a small open boat with a cobblestone bottom, caulked plank
     sides and the Brass Helm, with a hole two blocks tall in its port side below the waterline (about 90 t).
 
@@ -43,7 +45,7 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   draft. The holed launch starts to fill as soon as it is afloat and within a minute has gone down to the bottom of
   the basin (see [Flooding and Sinking](Flooding-and-Sinking.md)).
 
-The harbour and content wall's footprint runs 39 blocks west and 15 blocks east of you, 24 blocks north and 1 block
+The harbour and content wall's footprint runs 39 blocks west and 15 blocks east of you, 36 blocks north and 1 block
 south, from 4 blocks below your feet to 7 above. The fleet basin's runs from 16 to 84 blocks east of you and from 49
 blocks north to 1 block south, from 10 blocks below your feet to 26 above. Running `/neroships gallery` again
 somewhere else clears the earlier gallery first.
@@ -61,7 +63,7 @@ workboat is yours: moor it with `/neroships moor` before clearing, or it stays a
 
 `/nshipsgallery capture [time]` is a client command for taking the same screenshots every time. It rebuilds the
 gallery where you stand, stops the time and weather (it leaves the `advance_time` and `advance_weather` game rules
-off), removes the labels, hides the HUD and saves a fixed set of views (the harbour, the workboats, the ship afloat, the content wall, the fleet and the
+off), removes the labels, hides the HUD and saves a fixed set of views (the harbour, the workboats, the ship afloat, the content wall and its deck fittings, the fleet and the
 steamer's bow) to `screenshots/neroships/`. `time` is `day`,
 `noon` (the default), `night`, `midnight` or a tick count. `/nshipsgallery capture shot <name>` saves the current view
 once.

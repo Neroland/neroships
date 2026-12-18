@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "neroships:block/shrouds",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "neroships:block/shrouds"
+    },
+    "facing=south": {
+      "model": "neroships:block/shrouds",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "neroships:block/shrouds",
+      "y": 270
+    }
+  }
+}

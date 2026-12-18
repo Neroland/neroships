@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB ",
+    "BBG",
+    " S "
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "G": "minecraft:copper_block",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "neroships:fog_horn",
+    "count": 1
+  }
+}

@@ -32,45 +32,45 @@
     {
       "id": "planking",
       "title": "Deck planking",
-      "count": 10
+      "count": 16
     },
     {
       "id": "hull",
       "title": "Hull plating",
-      "count": 15
+      "count": 24
     },
     {
       "id": "rigging",
       "title": "Rigging",
-      "count": 7
+      "count": 11
     },
     {
       "id": "access",
       "title": "Railings, windows and ways through",
-      "count": 10
+      "count": 14
     },
     {
       "id": "deck_fittings",
       "title": "Deck fittings",
-      "count": 13
+      "count": 21
     },
     {
       "id": "decor",
       "title": "Decoration",
-      "count": 7
+      "count": 13
     },
     {
       "id": "harbour",
       "title": "Harbour",
-      "count": 7
+      "count": 12
     },
     {
       "id": "items",
       "title": "Items",
-      "count": 6
+      "count": 7
     }
   ],
-  "count": 78,
+  "count": 121,
   "entries": [
     {
       "id": "ship_helm",
@@ -967,6 +967,430 @@
       "loot_table": "data/neroships/loot_table/blocks/dark_deck_planking_slab.json"
     },
     {
+      "id": "teak_deck_planking",
+      "kind": "block",
+      "name": "Teak Deck Planking",
+      "group": "planking",
+      "archetype": "cube",
+      "tooltip": "Golden-brown teak deck boards.",
+      "wiki": "Teak Deck Planking is a golden-brown deck board with fine dark seams, for a yacht's deck.",
+      "sound": "WOOD",
+      "map_color": "COLOR_ORANGE",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {},
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "full",
+      "waterloggable": false,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_planking"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "teak_deck_planking",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": true,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/teak_deck_planking.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "PPP",
+            "PXP",
+            "PPP"
+          ],
+          "key": {
+            "P": "#minecraft:planks",
+            "X": "minecraft:brown_dye"
+          },
+          "result": {
+            "id": "neroships:teak_deck_planking",
+            "count": 8
+          }
+        }
+      ],
+      "tab_order": 12,
+      "lang": {
+        "block.neroships.teak_deck_planking": "Teak Deck Planking",
+        "block.neroships.teak_deck_planking.tooltip": "Golden-brown teak deck boards."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/teak_deck_planking.json"
+    },
+    {
+      "id": "teak_deck_planking_stairs",
+      "kind": "block",
+      "name": "Teak Deck Planking Stairs",
+      "group": "planking",
+      "archetype": "stairs",
+      "tooltip": "Stairs of Teak Deck Planking.",
+      "wiki": "Teak Deck Planking Stairs are the stair form of Teak Deck Planking.",
+      "sound": "WOOD",
+      "map_color": "COLOR_ORANGE",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "top",
+          "bottom"
+        ],
+        "shape": [
+          "straight",
+          "inner_left",
+          "inner_right",
+          "outer_left",
+          "outer_right"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_planking"
+      ],
+      "vanilla_tags": [
+        "stairs"
+      ],
+      "highlight": "materials",
+      "model": "teak_deck_planking_stairs",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "teak_deck_planking",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/teak_deck_planking_stairs.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "X  ",
+            "XX ",
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:teak_deck_planking"
+          },
+          "result": {
+            "id": "neroships:teak_deck_planking_stairs",
+            "count": 4
+          }
+        }
+      ],
+      "tab_order": 13,
+      "lang": {
+        "block.neroships.teak_deck_planking_stairs": "Teak Deck Planking Stairs",
+        "block.neroships.teak_deck_planking_stairs.tooltip": "Stairs of Teak Deck Planking."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/teak_deck_planking_stairs.json"
+    },
+    {
+      "id": "teak_deck_planking_slab",
+      "kind": "block",
+      "name": "Teak Deck Planking Slab",
+      "group": "planking",
+      "archetype": "slab",
+      "tooltip": "A slab of Teak Deck Planking.",
+      "wiki": "Teak Deck Planking Slab is the half-height form of Teak Deck Planking.",
+      "sound": "WOOD",
+      "map_color": "COLOR_ORANGE",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "type": [
+          "top",
+          "bottom",
+          "double"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "slab",
+      "tags": [
+        "deck_planking"
+      ],
+      "vanilla_tags": [
+        "slabs"
+      ],
+      "highlight": "materials",
+      "model": "teak_deck_planking_slab",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "teak_deck_planking",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/teak_deck_planking_slab.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:teak_deck_planking"
+          },
+          "result": {
+            "id": "neroships:teak_deck_planking_slab",
+            "count": 6
+          }
+        }
+      ],
+      "tab_order": 14,
+      "lang": {
+        "block.neroships.teak_deck_planking_slab": "Teak Deck Planking Slab",
+        "block.neroships.teak_deck_planking_slab.tooltip": "A slab of Teak Deck Planking."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/teak_deck_planking_slab.json"
+    },
+    {
+      "id": "whitewashed_deck_planking",
+      "kind": "block",
+      "name": "Whitewashed Deck Planking",
+      "group": "planking",
+      "archetype": "cube",
+      "tooltip": "Deck boards scrubbed and limed white.",
+      "wiki": "Whitewashed Deck Planking is a limed, off-white deck board for a clean bright deck.",
+      "sound": "WOOD",
+      "map_color": "QUARTZ",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {},
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "full",
+      "waterloggable": false,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_planking"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "whitewashed_deck_planking",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": true,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/whitewashed_deck_planking.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "PPP",
+            "PXP",
+            "PPP"
+          ],
+          "key": {
+            "P": "#minecraft:planks",
+            "X": "minecraft:bone_meal"
+          },
+          "result": {
+            "id": "neroships:whitewashed_deck_planking",
+            "count": 8
+          }
+        }
+      ],
+      "tab_order": 15,
+      "lang": {
+        "block.neroships.whitewashed_deck_planking": "Whitewashed Deck Planking",
+        "block.neroships.whitewashed_deck_planking.tooltip": "Deck boards scrubbed and limed white."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/whitewashed_deck_planking.json"
+    },
+    {
+      "id": "whitewashed_deck_planking_stairs",
+      "kind": "block",
+      "name": "Whitewashed Deck Planking Stairs",
+      "group": "planking",
+      "archetype": "stairs",
+      "tooltip": "Stairs of Whitewashed Deck Planking.",
+      "wiki": "Whitewashed Deck Planking Stairs are the stair form of Whitewashed Deck Planking.",
+      "sound": "WOOD",
+      "map_color": "QUARTZ",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "top",
+          "bottom"
+        ],
+        "shape": [
+          "straight",
+          "inner_left",
+          "inner_right",
+          "outer_left",
+          "outer_right"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_planking"
+      ],
+      "vanilla_tags": [
+        "stairs"
+      ],
+      "highlight": "materials",
+      "model": "whitewashed_deck_planking_stairs",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "whitewashed_deck_planking",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/whitewashed_deck_planking_stairs.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "X  ",
+            "XX ",
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:whitewashed_deck_planking"
+          },
+          "result": {
+            "id": "neroships:whitewashed_deck_planking_stairs",
+            "count": 4
+          }
+        }
+      ],
+      "tab_order": 16,
+      "lang": {
+        "block.neroships.whitewashed_deck_planking_stairs": "Whitewashed Deck Planking Stairs",
+        "block.neroships.whitewashed_deck_planking_stairs.tooltip": "Stairs of Whitewashed Deck Planking."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/whitewashed_deck_planking_stairs.json"
+    },
+    {
+      "id": "whitewashed_deck_planking_slab",
+      "kind": "block",
+      "name": "Whitewashed Deck Planking Slab",
+      "group": "planking",
+      "archetype": "slab",
+      "tooltip": "A slab of Whitewashed Deck Planking.",
+      "wiki": "Whitewashed Deck Planking Slab is the half-height form of Whitewashed Deck Planking.",
+      "sound": "WOOD",
+      "map_color": "QUARTZ",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "type": [
+          "top",
+          "bottom",
+          "double"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "slab",
+      "tags": [
+        "deck_planking"
+      ],
+      "vanilla_tags": [
+        "slabs"
+      ],
+      "highlight": "materials",
+      "model": "whitewashed_deck_planking_slab",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "whitewashed_deck_planking",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/whitewashed_deck_planking_slab.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:whitewashed_deck_planking"
+          },
+          "result": {
+            "id": "neroships:whitewashed_deck_planking_slab",
+            "count": 6
+          }
+        }
+      ],
+      "tab_order": 17,
+      "lang": {
+        "block.neroships.whitewashed_deck_planking_slab": "Whitewashed Deck Planking Slab",
+        "block.neroships.whitewashed_deck_planking_slab.tooltip": "A slab of Whitewashed Deck Planking."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/whitewashed_deck_planking_slab.json"
+    },
+    {
       "id": "caulked_planks",
       "kind": "block",
       "name": "Caulked Planks",
@@ -1019,7 +1443,7 @@
           }
         }
       ],
-      "tab_order": 12,
+      "tab_order": 18,
       "lang": {
         "block.neroships.caulked_planks": "Caulked Planks",
         "block.neroships.caulked_planks.tooltip": "Pale hull planks with tarred seams."
@@ -1081,7 +1505,7 @@
           }
         }
       ],
-      "tab_order": 13,
+      "tab_order": 19,
       "lang": {
         "block.neroships.steel_hull_plating": "Steel Hull Plating",
         "block.neroships.steel_hull_plating.tooltip": "Riveted steel plate for a hull."
@@ -1172,7 +1596,7 @@
           }
         }
       ],
-      "tab_order": 14,
+      "tab_order": 20,
       "lang": {
         "block.neroships.steel_hull_plating_stairs": "Steel Hull Plating Stairs",
         "block.neroships.steel_hull_plating_stairs.tooltip": "Stairs of Steel Hull Plating."
@@ -1249,7 +1673,7 @@
           }
         }
       ],
-      "tab_order": 15,
+      "tab_order": 21,
       "lang": {
         "block.neroships.steel_hull_plating_slab": "Steel Hull Plating Slab",
         "block.neroships.steel_hull_plating_slab.tooltip": "A slab of Steel Hull Plating."
@@ -1311,7 +1735,7 @@
           }
         }
       ],
-      "tab_order": 16,
+      "tab_order": 22,
       "lang": {
         "block.neroships.azure_hull_plating": "Azure Hull Plating",
         "block.neroships.azure_hull_plating.tooltip": "Riveted hull plate painted azure."
@@ -1402,7 +1826,7 @@
           }
         }
       ],
-      "tab_order": 17,
+      "tab_order": 23,
       "lang": {
         "block.neroships.azure_hull_plating_stairs": "Azure Hull Plating Stairs",
         "block.neroships.azure_hull_plating_stairs.tooltip": "Stairs of Azure Hull Plating."
@@ -1479,7 +1903,7 @@
           }
         }
       ],
-      "tab_order": 18,
+      "tab_order": 24,
       "lang": {
         "block.neroships.azure_hull_plating_slab": "Azure Hull Plating Slab",
         "block.neroships.azure_hull_plating_slab.tooltip": "A slab of Azure Hull Plating."
@@ -1541,7 +1965,7 @@
           }
         }
       ],
-      "tab_order": 19,
+      "tab_order": 25,
       "lang": {
         "block.neroships.white_hull_plating": "White Hull Plating",
         "block.neroships.white_hull_plating.tooltip": "Riveted hull plate painted white."
@@ -1632,7 +2056,7 @@
           }
         }
       ],
-      "tab_order": 20,
+      "tab_order": 26,
       "lang": {
         "block.neroships.white_hull_plating_stairs": "White Hull Plating Stairs",
         "block.neroships.white_hull_plating_stairs.tooltip": "Stairs of White Hull Plating."
@@ -1709,7 +2133,7 @@
           }
         }
       ],
-      "tab_order": 21,
+      "tab_order": 27,
       "lang": {
         "block.neroships.white_hull_plating_slab": "White Hull Plating Slab",
         "block.neroships.white_hull_plating_slab.tooltip": "A slab of White Hull Plating."
@@ -1771,7 +2195,7 @@
           }
         }
       ],
-      "tab_order": 22,
+      "tab_order": 28,
       "lang": {
         "block.neroships.red_hull_plating": "Red Hull Plating",
         "block.neroships.red_hull_plating.tooltip": "Riveted hull plate painted red."
@@ -1862,7 +2286,7 @@
           }
         }
       ],
-      "tab_order": 23,
+      "tab_order": 29,
       "lang": {
         "block.neroships.red_hull_plating_stairs": "Red Hull Plating Stairs",
         "block.neroships.red_hull_plating_stairs.tooltip": "Stairs of Red Hull Plating."
@@ -1939,7 +2363,7 @@
           }
         }
       ],
-      "tab_order": 24,
+      "tab_order": 30,
       "lang": {
         "block.neroships.red_hull_plating_slab": "Red Hull Plating Slab",
         "block.neroships.red_hull_plating_slab.tooltip": "A slab of Red Hull Plating."
@@ -2001,7 +2425,7 @@
           }
         }
       ],
-      "tab_order": 25,
+      "tab_order": 31,
       "lang": {
         "block.neroships.black_hull_plating": "Black Hull Plating",
         "block.neroships.black_hull_plating.tooltip": "Riveted hull plate painted black."
@@ -2092,7 +2516,7 @@
           }
         }
       ],
-      "tab_order": 26,
+      "tab_order": 32,
       "lang": {
         "block.neroships.black_hull_plating_stairs": "Black Hull Plating Stairs",
         "block.neroships.black_hull_plating_stairs.tooltip": "Stairs of Black Hull Plating."
@@ -2169,13 +2593,703 @@
           }
         }
       ],
-      "tab_order": 27,
+      "tab_order": 33,
       "lang": {
         "block.neroships.black_hull_plating_slab": "Black Hull Plating Slab",
         "block.neroships.black_hull_plating_slab.tooltip": "A slab of Black Hull Plating."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/black_hull_plating_slab.json"
+    },
+    {
+      "id": "green_hull_plating",
+      "kind": "block",
+      "name": "Green Hull Plating",
+      "group": "hull",
+      "archetype": "cube",
+      "tooltip": "Riveted hull plate painted green.",
+      "wiki": "Green Hull Plating is Steel Hull Plating painted green.",
+      "sound": "METAL",
+      "map_color": "COLOR_GREEN",
+      "hardness": 4.0,
+      "resistance": 8.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {},
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "full",
+      "waterloggable": false,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "green_hull_plating",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": true,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/green_hull_plating.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "HHH",
+            "HXH",
+            "HHH"
+          ],
+          "key": {
+            "H": "neroships:steel_hull_plating",
+            "X": "minecraft:green_dye"
+          },
+          "result": {
+            "id": "neroships:green_hull_plating",
+            "count": 8
+          }
+        }
+      ],
+      "tab_order": 34,
+      "lang": {
+        "block.neroships.green_hull_plating": "Green Hull Plating",
+        "block.neroships.green_hull_plating.tooltip": "Riveted hull plate painted green."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/green_hull_plating.json"
+    },
+    {
+      "id": "green_hull_plating_stairs",
+      "kind": "block",
+      "name": "Green Hull Plating Stairs",
+      "group": "hull",
+      "archetype": "stairs",
+      "tooltip": "Stairs of Green Hull Plating.",
+      "wiki": "Green Hull Plating Stairs are the stair form of Green Hull Plating.",
+      "sound": "METAL",
+      "map_color": "COLOR_GREEN",
+      "hardness": 4.0,
+      "resistance": 8.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "top",
+          "bottom"
+        ],
+        "shape": [
+          "straight",
+          "inner_left",
+          "inner_right",
+          "outer_left",
+          "outer_right"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [
+        "stairs"
+      ],
+      "highlight": "materials",
+      "model": "green_hull_plating_stairs",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "green_hull_plating",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/green_hull_plating_stairs.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "X  ",
+            "XX ",
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:green_hull_plating"
+          },
+          "result": {
+            "id": "neroships:green_hull_plating_stairs",
+            "count": 4
+          }
+        },
+        {
+          "file": "data/neroships/recipe/green_hull_plating_stairs_from_green_hull_plating_stonecutting.json",
+          "type": "minecraft:stonecutting",
+          "ingredient": "neroships:green_hull_plating",
+          "result": {
+            "id": "neroships:green_hull_plating_stairs",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 35,
+      "lang": {
+        "block.neroships.green_hull_plating_stairs": "Green Hull Plating Stairs",
+        "block.neroships.green_hull_plating_stairs.tooltip": "Stairs of Green Hull Plating."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/green_hull_plating_stairs.json"
+    },
+    {
+      "id": "green_hull_plating_slab",
+      "kind": "block",
+      "name": "Green Hull Plating Slab",
+      "group": "hull",
+      "archetype": "slab",
+      "tooltip": "A slab of Green Hull Plating.",
+      "wiki": "Green Hull Plating Slab is the half-height form of Green Hull Plating.",
+      "sound": "METAL",
+      "map_color": "COLOR_GREEN",
+      "hardness": 4.0,
+      "resistance": 8.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "type": [
+          "top",
+          "bottom",
+          "double"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "slab",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [
+        "slabs"
+      ],
+      "highlight": "materials",
+      "model": "green_hull_plating_slab",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "green_hull_plating",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/green_hull_plating_slab.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:green_hull_plating"
+          },
+          "result": {
+            "id": "neroships:green_hull_plating_slab",
+            "count": 6
+          }
+        },
+        {
+          "file": "data/neroships/recipe/green_hull_plating_slab_from_green_hull_plating_stonecutting.json",
+          "type": "minecraft:stonecutting",
+          "ingredient": "neroships:green_hull_plating",
+          "result": {
+            "id": "neroships:green_hull_plating_slab",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 36,
+      "lang": {
+        "block.neroships.green_hull_plating_slab": "Green Hull Plating Slab",
+        "block.neroships.green_hull_plating_slab.tooltip": "A slab of Green Hull Plating."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/green_hull_plating_slab.json"
+    },
+    {
+      "id": "yellow_hull_plating",
+      "kind": "block",
+      "name": "Yellow Hull Plating",
+      "group": "hull",
+      "archetype": "cube",
+      "tooltip": "Riveted hull plate painted yellow.",
+      "wiki": "Yellow Hull Plating is Steel Hull Plating painted yellow.",
+      "sound": "METAL",
+      "map_color": "COLOR_YELLOW",
+      "hardness": 4.0,
+      "resistance": 8.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {},
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "full",
+      "waterloggable": false,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "yellow_hull_plating",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": true,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/yellow_hull_plating.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "HHH",
+            "HXH",
+            "HHH"
+          ],
+          "key": {
+            "H": "neroships:steel_hull_plating",
+            "X": "minecraft:yellow_dye"
+          },
+          "result": {
+            "id": "neroships:yellow_hull_plating",
+            "count": 8
+          }
+        }
+      ],
+      "tab_order": 37,
+      "lang": {
+        "block.neroships.yellow_hull_plating": "Yellow Hull Plating",
+        "block.neroships.yellow_hull_plating.tooltip": "Riveted hull plate painted yellow."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/yellow_hull_plating.json"
+    },
+    {
+      "id": "yellow_hull_plating_stairs",
+      "kind": "block",
+      "name": "Yellow Hull Plating Stairs",
+      "group": "hull",
+      "archetype": "stairs",
+      "tooltip": "Stairs of Yellow Hull Plating.",
+      "wiki": "Yellow Hull Plating Stairs are the stair form of Yellow Hull Plating.",
+      "sound": "METAL",
+      "map_color": "COLOR_YELLOW",
+      "hardness": 4.0,
+      "resistance": 8.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "top",
+          "bottom"
+        ],
+        "shape": [
+          "straight",
+          "inner_left",
+          "inner_right",
+          "outer_left",
+          "outer_right"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [
+        "stairs"
+      ],
+      "highlight": "materials",
+      "model": "yellow_hull_plating_stairs",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "yellow_hull_plating",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/yellow_hull_plating_stairs.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "X  ",
+            "XX ",
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:yellow_hull_plating"
+          },
+          "result": {
+            "id": "neroships:yellow_hull_plating_stairs",
+            "count": 4
+          }
+        },
+        {
+          "file": "data/neroships/recipe/yellow_hull_plating_stairs_from_yellow_hull_plating_stonecutting.json",
+          "type": "minecraft:stonecutting",
+          "ingredient": "neroships:yellow_hull_plating",
+          "result": {
+            "id": "neroships:yellow_hull_plating_stairs",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 38,
+      "lang": {
+        "block.neroships.yellow_hull_plating_stairs": "Yellow Hull Plating Stairs",
+        "block.neroships.yellow_hull_plating_stairs.tooltip": "Stairs of Yellow Hull Plating."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/yellow_hull_plating_stairs.json"
+    },
+    {
+      "id": "yellow_hull_plating_slab",
+      "kind": "block",
+      "name": "Yellow Hull Plating Slab",
+      "group": "hull",
+      "archetype": "slab",
+      "tooltip": "A slab of Yellow Hull Plating.",
+      "wiki": "Yellow Hull Plating Slab is the half-height form of Yellow Hull Plating.",
+      "sound": "METAL",
+      "map_color": "COLOR_YELLOW",
+      "hardness": 4.0,
+      "resistance": 8.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "type": [
+          "top",
+          "bottom",
+          "double"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "slab",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [
+        "slabs"
+      ],
+      "highlight": "materials",
+      "model": "yellow_hull_plating_slab",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "yellow_hull_plating",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/yellow_hull_plating_slab.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:yellow_hull_plating"
+          },
+          "result": {
+            "id": "neroships:yellow_hull_plating_slab",
+            "count": 6
+          }
+        },
+        {
+          "file": "data/neroships/recipe/yellow_hull_plating_slab_from_yellow_hull_plating_stonecutting.json",
+          "type": "minecraft:stonecutting",
+          "ingredient": "neroships:yellow_hull_plating",
+          "result": {
+            "id": "neroships:yellow_hull_plating_slab",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 39,
+      "lang": {
+        "block.neroships.yellow_hull_plating_slab": "Yellow Hull Plating Slab",
+        "block.neroships.yellow_hull_plating_slab.tooltip": "A slab of Yellow Hull Plating."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/yellow_hull_plating_slab.json"
+    },
+    {
+      "id": "copper_sheathing",
+      "kind": "block",
+      "name": "Copper Sheathing",
+      "group": "hull",
+      "archetype": "cube",
+      "tooltip": "Overlapping copper sheets for a hull's bottom.",
+      "wiki": "Copper Sheathing is a skin of overlapping nailed copper sheets, the classic cladding below a wooden ship's waterline.",
+      "sound": "COPPER",
+      "map_color": "COLOR_ORANGE",
+      "hardness": 3.0,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {},
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "full",
+      "waterloggable": false,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "copper_sheathing",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": true,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/copper_sheathing.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "CCC",
+            "CPC",
+            "CCC"
+          ],
+          "key": {
+            "C": "minecraft:copper_ingot",
+            "P": "#minecraft:planks"
+          },
+          "result": {
+            "id": "neroships:copper_sheathing",
+            "count": 8
+          }
+        }
+      ],
+      "tab_order": 40,
+      "lang": {
+        "block.neroships.copper_sheathing": "Copper Sheathing",
+        "block.neroships.copper_sheathing.tooltip": "Overlapping copper sheets for a hull's bottom."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/copper_sheathing.json"
+    },
+    {
+      "id": "copper_sheathing_stairs",
+      "kind": "block",
+      "name": "Copper Sheathing Stairs",
+      "group": "hull",
+      "archetype": "stairs",
+      "tooltip": "Stairs of Copper Sheathing.",
+      "wiki": "Copper Sheathing Stairs are the stair form of Copper Sheathing.",
+      "sound": "COPPER",
+      "map_color": "COLOR_ORANGE",
+      "hardness": 3.0,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "top",
+          "bottom"
+        ],
+        "shape": [
+          "straight",
+          "inner_left",
+          "inner_right",
+          "outer_left",
+          "outer_right"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [
+        "stairs"
+      ],
+      "highlight": "materials",
+      "model": "copper_sheathing_stairs",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "copper_sheathing",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/copper_sheathing_stairs.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "X  ",
+            "XX ",
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:copper_sheathing"
+          },
+          "result": {
+            "id": "neroships:copper_sheathing_stairs",
+            "count": 4
+          }
+        },
+        {
+          "file": "data/neroships/recipe/copper_sheathing_stairs_from_copper_sheathing_stonecutting.json",
+          "type": "minecraft:stonecutting",
+          "ingredient": "neroships:copper_sheathing",
+          "result": {
+            "id": "neroships:copper_sheathing_stairs",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 41,
+      "lang": {
+        "block.neroships.copper_sheathing_stairs": "Copper Sheathing Stairs",
+        "block.neroships.copper_sheathing_stairs.tooltip": "Stairs of Copper Sheathing."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/copper_sheathing_stairs.json"
+    },
+    {
+      "id": "copper_sheathing_slab",
+      "kind": "block",
+      "name": "Copper Sheathing Slab",
+      "group": "hull",
+      "archetype": "slab",
+      "tooltip": "A slab of Copper Sheathing.",
+      "wiki": "Copper Sheathing Slab is the half-height form of Copper Sheathing.",
+      "sound": "COPPER",
+      "map_color": "COLOR_ORANGE",
+      "hardness": 3.0,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "type": [
+          "top",
+          "bottom",
+          "double"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "slab",
+      "tags": [
+        "hull_plating"
+      ],
+      "vanilla_tags": [
+        "slabs"
+      ],
+      "highlight": "materials",
+      "model": "copper_sheathing_slab",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "base": "copper_sheathing",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/copper_sheathing_slab.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "XXX"
+          ],
+          "key": {
+            "X": "neroships:copper_sheathing"
+          },
+          "result": {
+            "id": "neroships:copper_sheathing_slab",
+            "count": 6
+          }
+        },
+        {
+          "file": "data/neroships/recipe/copper_sheathing_slab_from_copper_sheathing_stonecutting.json",
+          "type": "minecraft:stonecutting",
+          "ingredient": "neroships:copper_sheathing",
+          "result": {
+            "id": "neroships:copper_sheathing_slab",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 42,
+      "lang": {
+        "block.neroships.copper_sheathing_slab": "Copper Sheathing Slab",
+        "block.neroships.copper_sheathing_slab.tooltip": "A slab of Copper Sheathing."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/copper_sheathing_slab.json"
     },
     {
       "id": "wooden_mast",
@@ -2245,7 +3359,7 @@
           }
         }
       ],
-      "tab_order": 28,
+      "tab_order": 43,
       "lang": {
         "block.neroships.wooden_mast": "Wooden Mast",
         "block.neroships.wooden_mast.tooltip": "A banded wooden mast. Place it along any axis."
@@ -2321,7 +3435,7 @@
           }
         }
       ],
-      "tab_order": 29,
+      "tab_order": 44,
       "lang": {
         "block.neroships.steel_mast": "Steel Mast",
         "block.neroships.steel_mast.tooltip": "A white-painted steel mast with an azure band."
@@ -2395,7 +3509,7 @@
           }
         }
       ],
-      "tab_order": 30,
+      "tab_order": 45,
       "lang": {
         "block.neroships.spar": "Spar",
         "block.neroships.spar.tooltip": "A thin wooden yard for hanging sails."
@@ -2497,7 +3611,7 @@
           }
         }
       ],
-      "tab_order": 31,
+      "tab_order": 46,
       "lang": {
         "block.neroships.sail": "Sail",
         "block.neroships.sail.tooltip": "A canvas panel. Use it to furl or unfurl; use a dye to colour it."
@@ -2568,7 +3682,7 @@
           }
         }
       ],
-      "tab_order": 32,
+      "tab_order": 47,
       "lang": {
         "block.neroships.flagpole": "Flagpole",
         "block.neroships.flagpole.tooltip": "A slim white pole for pennants."
@@ -2665,7 +3779,7 @@
           }
         }
       ],
-      "tab_order": 33,
+      "tab_order": 48,
       "lang": {
         "block.neroships.pennant": "Pennant",
         "block.neroships.pennant.tooltip": "A swallowtail flag. Use a dye to colour it."
@@ -2739,13 +3853,361 @@
           }
         }
       ],
-      "tab_order": 34,
+      "tab_order": 49,
       "lang": {
         "block.neroships.rope_ladder": "Rope Ladder",
         "block.neroships.rope_ladder.tooltip": "A climbable rope ladder."
       },
       "mineable_tag": "minecraft:mineable/axe",
       "loot_table": "data/neroships/loot_table/blocks/rope_ladder.json"
+    },
+    {
+      "id": "steel_spar",
+      "kind": "block",
+      "name": "Steel Spar",
+      "group": "rigging",
+      "archetype": "pillar",
+      "tooltip": "A thin steel yard. Place it along any axis.",
+      "wiki": "The Steel Spar is a six-pixel white steel yard with an azure band, the metal counterpart of the Spar.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "axis": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          5,
+          0,
+          5,
+          11,
+          16,
+          11
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "masts"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "steel_spar",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/steel_spar.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "building",
+          "pattern": [
+            "MM"
+          ],
+          "key": {
+            "M": "neroships:steel_mast"
+          },
+          "result": {
+            "id": "neroships:steel_spar",
+            "count": 4
+          }
+        }
+      ],
+      "tab_order": 50,
+      "lang": {
+        "block.neroships.steel_spar": "Steel Spar",
+        "block.neroships.steel_spar.tooltip": "A thin steel yard. Place it along any axis."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/steel_spar.json"
+    },
+    {
+      "id": "crows_nest",
+      "kind": "block",
+      "name": "Crow's Nest",
+      "group": "rigging",
+      "archetype": "plain",
+      "tooltip": "A lookout basket for the top of a mast.",
+      "wiki": "The Crow's Nest is a railed lookout basket with a mast stub through its floor; set it on top of a mast and stand in it.",
+      "sound": "WOOD",
+      "map_color": "WOOD",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {},
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          0,
+          0,
+          0,
+          16,
+          2,
+          16
+        ],
+        [
+          0,
+          2,
+          0,
+          16,
+          12,
+          1
+        ],
+        [
+          0,
+          2,
+          15,
+          16,
+          12,
+          16
+        ],
+        [
+          0,
+          2,
+          1,
+          1,
+          12,
+          15
+        ],
+        [
+          15,
+          2,
+          1,
+          16,
+          12,
+          15
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "masts"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "crows_nest",
+      "behaviour": "Plain block. Collision is the floor plus four 1-pixel walls 12 pixels high, so a player stands inside it; the outline may be the full box up to y=12.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/crows_nest.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "R R",
+            "D D",
+            "DMD"
+          ],
+          "key": {
+            "R": "neroships:rope_coil",
+            "D": "#neroships:deck_planking",
+            "M": "neroships:wooden_mast"
+          },
+          "result": {
+            "id": "neroships:crows_nest",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 51,
+      "lang": {
+        "block.neroships.crows_nest": "Crow's Nest",
+        "block.neroships.crows_nest.tooltip": "A lookout basket for the top of a mast."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/crows_nest.json"
+    },
+    {
+      "id": "shrouds",
+      "kind": "block",
+      "name": "Shrouds",
+      "group": "rigging",
+      "archetype": "ladder",
+      "tooltip": "A climbable net of tarred rope.",
+      "wiki": "Shrouds are a climbable net of tarred rope with rope rungs, for the side of a mast or hull.",
+      "sound": "LADDER",
+      "map_color": "SAND",
+      "hardness": 0.6,
+      "resistance": 0.6,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "cutout",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [
+        "climbable"
+      ],
+      "item_model": "generated",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [
+        "climbable"
+      ],
+      "highlight": "materials",
+      "model": "shrouds",
+      "behaviour": "Vanilla LadderBlock, like rope_ladder.",
+      "requires_tool": false,
+      "occludes": false,
+      "item_texture": "block/shrouds",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/shrouds.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "RRR",
+            "RRR"
+          ],
+          "key": {
+            "R": "neroships:rope_coil"
+          },
+          "result": {
+            "id": "neroships:shrouds",
+            "count": 6
+          }
+        }
+      ],
+      "tab_order": 52,
+      "lang": {
+        "block.neroships.shrouds": "Shrouds",
+        "block.neroships.shrouds.tooltip": "A climbable net of tarred rope."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/shrouds.json"
+    },
+    {
+      "id": "signal_flag_line",
+      "kind": "block",
+      "name": "Signal Flag Line",
+      "group": "rigging",
+      "archetype": "dyeable_wall",
+      "tooltip": "A string of signal flags for a wall or rail. Use a dye to colour it.",
+      "wiki": "The Signal Flag Line is a string of small flags, alternately dyed and white, that hangs flat along a wall, rail or mast; use any dye on it to recolour it.",
+      "sound": "WOOL",
+      "map_color": "WOOL",
+      "hardness": 0.8,
+      "resistance": 0.8,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "color": [
+          "white",
+          "orange",
+          "magenta",
+          "light_blue",
+          "yellow",
+          "lime",
+          "pink",
+          "gray",
+          "light_gray",
+          "cyan",
+          "purple",
+          "blue",
+          "brown",
+          "green",
+          "red",
+          "black"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "cutout",
+      "shape": [
+        [
+          0,
+          8,
+          14,
+          16,
+          16,
+          16
+        ]
+      ],
+      "waterloggable": false,
+      "facing_rule": "wall",
+      "traits": [
+        "dyeable",
+        "no_collision",
+        "needs_support"
+      ],
+      "item_model": "generated",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "sails"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "signal_flag_line_white",
+      "behaviour": "Same class and rules as pennant (facing points away from the supporting block behind it; no collision; a dye sets color). Unlike the pennant its flags lie flat against the support, in the 2 pixels nearest it. Drops a plain signal_flag_line.",
+      "requires_tool": false,
+      "occludes": false,
+      "item_texture": "block/signal_flag_line_white",
+      "model_prefix": "signal_flag_line",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/signal_flag_line.json",
+          "type": "minecraft:crafting_shapeless",
+          "category": "misc",
+          "ingredients": [
+            "neroships:canvas_bolt",
+            "neroships:rope_coil",
+            "neroships:rope_coil"
+          ],
+          "result": {
+            "id": "neroships:signal_flag_line",
+            "count": 3
+          }
+        }
+      ],
+      "tab_order": 53,
+      "lang": {
+        "block.neroships.signal_flag_line": "Signal Flag Line",
+        "block.neroships.signal_flag_line.tooltip": "A string of signal flags for a wall or rail. Use a dye to colour it."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/signal_flag_line.json"
     },
     {
       "id": "wooden_deck_railing",
@@ -2817,7 +4279,7 @@
           }
         }
       ],
-      "tab_order": 35,
+      "tab_order": 54,
       "lang": {
         "block.neroships.wooden_deck_railing": "Wooden Deck Railing",
         "block.neroships.wooden_deck_railing.tooltip": "A wooden railing that joins its neighbours."
@@ -2895,7 +4357,7 @@
           }
         }
       ],
-      "tab_order": 36,
+      "tab_order": 55,
       "lang": {
         "block.neroships.brass_deck_railing": "Brass Deck Railing",
         "block.neroships.brass_deck_railing.tooltip": "A brass railing that joins its neighbours."
@@ -2973,7 +4435,7 @@
           }
         }
       ],
-      "tab_order": 37,
+      "tab_order": 56,
       "lang": {
         "block.neroships.steel_deck_railing": "Steel Deck Railing",
         "block.neroships.steel_deck_railing.tooltip": "A steel railing that joins its neighbours."
@@ -3051,7 +4513,7 @@
           }
         }
       ],
-      "tab_order": 38,
+      "tab_order": 57,
       "lang": {
         "block.neroships.rope_fence": "Rope Fence",
         "block.neroships.rope_fence.tooltip": "Posts strung with two ropes."
@@ -3113,7 +4575,7 @@
           }
         }
       ],
-      "tab_order": 39,
+      "tab_order": 58,
       "lang": {
         "block.neroships.brass_porthole": "Brass Porthole",
         "block.neroships.brass_porthole.tooltip": "A round window set in brass."
@@ -3175,7 +4637,7 @@
           }
         }
       ],
-      "tab_order": 40,
+      "tab_order": 59,
       "lang": {
         "block.neroships.steel_porthole": "Steel Porthole",
         "block.neroships.steel_porthole.tooltip": "A round window set in steel."
@@ -3237,7 +4699,7 @@
           }
         }
       ],
-      "tab_order": 41,
+      "tab_order": 60,
       "lang": {
         "block.neroships.wooden_porthole": "Wooden Porthole",
         "block.neroships.wooden_porthole.tooltip": "A round window set in wood."
@@ -3312,7 +4774,7 @@
           }
         }
       ],
-      "tab_order": 42,
+      "tab_order": 61,
       "lang": {
         "block.neroships.gangway": "Gangway",
         "block.neroships.gangway.tooltip": "A walkable plank with side lips, for boarding."
@@ -3390,7 +4852,7 @@
           }
         }
       ],
-      "tab_order": 43,
+      "tab_order": 62,
       "lang": {
         "block.neroships.deck_hatch": "Deck Hatch",
         "block.neroships.deck_hatch.tooltip": "A grated hatch for the deck."
@@ -3473,7 +4935,7 @@
           }
         }
       ],
-      "tab_order": 44,
+      "tab_order": 63,
       "lang": {
         "block.neroships.ships_door": "Ship's Door",
         "block.neroships.ships_door.tooltip": "A mahogany cabin door with a porthole."
@@ -3482,13 +4944,325 @@
       "loot_table": "data/neroships/loot_table/blocks/ships_door.json"
     },
     {
+      "id": "chain_railing",
+      "kind": "block",
+      "name": "Chain Railing",
+      "group": "access",
+      "archetype": "pane",
+      "tooltip": "Iron stanchions hung with chain.",
+      "wiki": "The Chain Railing is a row of iron stanchions with two chains between them; it connects like a glass pane.",
+      "sound": "CHAIN",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "north": [
+          "true",
+          "false"
+        ],
+        "east": [
+          "true",
+          "false"
+        ],
+        "south": [
+          "true",
+          "false"
+        ],
+        "west": [
+          "true",
+          "false"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "railings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "chain_railing_inventory",
+      "behaviour": "Vanilla IronBarsBlock (pane) connection rules, like the deck railings.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/chain_railing.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "NNN",
+            "I I"
+          ],
+          "key": {
+            "N": "minecraft:iron_nugget",
+            "I": "minecraft:iron_ingot"
+          },
+          "result": {
+            "id": "neroships:chain_railing",
+            "count": 6
+          }
+        }
+      ],
+      "tab_order": 64,
+      "lang": {
+        "block.neroships.chain_railing": "Chain Railing",
+        "block.neroships.chain_railing.tooltip": "Iron stanchions hung with chain."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/chain_railing.json"
+    },
+    {
+      "id": "steel_deck_hatch",
+      "kind": "block",
+      "name": "Steel Deck Hatch",
+      "group": "access",
+      "archetype": "trapdoor",
+      "tooltip": "A watertight steel hatch with a wheel.",
+      "wiki": "The Steel Deck Hatch is a solid steel hatch with a locking wheel that opens like a trapdoor; shut, it keeps water out of a hull.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "top",
+          "bottom"
+        ],
+        "open": [
+          "true",
+          "false"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "cutout",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [
+        "trapdoors"
+      ],
+      "highlight": "materials",
+      "model": "steel_deck_hatch_bottom",
+      "behaviour": "Vanilla TrapDoorBlock that opens by hand (a BlockSetType with canOpenByHand, metal sounds; BlockSetType.COPPER where it exists, else a wooden set type). It is in the block tag neroships:watertight, so a shut hatch keeps water out.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/steel_deck_hatch.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "redstone",
+          "pattern": [
+            "HHH",
+            "HBH"
+          ],
+          "key": {
+            "H": "neroships:steel_hull_plating",
+            "B": "neroships:brass_fittings"
+          },
+          "result": {
+            "id": "neroships:steel_deck_hatch",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 65,
+      "lang": {
+        "block.neroships.steel_deck_hatch": "Steel Deck Hatch",
+        "block.neroships.steel_deck_hatch.tooltip": "A watertight steel hatch with a wheel."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/steel_deck_hatch.json"
+    },
+    {
+      "id": "steel_ships_door",
+      "kind": "block",
+      "name": "Steel Ship's Door",
+      "group": "access",
+      "archetype": "door",
+      "tooltip": "A steel bulkhead door with a porthole.",
+      "wiki": "The Steel Ship's Door is a white steel bulkhead door with a round porthole, a locking wheel and dog levers.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "upper",
+          "lower"
+        ],
+        "hinge": [
+          "left",
+          "right"
+        ],
+        "open": [
+          "true",
+          "false"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "cutout",
+      "shape": "vanilla",
+      "waterloggable": false,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "generated",
+      "stack_size": 64,
+      "loot": "door",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [
+        "doors"
+      ],
+      "highlight": "materials",
+      "model": "steel_ships_door",
+      "behaviour": "Vanilla DoorBlock that opens by hand (a BlockSetType with canOpenByHand, metal sounds; BlockSetType.COPPER where it exists, else a wooden set type).",
+      "requires_tool": false,
+      "occludes": false,
+      "item_texture": "item/steel_ships_door",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/steel_ships_door.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "redstone",
+          "pattern": [
+            "HH",
+            "HH",
+            "HH"
+          ],
+          "key": {
+            "H": "neroships:steel_hull_plating"
+          },
+          "result": {
+            "id": "neroships:steel_ships_door",
+            "count": 3
+          }
+        }
+      ],
+      "tab_order": 66,
+      "lang": {
+        "block.neroships.steel_ships_door": "Steel Ship's Door",
+        "block.neroships.steel_ships_door.tooltip": "A steel bulkhead door with a porthole."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/steel_ships_door.json"
+    },
+    {
+      "id": "ships_ladder",
+      "kind": "block",
+      "name": "Ship's Ladder",
+      "group": "access",
+      "archetype": "ladder",
+      "tooltip": "A climbable steel ladder.",
+      "wiki": "The Ship's Ladder is a steel ladder with round rungs, for bulkheads, funnels and steel masts.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "cutout",
+      "shape": "vanilla",
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [
+        "climbable"
+      ],
+      "item_model": "generated",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [
+        "climbable"
+      ],
+      "highlight": "materials",
+      "model": "ships_ladder",
+      "behaviour": "Vanilla LadderBlock, like rope_ladder.",
+      "requires_tool": false,
+      "occludes": false,
+      "item_texture": "block/ships_ladder",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/ships_ladder.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "N N",
+            "NNN",
+            "N N"
+          ],
+          "key": {
+            "N": "minecraft:iron_nugget"
+          },
+          "result": {
+            "id": "neroships:ships_ladder",
+            "count": 4
+          }
+        }
+      ],
+      "tab_order": 67,
+      "lang": {
+        "block.neroships.ships_ladder": "Ship's Ladder",
+        "block.neroships.ships_ladder.tooltip": "A climbable steel ladder."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/ships_ladder.json"
+    },
+    {
       "id": "anchor",
       "kind": "block",
       "name": "Anchor",
       "group": "deck_fittings",
       "archetype": "face_attached",
-      "tooltip": "An iron anchor. Lies on deck or hangs on a wall.",
-      "wiki": "The Anchor lies flat on a deck or hangs against a wall; later it becomes the point a ship anchors from.",
+      "tooltip": "An iron anchor. Use it aboard to drop or weigh anchor.",
+      "wiki": "The Anchor lies flat on a deck or hangs against a wall; used aboard a launched ship by its owner or a captain, it drops or weighs the anchor.",
       "sound": "CHAIN",
       "map_color": "METAL",
       "hardness": 3.5,
@@ -3524,7 +5298,8 @@
       "waterloggable": true,
       "facing_rule": null,
       "traits": [
-        "no_collision"
+        "no_collision",
+        "anchor_point"
       ],
       "item_model": "generated",
       "stack_size": 64,
@@ -3535,7 +5310,7 @@
       "vanilla_tags": [],
       "highlight": "machines",
       "model": "anchor",
-      "behaviour": "Vanilla FaceAttachedHorizontalDirectionalBlock placement (face + facing). Shape is the 2-pixel slab against the attached face. Decorative now; reserved as the anchoring point.",
+      "behaviour": "Vanilla FaceAttachedHorizontalDirectionalBlock placement (face + facing). Shape is the 2-pixel slab against the attached face. anchor_point: used aboard an afloat ship it drops or weighs the anchor, exactly like the capstan (ShipHelm, behind mayPilot); on land it does nothing.",
       "requires_tool": false,
       "occludes": false,
       "item_texture": "item/anchor",
@@ -3559,10 +5334,10 @@
           }
         }
       ],
-      "tab_order": 45,
+      "tab_order": 68,
       "lang": {
         "block.neroships.anchor": "Anchor",
-        "block.neroships.anchor.tooltip": "An iron anchor. Lies on deck or hangs on a wall."
+        "block.neroships.anchor.tooltip": "An iron anchor. Use it aboard to drop or weigh anchor."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/anchor.json"
@@ -3632,7 +5407,7 @@
           }
         }
       ],
-      "tab_order": 46,
+      "tab_order": 69,
       "lang": {
         "block.neroships.capstan": "Capstan",
         "block.neroships.capstan.tooltip": "A winding drum. Use it aboard to drop or weigh the anchor."
@@ -3713,7 +5488,7 @@
           }
         }
       ],
-      "tab_order": 47,
+      "tab_order": 70,
       "lang": {
         "block.neroships.ships_bell": "Ship's Bell",
         "block.neroships.ships_bell.tooltip": "Use it to ring the bell."
@@ -3795,7 +5570,7 @@
           }
         }
       ],
-      "tab_order": 48,
+      "tab_order": 71,
       "lang": {
         "block.neroships.binnacle": "Binnacle",
         "block.neroships.binnacle.tooltip": "A compass housing. Shows the ship's heading."
@@ -3878,7 +5653,7 @@
           }
         }
       ],
-      "tab_order": 49,
+      "tab_order": 72,
       "lang": {
         "block.neroships.depth_sounder": "Depth Sounder",
         "block.neroships.depth_sounder.tooltip": "Reads the water depth under the keel."
@@ -3957,7 +5732,7 @@
           }
         }
       ],
-      "tab_order": 50,
+      "tab_order": 73,
       "lang": {
         "block.neroships.chart_table": "Chart Table",
         "block.neroships.chart_table.tooltip": "A navigator's table. Use it aboard to read the ship's name and size."
@@ -3972,7 +5747,7 @@
       "group": "deck_fittings",
       "archetype": "horizontal",
       "tooltip": "Use it to sit down.",
-      "wiki": "The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a moored ship.",
+      "wiki": "The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a ship, moored or afloat.",
       "sound": "WOOD",
       "map_color": "WOOD",
       "hardness": 2.0,
@@ -4023,7 +5798,7 @@
       "vanilla_tags": [],
       "highlight": "materials",
       "model": "captains_chair",
-      "behaviour": "Seat: facing is the way the sitter looks. Seat height 8 pixels. Needs a seat entity that is carried with the ship (not designed here).",
+      "behaviour": "Seat: facing is the way the sitter looks. Seat height 8 pixels. Works aboard a ship afloat: the seat entity is carried with the ship.",
       "requires_tool": false,
       "occludes": false,
       "recipes": [
@@ -4047,7 +5822,7 @@
           }
         }
       ],
-      "tab_order": 51,
+      "tab_order": 74,
       "lang": {
         "block.neroships.captains_chair": "Captain's Chair",
         "block.neroships.captains_chair.tooltip": "Use it to sit down."
@@ -4062,7 +5837,7 @@
       "group": "deck_fittings",
       "archetype": "horizontal",
       "tooltip": "A slatted bench. Use it to sit down.",
-      "wiki": "The Deck Bench is a wooden bench on iron legs that joins end to end; use it to sit, on land or aboard a moored ship.",
+      "wiki": "The Deck Bench is a wooden bench on iron legs that joins end to end; use it to sit, on land or aboard a ship, moored or afloat.",
       "sound": "WOOD",
       "map_color": "WOOD",
       "hardness": 2.0,
@@ -4135,7 +5910,7 @@
           }
         }
       ],
-      "tab_order": 52,
+      "tab_order": 75,
       "lang": {
         "block.neroships.deck_bench": "Deck Bench",
         "block.neroships.deck_bench.tooltip": "A slatted bench. Use it to sit down."
@@ -4220,7 +5995,7 @@
           }
         }
       ],
-      "tab_order": 53,
+      "tab_order": 76,
       "lang": {
         "block.neroships.hammock": "Hammock",
         "block.neroships.hammock.tooltip": "A canvas hammock, two blocks long. Sleep in it."
@@ -4285,7 +6060,7 @@
           }
         }
       ],
-      "tab_order": 54,
+      "tab_order": 77,
       "lang": {
         "block.neroships.cargo_crate": "Cargo Crate",
         "block.neroships.cargo_crate.tooltip": "Holds 27 stacks."
@@ -4365,7 +6140,7 @@
           }
         }
       ],
-      "tab_order": 55,
+      "tab_order": 78,
       "lang": {
         "block.neroships.cargo_barrel_rack": "Cargo Barrel Rack",
         "block.neroships.cargo_barrel_rack.tooltip": "Three lashed barrels. Holds 27 stacks."
@@ -4443,7 +6218,7 @@
           }
         }
       ],
-      "tab_order": 56,
+      "tab_order": 79,
       "lang": {
         "block.neroships.ships_lantern": "Ship's Lantern",
         "block.neroships.ships_lantern.tooltip": "A bright brass lantern. Stands or hangs."
@@ -4532,13 +6307,678 @@
           }
         }
       ],
-      "tab_order": 57,
+      "tab_order": 80,
       "lang": {
         "block.neroships.signal_lamp": "Signal Lamp",
         "block.neroships.signal_lamp.tooltip": "Use it to switch the lamp on or off."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/signal_lamp.json"
+    },
+    {
+      "id": "deck_chair",
+      "kind": "block",
+      "name": "Deck Chair",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "A folding canvas chair. Use it to sit down.",
+      "wiki": "The Deck Chair is a folding wooden frame with a striped canvas sling; use it to sit, on land or aboard a ship, moored or afloat.",
+      "sound": "WOOD",
+      "map_color": "WOOD",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          2,
+          0,
+          1,
+          14,
+          6,
+          14
+        ],
+        [
+          2,
+          6,
+          10,
+          14,
+          15,
+          15
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "seat"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings",
+        "seats"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "deck_chair",
+      "behaviour": "Seat, like captains_chair. Seat height 6 pixels.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/deck_chair.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "S  ",
+            "SCS",
+            "S S"
+          ],
+          "key": {
+            "S": "minecraft:stick",
+            "C": "neroships:canvas_bolt"
+          },
+          "result": {
+            "id": "neroships:deck_chair",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 81,
+      "lang": {
+        "block.neroships.deck_chair": "Deck Chair",
+        "block.neroships.deck_chair.tooltip": "A folding canvas chair. Use it to sit down."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/deck_chair.json"
+    },
+    {
+      "id": "mess_table",
+      "kind": "block",
+      "name": "Mess Table",
+      "group": "deck_fittings",
+      "archetype": "plain",
+      "tooltip": "A trestle table with a raised rim.",
+      "wiki": "The Mess Table is a trestle table whose raised rim keeps plates aboard in a swell.",
+      "sound": "WOOD",
+      "map_color": "WOOD",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {},
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          0,
+          11,
+          0,
+          16,
+          14,
+          16
+        ],
+        [
+          1,
+          0,
+          2,
+          15,
+          11,
+          14
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "mess_table",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/mess_table.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "DDD",
+            "S S",
+            "S S"
+          ],
+          "key": {
+            "D": "#neroships:deck_planking",
+            "S": "minecraft:stick"
+          },
+          "result": {
+            "id": "neroships:mess_table",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 82,
+      "lang": {
+        "block.neroships.mess_table": "Mess Table",
+        "block.neroships.mess_table.tooltip": "A trestle table with a raised rim."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/mess_table.json"
+    },
+    {
+      "id": "sea_chest",
+      "kind": "block",
+      "name": "Sea Chest",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "A brass-bound chest. Holds 27 stacks.",
+      "wiki": "The Sea Chest is a brass-bound mahogany chest with rope handles and 27 slots.",
+      "sound": "WOOD",
+      "map_color": "WOOD",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": "container_27",
+      "render_layer": "solid",
+      "shape": [
+        [
+          1,
+          0,
+          2,
+          15,
+          12,
+          14
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "container"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings",
+        "containers"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "sea_chest",
+      "behaviour": "27-slot container, same block entity type as cargo_crate (CargoRackBlock rules: facing toward the placer, opens through MenuOpener, drops its contents, comparator output). The lock is on the facing side.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/sea_chest.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "DBD",
+            "D D",
+            "DDD"
+          ],
+          "key": {
+            "D": "#neroships:deck_planking",
+            "B": "neroships:brass_fittings"
+          },
+          "result": {
+            "id": "neroships:sea_chest",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 83,
+      "lang": {
+        "block.neroships.sea_chest": "Sea Chest",
+        "block.neroships.sea_chest.tooltip": "A brass-bound chest. Holds 27 stacks."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/sea_chest.json"
+    },
+    {
+      "id": "searchlight",
+      "kind": "block",
+      "name": "Searchlight",
+      "group": "deck_fittings",
+      "archetype": "toggle_light",
+      "tooltip": "A big deck lamp. Use or power it to switch it.",
+      "wiki": "The Searchlight is a drum lamp in a steel yoke with a glass lens: use it, or power it, to switch its light on and off.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "lit": [
+          "true",
+          "false"
+        ]
+      },
+      "light": {
+        "lit=true": 15
+      },
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          2,
+          0,
+          2,
+          14,
+          15,
+          14
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "toggle"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings",
+        "lights"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "searchlight",
+      "behaviour": "Same class and rules as signal_lamp. The lens is on the facing side.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/searchlight.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "IGI",
+            "GXG",
+            "IRI"
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "G": "minecraft:glass",
+            "X": "neroships:ships_lantern",
+            "R": "minecraft:redstone"
+          },
+          "result": {
+            "id": "neroships:searchlight",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 84,
+      "lang": {
+        "block.neroships.searchlight": "Searchlight",
+        "block.neroships.searchlight.tooltip": "A big deck lamp. Use or power it to switch it."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/searchlight.json"
+    },
+    {
+      "id": "deck_winch",
+      "kind": "block",
+      "name": "Deck Winch",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "A hand winch wound with rope.",
+      "wiki": "The Deck Winch is a rope drum between two steel cheeks with a crank handle, for the look of a working deck.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          1,
+          0,
+          3,
+          15,
+          11,
+          13
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "deck_winch",
+      "behaviour": "Decorative.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/deck_winch.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "IRI",
+            "ISI",
+            "HHH"
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "R": "neroships:rope_coil",
+            "S": "minecraft:stick",
+            "H": "neroships:steel_hull_plating"
+          },
+          "result": {
+            "id": "neroships:deck_winch",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 85,
+      "lang": {
+        "block.neroships.deck_winch": "Deck Winch",
+        "block.neroships.deck_winch.tooltip": "A hand winch wound with rope."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/deck_winch.json"
+    },
+    {
+      "id": "ventilator_cowl",
+      "kind": "block",
+      "name": "Ventilator Cowl",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "A deck ventilator with a red mouth.",
+      "wiki": "The Ventilator Cowl is a white deck ventilator whose trumpet mouth, painted red inside, faces the way you place it.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          4,
+          0,
+          4,
+          12,
+          16,
+          12
+        ],
+        [
+          3,
+          7,
+          0,
+          13,
+          16,
+          4
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "ventilator_cowl",
+      "behaviour": "Decorative. The mouth is on the facing side.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/ventilator_cowl.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "HH ",
+            "HX ",
+            " H "
+          ],
+          "key": {
+            "H": "neroships:steel_hull_plating",
+            "X": "minecraft:red_dye"
+          },
+          "result": {
+            "id": "neroships:ventilator_cowl",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 86,
+      "lang": {
+        "block.neroships.ventilator_cowl": "Ventilator Cowl",
+        "block.neroships.ventilator_cowl.tooltip": "A deck ventilator with a red mouth."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/ventilator_cowl.json"
+    },
+    {
+      "id": "signal_cannon",
+      "kind": "block",
+      "name": "Signal Cannon",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "Use it with gunpowder to fire a salute.",
+      "wiki": "The Signal Cannon is a small iron gun on a wooden carriage; use it with gunpowder in hand to fire a blank with a bang and a puff of smoke. It harms nothing.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          3,
+          0,
+          1,
+          13,
+          9,
+          15
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "signal_cannon"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "signal_cannon",
+      "behaviour": "On use with minecraft:gunpowder in the used hand: consume one outside creative, play an explosion-like sound (minecraft:entity.generic.explode, low volume pitch ~1.4) and spawn smoke particles at the muzzle (the facing side, 3 pixels beyond the block, y 7.5/16), 40-tick cooldown per block. Without gunpowder: an overlay hint. No projectile, no damage, no block change. Aboard a ship the sound and smoke play at the ship's world position.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/signal_cannon.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "  I",
+            "III",
+            "D D"
+          ],
+          "key": {
+            "I": "minecraft:iron_block",
+            "D": "#neroships:deck_planking"
+          },
+          "result": {
+            "id": "neroships:signal_cannon",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 87,
+      "lang": {
+        "block.neroships.signal_cannon": "Signal Cannon",
+        "block.neroships.signal_cannon.tooltip": "Use it with gunpowder to fire a salute."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/signal_cannon.json"
+    },
+    {
+      "id": "fog_horn",
+      "kind": "block",
+      "name": "Fog Horn",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "Use it to sound the horn.",
+      "wiki": "The Fog Horn is a brass trumpet on a bracket; use it, or power it, to sound a long low note.",
+      "sound": "COPPER",
+      "map_color": "GOLD",
+      "hardness": 3.0,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          4,
+          0,
+          0,
+          12,
+          13,
+          16
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "fog_horn"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "fog_horn",
+      "behaviour": "On use: play a low horn (a goat horn sound event, e.g. the first of SoundEvents.GOAT_HORN_SOUND_VARIANTS, pitch ~0.6; a note-block didgeridoo below 1.19 is not needed) at the block, 60-tick cooldown; a rising redstone edge sounds it too. Works afloat (sound at the ship's world position). The bell mouth is on the facing side.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/fog_horn.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "BB ",
+            "BBG",
+            " S "
+          ],
+          "key": {
+            "B": "neroships:brass_fittings",
+            "G": "minecraft:copper_block",
+            "S": "minecraft:stick"
+          },
+          "result": {
+            "id": "neroships:fog_horn",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 88,
+      "lang": {
+        "block.neroships.fog_horn": "Fog Horn",
+        "block.neroships.fog_horn.tooltip": "Use it to sound the horn."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/fog_horn.json"
     },
     {
       "id": "seabird_figurehead",
@@ -4612,7 +7052,7 @@
           }
         }
       ],
-      "tab_order": 58,
+      "tab_order": 89,
       "lang": {
         "block.neroships.seabird_figurehead": "Seabird Figurehead",
         "block.neroships.seabird_figurehead.tooltip": "A carved seabird for the bow."
@@ -4692,7 +7132,7 @@
           }
         }
       ],
-      "tab_order": 59,
+      "tab_order": 90,
       "lang": {
         "block.neroships.serpent_figurehead": "Serpent Figurehead",
         "block.neroships.serpent_figurehead.tooltip": "A carved serpent for the bow."
@@ -4701,13 +7141,173 @@
       "loot_table": "data/neroships/loot_table/blocks/serpent_figurehead.json"
     },
     {
+      "id": "dolphin_figurehead",
+      "kind": "block",
+      "name": "Dolphin Figurehead",
+      "group": "decor",
+      "archetype": "horizontal",
+      "tooltip": "A carved dolphin for the bow.",
+      "wiki": "The Dolphin Figurehead is a leaping grey dolphin with a pale belly, mounted on the bow and looking ahead.",
+      "sound": "WOOD",
+      "map_color": "WOOD",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          4,
+          0,
+          0,
+          12,
+          16,
+          16
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "wall",
+      "traits": [
+        "needs_support"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "figureheads"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "dolphin_figurehead",
+      "behaviour": "facing is the way it looks; it is placed on the side of a block and needs that block behind it.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/dolphin_figurehead.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "XL ",
+            "LLL",
+            " L "
+          ],
+          "key": {
+            "X": "minecraft:prismarine_shard",
+            "L": "#minecraft:logs"
+          },
+          "result": {
+            "id": "neroships:dolphin_figurehead",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 91,
+      "lang": {
+        "block.neroships.dolphin_figurehead": "Dolphin Figurehead",
+        "block.neroships.dolphin_figurehead.tooltip": "A carved dolphin for the bow."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/dolphin_figurehead.json"
+    },
+    {
+      "id": "lion_figurehead",
+      "kind": "block",
+      "name": "Lion Figurehead",
+      "group": "decor",
+      "archetype": "horizontal",
+      "tooltip": "A carved lion for the bow.",
+      "wiki": "The Lion Figurehead is a gilded lion with a full mane and one raised paw, mounted on the bow and looking ahead.",
+      "sound": "WOOD",
+      "map_color": "WOOD",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          4,
+          0,
+          0,
+          12,
+          16,
+          16
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "wall",
+      "traits": [
+        "needs_support"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "figureheads"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "lion_figurehead",
+      "behaviour": "facing is the way it looks; it is placed on the side of a block and needs that block behind it.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/lion_figurehead.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "XL ",
+            "LLL",
+            " L "
+          ],
+          "key": {
+            "X": "minecraft:gold_nugget",
+            "L": "#minecraft:logs"
+          },
+          "result": {
+            "id": "neroships:lion_figurehead",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 92,
+      "lang": {
+        "block.neroships.lion_figurehead": "Lion Figurehead",
+        "block.neroships.lion_figurehead.tooltip": "A carved lion for the bow."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/lion_figurehead.json"
+    },
+    {
       "id": "propeller",
       "kind": "block",
       "name": "Propeller",
       "group": "decor",
       "archetype": "horizontal",
       "tooltip": "A brass four-blade propeller.",
-      "wiki": "The Propeller is a brass four-blade screw on a shaft, mounted on the stern; a later phase makes it spin under way.",
+      "wiki": "The Propeller is a brass four-blade screw on a shaft, mounted on the stern; aboard a ship that is under way it spins.",
       "sound": "COPPER",
       "map_color": "GOLD",
       "hardness": 3.0,
@@ -4720,6 +7320,12 @@
           "east",
           "south",
           "west"
+        ],
+        "frame": [
+          "0",
+          "1",
+          "2",
+          "3"
         ]
       },
       "light": 0,
@@ -4746,7 +7352,8 @@
       "waterloggable": true,
       "facing_rule": "wall",
       "traits": [
-        "needs_support"
+        "needs_support",
+        "spins"
       ],
       "item_model": "block",
       "stack_size": 64,
@@ -4757,7 +7364,7 @@
       "vanilla_tags": [],
       "highlight": "materials",
       "model": "propeller",
-      "behaviour": "facing is the way the hub points (away from the block it is mounted on). Decorative; reserve a boolean 'spinning' state for a later phase (not in the blockstate file yet).",
+      "behaviour": "facing is the way the hub points (away from the block it is mounted on). frame (integer 0..3, default 0) turns the blades 0, 22.5, 45 and 67.5 degrees about the shaft. The world only ever holds frame 0; the client draws a propeller aboard a ship that is under way with the frame swapped by time, so it spins without a block update.",
       "requires_tool": false,
       "occludes": false,
       "recipes": [
@@ -4780,7 +7387,7 @@
           }
         }
       ],
-      "tab_order": 60,
+      "tab_order": 93,
       "lang": {
         "block.neroships.propeller": "Propeller",
         "block.neroships.propeller.tooltip": "A brass four-blade propeller."
@@ -4851,7 +7458,7 @@
           }
         }
       ],
-      "tab_order": 61,
+      "tab_order": 94,
       "lang": {
         "block.neroships.funnel": "Funnel",
         "block.neroships.funnel.tooltip": "A ship's funnel. Stacks; smokes when powered or under way."
@@ -4937,7 +7544,7 @@
           }
         }
       ],
-      "tab_order": 62,
+      "tab_order": 95,
       "lang": {
         "block.neroships.life_ring": "Life Ring",
         "block.neroships.life_ring.tooltip": "A red and white life ring for a wall or deck."
@@ -5017,7 +7624,7 @@
           }
         }
       ],
-      "tab_order": 63,
+      "tab_order": 96,
       "lang": {
         "block.neroships.fender": "Fender",
         "block.neroships.fender.tooltip": "A rope-netted bumper for a hull's side."
@@ -5031,8 +7638,8 @@
       "name": "Ship Plaque",
       "group": "decor",
       "archetype": "face_attached",
-      "tooltip": "A brass name plate for your ship.",
-      "wiki": "The Ship Plaque is a small brass name plate for a wall or deck; a later phase lets it show the ship's name.",
+      "tooltip": "A brass name plate. Shows the ship's name aboard.",
+      "wiki": "The Ship Plaque is a small brass name plate for a wall or deck. Aboard a ship it shows the ship's name; on land, use it with a renamed item or a Name Tag to copy that name onto it.",
       "sound": "COPPER",
       "map_color": "GOLD",
       "hardness": 3.0,
@@ -5053,7 +7660,7 @@
         ]
       },
       "light": 0,
-      "block_entity": null,
+      "block_entity": "nameplate",
       "render_layer": "cutout",
       "shape": [
         [
@@ -5068,7 +7675,8 @@
       "waterloggable": true,
       "facing_rule": null,
       "traits": [
-        "no_collision"
+        "no_collision",
+        "nameplate"
       ],
       "item_model": "generated",
       "stack_size": 64,
@@ -5079,7 +7687,7 @@
       "vanilla_tags": [],
       "highlight": "materials",
       "model": "ship_plaque",
-      "behaviour": "Decorative now. Naming needs a stored string, so it waits for the ship-name feature; no block entity yet.",
+      "behaviour": "Block entity 'nameplate' (shared with pier_nameboard): one stored line, cleaned with ShipNames.clean, at most 24 characters, drawn by a block-entity renderer on the plate. Aboard an afloat ship it shows that ship's name and stores nothing; elsewhere, use with a renamed item or a Name Tag copies the item's name (nothing consumed), sneak-use with an empty hand clears it. Text box: tools/content/README.md, 'Nameplates'.",
       "requires_tool": false,
       "occludes": false,
       "item_texture": "block/ship_plaque",
@@ -5100,13 +7708,325 @@
           }
         }
       ],
-      "tab_order": 64,
+      "tab_order": 97,
       "lang": {
         "block.neroships.ship_plaque": "Ship Plaque",
-        "block.neroships.ship_plaque.tooltip": "A brass name plate for your ship."
+        "block.neroships.ship_plaque.tooltip": "A brass name plate. Shows the ship's name aboard."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/ship_plaque.json"
+    },
+    {
+      "id": "stern_lantern",
+      "kind": "block",
+      "name": "Stern Lantern",
+      "group": "decor",
+      "archetype": "lantern",
+      "tooltip": "A tall crowned stern lamp. Stands or hangs.",
+      "wiki": "The Stern Lantern is a tall brass lamp with a crown, of light level 15, for the taffrail or a cabin ceiling; it stands on a surface or hangs beneath one.",
+      "sound": "LANTERN",
+      "map_color": "GOLD",
+      "hardness": 3.0,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "hanging": [
+          "true",
+          "false"
+        ]
+      },
+      "light": 15,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          4,
+          0,
+          4,
+          12,
+          14,
+          12
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings",
+        "lights"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "stern_lantern",
+      "behaviour": "Vanilla LanternBlock. Hanging shape: [4, 1, 4, 12, 16, 12].",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/stern_lantern.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            " B ",
+            "GTG",
+            " B "
+          ],
+          "key": {
+            "B": "neroships:brass_fittings",
+            "G": "minecraft:glass",
+            "T": "minecraft:torch"
+          },
+          "result": {
+            "id": "neroships:stern_lantern",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 98,
+      "lang": {
+        "block.neroships.stern_lantern": "Stern Lantern",
+        "block.neroships.stern_lantern.tooltip": "A tall crowned stern lamp. Stands or hangs."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/stern_lantern.json"
+    },
+    {
+      "id": "rope_pile",
+      "kind": "block",
+      "name": "Rope Pile",
+      "group": "decor",
+      "archetype": "plain",
+      "tooltip": "A neat coil of heavy rope.",
+      "wiki": "The Rope Pile is a flaked-down coil of heavy mooring rope with its end laid across the top.",
+      "sound": "LADDER",
+      "map_color": "SAND",
+      "hardness": 0.6,
+      "resistance": 0.6,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {},
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          1,
+          0,
+          1,
+          15,
+          7,
+          15
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "rope_pile",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/rope_pile.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "RR",
+            "RR"
+          ],
+          "key": {
+            "R": "neroships:rope_coil"
+          },
+          "result": {
+            "id": "neroships:rope_pile",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 99,
+      "lang": {
+        "block.neroships.rope_pile": "Rope Pile",
+        "block.neroships.rope_pile.tooltip": "A neat coil of heavy rope."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/rope_pile.json"
+    },
+    {
+      "id": "cargo_net",
+      "kind": "block",
+      "name": "Cargo Net",
+      "group": "decor",
+      "archetype": "face_attached",
+      "tooltip": "A rope net for a wall, deck or ceiling.",
+      "wiki": "The Cargo Net is a knotted rope net that lies on a deck, hangs on a wall or is slung under a ceiling.",
+      "sound": "LADDER",
+      "map_color": "SAND",
+      "hardness": 0.6,
+      "resistance": 0.6,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "face": [
+          "floor",
+          "wall",
+          "ceiling"
+        ],
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "cutout",
+      "shape": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [
+        "no_collision"
+      ],
+      "item_model": "generated",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "cargo_net",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "item_texture": "block/cargo_net",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/cargo_net.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "R R",
+            " R ",
+            "R R"
+          ],
+          "key": {
+            "R": "neroships:rope_coil"
+          },
+          "result": {
+            "id": "neroships:cargo_net",
+            "count": 4
+          }
+        }
+      ],
+      "tab_order": 100,
+      "lang": {
+        "block.neroships.cargo_net": "Cargo Net",
+        "block.neroships.cargo_net.tooltip": "A rope net for a wall, deck or ceiling."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/cargo_net.json"
+    },
+    {
+      "id": "ship_in_a_bottle",
+      "kind": "block",
+      "name": "Ship in a Bottle",
+      "group": "decor",
+      "archetype": "horizontal",
+      "tooltip": "A tiny ship under sail, in a bottle.",
+      "wiki": "The Ship in a Bottle is a little two-masted ship in a corked glass bottle on a wooden stand, for the captain's cabin.",
+      "sound": "GLASS",
+      "map_color": "WOOD",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "translucent",
+      "shape": [
+        [
+          2,
+          0,
+          5,
+          14,
+          8,
+          11
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 16,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "ship_in_a_bottle",
+      "behaviour": "Decorative. The bottle lies across the facing: its neck points to the placer's right.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/ship_in_a_bottle.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            " C ",
+            "SGS",
+            " D "
+          ],
+          "key": {
+            "C": "neroships:canvas_bolt",
+            "S": "minecraft:stick",
+            "G": "minecraft:glass_bottle",
+            "D": "#neroships:deck_planking"
+          },
+          "result": {
+            "id": "neroships:ship_in_a_bottle",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 101,
+      "lang": {
+        "block.neroships.ship_in_a_bottle": "Ship in a Bottle",
+        "block.neroships.ship_in_a_bottle.tooltip": "A tiny ship under sail, in a bottle."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/ship_in_a_bottle.json"
     },
     {
       "id": "bollard",
@@ -5170,7 +8090,7 @@
           }
         }
       ],
-      "tab_order": 65,
+      "tab_order": 102,
       "lang": {
         "block.neroships.bollard": "Bollard",
         "block.neroships.bollard.tooltip": "An iron mooring bollard for a pier."
@@ -5241,7 +8161,7 @@
           }
         }
       ],
-      "tab_order": 66,
+      "tab_order": 103,
       "lang": {
         "block.neroships.mooring_post": "Mooring Post",
         "block.neroships.mooring_post.tooltip": "A tarred post with a rope wrap."
@@ -5316,7 +8236,7 @@
           }
         }
       ],
-      "tab_order": 67,
+      "tab_order": 104,
       "lang": {
         "block.neroships.channel_buoy_red": "Red Channel Buoy",
         "block.neroships.channel_buoy_red.tooltip": "A lit red buoy. Floats on water."
@@ -5391,13 +8311,88 @@
           }
         }
       ],
-      "tab_order": 68,
+      "tab_order": 105,
       "lang": {
         "block.neroships.channel_buoy_green": "Green Channel Buoy",
         "block.neroships.channel_buoy_green.tooltip": "A lit green buoy. Floats on water."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/channel_buoy_green.json"
+    },
+    {
+      "id": "channel_buoy_yellow",
+      "kind": "block",
+      "name": "Yellow Channel Buoy",
+      "group": "harbour",
+      "archetype": "floats_on_water",
+      "tooltip": "A lit yellow buoy. Floats on water.",
+      "wiki": "The Yellow Channel Buoy floats on water and marks a hazard or an anchorage with a dim yellow light.",
+      "sound": "METAL",
+      "map_color": "COLOR_YELLOW",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {},
+      "light": 7,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          3,
+          0,
+          3,
+          13,
+          14,
+          13
+        ]
+      ],
+      "waterloggable": false,
+      "facing_rule": null,
+      "traits": [
+        "floats"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "harbour",
+        "lights"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "channel_buoy_yellow",
+      "behaviour": "Placed like a lily pad: it sits in the air block above a water source and breaks if the water goes (also allow placing on a solid top face). The model's lowest 4 pixels are the float.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/channel_buoy_yellow.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            " T ",
+            "HXH",
+            " H "
+          ],
+          "key": {
+            "T": "minecraft:torch",
+            "H": "neroships:steel_hull_plating",
+            "X": "minecraft:yellow_dye"
+          },
+          "result": {
+            "id": "neroships:channel_buoy_yellow",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 106,
+      "lang": {
+        "block.neroships.channel_buoy_yellow": "Yellow Channel Buoy",
+        "block.neroships.channel_buoy_yellow.tooltip": "A lit yellow buoy. Floats on water."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/channel_buoy_yellow.json"
     },
     {
       "id": "harbour_light",
@@ -5473,7 +8468,7 @@
           }
         }
       ],
-      "tab_order": 69,
+      "tab_order": 107,
       "lang": {
         "block.neroships.harbour_light": "Harbour Light",
         "block.neroships.harbour_light.tooltip": "A striped beacon. Use or power it to switch it."
@@ -5487,8 +8482,8 @@
       "name": "Pier Nameboard",
       "group": "harbour",
       "archetype": "horizontal",
-      "tooltip": "An enamel board on two posts.",
-      "wiki": "The Pier Nameboard is an azure enamel board on two posts; a later phase lets it carry text.",
+      "tooltip": "An enamel board on two posts. Use a named item to letter it.",
+      "wiki": "The Pier Nameboard is an azure enamel board on two posts; use it with a renamed item or a Name Tag to copy that name onto both sides, cleaned and at most 24 characters.",
       "sound": "WOOD",
       "map_color": "WOOD",
       "hardness": 2.0,
@@ -5504,7 +8499,7 @@
         ]
       },
       "light": 0,
-      "block_entity": null,
+      "block_entity": "nameplate",
       "render_layer": "solid",
       "shape": [
         [
@@ -5518,7 +8513,9 @@
       ],
       "waterloggable": true,
       "facing_rule": "player",
-      "traits": [],
+      "traits": [
+        "nameplate"
+      ],
       "item_model": "block",
       "stack_size": 16,
       "loot": "self",
@@ -5528,7 +8525,7 @@
       "vanilla_tags": [],
       "highlight": "materials",
       "model": "pier_nameboard",
-      "behaviour": "Decorative now, the same board art on both sides. Editable text is deferred (it needs a block entity).",
+      "behaviour": "Block entity 'nameplate': one stored line (ShipNames.clean, at most 24 characters), drawn white on both sides of the board by a block-entity renderer. Use with a renamed item or a Name Tag copies the item's name (nothing consumed); sneak-use with an empty hand clears it. Never shows a ship's name by itself. Text box: tools/content/README.md, 'Nameplates'.",
       "requires_tool": false,
       "occludes": false,
       "recipes": [
@@ -5551,10 +8548,10 @@
           }
         }
       ],
-      "tab_order": 70,
+      "tab_order": 108,
       "lang": {
         "block.neroships.pier_nameboard": "Pier Nameboard",
-        "block.neroships.pier_nameboard.tooltip": "An enamel board on two posts."
+        "block.neroships.pier_nameboard.tooltip": "An enamel board on two posts. Use a named item to letter it."
       },
       "mineable_tag": "minecraft:mineable/axe",
       "loot_table": "data/neroships/loot_table/blocks/pier_nameboard.json"
@@ -5624,13 +8621,333 @@
           }
         }
       ],
-      "tab_order": 71,
+      "tab_order": 109,
       "lang": {
         "block.neroships.berth_marker": "Berth Marker",
         "block.neroships.berth_marker.tooltip": "A striped post with an azure lamp."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/berth_marker.json"
+    },
+    {
+      "id": "pier_lamp",
+      "kind": "block",
+      "name": "Pier Lamp",
+      "group": "harbour",
+      "archetype": "plain",
+      "tooltip": "An iron lamp post for a pier.",
+      "wiki": "The Pier Lamp is an iron post with a glass lamp head of light level 15, to light a pier or a quay.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {},
+      "light": 15,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          6,
+          0,
+          6,
+          10,
+          9,
+          10
+        ],
+        [
+          4,
+          9,
+          4,
+          12,
+          16,
+          12
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": null,
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "harbour",
+        "lights"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "pier_lamp",
+      "behaviour": "",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/pier_lamp.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "X",
+            "I",
+            "I"
+          ],
+          "key": {
+            "X": "neroships:ships_lantern",
+            "I": "minecraft:iron_ingot"
+          },
+          "result": {
+            "id": "neroships:pier_lamp",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 110,
+      "lang": {
+        "block.neroships.pier_lamp": "Pier Lamp",
+        "block.neroships.pier_lamp.tooltip": "An iron lamp post for a pier."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/pier_lamp.json"
+    },
+    {
+      "id": "dock_cleat",
+      "kind": "block",
+      "name": "Dock Cleat",
+      "group": "harbour",
+      "archetype": "horizontal",
+      "tooltip": "A two-horned iron cleat with a turn of rope.",
+      "wiki": "The Dock Cleat is a low two-horned iron cleat with a figure-of-eight of rope, for a pier's edge or a deck.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          1,
+          0,
+          5,
+          15,
+          5,
+          11
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "harbour"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "dock_cleat",
+      "behaviour": "Decorative. The horns run across the facing (east-west when facing north).",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/dock_cleat.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "I I",
+            "NRN"
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "N": "minecraft:iron_nugget",
+            "R": "neroships:rope_coil"
+          },
+          "result": {
+            "id": "neroships:dock_cleat",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 111,
+      "lang": {
+        "block.neroships.dock_cleat": "Dock Cleat",
+        "block.neroships.dock_cleat.tooltip": "A two-horned iron cleat with a turn of rope."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/dock_cleat.json"
+    },
+    {
+      "id": "tyre_fender",
+      "kind": "block",
+      "name": "Tyre Fender",
+      "group": "harbour",
+      "archetype": "horizontal",
+      "tooltip": "An old tyre hung on a pier wall.",
+      "wiki": "The Tyre Fender is an old tyre hung flat against a pier wall on two chains, to take a hull's knocks.",
+      "sound": "WOOL",
+      "map_color": "COLOR_BLACK",
+      "hardness": 0.8,
+      "resistance": 0.8,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          2,
+          1,
+          12,
+          14,
+          16,
+          16
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "wall",
+      "traits": [
+        "needs_support"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "harbour"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "tyre_fender",
+      "behaviour": "Hangs on the side of the block behind it (opposite of facing), like the fender.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/tyre_fender.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "N N",
+            "CCC",
+            "CCC"
+          ],
+          "key": {
+            "N": "minecraft:iron_nugget",
+            "C": "#minecraft:coals"
+          },
+          "result": {
+            "id": "neroships:tyre_fender",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 112,
+      "lang": {
+        "block.neroships.tyre_fender": "Tyre Fender",
+        "block.neroships.tyre_fender.tooltip": "An old tyre hung on a pier wall."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/tyre_fender.json"
+    },
+    {
+      "id": "harbour_bell",
+      "kind": "block",
+      "name": "Harbour Bell",
+      "group": "harbour",
+      "archetype": "horizontal",
+      "tooltip": "A bell on a post. Use it to ring it.",
+      "wiki": "The Harbour Bell is a brass bell hung from an iron bracket on a white post; it rings when used or powered.",
+      "sound": "COPPER",
+      "map_color": "GOLD",
+      "hardness": 3.0,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          5,
+          0,
+          2,
+          11,
+          16,
+          12
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "rings_on_use"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "harbour"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "harbour_bell",
+      "behaviour": "Same class and rules as ships_bell. The bell hangs on the facing side of the post.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/harbour_bell.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "II ",
+            "BX ",
+            " L "
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "B": "neroships:brass_fittings",
+            "X": "neroships:ships_bell",
+            "L": "#minecraft:logs"
+          },
+          "result": {
+            "id": "neroships:harbour_bell",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 113,
+      "lang": {
+        "block.neroships.harbour_bell": "Harbour Bell",
+        "block.neroships.harbour_bell.tooltip": "A bell on a post. Use it to ring it."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/harbour_bell.json"
     },
     {
       "id": "rope_coil",
@@ -5667,7 +8984,7 @@
           }
         }
       ],
-      "tab_order": 72,
+      "tab_order": 114,
       "lang": {
         "item.neroships.rope_coil": "Rope Coil",
         "item.neroships.rope_coil.tooltip": "Crafting material: rope for rigging and lashings."
@@ -5710,7 +9027,7 @@
           }
         }
       ],
-      "tab_order": 73,
+      "tab_order": 115,
       "lang": {
         "item.neroships.canvas_bolt": "Canvas Bolt",
         "item.neroships.canvas_bolt.tooltip": "Crafting material: sailcloth."
@@ -5753,7 +9070,7 @@
           }
         }
       ],
-      "tab_order": 74,
+      "tab_order": 116,
       "lang": {
         "item.neroships.brass_fittings": "Brass Fittings",
         "item.neroships.brass_fittings.tooltip": "Crafting material: cleats, rings and screws."
@@ -5794,7 +9111,7 @@
           }
         }
       ],
-      "tab_order": 75,
+      "tab_order": 117,
       "lang": {
         "item.neroships.tar_bucket": "Tar Bucket",
         "item.neroships.tar_bucket.tooltip": "Crafting material: tar for sealing planks. Gives the bucket back."
@@ -5838,7 +9155,7 @@
           }
         }
       ],
-      "tab_order": 76,
+      "tab_order": 118,
       "lang": {
         "item.neroships.sextant": "Sextant",
         "item.neroships.sextant.tooltip": "Use it to read your heading. Shows no coordinates."
@@ -5850,16 +9167,18 @@
       "name": "Captain's Log",
       "group": "items",
       "archetype": "item",
-      "tooltip": "A bound log book. Use it to read its first page.",
-      "wiki": "The Captain's Log is a bound azure log book; use it to read its first page, a short note on launching and sailing. A later phase lets it list the voyages of your own ships.",
+      "tooltip": "A bound log book. Use it to list your ships afloat.",
+      "wiki": "The Captain's Log is a bound azure log book; use it to list your own ships that are afloat, each with its name, your role aboard and whether it is anchored or under way. It never shows a position.",
       "stack_size": 1,
       "tags": [],
       "vanilla_tags": [],
       "highlight": "tools",
       "item_model": "generated",
       "item_texture": "item/captains_log",
-      "traits": [],
-      "behaviour": "Plain item for now (no stored data). A later phase may open a screen of the holder's own ships.",
+      "traits": [
+        "lists_ships"
+      ],
+      "behaviour": "On use (server): list the holder's own ships afloat (owner, captain or crew; from the ship store), one line each: name, the holder's role, anchored / under way / taking on water. No position, no other player's name or id. Nothing is stored on the item. 20-tick cooldown.",
       "recipes": [
         {
           "file": "data/neroships/recipe/captains_log.json",
@@ -5876,10 +9195,53 @@
           }
         }
       ],
-      "tab_order": 77,
+      "tab_order": 119,
       "lang": {
         "item.neroships.captains_log": "Captain's Log",
-        "item.neroships.captains_log.tooltip": "A bound log book. Use it to read its first page."
+        "item.neroships.captains_log.tooltip": "A bound log book. Use it to list your ships afloat."
+      }
+    },
+    {
+      "id": "boatswains_whistle",
+      "kind": "item",
+      "name": "Boatswain's Whistle",
+      "group": "items",
+      "archetype": "item",
+      "tooltip": "Use it to pipe a call.",
+      "wiki": "The Boatswain's Whistle is a brass pipe on a lanyard; use it to pipe a short high call that everyone nearby hears.",
+      "stack_size": 1,
+      "tags": [],
+      "vanilla_tags": [],
+      "highlight": "tools",
+      "item_model": "generated",
+      "item_texture": "item/boatswains_whistle",
+      "traits": [
+        "whistle"
+      ],
+      "behaviour": "On use: play a short high whistle at the player (a note-block flute or pling note, pitch ~1.8, two notes 3 ticks apart if cheap), 30-tick item cooldown. No other effect, no damage.",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/boatswains_whistle.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "R ",
+            "BB"
+          ],
+          "key": {
+            "R": "neroships:rope_coil",
+            "B": "neroships:brass_fittings"
+          },
+          "result": {
+            "id": "neroships:boatswains_whistle",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 120,
+      "lang": {
+        "item.neroships.boatswains_whistle": "Boatswain's Whistle",
+        "item.neroships.boatswains_whistle.tooltip": "Use it to pipe a call."
       }
     }
   ]

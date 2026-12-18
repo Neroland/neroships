@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "S S",
+    "S S"
+  ],
+  "key": {
+    "D": "#neroships:deck_planking",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "neroships:mess_table",
+    "count": 2
+  }
+}
