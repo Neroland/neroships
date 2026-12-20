@@ -13,7 +13,9 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
+//? if <26.2 {
+/*import net.minecraft.world.level.block.entity.BlockEntity;
+*///?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -30,7 +32,7 @@ import za.co.neroland.neroships.server.ShipNotices;
  *
  * <p>The hammock has no block entity. {@link BedBlock} creates a vanilla bed block entity, whose type
  * ({@code minecraft:bed}) accepts only vanilla beds, so placing a hammock (by hand, by the gallery or by a ship transfer)
- * threw "Invalid block entity minecraft:bed state". The bed block entity only feeds the vanilla bed renderer; the
+ * threw "Invalid block entity minecraft:bed state". Below 26.2 the bed block entity only feeds the vanilla bed renderer; the
  * hammock is drawn from its own block model, so it renders as {@link RenderShape#MODEL} on every line.
  */
 public class HammockBlock extends BedBlock {
@@ -42,10 +44,13 @@ public class HammockBlock extends BedBlock {
         this.shapes = ShipShapes.horizontal(row.shape());
     }
 
-    @Override
+    // From 26.2 a bed has no block entity at all, so there is nothing to turn off.
+    //? if <26.2 {
+    /*@Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return null;
     }
+    *///?}
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
