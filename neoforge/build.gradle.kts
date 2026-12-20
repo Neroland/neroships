@@ -12,8 +12,8 @@ val mc = node.mc
 
 // Server GameTest harness - the 26.4 NeoForge cell only. A separate `gametest` source set (neoforge/src/gametest,
 // its own neoforge.mods.toml, mod id neroships_gametest) loaded only by the gameTestServer run, so nothing in it
-// reaches the shipped jar. Run: gradlew :neoforge:26.4:runGameTestServer (exits non-zero on a failed test).
-if (mc == "26.4") {
+// reaches the shipped jar. Run: gradlew :neoforge:26.4.1:runGameTestServer (exits non-zero on a failed test).
+if (mc == "26.4.1") {
     val gametest = sourceSets.maybeCreate("gametest").apply {
         compileClasspath += sourceSets.main.get().output
         runtimeClasspath += sourceSets.main.get().output

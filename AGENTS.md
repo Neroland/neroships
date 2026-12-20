@@ -161,10 +161,10 @@ Common packages so far:
 
 ## Build
 
-NeroShips builds the same matrix as Neroland Core: `mc_versions` lists every line from 1.20 to 26.4; Fabric builds
+NeroShips builds the same matrix as Neroland Core: `mc_versions` lists every line from 1.20 to 26.4.1; Fabric builds
 all of them, NeoForge the lines with a `neo_version_<mc>` pin (1.20.2 on) and Forge the lines with a
-`forge_version_<mc>` pin (all but 1.20.5): 57 cells. **NeoForge 26.4 is the development cell.** The Stonecutter
-vcsVersion is 26.4 (`neroland.vcsVersion` in `gradle.properties`): the source stays in the 26.4 state, and older lines
+`forge_version_<mc>` pin (all but 1.20.5): 60 cells. **NeoForge 26.4.1 is the development cell.** The Stonecutter
+vcsVersion is 26.4.1 (`neroland.vcsVersion` in `gradle.properties`): the source stays in the 26.4.1 state, and older lines
 use `//? if <26.x {` blocks, the `rename(...)` list in `stonecutter.gradle.kts` and `common/src/main/resources-<mc>/`
 overlays (`resources-26.3/` holds the 26.3+ loot table format; the base copy is the older one, both written by
 `tools/gen_resources.py`). Every line is ported: 1.20 to 1.20.6, the 1.21.x lines (1.21.1, 1.21.3, 1.21.4, 1.21.5,
@@ -199,8 +199,8 @@ the cells explicitly:
 Every cell must build and `:fabric:26.4:ecjCheck` must pass at every gate. `ecjCheck` runs the Eclipse
 analyzer with `tools/ecj.prefs` (the same settings VS Code uses) and fails only on errors. The unit tests in
 `common/src/test/java` run as part of `:neoforge:26.4:build` (`:neoforge:26.4:test` alone). Server GameTests run with
-`./gradlew :neoforge:26.4:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
-`test_instance` JSON); the client game test runs with `./gradlew :fabric:26.4:runClientGameTest` (opens a game
+`./gradlew :neoforge:26.4.1:runGameTestServer` (each test is a `test_function` registered in `NeroShipsGameTests` plus a
+`test_instance` JSON); the client game test runs with `./gradlew :fabric:26.4.1:runClientGameTest` (opens a game
 window). Neither is part of `build`.
 
 Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-CORE.md](USING-CORE.md).
@@ -208,7 +208,7 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
 ## Mixins and access
 
 The same seventeen mixins on every loader, all in `neroships-common.mixins.json` (Mojang names, targets checked against
-the 1.20 to 26.4 jars with full descriptors; `ContainerReachMixin` and `MenuReachMixin` carry hooks only below 1.20.5). There are no loader-specific mixins and no access transformer entries.
+the 1.20 to 26.4.1 jars with full descriptors; `ContainerReachMixin` and `MenuReachMixin` carry hooks only below 1.20.5). There are no loader-specific mixins and no access transformer entries.
 The Fabric access wideners open `BlockEntityType`'s constructor, which is private on 1.21.3 to 26.1.2 (1.21.1 uses its
 builder; the per-line files are `fabric/src/main/accesswidener/<mc>.accesswidener`). Where a target
 differs on an older line, the mixin carries a `//?` block: `EntityMixin` targets `collectColliders` below 26.2;

@@ -40,16 +40,16 @@ A ship afloat records its owner, captains and crew as UUIDs, and its name, until
 ```
 
 Build each cell explicitly (`:<loader>:<minecraft>:build`); a plain `build` is not supported. The matrix is the same
-as Neroland Core's: Fabric on every line in `mc_versions` (1.20 to 26.4), NeoForge from 1.20.2 and Forge on every
-line but 1.20.5. Every line from 1.20 to 26.4 is ported. Neroland Core is resolved from
+as Neroland Core's: Fabric on every line in `mc_versions` (1.20 to 26.4.1), NeoForge from 1.20.2 and Forge on every
+line but 1.20.5. Every line from 1.20 to 26.4.1 is ported. Neroland Core is resolved from
 `mavenLocal()` or GitHub Packages, see [USING-CORE.md](USING-CORE.md).
 
 Tests:
 
 ```text
 ./gradlew :neoforge:26.4:test               # plain JUnit (also part of :neoforge:26.4:build)
-./gradlew :neoforge:26.4:runGameTestServer  # server GameTests (development only)
-./gradlew :fabric:26.4:runClientGameTest    # client game test (opens a game window)
+./gradlew :neoforge:26.4.1:runGameTestServer  # server GameTests (development only)
+./gradlew :fabric:26.4.1:runClientGameTest    # client game test (opens a game window)
 ```
 
 ## License
