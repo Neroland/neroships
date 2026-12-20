@@ -4,6 +4,16 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.11] - 2026-12-20
+
+### Fixed
+
+- **You no longer fall through a ship's deck when you launch it from the helm.** Launching moves the hull's blocks out
+  of the world at once, but the ship's own blocks reach your game a moment later, so you could drop into the deck in
+  between and then fall through it into the water. While the ship's blocks are on their way you now stay at the
+  height you stood at, and if your feet sank into the deck you are lifted back onto it. The same applies when you log
+  in or respawn on a ship afloat.
+
 ## [0.1.0-beta.10] - 2026-12-20
 
 ### Added

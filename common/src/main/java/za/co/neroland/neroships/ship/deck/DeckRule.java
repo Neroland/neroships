@@ -1,5 +1,7 @@
 package za.co.neroland.neroships.ship.deck;
 
+import java.util.List;
+
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Box3;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
@@ -23,6 +25,10 @@ public final class DeckRule {
     public static final double SUPPORT_REACH = 0.1;
     /** How far below an airborne entity's feet a ship block still carries it, in blocks. */
     public static final double AIR_REACH = 3.0;
+    /** How far an entity whose feet sank into a deck is lifted back onto it, at most, in blocks. */
+    public static final double BOARD_LIFT = 1.25;
+    /** Feet closer than this to a box's bottom or top are not in it. */
+    private static final double SUNK_EPSILON = 1.0e-4;
 
     private DeckRule() {
     }
@@ -42,5 +48,23 @@ public final class DeckRule {
     public static boolean aboard(boolean onGround, ShipTransform transform, Cell size, Box3 entity,
             DeckShapes shapes) {
         return DeckGeometry.touches(transform, size, feet(entity, onGround ? SUPPORT_REACH : AIR_REACH), shapes);
+    }
+
+    /**
+     * Where the feet of an entity with box {@code entity} belong when they sank into the ship boxes {@code boxes}
+     * (world space, each overlapping the entity): the highest top of a box that reaches below the feet and rises above
+     * them by at most {@code maxLift}, or NaN when the feet are in no such box. A box beside the entity that starts at
+     * its feet (a wall or rail on the deck it stands on) never counts, so only a floor the feet sank into lifts it.
+     */
+    public static double sunkFeetTop(Box3 entity, List<Box3> boxes, double maxLift) {
+        double feet = entity.minY();
+        double top = Double.NaN;
+        for (Box3 b : boxes) {
+            if (b.minY() < feet - SUNK_EPSILON && b.maxY() > feet + SUNK_EPSILON && b.maxY() - feet <= maxLift
+                    && (Double.isNaN(top) || b.maxY() > top)) {
+                top = b.maxY();
+            }
+        }
+        return top;
     }
 }
