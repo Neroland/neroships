@@ -12,6 +12,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -25,6 +27,11 @@ import za.co.neroland.neroships.server.ShipNotices;
  * The Hammock: a two-cell bed slung between posts. It sleeps and sets a spawn point exactly like a bed on land and on a
  * moored ship. Aboard an afloat ship sleeping is refused with a notice: the bed's place would be the ship's storage
  * plot, not where the ship is.
+ *
+ * <p>The hammock has no block entity. {@link BedBlock} creates a vanilla bed block entity, whose type
+ * ({@code minecraft:bed}) accepts only vanilla beds, so placing a hammock (by hand, by the gallery or by a ship transfer)
+ * threw "Invalid block entity minecraft:bed state". The bed block entity only feeds the vanilla bed renderer; the
+ * hammock is drawn from its own block model, so it renders as {@link RenderShape#MODEL} on every line.
  */
 public class HammockBlock extends BedBlock {
 
@@ -33,6 +40,16 @@ public class HammockBlock extends BedBlock {
     public HammockBlock(BlockBehaviour.Properties properties, ContentTable.Row row) {
         super(DyeColor.WHITE, properties);
         this.shapes = ShipShapes.horizontal(row.shape());
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return null;
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override

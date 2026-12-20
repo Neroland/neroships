@@ -8,7 +8,7 @@ steered by the server.
 
 **Status: 0.1.0-beta.8 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
-the anchor block, spinning propellers, the captain's log)** (`mod_version`; Core pin 1.35.3).
+the anchor block, spinning propellers, the captain's log)** (`mod_version`; Core pin 1.36.0).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
 128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
