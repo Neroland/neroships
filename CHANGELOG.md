@@ -4,6 +4,19 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.9] - 2026-12-20
+
+### Fixed
+
+- **Placing a Hammock no longer fails.** The Hammock created a vanilla bed block entity, which Minecraft accepts only
+  for vanilla beds, so placing one (by hand, with `/neroships gallery` or by moving a ship) stopped with "Invalid block
+  entity minecraft:bed". The Hammock now has no block entity and is drawn from its own model on every Minecraft line.
+  It still sleeps and sets a spawn point like a bed.
+
+### Changed
+
+- Built against Neroland Core 1.36.0.
+
 ## [0.1.0-beta.8] - 2026-12-17
 
 ### Added
@@ -75,7 +88,6 @@ All notable changes to NeroShips are documented here. The format follows
 - Dependencies: Fabric API 0.155.5+26.1.2, Fabric API 0.161.2+26.2, Fabric API 0.169.4+26.3, Sentry 8.68.0.
 - CI: every GitHub Action now follows its latest major tag, so fixes and minor updates arrive without a change here.
 - Tooling: markdownlint 0.42.2 for the local Gradle helper server.
-
 
 ## [0.1.0-beta.3] - 2026-12-14
 
