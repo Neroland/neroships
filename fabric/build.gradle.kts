@@ -16,8 +16,8 @@ val mc = node.mc
 // A separate `gametest` source set (fabric/src/gametest, its own fabric.mod.json) that Loom runs as a second mod in
 // the `runClientGameTest` task. It is never part of sourceSets.main, so nothing here reaches the shipped jar.
 // Server game tests are off so `check`/`build` never launch a game (NeoForge owns the server GameTests).
-// Run: gradlew :fabric:26.4:runClientGameTest (opens a game window).
-if (mc == "26.4") {
+// Run: gradlew :fabric:26.4.1:runClientGameTest (opens a game window).
+if (mc == "26.4.1") {
     (project.extensions.getByName("fabricApi") as FabricApiExtension).configureTests {
         createSourceSet.set(true)
         modId.set("neroships_clientgametest")
@@ -28,13 +28,13 @@ if (mc == "26.4") {
 }
 
 // ------------------------------------------------------------------------------------------------------------
-// Gallery capture (DEV ONLY, LOCAL ONLY, Fabric 26.4 cell only). A Fabric client game test in its own `gametest`
+// Gallery capture (DEV ONLY, LOCAL ONLY, Fabric 26.4.1 cell only). A Fabric client game test in its own `gametest`
 // source set (fabric/src/gametest) opens the game, builds the gallery scene and writes 1920x1080 PNGs to art/gallery/.
-//   ./gradlew :fabric:26.4:captureGallery        (see art/gallery/README.md)
+//   ./gradlew :fabric:26.4.1:captureGallery        (see art/gallery/README.md)
 // It opens a game window, so it is opt-in: nothing here is a dependency of build/check/assemble/publish, and the
 // gametest source set is never packed into `jar`.
 // ------------------------------------------------------------------------------------------------------------
-if (nerolandNode.mc == "26.4") {
+if (nerolandNode.mc == "26.4.1") {
     val galleryBranchDir = project.parent!!.projectDir
     val galleryRunDir = "runs/gallery"
     extensions.getByType<LoomGradleExtensionAPI>().runs.matching { it.name == "clientGameTest" }.configureEach {
@@ -66,7 +66,7 @@ if (nerolandNode.mc == "26.4") {
     tasks.matching { it.name == "runClientGameTest" }.configureEach { dependsOn(prepareGalleryRun) }
     tasks.register("captureGallery") {
         group = "gallery"
-        description = "Opens the game (Fabric 26.4) and captures the gallery images into art/gallery/. Local only."
+        description = "Opens the game (Fabric 26.4.1) and captures the gallery images into art/gallery/. Local only."
         dependsOn(prepareGalleryRun, "runClientGameTest")
     }
     val captureGalleryPath = "${project.path}:captureGallery"
