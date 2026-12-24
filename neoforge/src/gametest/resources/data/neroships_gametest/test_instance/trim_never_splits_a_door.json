@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:trim_never_splits_a_door",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:sailing_basin",
+  "max_ticks": 100
+}

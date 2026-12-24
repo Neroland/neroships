@@ -7,14 +7,55 @@ way you look when you place it, and that is the ship's bow. Mine it with an axe;
 
 | On a moored helm | On the helm of a ship afloat |
 |------------------|------------------------------|
-| **Right-click**: launch the hull it stands in. You own the new ship. | **Right-click**: take the wheel, or leave it if you have it (owner and captains). |
-| **Sneak + right-click**: a reminder that the ship is moored. | **Sneak + right-click with an empty hand**: open the helm screen. |
+| **Right-click**: open the [launch preview](#the-launch-preview). | **Right-click**: take the wheel, or leave it if you have it (owner and captains). |
+| **Sneak + right-click**: launch straight away, without the preview. You own the new ship. | **Sneak + right-click with an empty hand**: open the helm screen. |
 
 A ship has one person at the wheel. While someone else has it, the helm tells you so.
 
+## The launch preview
+
+Right-click a moored helm to see what would sail before anything moves. The hull is outlined in the world and a panel
+opens beside it.
+
+![The launch preview of a workboat that is still joined to a pier: the panel says Not ready and names the fix](images/launch-preview-pier.png)
+
+In the world:
+
+| Drawn | Means |
+|-------|-------|
+| Light blue outline | The blocks that will sail. |
+| White arrow from the helm | The bow. |
+| Blue dashes around the hull | Where the water will stand once she floats. |
+| Pink crossed box | A block you cut off. |
+| Red double crossed box | A block that stops the launch. |
+| Yellow corners | A block to check, such as a second helm. |
+| Grey hatched box | A block beside the hull that stays behind. |
+
+The panel shows the number of blocks, the size (length, beam and height), the weight, the draft and the water left
+below the keel. On the right it lists what stops the launch (red) and what is worth knowing (yellow), each with its
+fix. A hull that is too large, reaches into land you may not build on or splits a door or bed cannot launch. A second
+helm, an overloaded hull, openings below the waterline and shallow or missing water are warnings only.
+
+You can change what sails without moving a block:
+
+- **Trim a side.** The buttons beside Fore, Aft, Port, Starboard, Top and Keel take that side in by 1 or 5 blocks, or
+  let it out again. Whatever is beyond the edge stays behind.
+- **Cut a block.** Press **Look around**, then sneak and right-click a block with an empty hand to leave it behind. Do
+  it again to put it back. Everything that was joined to the ship only through that block stays behind too, so one cut
+  frees a ship from a pier. Both halves of a door or bed are cut together. A preview holds up to 64 cut blocks.
+  Right-click the helm to bring the panel back.
+- **Turn the bow** a quarter turn at a time, if you placed the helm facing the wrong way.
+- **Whole hull** undoes all of it.
+
+**Launch** sets the ship afloat as outlined. If the hull changed in the meantime, the preview is brought up to date
+first and you press Launch again. **Cancel**, Esc, walking more than 32 blocks away or leaving the preview alone for
+ten minutes ends it. Nobody else sees your preview.
+
+![The same workboat with the pier cut off and the bow turned: ready to launch](images/launch-preview-ready.png)
+
 ## Launching
 
-Right-click the helm. Every block joined to the helm face to face (not just at an edge or a corner) is the hull,
+Press Launch in the preview, or sneak and right-click the helm to skip it. Every block joined to the helm face to face (not just at an edge or a corner) is the hull,
 and the whole hull is lifted out of the world into [ship storage](Mooring-and-Ship-Storage.md). Block states and
 block contents go with it unchanged: a chest keeps its items, a furnace its fuel and input, a lever stays pulled.
 Nothing drops, and the place the hull stood in is left empty (water stays where the hull was waterlogged or
@@ -25,7 +66,8 @@ weigh anchor on the helm screen before you sail.
 
 Air, water, lava and unbreakable blocks such as bedrock never count as hull. Anything else does, including the
 ground: **a hull that touches the ground takes the ground with it** until it reaches the limits below, and is then
-refused. Build a ship on water or raised clear of other blocks.
+refused. Build a ship on water or raised clear of other blocks, or cut it free in the
+[launch preview](#the-launch-preview).
 
 On a server with a land-claim mod, you may launch a hull only if you may build on every block of it.
 
