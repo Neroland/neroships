@@ -28,6 +28,7 @@ import za.co.neroland.neroships.deck.DeckCarry;
 import za.co.neroland.neroships.deck.HullWater;
 import za.co.neroland.neroships.deck.LevelDeckShapes;
 import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.deck.SleepAboard;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.platform.Services;
 import za.co.neroland.neroships.ship.buoyancy.Flooding;
@@ -79,9 +80,9 @@ public final class ClientShips {
         int underWayTicks;
         /** The ship's name as the server sent it (for its plaques), empty for none. */
         String name = "";
-        /** Bumped whenever the drawable blocks are rebuilt, so a cached mesh of them (1.21.8 and older) is too. */
+        /** Bumped whenever the drawable blocks are rebuilt, so the cached mesh of them is too. */
         int blocksVersion;
-        /** {@code ShipMeshCache}'s recorded mesh of the drawable blocks (1.21.8 and older), or null. */
+        /** {@code ShipMeshCache}'s recorded mesh of the drawable blocks, or null. */
         Object mesh;
         /**
          * Ticks since this player was found standing in the ship as it began to be tracked (a hull launched under them,
@@ -92,6 +93,8 @@ public final class ClientShips {
         int boardSettled;
         /** The height the boarding player is held at until the ship's blocks arrive. */
         double boardY;
+        /** Whether this player slept aboard at the end of the last tick, so waking can settle them onto the deck. */
+        boolean slept;
         /** The ship's weight as the server last sent it, or null before the first. */
         ShipPayloads.ShipBuoy buoy;
         Heave.Swell swell;
@@ -348,16 +351,26 @@ public final class ClientShips {
             }
             bodies.add(ShipBodies.Body.of(ship.id, ship.plotOrigin, ship.size, new ShipTransform(to, ship.pivot),
                     water(ship)));
+            if (ship.slept && player != null && !player.isSleeping()) {
+                // The server stood the player up on the deck where it saw the ship; the swell may have lifted it since.
+                ship.boardTicks = 0;
+                ship.boardSettled = 0;
+                ship.boardY = player.getY();
+            }
+            ShipBodies.Body bed = player == null ? null : SleepAboard.shipOf(player);
+            ship.slept = bed != null && bed.shipId() == ship.id;
             if (ship.boardTicks >= 0) {
                 board(level, player, ship);
             }
         }
         ShipBodies.set(level, bodies);
+        ShipSleepers.tick(level);
     }
 
-    /** Whether {@code player} can be held or settled while boarding (not riding, flying or spectating). */
+    /** Whether {@code player} can be held or settled while boarding (not riding, flying, asleep or spectating). */
     private static boolean boardable(LocalPlayer player) {
-        return player != null && !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying;
+        return player != null && !player.isPassenger() && !player.isSpectator() && !player.isSleeping()
+                && !player.getAbilities().flying;
     }
 
     /** The box collision looks for the ship in, at the pose it stands at for collision. */
@@ -487,7 +500,8 @@ public final class ClientShips {
      * result as the player's ordinary movement. Returns whether the player was carried.
      */
     private static boolean carry(ClientLevel level, LocalPlayer player, Ship ship, ShipPose from, ShipPose to) {
-        if (player == null || player.level() != level || player.isPassenger() || player.isSpectator()) {
+        if (player == null || player.level() != level || player.isPassenger() || player.isSpectator()
+                || player.isSleeping()) {
             return false;
         }
         ShipTransform t0 = new ShipTransform(from, ship.pivot);

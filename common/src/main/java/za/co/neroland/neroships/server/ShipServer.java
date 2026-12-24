@@ -37,7 +37,7 @@ public final class ShipServer {
     /**
      * Each server tick, after the world has ticked: the open transfer's next slices, pilots, weight and draft, then
      * motion (carrying what rides each ship), then the
-     * ships entities collide with next tick, then what each player is sent.
+     * ships entities collide with next tick, then the players asleep aboard, then what each player is sent.
      */
     public static void onServerTick(MinecraftServer server) {
         ShipTransfer.tick(server);
@@ -46,6 +46,7 @@ public final class ShipServer {
         ShipSailing.tick(server);
         ShipSailing.prune(ShipStore.get(server));
         ServerShipBodies.refresh(server);
+        HammockSleep.tick(server);
         ShipTracking.tick(server);
         HelmMenu.tick(server);
         LaunchPreviews.tick(server);
@@ -75,6 +76,9 @@ public final class ShipServer {
                 .orElse(null);
         ServerLevel level = ship == null ? null : ShipTransfer.levelOf(server, ship.dimension());
         ShipPose from = ship == null || level == null ? null : ShipSailing.presented(ship, level.getGameTime());
+        if (from != null) {
+            HammockSleep.wakeAboard(level, ship);
+        }
         List<Entity> riders = from == null ? List.of() : ShipCarry.aboard(level, ship, from);
         List<SeatEntity> seats = from == null ? List.of() : ShipCarry.seats(level, ship, from);
         seats.forEach(SeatEntity::holdForMooring);

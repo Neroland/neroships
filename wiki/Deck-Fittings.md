@@ -70,9 +70,13 @@ Use it to sit on it; sneak to stand up. It seats you on land and aboard a ship, 
 
 ### Hammock
 
-The Hammock is a canvas bed slung across two blocks; it works as a bed on land and on a moored ship, and will not let you sleep aboard a ship afloat.
+The Hammock is a canvas bed slung across two blocks; it works as a bed on land and on a moored ship, and you can sleep in it aboard a ship under way.
 
-It is placed along the way you face and takes two blocks. It works as a bed on land and on a moored ship; aboard a ship that is afloat it shows a notice instead of letting you sleep.
+It is placed along the way you face and takes two blocks. It works as a bed on land and on a moored ship.
+
+![A player asleep in a hammock aboard a ship afloat](images/hammock-afloat.png)
+
+Aboard a ship afloat you can sleep in it too, at anchor or under way: you stay in the hammock as the ship moves, count towards skipping the night, and wake on the deck beside it. The usual rules apply where the ship is (it must be night or a thunderstorm, with no monsters near). Your respawn point stays where it was, because a hammock can sail away. If the ship moors while you sleep, you wake on its moored deck. Taking the hammock while at the wheel gives up the wheel.
 
 - Crafting, shaped 3 by 2 (makes 1): top row Rope Coil, empty, Rope Coil; bottom row Canvas Bolt, Canvas Bolt, Canvas Bolt.
 
