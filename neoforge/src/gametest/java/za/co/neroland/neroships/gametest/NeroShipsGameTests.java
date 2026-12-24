@@ -35,6 +35,7 @@ public final class NeroShipsGameTests {
                 () -> ShipTransferTests::unfinishedJournalLeavesOneCopy);
         FUNCTIONS.register("sail_stops_at_wall_then_moors", () -> ShipSailingTests::sailStopsAtWallThenMoors);
         FUNCTIONS.register("deck_carries_riders", () -> ShipDeckTests::deckCarriesRiders);
+        FUNCTIONS.register("sleeper_sails_in_hammock", () -> ShipSleepTests::sleeperSailsInHammock);
         FUNCTIONS.register("use_ship_blocks_aboard", () -> ShipUseTests::useShipBlocksAboard);
         FUNCTIONS.register("gallery_builds_and_clears", () -> GalleryTests::galleryBuildsAndClears);
         FUNCTIONS.register("owner_pilots_and_anchors", () -> ShipCrewTests::ownerPilotsAndAnchors);

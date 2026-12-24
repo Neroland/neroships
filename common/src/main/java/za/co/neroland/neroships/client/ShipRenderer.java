@@ -1,6 +1,5 @@
 package za.co.neroland.neroships.client;
 
-import java.util.List;
 import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -47,19 +46,14 @@ import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
 
 /**
- * Submits each tracked ship's blocks and block entities at the ship's pose, turned about its pivot (the helm cell's
- * centre) and interpolated between client ticks. Blocks go through vanilla's moving-block path (the one falling blocks
- * use); block entities through their own renderers, asked as if the camera stood where it stands relative to the ship,
- * but in the plot. Lighting is the plot's own light (the ship's blocks lit as they stand in storage: sky light by day,
- * dark by night, their own light sources), and tints use the biome under the ship. The block outline of a ship block
- * under the crosshair is drawn the same way, at the ship.
- * <p>
- * On 1.21.8 and older there is no submission stage: each ship's blocks are tessellated once through the block renderer
- * into a recorded mesh in ship space ({@code ShipMeshCache}, one vertex store per render type), and each frame that
- * mesh is replayed into the level's buffers through the frame's pose, so the per-frame cost is a transform per vertex,
- * not a block model per block. The mesh is rebuilt when the ship's drawable blocks are (a block aboard changed, a chunk
- * came or went, and every {@code ClientShips.RESCAN_TICKS} for light), at most one ship a frame. Block entities are
- * still drawn by their renderers every frame. The tint and light there are the plot's.
+ * Draws each tracked ship's blocks and block entities at the ship's pose, turned about its pivot (the helm cell's
+ * centre) and interpolated between client ticks. Blocks come from the ship's recorded mesh ({@link ShipMeshCache}):
+ * tessellated once, replayed each frame through the frame's pose, and rebuilt only when something aboard changed.
+ * Propellers turn, so they are drawn on their own every frame. Block entities go through their own renderers, asked as
+ * if the camera stood where it stands relative to the ship, but in the plot. Lighting is the plot's own light (the
+ * ship's blocks lit as they stand in storage: sky light by day, dark by night, their own light sources), and tints use
+ * the biome under the ship (the plot's on 1.21.8 and older). The block outline of a ship block under the crosshair is
+ * drawn the same way, at the ship.
  */
 public final class ShipRenderer {
 
@@ -80,6 +74,7 @@ public final class ShipRenderer {
         float partialTick = partialTicks(state);
         BlockEntityRenderDispatcher blockEntities = levelRenderer.blockEntityRenderDispatcher();
         PoseStack poseStack = new PoseStack();
+        ShipMeshCache.beginFrame();
         for (ClientShips.Ship ship : ClientShips.ships()) {
             if (ship.blockPositions.isEmpty() && ship.spinPositions.isEmpty()) {
                 continue;
@@ -92,28 +87,15 @@ public final class ShipRenderer {
             // Ship yaw is clockwise from above; a Y-axis rotation by -yaw maps +X towards +Z the same way.
             poseStack.rotateDegrees(Axis.YP, (float) -pose.yaw());
             Holder<Biome> biome = level.getBiome(BlockPos.containing(pose.x(), pose.y(), pose.z()));
-            List<BlockPos> positions = ship.blockPositions;
-            List<BlockState> states = ship.blockStates;
-            int drawable = positions.size();
-            int total = drawable + ship.spinPositions.size();
-            for (int i = 0; i < total; i++) {
-                boolean spins = i >= drawable;
-                BlockPos pos = spins ? ship.spinPositions.get(i - drawable) : positions.get(i);
-                MovingBlockRenderState block = new MovingBlockRenderState();
-                block.randomSeedPos = pos;
-                block.blockPos = pos;
-                block.blockState = spins ? spun(ship.spinStates.get(i - drawable), ship.spinFrame) : states.get(i);
-                block.biome = biome;
-                //? if >=26.1 {
-                block.cardinalLighting = level.cardinalLighting();
-                block.lightEngine = level.getLightEngine();
-                //?} else {
-                /*// Before 26.1 the moving block reads shade and light from a level.
-                block.level = level;
-                *///?}
+            ShipMeshCache.submit(ship, level, biome, poseStack, collector);
+            // Propellers are never in the cached mesh: they are submitted every frame with their spin frame.
+            for (int i = 0; i < ship.spinPositions.size(); i++) {
+                BlockPos pos = ship.spinPositions.get(i);
                 poseStack.pushPose();
                 poseStack.translate(pos.getX() - origin.x() - pivot.x(), pos.getY() - origin.y() - pivot.y(),
                         pos.getZ() - origin.z() - pivot.z());
+                MovingBlockRenderState block =
+                        ShipMeshCache.moving(level, biome, pos, spun(ship.spinStates.get(i), ship.spinFrame));
                 collector.submitMovingBlock(poseStack, block, 0);
                 poseStack.popPose();
             }

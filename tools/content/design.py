@@ -395,14 +395,14 @@ block("deck_bench", "Deck Bench", "deck_fittings", "horizontal", "A slatted benc
       waterloggable=True, tags=["deck_fittings", "seats"], traits=["seat"],
       behaviour="Seat, like captains_chair. Seat height 8 pixels.")
 block("hammock", "Hammock", "deck_fittings", "two_cell", "A canvas hammock, two blocks long. Sleep in it.",
-      "The Hammock is a canvas bed slung across two blocks; it works as a bed on land and on a moored ship, and will not let you sleep aboard a ship afloat.",
+      "The Hammock is a canvas bed slung across two blocks; it works as a bed on land and on a moored ship, and you can sleep in it aboard a ship under way.",
       CLOTH, [shaped(["R R", "CCC"], {"R": R, "C": C})],
       properties={"facing": FACING["facing"], "part": ["head", "foot"]}, shape=[[2, 4, 0, 14, 10, 16]],
       loot="two_cell", tags=["deck_fittings", "seats"], item_model="generated", item_texture="item/hammock",
       stack_size=1, traits=["bed"],
       behaviour="Bed-like pair: facing points from the foot cell to the head cell (vanilla BedBlock layout, "
                 "properties facing + part; add occupied if you extend BedBlock). Only the head part drops the item. "
-                "Suggested: sleeping works, but the respawn point is not set while the hammock is aboard an afloat ship.")
+                "Aboard an afloat ship sleeping works, but the respawn point is not set (server.HammockSleep).")
 block("cargo_crate", "Cargo Crate", "deck_fittings", "cube", "Holds 27 stacks.",
       "The Cargo Crate is a braced pine crate with 27 slots, like a chest that stacks and needs no room to open.",
       WOOD, [shaped(["PRP", "P P", "PRP"], {"P": P, "R": R})],

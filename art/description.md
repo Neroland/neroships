@@ -56,12 +56,12 @@ This version stores **no player data at all**. Ship storage records a ship's num
 
 - 🧩 **Built on Neroland Core** — shared config, safe world-data recovery, and its own creative tab.
 - 🤝 **Works with what you build** — a hull is made of blocks, so blocks from other mods come aboard as they are, with their contents.
-- 🧱 **Cross-loader** — NeoForge, Forge and Fabric on Minecraft **26.4**.
+- 🧱 **Cross-loader** — NeoForge, Forge and Fabric on Minecraft **1.20 to 26.4.1**.
 
 ## Requirements & compatibility
 
-- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.35.3 or newer** — install it alongside NeroShips (it loads first).
-- **Minecraft** 26.4, on **NeoForge, Forge and Fabric** (Fabric also needs Fabric API).
+- **Requires [Neroland Core](https://nerolandmc.net/mods/neroland-core/) 1.37.1 or newer** — install it alongside NeroShips (it loads first).
+- **Minecraft** 1.20 to 26.4.1, on **NeoForge, Forge and Fabric** (Fabric also needs Fabric API).
 - **Modpacks are allowed and encouraged** — any platform, no need to ask. Use the official files and credit *NeroShips by Neroland* with links to this page and the [GitHub repository](https://github.com/Neroland/neroships). Full terms: [LICENSE](https://github.com/Neroland/neroships/blob/main/LICENSE).
 
 ## Links
