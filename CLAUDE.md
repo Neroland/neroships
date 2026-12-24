@@ -6,7 +6,7 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-beta.13 — launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.1.0-beta.14 — launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
 the anchor block, spinning propellers, the captain's log)** (`mod_version`; Core pin 1.37.1).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
@@ -45,7 +45,7 @@ helm button, braking to rest first; an anchored ship ignores input and its pose 
 is open to every player. Mooring deletes the record, crew and name with it. Who is at the wheel, tracking and who is
 aboard are session memory.
 
-The launch preview (0.1.0-beta.13) surveys a moored hull without touching it. `server.LaunchPreviews` holds one preview
+The launch preview (0.1.0-beta.14) surveys a moored hull without touching it. `server.LaunchPreviews` holds one preview
 per player in session memory (helm, `ship.hull.HullOptions`: cut cells, trimmed bounds, bow turns), re-surveys on a
 block change near it (`LevelMixin`) or an action (8/s), and ends it on launch, cancel, 32 blocks, ten idle minutes, a
 dimension change, logout, erasure and server stop. `server.LaunchSurvey` is the read-only report (what sails as
