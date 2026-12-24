@@ -50,6 +50,8 @@ neroland {
     // 26.3 renamed the piston push reactions (NORMAL/DESTROY/BLOCK/IGNORE/PUSH_ONLY ->
     // PUSH_PULL/POPPED/IMMOVEABLE/IGNORE_ENTITY/PUSH).
     rename("26.3", """\bPushReaction\.POPPED\b""", "PushReaction.DESTROY")
+    // 26.2 moved the advancement triggers into their own package.
+    rename("26.2", """net\.minecraft\.advancements\.triggers\.CriteriaTriggers\b""", "net.minecraft.advancements.CriteriaTriggers")
     // 26.3 added PoseStack.rotateDegrees(axis, degrees); before it, multiply by the axis rotation.
     rename("26.3", """\.rotateDegrees\(Axis\.(\w+), (.+)\);""", ".mulPose(Axis.\$1.rotationDegrees(\$2));")
     // 26.2 moved the open screen and the HUD toggle onto Gui (gui.screen(), gui.hud), gave the renderers plain

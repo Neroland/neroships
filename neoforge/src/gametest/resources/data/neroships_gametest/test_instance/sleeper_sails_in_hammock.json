@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:sleeper_sails_in_hammock",
+  "environment": "neroships_gametest:night",
+  "structure": "neroships_gametest:sailing_basin",
+  "max_ticks": 400
+}
