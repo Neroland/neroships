@@ -38,23 +38,25 @@ public final class PreviewRenderer {
         if (lines.isEmpty() || state.cameraRenderState == null || state.cameraRenderState.pos == null) {
             return;
         }
-        collector.submitCustomGeometry(at(state.cameraRenderState.pos), RenderTypes.lines(),
+        collector.submitCustomGeometry(at(new PoseStack(), state.cameraRenderState.pos), RenderTypes.lines(),
                 (pose, consumer) -> draw(lines, pose, consumer));
     }
     //?} else {
     /*// Called from the level renderer each frame, after the ships (see {@code LevelRendererMixin}).
-    public static void render(MultiBufferSource buffers, net.minecraft.client.Camera view) {
+    public static void render(PoseStack frame, MultiBufferSource buffers,
+            net.minecraft.client.Camera view) {
         List<PreviewLines.Line> lines = ClientPreview.lines();
         if (lines.isEmpty()) {
             return;
         }
-        draw(lines, at(view.getPosition()).last(), buffers.getBuffer(RenderTypes.lines()));
+        frame.pushPose();
+        draw(lines, at(frame, view.getPosition()).last(), buffers.getBuffer(RenderTypes.lines()));
+        frame.popPose();
     }
     *///?}
 
-    private static PoseStack at(Vec3 camera) {
+    private static PoseStack at(PoseStack poseStack, Vec3 camera) {
         Cell min = ClientPreview.view().min();
-        PoseStack poseStack = new PoseStack();
         poseStack.translate(min.x() - camera.x, min.y() - camera.y, min.z() - camera.z);
         return poseStack;
     }

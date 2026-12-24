@@ -75,24 +75,54 @@ public abstract class LevelRendererMixin {
         }
     }
     *///?} else if >=1.21.2 {
-    /*@Inject(method = "renderBlockEntities(Lcom/mojang/blaze3d/vertex/PoseStack;"
+    /*// Forge gives both methods one more parameter, and its renderBlockEntities returns whether anything glows. One
+    // injection of each group finds its target on every loader, and the group fails loudly when neither does.
+    @org.spongepowered.asm.mixin.injection.Group(name = "neroships$ships", min = 1, max = 1)
+    @Inject(method = "renderBlockEntities(Lcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/Camera;F)V",
-            at = @At("HEAD"))
+            at = @At("HEAD"), require = 0)
     private void neroships$renderShips(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
             MultiBufferSource.BufferSource crumblingBufferSource, net.minecraft.client.Camera camera,
             float partialTick, CallbackInfo ci) {
-        ShipRenderer.render(bufferSource, camera, partialTick);
-        PreviewRenderer.render(bufferSource, camera);
+        ShipRenderer.render(poseStack, bufferSource, camera, partialTick);
+        PreviewRenderer.render(poseStack, bufferSource, camera);
     }
 
+    @org.spongepowered.asm.mixin.injection.Group(name = "neroships$ships", min = 1, max = 1)
+    @Inject(method = "renderBlockEntities(Lcom/mojang/blaze3d/vertex/PoseStack;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/Camera;F"
+            + "Lnet/minecraft/client/renderer/culling/Frustum;)Z",
+            at = @At("HEAD"), require = 0)
+    private void neroships$renderShipsOnForge(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
+            MultiBufferSource.BufferSource crumblingBufferSource, net.minecraft.client.Camera camera,
+            float partialTick, net.minecraft.client.renderer.culling.Frustum frustum,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        ShipRenderer.render(poseStack, bufferSource, camera, partialTick);
+        PreviewRenderer.render(poseStack, bufferSource, camera);
+    }
+
+    @org.spongepowered.asm.mixin.injection.Group(name = "neroships$outline", min = 1, max = 1)
     @Inject(method = "renderBlockOutline(Lnet/minecraft/client/Camera;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lcom/mojang/blaze3d/vertex/PoseStack;Z)V",
-            at = @At("HEAD"), cancellable = true)
+            at = @At("HEAD"), cancellable = true, require = 0)
     private void neroships$outlineAtTheShip(net.minecraft.client.Camera camera,
             MultiBufferSource.BufferSource bufferSource, PoseStack poseStack, boolean translucentPass,
             CallbackInfo ci) {
-        if (ShipRenderer.renderOutline(camera, bufferSource, translucentPass)) {
+        if (ShipRenderer.renderOutline(poseStack, camera, bufferSource, translucentPass)) {
+            ci.cancel();
+        }
+    }
+
+    @org.spongepowered.asm.mixin.injection.Group(name = "neroships$outline", min = 1, max = 1)
+    @Inject(method = "renderBlockOutline(Lnet/minecraft/client/Camera;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lcom/mojang/blaze3d/vertex/PoseStack;ZF)V",
+            at = @At("HEAD"), cancellable = true, require = 0)
+    private void neroships$outlineAtTheShipOnForge(net.minecraft.client.Camera camera,
+            MultiBufferSource.BufferSource bufferSource, PoseStack poseStack, boolean translucentPass,
+            float partialTick, CallbackInfo ci) {
+        if (ShipRenderer.renderOutline(poseStack, camera, bufferSource, translucentPass)) {
             ci.cancel();
         }
     }
@@ -112,7 +142,8 @@ public abstract class LevelRendererMixin {
             CallbackInfo ci) {
         boolean translucent = net.minecraft.client.renderer.ItemBlockRenderTypes.getChunkRenderType(state)
                 .sortOnUpload();
-        if (ShipRenderer.renderOutline(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera(),
+        if (ShipRenderer.renderOutline(poseStack,
+                net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera(),
                 this.renderBuffers.bufferSource(), translucent)) {
             ci.cancel();
         }
@@ -132,9 +163,9 @@ public abstract class LevelRendererMixin {
             net.minecraft.client.Camera camera, net.minecraft.client.renderer.GameRenderer gameRenderer,
             net.minecraft.client.renderer.LightTexture lightTexture, org.joml.Matrix4f frustumMatrix,
             org.joml.Matrix4f projectionMatrix, CallbackInfo ci) {
-        ShipRenderer.render(this.renderBuffers.bufferSource(), camera,
+        ShipRenderer.render(new PoseStack(), this.renderBuffers.bufferSource(), camera,
                 deltaTracker.getGameTimeDeltaPartialTick(false));
-        PreviewRenderer.render(this.renderBuffers.bufferSource(), camera);
+        PreviewRenderer.render(new PoseStack(), this.renderBuffers.bufferSource(), camera);
     }
     *///?} else if >=1.20.5 <1.21 {
     /*// 1.20.5 and 1.20.6: the frame's partial tick is a float, the pose a matrix.
@@ -148,11 +179,11 @@ public abstract class LevelRendererMixin {
             net.minecraft.client.Camera camera, net.minecraft.client.renderer.GameRenderer gameRenderer,
             net.minecraft.client.renderer.LightTexture lightTexture, org.joml.Matrix4f frustumMatrix,
             org.joml.Matrix4f projectionMatrix, CallbackInfo ci) {
-        ShipRenderer.render(this.renderBuffers.bufferSource(), camera, partialTick);
-        PreviewRenderer.render(this.renderBuffers.bufferSource(), camera);
+        ShipRenderer.render(new PoseStack(), this.renderBuffers.bufferSource(), camera, partialTick);
+        PreviewRenderer.render(new PoseStack(), this.renderBuffers.bufferSource(), camera);
     }
     *///?} else if <1.20.5 {
-    /*// 1.20.4 and older: the frame starts from a PoseStack.
+    /*// 1.20.4 and older: the frame starts from a PoseStack that already holds the camera's rotation.
     @Inject(method = "renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;"
             + "Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;"
             + "Lorg/joml/Matrix4f;)V",
@@ -164,8 +195,8 @@ public abstract class LevelRendererMixin {
             net.minecraft.client.renderer.GameRenderer gameRenderer,
             net.minecraft.client.renderer.LightTexture lightTexture, org.joml.Matrix4f projectionMatrix,
             CallbackInfo ci) {
-        ShipRenderer.render(this.renderBuffers.bufferSource(), camera, partialTick);
-        PreviewRenderer.render(this.renderBuffers.bufferSource(), camera);
+        ShipRenderer.render(poseStack, this.renderBuffers.bufferSource(), camera, partialTick);
+        PreviewRenderer.render(poseStack, this.renderBuffers.bufferSource(), camera);
     }
     *///?}
 }

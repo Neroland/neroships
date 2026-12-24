@@ -22,9 +22,25 @@ All notable changes to NeroShips are documented here. The format follows
 
 - Using a moored helm opens the preview. Sneak and use it to launch straight away, as before.
 - Players and servers both need this version: the network protocol changed.
+
+## [0.1.0-beta.12] - 2026-12-24
+
+### Fixed
+
+- **The game no longer crashes on Forge for Minecraft 1.20 to 1.20.4, and on NeoForge for 1.20.2 to 1.20.4.** Both
+  loaders measure how far a player can reach in their own way, which the hook for using and breaking blocks aboard a
+  ship did not expect.
+- **The game no longer crashes on Forge for Minecraft 1.21.3 to 1.21.8.** Forge's version of two drawing steps takes
+  more information than the plain game's, which the hook that draws ships did not expect.
+- **Ships afloat are drawn where they are on Minecraft 1.20 to 1.20.4.** They were drawn as if you always looked level
+  and south, so a ship seemed to float beside you or was not in view at all. The outline of a ship block is fixed too.
+
+### Changed
+
+- Requires Neroland Core 1.37.1.
+- Updated Forge for 1.20.6, 1.21.1, 1.21.11 and 26.1.2 to 26.4.1, NeoForge for 26.4.1 to 26.4.1.5-beta and Fabric API
+  for 26.3 and 26.4.1.
 - Crash report tags `dist` and `runtime` are now named `mc_side` and `build`.
-- Built against Neroland Core 1.37.1 and, on Minecraft 26.4.1, NeoForge 26.4.1.5-beta, Forge 68.0.2 and Fabric API
-  0.170.1.
 
 ## [0.1.0-beta.11] - 2026-12-20
 

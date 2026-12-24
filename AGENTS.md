@@ -229,7 +229,8 @@ differs on an older line, the mixin carries a `//?` block: `EntityMixin` targets
 there); `ClientChunkCacheMixin` targets the older `replaceWithPacketData(int, int, FriendlyByteBuf, Map, Consumer)`
 below 26.3, and the `replaceWithPacketData(int, int, FriendlyByteBuf, CompoundTag, Consumer)` heightmap tag form below
 1.21.5; `LevelRendererMixin` targets `submitBlockEntities` and `renderBlockOutline` below 26.2, the heads of
-`renderBlockEntities` and `renderBlockOutline(Camera, BufferSource, PoseStack, boolean)` below 1.21.9, and on 1.21.1
+`renderBlockEntities` and `renderBlockOutline(Camera, BufferSource, PoseStack, boolean)` below 1.21.9 (Forge adds a
+`Frustum` and a partial tick there, so each has two injections in one `@Group` with `min = 1`), and on 1.21.1
 the `popPush("blockentities")` call in `renderLevel` and `renderHitOutline`; `LocalPlayerMixin` targets
 `GameRenderer.pick(Entity, double, double, float)` below 1.21.11; `ContainerOpenersCounterMixin` targets
 `getPlayersWithContainerOpen(Level, BlockPos)` below 1.21.10; `PlayerMixin` targets `canFallAtLeast(double, double,
@@ -239,7 +240,8 @@ AABB, Level, List)`; `LevelRendererMixin` targets `renderLevel(float, long, bool
 range): `PlayerMixin` redirects `Level.noCollision` in `maybeBackOffFromEdge` (the sneak edge) instead of
 `canFallAtLeast`, and has no reach hook; `ServerGamePacketListenerImplMixin` redirects the two distance tests in
 `handleUseItemOn` and `ServerPlayerGameModeMixin` the one in `handleBlockBreakAction`, answering in range when
-`ShipUse.reaches`; `ContainerReachMixin` (`RandomizableContainerBlockEntity`, `AbstractFurnaceBlockEntity`,
+`ShipUse.reaches` (Forge and NeoForge call their own `Player.canReach(BlockPos, double)` there instead, so a `ModifyArg`
+raises its padding for a ship block in reach; every one of these hooks has `require = 0`); `ContainerReachMixin` (`RandomizableContainerBlockEntity`, `AbstractFurnaceBlockEntity`,
 `BrewingStandBlockEntity`) and `MenuReachMixin` (`AbstractContainerMenu.stillValid(ContainerLevelAccess, Player,
 Block)`) turn a false `stillValid` true for a ship block in reach; `ContainerOpenersCounterMixin` targets
 `getOpenCount(Level, BlockPos)`; `LocalPlayerMixin` targets the RETURN of `GameRenderer.pick(float)`. Below 1.20.2

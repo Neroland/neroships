@@ -87,12 +87,34 @@ public abstract class ServerPlayerGameModeMixin {
     /*// Before 1.20.5 breaking measures from the eyes to the block's centre with a fixed limit; a ship block passes when
     // the 1.20.5 rule passes from the eyes carried into plot space (buffer 1 like 1.20.5's handler).
     @org.spongepowered.asm.mixin.injection.Redirect(method = "handleBlockBreakAction", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
+            target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"), require = 0)
     private double neroships$eyesToShipBlock(net.minecraft.world.phys.Vec3 eyes, net.minecraft.world.phys.Vec3 centre) {
         if (ShipUse.reaches(player, BlockPos.containing(centre), 1.0)) {
             return 0.0;
         }
         return eyes.distanceToSqr(centre);
+    }
+
+    // The loaders' reach test: a ship block in reach gets a padding no distance exceeds.
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "handleBlockBreakAction", index = 1, require = 0,
+            at = @At(value = "INVOKE", remap = false,
+                    target = "Lnet/minecraft/server/level/ServerPlayer;canReach(Lnet/minecraft/core/BlockPos;D)Z"))
+    private double neroships$shipBlockPadding(BlockPos pos, double padding) {
+        return ShipUse.reaches(player, pos, 1.0) ? 1.0E9 : padding;
+    }
+
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "handleBlockBreakAction", index = 1, require = 0,
+            at = @At(value = "INVOKE", remap = false,
+                    target = "Lnet/minecraft/server/level/ServerPlayer;canReachRaw(Lnet/minecraft/core/BlockPos;D)Z"))
+    private double neroships$shipBlockPadding2(BlockPos pos, double padding) {
+        return ShipUse.reaches(player, pos, 1.0) ? 1.0E9 : padding;
+    }
+
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "testPlayerCanReach", index = 1, require = 0, remap = false,
+            at = @At(value = "INVOKE", remap = false,
+                    target = "Lnet/minecraft/server/level/ServerPlayer;canReach(Lnet/minecraft/core/BlockPos;D)Z"))
+    private double neroships$shipBlockPadding3(BlockPos pos, double padding) {
+        return ShipUse.reaches(player, pos, 1.0) ? 1.0E9 : padding;
     }
     *///?}
 }
