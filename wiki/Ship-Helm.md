@@ -96,7 +96,8 @@ and reads from top to bottom:
   anchor), *Under way*, *Taking on water* (amber) or *Sinking* (red), and an amber *Overloaded* beside it when the
   ship is too heavy for its hull. Below it, the owner on the left and your role on the right.
 - **Figures**: its number of blocks, its size (length, beam and height), its weight in tonnes and its draft (see
-  [Weight and Draft](Weight-and-Draft.md)).
+  [Weight and Draft](Weight-and-Draft.md)). **Route** beside them opens the Route page (for the owner, captains and
+  crew).
 - **Bridge**: **Take the wheel / Leave the wheel**; **Weigh anchor / Drop anchor** (weighing anchor with nobody at
   the wheel puts you at the wheel, because a ship nobody steers drops anchor again); and **Moor**, which sets the
   ship back into the world where it lies (see [Mooring and Ship Storage](Mooring-and-Ship-Storage.md)). If something
@@ -109,7 +110,12 @@ and reads from top to bottom:
 The crew page shows how many captains and crew the ship has, a field for an online player's name with **Add
 captain** and **Add crew**, the list with a **Remove** button on each row, six to a page, and **Back**.
 
-Owner, captains and operators may use the wheel, the anchor and Moor. Only the owner (or an operator) changes the
+The Route page keeps the ship's home berth and the stops of her route; see
+[Sailing a route](Sailing.md#sailing-a-route).
+
+![The Route page of the helm screen](images/helm-route.png)
+
+Owner, captains and operators may use the wheel, the anchor and Moor, and change the route. Only the owner (or an operator) changes the
 name, the visitors setting and the crew. Every button is checked by the server, which also refuses it once you are
 out of reach of the helm. The screen closes when the ship moors or sails out of your reach.
 

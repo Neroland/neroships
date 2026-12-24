@@ -27,10 +27,12 @@ import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.transfer.ShipJournal;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 /**
- * NeroShips' one store (schema {@value #SCHEMA}): every ship record, the open transfer's journal entry (at most one),
- * and where the gallery fixture stands. Its only player data is each afloat ship's crew (game UUIDs of the owner,
+ * NeroShips' one store (schema {@value #SCHEMA}): every ship record, each ship's home berth and route
+ * ({@link Voyage}, gone with its ship and with its erased owner), the open transfer's journal entry (at most one), and
+ * where the gallery fixture stands. Its only player data is each afloat ship's crew (game UUIDs of the owner,
  * captains and crew; never a name): kept while the ship is afloat, gone when it moors, and erased by
  * {@link #erase} through Core's player-data erasure ({@code data/ShipData}). Kept on the overworld and read through
  * Neroland Core's {@link SavedDataRecovery}, so a corrupt file never becomes a repeating crash. Server thread only.
@@ -70,16 +72,26 @@ public final class ShipStore extends SavedData {
         }
     }
 
+    /** One ship's saved voyage. */
+    private record Route(int ship, Voyage voyage) {
+        static final Codec<Route> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("ship").forGetter(Route::ship),
+                Voyage.CODEC.fieldOf("voyage").forGetter(Route::voyage))
+                .apply(i, Route::new));
+    }
+
     public static final Codec<ShipStore> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("schema", SCHEMA).forGetter(s -> SCHEMA),
             Codec.INT.optionalFieldOf("next_id", 1).forGetter(s -> s.nextId),
             ShipRecord.CODEC.listOf().optionalFieldOf("ships", List.of()).forGetter(s -> List.copyOf(s.ships.values())),
             ShipJournal.CODEC.optionalFieldOf("journal").forGetter(s -> Optional.ofNullable(s.journal)),
-            GallerySite.CODEC.optionalFieldOf("gallery").forGetter(s -> Optional.ofNullable(s.gallery)))
+            GallerySite.CODEC.optionalFieldOf("gallery").forGetter(s -> Optional.ofNullable(s.gallery)),
+            Route.CODEC.listOf().optionalFieldOf("voyages", List.of()).forGetter(ShipStore::routes))
             .apply(i, ShipStore::new));
 
     private int nextId = 1;
     private final Map<Integer, ShipRecord> ships = new TreeMap<>();
+    private final Map<Integer, Voyage> voyages = new TreeMap<>();
     private ShipJournal journal;
     private GallerySite gallery;
 
@@ -87,7 +99,7 @@ public final class ShipStore extends SavedData {
     }
 
     private ShipStore(int schema, int nextId, List<ShipRecord> ships, Optional<ShipJournal> journal,
-            Optional<GallerySite> gallery) {
+            Optional<GallerySite> gallery, List<Route> voyages) {
         this.nextId = Math.max(1, nextId);
         for (ShipRecord r : ships) {
             this.ships.put(r.id(), r);
@@ -95,6 +107,17 @@ public final class ShipStore extends SavedData {
         }
         this.journal = journal.orElse(null);
         this.gallery = gallery.orElse(null);
+        for (Route r : voyages) {
+            if (this.ships.containsKey(r.ship())) {
+                this.voyages.put(r.ship(), r.voyage());
+            }
+        }
+    }
+
+    private List<Route> routes() {
+        List<Route> out = new ArrayList<>();
+        voyages.forEach((ship, voyage) -> out.add(new Route(ship, voyage)));
+        return out;
     }
 
     /** The store, created lazily on the overworld and read through Core's recovery guard. */
@@ -148,9 +171,30 @@ public final class ShipStore extends SavedData {
     }
 
     public void remove(int id) {
+        voyages.remove(id);
         if (ships.remove(id) != null) {
             setDirty();
         }
+    }
+
+    // ---- voyages ----------------------------------------------------------------------------------------------
+
+    /** Ship {@code id}'s home berth and route; {@link Voyage#EMPTY} when it has none. */
+    public Voyage voyage(int id) {
+        return voyages.getOrDefault(id, Voyage.EMPTY);
+    }
+
+    /** Keeps {@code voyage} for ship {@code id} (nothing for a ship that is not stored). */
+    public void setVoyage(int id, Voyage voyage) {
+        if (!ships.containsKey(id) || voyage.equals(voyage(id))) {
+            return;
+        }
+        if (voyage.isEmpty()) {
+            voyages.remove(id);
+        } else {
+            voyages.put(id, voyage);
+        }
+        setDirty();
     }
 
     /** The lowest first-layout plot index no record in {@code dimension} uses. */
@@ -217,13 +261,16 @@ public final class ShipStore extends SavedData {
 
     /**
      * Erases {@code player} from every crew: taken off every list, and every ship they owned becomes unowned (and
-     * claimable) with empty lists and no name. The open journal entry's copy of the record is scrubbed the same way.
-     * Returns how many records changed.
+     * claimable) with empty lists, no name, no home berth and no route. The open journal entry's
+     * copy of the record is scrubbed the same way. Returns how many records changed.
      */
     public int erase(UUID player) {
         int changed = 0;
         for (ShipRecord r : new ArrayList<>(ships.values())) {
             if (r.crew().mentions(player)) {
+                if (r.crew().roleOf(player) == za.co.neroland.neroships.ship.crew.Role.OWNER) {
+                    voyages.remove(r.id());
+                }
                 ships.put(r.id(), erased(r, player));
                 changed++;
             }

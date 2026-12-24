@@ -80,6 +80,28 @@ is too small. A docked ship lies square to the grid, so she moors exactly where 
 
 To leave, weigh anchor and sail. She docks again only once she has been under way.
 
+## Sailing a route
+
+A ship can remember one home berth and a route of up to eight stops. You teach her by sailing there: dock in a berth,
+open the [helm screen](Ship-Helm.md#the-helm-screen), press **Route**, then **Set home berth** or **Add this berth**.
+
+![The Route page of the helm screen: the home berth and three stops with their distances, and the buttons to sail to or remove each](images/helm-route.png)
+
+Press **Sail to** beside a berth to set a course for it. You still steer; the pilot panel names the berth and shows how
+far it is, its compass direction and how far to turn.
+
+![The pilot panel on a course: To Northport, 772 m north-east, 52 degrees to the right](images/route-panel.png)
+
+- Dock at the stop you are heading for and the course moves on to the next one. After the last stop it starts again at
+  the first, so a ferry keeps going round.
+- A course for the home berth ends when you dock there.
+- Near the berth itself, the docking guide takes over from the course.
+- **Clear course** stops the guidance and keeps the route. **Remove** takes a berth off the list.
+- *Marker gone* means the berth marker is no longer there; *Another world* means the berth is in another dimension.
+
+The ship's owner and captains may change the route, and her crew can see it. Nobody else can. The home berth and
+route last as long as the ship is afloat: [mooring](Mooring-and-Ship-Storage.md) forgets them.
+
 ## What stops a ship
 
 Every tick the server tests where the ship would be next. Each hull block, turned to the ship's heading, must not

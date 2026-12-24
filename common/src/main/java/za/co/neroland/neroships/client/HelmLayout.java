@@ -97,6 +97,11 @@ public final class HelmLayout {
         return footerY(footerDivider(shipRows)) + ROW + PAD;
     }
 
+    /** Height of a small button: Back, Route and the page arrows. */
+    public static final int SMALL_ROW = 16;
+    /** The Route button stands in the second tile row, right of the draft. */
+    public static final int ROUTE_BUTTON_Y = STATS_Y + TILE + 2;
+
     // ---- crew page -----------------------------------------------------------------------------------------
 
     public static final int CREW_CHIPS_Y = 30;
@@ -104,7 +109,19 @@ public final class HelmLayout {
     public static final int CREW_LIST_Y = CREW_ADD_Y + ROW + 6;
     public static final int CREW_PAGER_Y = CREW_LIST_Y + PER_PAGE * LIST_ROW + 4;
     public static final int CREW_DIVIDER = CREW_PAGER_Y + 16 + FOOTER_GAP;
-    /** The crew page's fixed height. */
+    /** The Remove button of a list row. */
+    public static final int REMOVE_W = 48;
+    public static final int REMOVE_X = WIDTH - PAD - REMOVE_W - 2;
+
+    // ---- route page (the crew page's rows, with these columns) -----------------------------------------------
+
+    public static final int ROUTE_NAME_X = PAD + 34;
+    public static final int ROUTE_SAIL_W = 40;
+    public static final int ROUTE_SAIL_X = REMOVE_X - 4 - ROUTE_SAIL_W;
+    /** The distance and direction, left of the buttons. */
+    public static final int ROUTE_WAY_X = ROUTE_SAIL_X - 62;
+
+    /** The crew and route pages' fixed height. */
     public static final int CREW_HEIGHT = footerY(CREW_DIVIDER) + ROW + PAD;
     /** The tallest the panel gets (a manager of an ownerless ship, three SHIP rows); the screen is made this size. */
     public static final int MAX_HEIGHT = Math.max(mainHeight(3), CREW_HEIGHT);

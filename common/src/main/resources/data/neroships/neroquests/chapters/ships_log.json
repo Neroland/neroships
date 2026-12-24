@@ -71,6 +71,11 @@
       "quest": "neroships:ships_log/dock",
       "x": 6,
       "y": 0
+    },
+    {
+      "quest": "neroships:ships_log/ferry",
+      "x": 10,
+      "y": 0
     }
   ]
 }

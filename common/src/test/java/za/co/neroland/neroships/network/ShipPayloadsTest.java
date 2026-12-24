@@ -3,6 +3,9 @@ package za.co.neroland.neroships.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import java.util.Optional;
+
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -10,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 class ShipPayloadsTest {
 
@@ -50,8 +54,18 @@ class ShipPayloadsTest {
 
     @Test
     void pilotPayloadsRoundTrip() {
-        ShipPayloads.PilotHud h = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.ANCHORING, 3.5f, 271.25f);
+        ShipPayloads.PilotHud h = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.ANCHORING, 3.5f, 271.25f,
+                ShipPayloads.PilotCourse.NONE);
         assertEquals(h, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, h));
+        ShipPayloads.PilotHud bound = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.UNDER_WAY, 3.5f, 271.25f,
+                new ShipPayloads.PilotCourse(true, "Northport", 812.5f, 45f));
+        assertEquals(bound, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, bound));
+        ShipPayloads.RouteStop port = new ShipPayloads.RouteStop("Northport", 812.5f, 45f, false);
+        ShipPayloads.HelmRoute r = new ShipPayloads.HelmRoute(3, true, "Home", Voyage.HOME, Optional.of(port),
+                List.of(port, new ShipPayloads.RouteStop("", -1f, 0f, true)));
+        assertEquals(r, roundTrip(ShipPayloads.HelmRoute.STREAM_CODEC, r));
+        ShipPayloads.HelmEdit home = new ShipPayloads.HelmEdit(3, ShipPayloads.HelmEdit.SET_COURSE, Voyage.HOME, "");
+        assertEquals(home, roundTrip(ShipPayloads.HelmEdit.STREAM_CODEC, home));
         ShipPayloads.HelmEdit e = new ShipPayloads.HelmEdit(3, ShipPayloads.HelmEdit.ADD_CREW, 0, "Anna");
         assertEquals(e, roundTrip(ShipPayloads.HelmEdit.STREAM_CODEC, e));
     }

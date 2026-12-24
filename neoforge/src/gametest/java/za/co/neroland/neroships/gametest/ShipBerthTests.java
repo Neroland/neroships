@@ -13,23 +13,29 @@ import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.block.FittingBlock;
 import za.co.neroland.neroships.command.Workboat;
 import za.co.neroland.neroships.menu.BerthMenu;
+import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.server.Berths;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.server.ShipServer;
+import za.co.neroland.neroships.server.Voyages;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.berth.BerthPlan;
 import za.co.neroland.neroships.ship.berth.Lie;
+import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.ship.voyage.Stop;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 /**
  * Docking against the real server, on the {@code sailing_basin} structure. A Berth Marker in the wall across the basin
  * is set through its own screen; a workboat sails a little ahead, is stopped, eased two blocks sideways and on against
- * the wall, and lies at anchor there, exactly on the grid; and it moors from its berth.
+ * the wall, and lies at anchor there, exactly on the grid. The berth is on the ship's route, so the course moves on to
+ * the next stop; it is saved as her home berth at the helm; and she moors from it, which forgets the route.
  */
 final class ShipBerthTests {
 
@@ -80,6 +86,13 @@ final class ShipBerthTests {
             id[0] = launched.shipId();
             ShipRecord ship = ShipStore.get(server).ship(id[0]).orElseThrow();
             pilot.snapTo(origin.getX() + 4.5, origin.getY() + 1, origin.getZ() + 2.5, 0.0F, 0.0F);
+            helper.assertTrue(!Voyages.edit(pilot, ship, ShipPayloads.HelmEdit.ADD_STOP, 0).ok(),
+                    "a berth the ship does not lie in should not be saved");
+            String dimension = level.dimension().identifier().toString();
+            ShipStore.get(server).setVoyage(id[0], Voyage.EMPTY
+                    .with(new Stop(dimension, new Cell(post.getX(), post.getY(), post.getZ()), ""))
+                    .with(new Stop(dimension, new Cell(post.getX() + 500, post.getY(), post.getZ()), "Far Pier"))
+                    .headingFor(0));
             ShipPilots.take(pilot, ship);
             ShipSailing.weigh(server, id[0]);
             return true;
@@ -99,9 +112,22 @@ final class ShipBerthTests {
             helper.assertTrue(at.x() == helm.getX() + 0.5 && at.z() == helm.getZ() + 0.5 && at.yaw() == 0,
                     "the ship should lie exactly in its berth, not at " + at.x() + " " + at.z() + " " + at.yaw());
             helper.assertTrue(!ShipSailing.docking(id[0]) && !ShipSailing.underWay(id[0]), "docking should be over");
+            ShipStore store = ShipStore.get(server);
+            ShipRecord ship = store.ship(id[0]).orElseThrow();
+            helper.assertTrue(store.voyage(id[0]).course() == 1, "the course should move on to the next stop");
+            helper.assertTrue(!Voyages.edit(pilot, ship, ShipPayloads.HelmEdit.ADD_STOP, 0).ok(),
+                    "a berth should be on the route only once");
+            helper.assertTrue(!Voyages.edit(pilot, ship, ShipPayloads.HelmEdit.SET_COURSE, 0).ok(),
+                    "no course should be set for the berth she lies in");
+            helper.assertTrue(Voyages.edit(pilot, ship, ShipPayloads.HelmEdit.SET_HOME, 0).ok()
+                    && store.voyage(id[0]).home().isPresent(), "the berth should become her home");
+            ShipPayloads.HelmRoute seen = Voyages.view(server, ship, 0);
+            helper.assertTrue(seen.docked() && seen.stops().size() == 2 && seen.stops().get(1).distance() > 400
+                    && !seen.stops().get(0).gone(), "the route page should list both stops: " + seen);
             ShipPilots.release(pilot);
             ShipTransfer.Result moored = ShipServer.moor(server, id[0]);
             helper.assertTrue(moored.ok(), "mooring refused: " + moored.message().getString());
+            helper.assertTrue(store.voyage(id[0]).isEmpty(), "a moored ship should leave no route behind");
             Workboat.clear(level, helm.subtract(Workboat.HELM));
             return true;
         }).start();

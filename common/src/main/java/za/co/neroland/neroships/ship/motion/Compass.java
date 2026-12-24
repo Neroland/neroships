@@ -16,6 +16,12 @@ public final class Compass {
         return b < 0 ? b + 360.0 : b;
     }
 
+    /** The shortest turn from bearing {@code from} to {@code to}, in (-180, 180]; positive is to starboard. */
+    public static double turn(double from, double to) {
+        double d = (to - from) % 360.0;
+        return d > 180.0 ? d - 360.0 : d <= -180.0 ? d + 360.0 : d;
+    }
+
     /** The nearest compass point's short name ({@code n}, {@code ne}, ...) for a bearing in degrees. */
     public static String point(double bearing) {
         double b = bearing % 360.0;

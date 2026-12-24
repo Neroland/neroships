@@ -3,6 +3,7 @@ package za.co.neroland.neroships.network;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -17,6 +18,7 @@ import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 /**
  * The payloads on {@code neroships:main}. The ship payloads go only to a player who tracks the ship (see
@@ -192,6 +194,27 @@ public final class ShipPayloads {
     }
 
     /**
+     * The course on the pilot panel: the next stop's name (possibly empty), blocks to it ({@code -1} in another
+     * dimension) and its bearing in degrees from north. Not {@code set}: nothing to show.
+     */
+    public record PilotCourse(boolean set, String name, float distance, float bearing) {
+        public static final PilotCourse NONE = new PilotCourse(false, "", 0f, 0f);
+
+        static void write(FriendlyByteBuf b, PilotCourse c) {
+            b.writeBoolean(c.set);
+            if (c.set) {
+                b.writeUtf(c.name, 64);
+                b.writeFloat(c.distance);
+                b.writeFloat(c.bearing);
+            }
+        }
+
+        static PilotCourse read(FriendlyByteBuf b) {
+            return b.readBoolean() ? new PilotCourse(true, b.readUtf(64), b.readFloat(), b.readFloat()) : NONE;
+        }
+    }
+
+    /**
      * The pilot panel, sent to the pilot a few times a second.
      *
      * @param throttle the telegraph step's ordinal ({@code ship.motion.Throttle})
@@ -199,8 +222,9 @@ public final class ShipPayloads {
      *                 {@value #ANCHORED} at anchor
      * @param speed    blocks per second along the bow (negative astern)
      * @param bearing  the bow's bearing, clockwise degrees from north
+     * @param course   the way to the next stop
      */
-    public record PilotHud(int shipId, int throttle, int anchor, float speed, float bearing)
+    public record PilotHud(int shipId, int throttle, int anchor, float speed, float bearing, PilotCourse course)
             implements CustomPacketPayload {
         public static final int UNDER_WAY = 0;
         public static final int ANCHORING = 1;
@@ -213,9 +237,10 @@ public final class ShipPayloads {
                     b.writeByte(p.anchor);
                     b.writeFloat(p.speed);
                     b.writeFloat(p.bearing);
+                    PilotCourse.write(b, p.course);
                 },
                 b -> new PilotHud(b.readVarInt(), b.readUnsignedByte(), b.readUnsignedByte(), b.readFloat(),
-                        b.readFloat()));
+                        b.readFloat(), PilotCourse.read(b)));
 
         @Override
         public Type<PilotHud> type() {
@@ -372,6 +397,67 @@ public final class ShipPayloads {
         }
     }
 
+    /**
+     * One berth on the helm screen's Route page: its name (possibly empty), blocks to it ({@code -1} in another
+     * dimension), its bearing from north, and whether its marker is known to be gone.
+     */
+    public record RouteStop(String name, float distance, float bearing, boolean gone) {
+        static void write(FriendlyByteBuf b, RouteStop s) {
+            b.writeUtf(s.name, 64);
+            b.writeFloat(s.distance);
+            b.writeFloat(s.bearing);
+            b.writeBoolean(s.gone);
+        }
+
+        static RouteStop read(FriendlyByteBuf b) {
+            return new RouteStop(b.readUtf(64), b.readFloat(), b.readFloat(), b.readBoolean());
+        }
+    }
+
+    /**
+     * The helm screen's Route page, sent with {@link HelmView} to a viewer who may see the ship's route. No position:
+     * each berth is a distance and a bearing from the ship.
+     *
+     * @param docked whether the ship lies in a berth now, which is then {@code berth} (its name, possibly empty)
+     * @param course the stop she is heading for, or {@code Voyage.NONE} or {@code Voyage.HOME}
+     */
+    public record HelmRoute(int containerId, boolean docked, String berth, int course, Optional<RouteStop> home,
+            List<RouteStop> stops) implements CustomPacketPayload {
+        public static final Type<HelmRoute> TYPE = payloadType("helm_route");
+        public static final StreamCodec<FriendlyByteBuf, HelmRoute> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.containerId);
+                    b.writeBoolean(p.docked);
+                    b.writeUtf(p.berth, 64);
+                    b.writeByte(p.course);
+                    b.writeBoolean(p.home.isPresent());
+                    p.home.ifPresent(h -> RouteStop.write(b, h));
+                    b.writeByte(p.stops.size());
+                    p.stops.forEach(s -> RouteStop.write(b, s));
+                },
+                b -> {
+                    int id = b.readVarInt();
+                    boolean docked = b.readBoolean();
+                    String berth = b.readUtf(64);
+                    int course = b.readByte();
+                    Optional<RouteStop> home = b.readBoolean() ? Optional.of(RouteStop.read(b)) : Optional.empty();
+                    int n = b.readUnsignedByte();
+                    if (n > Voyage.MAX_STOPS) {
+                        throw new IllegalArgumentException("too many stops: " + n);
+                    }
+                    List<RouteStop> stops = new ArrayList<>(n);
+                    for (int i = 0; i < n; i++) {
+                        stops.add(RouteStop.read(b));
+                    }
+                    return new HelmRoute(id, docked, berth, course, home, List.copyOf(stops));
+                });
+
+        @Override
+        public Type<HelmRoute> type() {
+            return TYPE;
+        }
+    }
+
     static void writeNames(FriendlyByteBuf b, List<String> names) {
         int n = Math.min(names.size(), HelmView.MAX_NAMES);
         b.writeVarInt(n);
@@ -420,10 +506,12 @@ public final class ShipPayloads {
 
     /**
      * One edit on the open helm screen: rename, add a captain or crew member by an online player's name, or remove one
-     * by their place on the list. The server re-checks the open menu, the ship, the sender's rights and its rate limit.
+     * by their place on the list; or a change to the ship's home berth and route. The server
+     * re-checks the open menu, the ship, the sender's rights and its rate limit.
      *
      * @param op    {@code HelmEdit.*}
-     * @param index the list place for a removal
+     * @param index the list place for a removal; the stop for {@link #REMOVE_STOP} and {@link #SET_COURSE}, where
+     *              {@code Voyage.HOME} is the home berth and {@code Voyage.NONE} clears the course
      * @param text  the new name, or the player name to add (at most {@value #MAX_TEXT} characters)
      */
     public record HelmEdit(int containerId, int op, int index, String text) implements CustomPacketPayload {
@@ -432,6 +520,12 @@ public final class ShipPayloads {
         public static final int ADD_CREW = 2;
         public static final int REMOVE_CAPTAIN = 3;
         public static final int REMOVE_CREW = 4;
+        /** The berth the ship lies in becomes its home berth. */
+        public static final int SET_HOME = 5;
+        /** The berth the ship lies in joins the end of its route. */
+        public static final int ADD_STOP = 6;
+        public static final int REMOVE_STOP = 7;
+        public static final int SET_COURSE = 8;
         public static final int MAX_TEXT = 64;
         public static final Type<HelmEdit> TYPE = payloadType("helm_edit");
         public static final StreamCodec<FriendlyByteBuf, HelmEdit> STREAM_CODEC = StreamCodec.of(

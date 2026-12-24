@@ -31,6 +31,8 @@ import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.BlockMoves;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.ship.voyage.Stop;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.server.ShipSailing;
 
@@ -135,6 +137,8 @@ public final class GalleryCommands {
         int id = launched.shipId();
         ShipTransfer.setPose(server, id, helm, GalleryLayout.AFLOAT_TURNS);
         store.setGallery(new ShipStore.GallerySite(dimension, at, id));
+        Stop pier = new Stop(dimension, new Cell(berth.getX(), berth.getY(), berth.getZ()), "");
+        store.setVoyage(id, Voyage.EMPTY.withHome(Optional.of(pier)).with(pier));
         GalleryFleet.build(level, origin);
         return new Outcome(true, Component.translatable("neroships.gallery.built", id).append(" ")
                 .append(Component.translatable("neroships.gallery.fleet.launching")));

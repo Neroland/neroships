@@ -9,21 +9,30 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.client.BerthScreen;
 import za.co.neroland.neroships.client.ClientPreview;
+import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.PreviewScreen;
 import za.co.neroland.neroships.command.GalleryCommands;
 import za.co.neroland.neroships.command.GalleryLayout;
 import za.co.neroland.neroships.command.Workboat;
+import za.co.neroland.neroships.server.ShipHelm;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
+import za.co.neroland.neroships.ship.ShipBlocks;
+import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.voyage.Stop;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 /**
  * Smoke test for the 26.4 Fabric client: NeroShips is loaded, a singleplayer world starts with it, and the launch preview
@@ -43,6 +52,7 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
             ctx.waitTicks(20);
             previewALaunch(ctx, sp);
             dockInABerth(ctx, sp);
+            planARoute(ctx, sp);
         }
     }
 
@@ -141,6 +151,45 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
                 "the ship should lie at anchor in its berth");
         ctx.waitTicks(10);
         ctx.takeScreenshot("berth_docked");
+    }
+
+    /** In that berth: the helm's Route page saves her home and shows her stops, and the panel points at the next one. */
+    private static void planARoute(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        BlockPos marker = GalleryLayout.BERTH.at(new BlockPos(0, 200, 0));
+        sp.getServer().runOnServer(server -> {
+            ShipStore store = ShipStore.get(server);
+            int id = store.gallery().orElseThrow().ship();
+            String overworld = "minecraft:overworld";
+            ((BerthMarkerBlockEntity) server.overworld().getBlockEntity(marker)).setName("Gallery Quay");
+            store.setVoyage(id, Voyage.EMPTY
+                    .with(new Stop(overworld, new Cell(marker.getX(), marker.getY(), marker.getZ()), "Gallery Quay"))
+                    .with(new Stop(overworld, new Cell(620, 63, -480), "Northport"))
+                    .with(new Stop(overworld, new Cell(-1240, 63, 310), "Saltmere"))
+                    .headingFor(1));
+            ShipRecord ship = store.ship(id).orElseThrow();
+            ShipHelm.openScreen(server.getPlayerList().getPlayers().get(0), ship, ShipBlocks.pos(ship.plotOrigin())
+                    .offset(ship.helm().x(), ship.helm().y(), ship.helm().z()));
+        });
+        ctx.waitFor(mc -> mc.gui.screen() instanceof HelmScreen);
+        ctx.waitTicks(20);
+        ctx.takeScreenshot("helm_screen");
+        ctx.clickScreenButton("neroships.helm.button.route");
+        ctx.waitTicks(5);
+        ctx.clickScreenButton("neroships.helm.button.set_home");
+        for (int i = 0; i < 100 && !sp.getServer().computeOnServer(NeroShipsClientGameTest::hasHome); i++) {
+            ctx.waitTick();
+        }
+        check(sp.getServer().computeOnServer(NeroShipsClientGameTest::hasHome), "the berth should be her home now");
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("helm_route");
+        ctx.setScreen(() -> null);
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("route_panel");
+    }
+
+    private static boolean hasHome(MinecraftServer server) {
+        ShipStore store = ShipStore.get(server);
+        return store.voyage(store.gallery().orElseThrow().ship()).home().isPresent();
     }
 
     private static void use(ClientGameTestContext ctx, BlockPos pos) {

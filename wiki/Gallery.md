@@ -20,7 +20,8 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   open the helm screen and weigh anchor (see [Sailing](Sailing.md)). Its chest, furnace and lever work as on land,
   and you can break and place blocks on it (see [Using a Ship](Using-a-Ship.md));
 - a **berth** on the east quay beside it: a [Berth Marker](Harbour.md#berth-marker) set to take the ship afloat. Take
-  the wheel, tap ahead, then stop: she docks there by herself;
+  the wheel, tap ahead, then stop: she docks there by herself. The berth is already her home and the first stop of
+  her route, on the helm screen's Route page;
 - floating labels over each, with how to take the wheel and open the helm screen over the ship afloat;
 - a **content wall** on the quay west of the basin: every NeroShips block once, and every item in an item frame, in
   eight north-south columns. Each column has a walkway on its east side, the exhibits one every two blocks facing the
