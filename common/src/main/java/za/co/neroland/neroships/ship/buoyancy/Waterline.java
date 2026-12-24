@@ -1,7 +1,12 @@
 package za.co.neroland.neroships.ship.buoyancy;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+
+import za.co.neroland.neroships.ship.hull.Cell;
 
 /**
  * Where the water's surface is around a ship: the height its waterline sits at. Pure, over a {@link Probe}.
@@ -28,6 +33,33 @@ public final class Waterline {
     }
 
     private Waterline() {
+    }
+
+    /**
+     * The open columns around a hull (pairs: x, z): those beside its outline that hold none of its blocks. The water
+     * under an overhanging side is never read, because its surface there is the side's underside, not the sea's.
+     */
+    public static List<Integer> around(List<Cell> hull) {
+        Set<Cell> outline = new HashSet<>();
+        for (Cell c : hull) {
+            outline.add(new Cell(c.x(), 0, c.z()));
+        }
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        Set<Cell> open = new LinkedHashSet<>();
+        for (Cell c : hull) {
+            for (int[] d : sides) {
+                Cell n = new Cell(c.x() + d[0], 0, c.z() + d[1]);
+                if (!outline.contains(n)) {
+                    open.add(n);
+                }
+            }
+        }
+        List<Integer> xz = new ArrayList<>(open.size() * 2);
+        for (Cell c : open) {
+            xz.add(c.x());
+            xz.add(c.z());
+        }
+        return xz;
     }
 
     /** The waterline over the columns {@code xz} (pairs: x, z), with the keel at {@code keelY}. */

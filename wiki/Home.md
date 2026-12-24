@@ -3,7 +3,7 @@
 NeroShips is the ship mod of the Neroland mod family: build a ship out of ordinary blocks and sail it as those same
 live blocks.
 
-**Current version: 0.1.0-beta.8.** A hull can be launched into ship storage with the Ship Helm, sailed on water
+**Current version: 0.1.0-beta.15.** A hull can be launched into ship storage with the Ship Helm, sailed on water
 from its helm with a six-step engine telegraph, anchored, and moored back into the world, turned to any of the four
 headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land. A
@@ -11,7 +11,7 @@ ship may be up to 64 blocks across and 48 tall, with several decks; its weight s
 handles, and it rises and falls gently on the water. A whole hull keeps the water out; a holed one fills and sinks.
 It adds 114 ship blocks and 7 items to build and fit out a ship and its harbour.
 
-![The blocks and item new in 0.1.0-beta.8](images/new-content-beta8.png)
+![Blocks and the item added in 0.1.0-beta.8](images/new-content-beta8.png)
 
 ## Pages
 
@@ -48,13 +48,14 @@ Blocks and items, with their recipes:
 
 Showcase:
 
+- [Demo World](Demo-World.md): board and launch a ship in a ready-built exhibit from the Singleplayer menu.
 - [Gallery](Gallery.md): the creative showcase harbour and its screenshot command.
 
 ## Requirements
 
 - Minecraft 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 or 26.4.1 (NeoForge from 1.20.2, Forge on every line but 1.20.5)
 - Fabric (with Fabric API), NeoForge or Forge
-- Neroland Core 1.37.1 or newer
+- Neroland Core 1.37.3 or newer
 
 ## Configuration
 

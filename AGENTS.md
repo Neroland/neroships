@@ -6,9 +6,10 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-beta.14 — launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.1.0-beta.15 — launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
-the anchor block, spinning propellers, the captain's log, sleeping in a hammock afloat)** (`mod_version`; Core pin 1.37.1).
+the anchor block, spinning propellers, the captain's log, sleeping in a
+hammock afloat)** (`mod_version`; Core pin 1.37.3).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
 128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
@@ -107,6 +108,12 @@ ticks (`ServerLevelMixin`), so entities and the camera see a dry hold while worl
 The client draws a water mask over dry columns at the waterline (`client.ShipWater`, vanilla's boat technique) and the
 flood water standing in breached cells; `ShipBuoy` carries the surface, local waterline, flood and flags. Notices
 (`neroships.notice.leaking`, `.sinking`), the helm screen and the pilot panel warn; `shipFlooding` turns inflow off.
+
+0.1.0-beta.15 adds `demo/NeroShipsDemoModule`, the exhibit for Core's Nero Mods Demo world (`>=26.3` only): the gallery's
+`Coaster` fixture moored in a walled basin, with at least one block of water between it and the walls so the hull scan
+takes in the ship alone, and four stops of helms, harbour blocks, deck gear and rigging. It launches nothing and stores no
+owner. After a change to a fixture, the launch rules or a content block, check it with `:fabric:26.4.1:captureDemo` (shots
+in `fabric/src/gametest/resources/demo_shots.json`, images in `art/demo/`).
 
 ## Repository layout
 
@@ -266,7 +273,7 @@ Block)`) turn a false `stillValid` true for a ship block in reach; `ContainerOpe
 | `mixin.LevelMixin` | both | `Level.setBlock(BlockPos, BlockState, int, int)` RETURN; `Level.getFluidState(BlockPos)` RETURN, cancellable | Tells `ShipBodies.blockChanged` that a block changed, so a ship's weight is counted again (server) and its hull cache rebuilt (client) only when something aboard changed; returns at once for a position in no ship's plot. Tells `LaunchPreviews.blockChanged` too (server; returns at once with no preview open). Answers no fluid at a world block inside an afloat ship's dry hull cell (`ShipBodies.dryAt`), so nothing swims, drowns or sees water fog in a dry hold; one map read when no ship is afloat. |
 | `mixin.LivingEntityMixin` | both | `LivingEntity.onClimbable()` RETURN, cancellable; `LivingEntity.setPosToBed(BlockPos)` and, from 26.3, `setPosToBed(double, BlockPos)` HEAD, cancellable; `LivingEntity.stopSleeping()` HEAD, cancellable | Where vanilla finds nothing to climb and the entity's feet are in an afloat ship's box, the ship cell there answers (`ShipBodies.plotCellAt`): a ladder or rope ladder aboard is climbed. Never loads a chunk. A sleeper whose bed is a ship's block is put at the ship instead of in the plot, and wakes on its deck (`SleepAboard`). |
 | `mixin.BlockEntityMixin` | both | `BlockEntity.setChanged(Level, BlockPos, BlockState)` (static) HEAD | A container aboard changed: `ShipBuoyancy.blockEntityChanged` marks its ship's cargo to be counted again. |
-| `mixin.client.ClientChunkCacheMixin` | client | `ClientChunkCache.replaceWithPacketData` (HEAD, and the out-of-range `Logger.warn` call, cancellable), `getChunk(int, int, ChunkStatus, boolean)` RETURN, `drop(ChunkPos)` HEAD | Keeps a plot chunk the client was told to expect (`ClientShips.expectsChunk`) in a side map when it is outside the view area, instead of dropping it; returns it from `getChunk`; unloads it on drop. |
+| `mixin.client.ClientChunkCacheMixin` | client | `ClientChunkCache.replaceWithPacketData` (HEAD, and the out-of-range `Logger.warn` call, cancellable), `getChunk(int, int, ChunkStatus, boolean)` RETURN, `drop(ChunkPos)` HEAD | Keeps a plot chunk the client was told to expect (`ClientShips.expectsChunk`) in a side map when it is outside the view area, instead of dropping it; returns it from `getChunk`; unloads it on drop. Lights the unsent columns beside a plot as open sky, or hull sides on the plot's edge draw black. |
 | `mixin.client.LevelRendererMixin` | client | `LevelRenderer.submitFeatures(LevelRenderState, SubmitNodeCollector, boolean)` HEAD; `LevelRenderer.submitBlockOutline(PoseStack, SubmitNodeCollector, LevelRenderState)` HEAD, cancellable | Submits every tracked ship's blocks and block entities at its interpolated pose (`ShipRenderer`); draws the outline of a targeted ship block at the ship's pose instead of in the plot. Also draws the launch preview (`PreviewRenderer`). |
 | `mixin.client.LocalPlayerMixin` | client | `LocalPlayer.raycastHitResult(float, Entity)` RETURN, cancellable | Replaces the crosshair hit with a ship block's when it is nearer than the world's (`ShipPick`); the hit carries the plot position, so vanilla's use, break and place packets name the real block. |
 | `mixin.client.LocalPlayerSleepMixin` | client | `LocalPlayer.sendPosition()` HEAD, cancellable | A player asleep aboard is moved with the ship on both sides, so the client reports no movement for them (the server refuses movement from a sleeper and would put them back). |
