@@ -213,6 +213,10 @@ final class ShipFleetTests {
                         return false;
                     }
                     helper.assertTrue(settled, "the drafts must settle");
+                    double surface = helper.absolutePos(BlockPos.ZERO).getY() + SURFACE;
+                    helper.assertTrue(Math.abs(a.waterline() - surface) < 0.05
+                            && Math.abs(b.waterline() - surface) < 0.05, "both must float at the yard's surface "
+                            + surface + ", not at " + a.waterline() + " and " + b.waterline());
                     helper.assertTrue(sb.tonnes() > sa.tonnes() + 50, "ballast must add weight ("
                             + sa.tonnes() + " t, " + sb.tonnes() + " t)");
                     helper.assertFalse(sa.overloaded() || sb.overloaded(), "neither coaster is overloaded");
@@ -347,7 +351,8 @@ final class ShipFleetTests {
         ShipPose rest = ShipStore.get(server).ship(id).orElseThrow().pose();
         BlockPos home = BlockPos.containing(rest.x(), rest.y(), rest.z());
         ShipTransfer.Result r = ShipServer.moor(server, id);
-        helper.assertTrue(r.ok() && !r.pending(), "a coaster must moor at once at the server's slice size");
+        helper.assertTrue(r.ok() && !r.pending(), "a coaster must moor at once at the server's slice size: "
+                + r.message().getString());
         shot.assertAt(helper, level, home);
         ShipTransferTests.assertIdle(helper, server, id);
         shot.remove(level, home);

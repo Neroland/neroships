@@ -283,12 +283,13 @@ public final class ShipSailing {
         }
     }
 
-    /** How far a kept waterline may be from the water found under the ship before it is put right, in blocks. */
+    /** How far below the water found under the ship a kept waterline may be before it is raised, in blocks. */
     private static final double WATERLINE_SLACK = 0.25;
 
     /**
      * A ship with no known waterline (launched before it was kept) looks for one now and then. A kept waterline is
      * checked once a session against the water under the ship: ships with overhanging sides used to keep one too low.
+     * It is only ever raised: just after a launch the water has not yet filled the place the hull stood in.
      */
     private static ShipRecord findWaterline(ShipStore store, ServerLevel level, ShipRecord ship,
             ShipBuoyancy.State buoy, long now) {
@@ -307,7 +308,7 @@ public final class ShipSailing {
         }
         WATERLINE_SEARCH.remove(ship.id());
         WATERLINE_CHECKED.add(ship.id());
-        if (known && Math.abs(found - ship.waterline()) <= WATERLINE_SLACK) {
+        if (known && found <= ship.waterline() + WATERLINE_SLACK) {
             return ship;
         }
         ShipRecord next = ship.withWaterline(found);
