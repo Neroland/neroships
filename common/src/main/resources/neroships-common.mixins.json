@@ -20,9 +20,13 @@
     "ServerPlayerGameModeMixin"
   ],
   "client": [
+    "client.CameraMixin",
     "client.ClientChunkCacheMixin",
     "client.LevelRendererMixin",
-    "client.LocalPlayerMixin"
+    "client.LivingEntityRenderStateMixin",
+    "client.LivingEntityRendererMixin",
+    "client.LocalPlayerMixin",
+    "client.LocalPlayerSleepMixin"
   ],
   "injectors": {
     "defaultRequire": 1

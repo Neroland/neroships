@@ -39,7 +39,7 @@ All of these are optional:
 - **This is a beta.** Back up worlds you care about.
 - **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and up), Forge (every version except 1.20.5) and Fabric.
 - **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core), plus Fabric API on Fabric.
-- **Ships sail on water.** They turn and bob but do not tip over, and they do not collide with each other. You cannot sleep aboard while sailing yet.
+- **Ships sail on water.** They turn and bob but do not tip over, and they do not collide with each other. You can sleep in a hammock aboard, even under way.
 - **Before you launch,** take down paintings and item frames. They do not come along.
 - **Multiplayer:** the server and every player need the same version. Land claims are respected, and owners can raise or lower the ship size limits. Ships under way are kept far out near X and Z 3,000,000, so leave that area alone.
 - **See it working:** creative operators can run `/neroships gallery` in a clear area. It replaces what is there.
