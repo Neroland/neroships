@@ -4,7 +4,7 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0-beta.14] - 2026-12-24
+## [0.1.0-beta.15] - 2026-12-24
 
 ### Added
 
@@ -14,11 +14,27 @@ All notable changes to NeroShips are documented here. The format follows
 
 ### Changed
 
-- Requires Neroland Core 1.37.2.
+- Requires Neroland Core 1.37.3.
+- Updated the Neroland build plugins to 0.6.1.
+- Rewritten store page description: shorter, current, with a first-hour guide.
 
 ### Fixed
 
 - The creative inventory no longer crashes when a Forge client joins a server without NeroShips.
+
+## [0.1.0-beta.13] - 2026-12-24
+
+### Added
+
+- **Sleep in a hammock aboard a ship afloat**, at anchor or under way. You stay in the hammock as the ship moves, count
+  towards skipping the night, and wake on the deck beside it. The usual rules for beds apply where the ship is. Your
+  respawn point stays where it was, because a hammock can sail away. If the ship moors while you sleep, you wake on
+  its moored deck.
+
+### Changed
+
+- **Ships are faster to draw on Minecraft 1.21.9 and newer.** A ship's blocks are now worked out once and reused every
+  frame, and worked out again only when a block aboard changes, as on older Minecraft lines.
 
 ## [0.1.0-beta.12] - 2026-12-24
 

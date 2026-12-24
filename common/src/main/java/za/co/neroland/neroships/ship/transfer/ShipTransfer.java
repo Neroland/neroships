@@ -2,6 +2,7 @@ package za.co.neroland.neroships.ship.transfer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +35,7 @@ import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.block.ShipHelmBlock;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.server.ServerShipBodies;
+import za.co.neroland.neroships.server.HammockSleep;
 import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.ship.Heading;
 import za.co.neroland.neroships.ship.ShipBlocks;
@@ -319,6 +321,12 @@ public final class ShipTransfer {
         ShipStore store = ShipStore.get(server);
         PlotChunks.clear(level, plan.origin, plan.scan.size());
         HullScanner.Result scan = plan.scan;
+        // Before the blocks are read: a sleeper gets up beside the bed on land, and no bed is launched as occupied.
+        if (level.players().stream().anyMatch(ServerPlayer::isSleeping)) {
+            Set<BlockPos> hull = new HashSet<>();
+            scan.cells().forEach(c -> hull.add(ShipBlocks.pos(c)));
+            HammockSleep.wakeIn(level, hull);
+        }
         Cell min = scan.min();
         Cell origin = plan.origin;
         List<ShipJournal.Block> blocks = new ArrayList<>(scan.cells().size());

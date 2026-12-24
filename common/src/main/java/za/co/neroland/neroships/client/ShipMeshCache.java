@@ -1,18 +1,6 @@
 package za.co.neroland.neroships.client;
 
-// The ship mesh cache of the legacy render path (1.21.8 and older, where there is no submission stage). A ship's
-// blocks are tessellated once through the block renderer into a recording vertex consumer, in ship space (each block
-// moved only to its place about the pivot: no camera, no yaw), one VertexStore per moving-block render type. Each frame
-// the recorded vertices are replayed into the level's buffers through the frame's pose (camera and yaw), position by the
-// pose matrix and normal by the normal matrix. Light and tint are baked from the plot as the blocks were tessellated;
-// sky light stays a light level, so day and night still follow the lightmap. A mesh is rebuilt when the ship's drawable
-// blocks are rebuilt (ClientShips bumps blocksVersion: a block aboard changed, a chunk came or went, and every
-// RESCAN_TICKS, staggered by ship id, which also picks up light changes), at most one ship a frame and not within a few
-// frames of its last build; a ship with no mesh yet builds at once. The mesh lives on the ship record, so it goes when
-// the ship is untracked or the level changes. Only the version-specific vertex calls are in the separate blocks below.
-//? if <1.21.9 {
-/*import java.util.LinkedHashMap;
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -21,26 +9,68 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
+//? if >=26.1 {
+import net.minecraft.client.Minecraft;
+//?}
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+//? if <26.1 {
+/*import net.minecraft.client.renderer.ItemBlockRenderTypes;
+*///?}
+//? if <1.21.9 {
+/*import net.minecraft.client.renderer.MultiBufferSource;
+*///?}
+//? if >=1.21.9 {
+import net.minecraft.client.renderer.SubmitNodeCollector;
+//?}
+//? if <26.1 {
+/*import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+*///?}
+//? if >=26.1 {
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+//?}
+//? if >=1.21.9 {
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
+//?}
+//? if >=26.1 {
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+//?}
+import net.minecraft.client.renderer.rendertype.RenderType;
+//? if >=26.1 {
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+//?}
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Point3;
 
+/**
+ * Each ship's drawable blocks as a recorded mesh, so a frame costs a transform per vertex and not a block model per
+ * block. The blocks are tessellated once through vanilla's block renderer into a recording vertex consumer, in ship
+ * space (each block moved only to its place about the pivot: no camera, no yaw), one {@link VertexStore} per
+ * moving-block render type. Each frame the recorded vertices are replayed through the frame's pose (camera and yaw),
+ * position by the pose matrix and normal by the normal matrix: on 1.21.9 and newer as custom geometry submitted with
+ * the rest of the frame, before that straight into the level's buffers.
+ *
+ * <p>Light and tint are baked as the blocks are tessellated: light from the plot, tint from the biome under the ship
+ * (from the plot on 1.21.8 and older). Sky light stays a light level, so day and night still follow the lightmap. A
+ * mesh is rebuilt when the ship's drawable blocks are ({@code ClientShips} bumps {@code blocksVersion}: a block aboard
+ * changed, a chunk came or went, and every {@code RESCAN_TICKS}, staggered by ship id, which also picks up light
+ * changes) or when the ship enters another biome, at most one ship a frame and not within a few frames of its last
+ * build; a ship with no mesh yet builds at once. The mesh lives on the ship record, so it goes when the ship is
+ * untracked or the level changes. Render thread only.
+ */
 final class ShipMeshCache {
 
-    // Meshes refreshed in one frame (a ship without a mesh is built regardless).
+    /** Meshes refreshed in one frame (a ship without a mesh is built regardless). */
     private static final int REBUILDS_PER_FRAME = 1;
-    // A mesh is refreshed at most this often, in frames, so a ship that changes every tick cannot take every rebuild.
+    /** A mesh is refreshed at most this often, in frames, so a ship that changes every tick cannot take every one. */
     private static final int MIN_FRAMES_BETWEEN = 5;
-    // Vertices a render type's store holds before it first grows.
+    /** Vertices a render type's store holds before it first grows. */
     private static final int INITIAL_VERTICES = 1024;
 
     private static int frame;
@@ -49,59 +79,182 @@ final class ShipMeshCache {
     private ShipMeshCache() {
     }
 
-    // Called once at the start of each frame's ship drawing.
+    /** Called once at the start of each frame's ship drawing. */
     static void beginFrame() {
         frame++;
         budget = REBUILDS_PER_FRAME;
     }
 
-    // Draws the ship's blocks through poseStack (standing at the ship's pivot, turned with it, relative to the camera),
-    // building or refreshing its mesh first when it is missing or out of date and the frame allows.
-    static void draw(ClientShips.Ship ship, ClientLevel level, BlockRenderDispatcher blocks, PoseStack poseStack,
+    /** Whether the ship's mesh must be built now: it has none, or it is out of date and the frame allows. */
+    private static boolean mustBuild(Mesh mesh, ClientShips.Ship ship, Holder<Biome> biome) {
+        if (mesh == null) {
+            return true;
+        }
+        boolean stale = mesh.version != ship.blocksVersion || mesh.biome != biome;
+        if (!stale || budget <= 0 || frame - mesh.frame < MIN_FRAMES_BETWEEN) {
+            return false;
+        }
+        budget--;
+        return true;
+    }
+
+    /**
+     * Submits the ship's blocks through {@code poseStack} (standing at the ship's pivot, turned with it, relative to
+     * the camera), one custom geometry per render type.
+     */
+    //? if >=1.21.9 {
+    static void submit(ClientShips.Ship ship, ClientLevel level, Holder<Biome> biome, PoseStack poseStack,
+            SubmitNodeCollector collector) {
+        Mesh mesh = ship.mesh instanceof Mesh m ? m : null;
+        if (mustBuild(mesh, ship, biome)) {
+            mesh = build(ship, level, biome);
+            ship.mesh = mesh;
+        }
+        for (int t = 0; t < mesh.types.length; t++) {
+            VertexStore store = mesh.stores[t];
+            if (store.count() > 0) {
+                collector.submitCustomGeometry(poseStack, mesh.types[t],
+                        (pose, out) -> emit(out, store, pose.pose(), pose.normal()));
+            }
+        }
+    }
+    //?} else {
+    /*static void draw(ClientShips.Ship ship, ClientLevel level, BlockRenderDispatcher blocks, PoseStack poseStack,
             MultiBufferSource buffers) {
         Mesh mesh = ship.mesh instanceof Mesh m ? m : null;
-        if (mesh == null) {
-            mesh = build(ship, level, blocks);
-            ship.mesh = mesh;
-        } else if (mesh.version != ship.blocksVersion && budget > 0 && frame - mesh.frame >= MIN_FRAMES_BETWEEN) {
-            budget--;
+        if (mustBuild(mesh, ship, null)) {
             mesh = build(ship, level, blocks);
             ship.mesh = mesh;
         }
         PoseStack.Pose last = poseStack.last();
-        Matrix4f pose = last.pose();
-        Matrix3f normal = last.normal();
         for (int t = 0; t < mesh.types.length; t++) {
             VertexStore store = mesh.stores[t];
             if (store.count() > 0) {
-                emit(buffers.getBuffer(mesh.types[t]), store, pose, normal);
+                emit(buffers.getBuffer(mesh.types[t]), store, last.pose(), last.normal());
             }
         }
     }
+    *///?}
 
-    // Tessellates every drawable block of the ship once, in ship space, into one store per render type.
-    private static Mesh build(ClientShips.Ship ship, ClientLevel level, BlockRenderDispatcher blocks) {
-        int version = ship.blocksVersion;
+    // Tessellates every drawable block of the ship once, in ship space, into one store per render type. From 1.21.9 a
+    // block is read through vanilla's moving-block view, as a block submitted on its own would be: alone, with the
+    // plot's light at its place and the tint of the biome under the ship.
+    //? if >=26.1 {
+    private static Mesh build(ClientShips.Ship ship, ClientLevel level, Holder<Biome> biome) {
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean cutoutLeaves = minecraft.options.cutoutLeaves().get();
+        ModelBlockRenderer renderer = new ModelBlockRenderer(minecraft.options.ambientOcclusion().get(), false,
+                minecraft.getBlockColors());
+        var models = minecraft.getModelManager().getBlockStateModelSet();
         Map<RenderType, Recorder> recorders = new LinkedHashMap<>();
         PoseStack poseStack = new PoseStack();
         Point3 pivot = ship.pivot();
         Cell origin = ship.plotOrigin();
-        List<BlockPos> positions = ship.blockPositions;
-        List<BlockState> states = ship.blockStates;
-        for (int i = 0; i < positions.size(); i++) {
-            BlockState block = states.get(i);
-            if (block.getRenderShape() != RenderShape.MODEL) {
+        for (int i = 0; i < ship.blockPositions.size(); i++) {
+            BlockState state = ship.blockStates.get(i);
+            if (state.getRenderShape() != RenderShape.MODEL) {
                 continue;
             }
-            BlockPos pos = positions.get(i);
-            Recorder recorder = recorders.computeIfAbsent(ItemBlockRenderTypes.getMovingBlockRenderType(block),
-                    type -> new Recorder(new VertexStore(INITIAL_VERTICES)));
+            BlockPos pos = ship.blockPositions.get(i);
+            MovingBlockRenderState block = moving(level, biome, pos, state);
+            boolean opaque = ModelBlockRenderer.forceOpaque(cutoutLeaves, state);
+            renderer.tesselateBlock((x, y, z, quad, instance) -> {
+                Recorder out = recorder(recorders, type(opaque ? ChunkSectionLayer.SOLID : quad.materialInfo().layer()));
+                poseStack.pushPose();
+                poseStack.translate(x, y, z);
+                out.putBakedQuad(poseStack.last(), quad, instance);
+                poseStack.popPose();
+            }, (float) (pos.getX() - origin.x() - pivot.x()), (float) (pos.getY() - origin.y() - pivot.y()),
+                    (float) (pos.getZ() - origin.z() - pivot.z()), block, pos, state, models.get(state),
+                    state.getSeed(pos));
+        }
+        return mesh(ship, biome, recorders);
+    }
+
+    private static RenderType type(ChunkSectionLayer layer) {
+        return switch (layer) {
+            case SOLID -> RenderTypes.solidMovingBlock();
+            case CUTOUT -> RenderTypes.cutoutMovingBlock();
+            case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+        };
+    }
+    //?} else if >=1.21.9 {
+    /*private static Mesh build(ClientShips.Ship ship, ClientLevel level, Holder<Biome> biome) {
+        BlockRenderDispatcher blocks = net.minecraft.client.Minecraft.getInstance().getBlockRenderer();
+        Map<RenderType, Recorder> recorders = new LinkedHashMap<>();
+        PoseStack poseStack = new PoseStack();
+        Point3 pivot = ship.pivot();
+        Cell origin = ship.plotOrigin();
+        for (int i = 0; i < ship.blockPositions.size(); i++) {
+            BlockState state = ship.blockStates.get(i);
+            if (state.getRenderShape() != RenderShape.MODEL) {
+                continue;
+            }
+            BlockPos pos = ship.blockPositions.get(i);
             poseStack.pushPose();
             poseStack.translate(pos.getX() - origin.x() - pivot.x(), pos.getY() - origin.y() - pivot.y(),
                     pos.getZ() - origin.z() - pivot.z());
-            ShipRenderer.tesselate(blocks, level, block, pos, poseStack, recorder);
+            blocks.getModelRenderer().tesselateBlock(moving(level, biome, pos, state),
+                    blocks.getBlockModel(state).collectParts(
+                            net.minecraft.util.RandomSource.create(state.getSeed(pos))),
+                    state, pos, poseStack, recorder(recorders, ItemBlockRenderTypes.getMovingBlockRenderType(state)),
+                    false, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
+        return mesh(ship, biome, recorders);
+    }
+    *///?} else {
+    /*private static Mesh build(ClientShips.Ship ship, ClientLevel level, BlockRenderDispatcher blocks) {
+        Map<RenderType, Recorder> recorders = new LinkedHashMap<>();
+        PoseStack poseStack = new PoseStack();
+        Point3 pivot = ship.pivot();
+        Cell origin = ship.plotOrigin();
+        for (int i = 0; i < ship.blockPositions.size(); i++) {
+            BlockState state = ship.blockStates.get(i);
+            if (state.getRenderShape() != RenderShape.MODEL) {
+                continue;
+            }
+            BlockPos pos = ship.blockPositions.get(i);
+            poseStack.pushPose();
+            poseStack.translate(pos.getX() - origin.x() - pivot.x(), pos.getY() - origin.y() - pivot.y(),
+                    pos.getZ() - origin.z() - pivot.z());
+            ShipRenderer.tesselate(blocks, level, state, pos, poseStack,
+                    recorder(recorders, ItemBlockRenderTypes.getMovingBlockRenderType(state)));
+            poseStack.popPose();
+        }
+        return mesh(ship, null, recorders);
+    }
+    *///?}
+
+    /** One block as vanilla's moving-block path reads it: alone, lit at its plot position, tinted by {@code biome}. */
+    //? if >=26.1 {
+    static MovingBlockRenderState moving(ClientLevel level, Holder<Biome> biome, BlockPos pos, BlockState state) {
+        MovingBlockRenderState block = new MovingBlockRenderState();
+        block.randomSeedPos = pos;
+        block.blockPos = pos;
+        block.blockState = state;
+        block.biome = biome;
+        block.cardinalLighting = level.cardinalLighting();
+        block.lightEngine = level.getLightEngine();
+        return block;
+    }
+    //?} else if >=1.21.9 {
+    /*static MovingBlockRenderState moving(ClientLevel level, Holder<Biome> biome, BlockPos pos, BlockState state) {
+        MovingBlockRenderState block = new MovingBlockRenderState();
+        block.randomSeedPos = pos;
+        block.blockPos = pos;
+        block.blockState = state;
+        block.biome = biome;
+        block.level = level;
+        return block;
+    }
+    *///?}
+
+    private static Recorder recorder(Map<RenderType, Recorder> recorders, RenderType type) {
+        return recorders.computeIfAbsent(type, t -> new Recorder(new VertexStore(INITIAL_VERTICES)));
+    }
+
+    private static Mesh mesh(ClientShips.Ship ship, Holder<Biome> biome, Map<RenderType, Recorder> recorders) {
         RenderType[] types = new RenderType[recorders.size()];
         VertexStore[] stores = new VertexStore[recorders.size()];
         int t = 0;
@@ -112,7 +265,7 @@ final class ShipMeshCache {
             stores[t] = store;
             t++;
         }
-        return new Mesh(version, frame, types, stores);
+        return new Mesh(ship.blocksVersion, biome, frame, types, stores);
     }
 
     // Replays a store through the frame's pose: the matrices are read once, each vertex transformed by hand.
@@ -158,61 +311,70 @@ final class ShipMeshCache {
         }
     }
 
-    // One ship's recorded blocks, and the blocksVersion and frame it was built at.
+    /** One ship's recorded blocks, and the blocks version, biome and frame they were recorded at. */
     private static final class Mesh {
         final int version;
+        final Holder<Biome> biome;
         final int frame;
         final RenderType[] types;
         final VertexStore[] stores;
 
-        Mesh(int version, int frame, RenderType[] types, VertexStore[] stores) {
+        Mesh(int version, Holder<Biome> biome, int frame, RenderType[] types, VertexStore[] stores) {
             this.version = version;
+            this.biome = biome;
             this.frame = frame;
             this.types = types;
             this.stores = stores;
         }
     }
-*///?}
 
-// The recording consumer and the replayed vertex, 1.21 to 1.21.8: a vertex is begun by addVertex and filled in by the
-// setters (no end call). The overlay is always none for blocks, so it is not recorded.
-//? if >=1.21 <1.21.9 {
-/*    private static final class Recorder implements VertexConsumer {
+    // The recording consumer and the replayed vertex, 1.21 and newer: a vertex is begun by addVertex and filled in by the
+    // setters (no end call). The overlay is always none for blocks, so it is not recorded. The setters blocks never use,
+    // which came later, are in the bases below.
+    //? if >=1.21 {
+    private static final class Recorder extends Unused {
         final VertexStore store;
 
         Recorder(VertexStore store) {
             this.store = store;
         }
 
+        @Override
         public VertexConsumer addVertex(float x, float y, float z) {
             store.begin(x, y, z);
             return this;
         }
 
+        @Override
         public VertexConsumer setColor(int r, int g, int b, int a) {
             store.colour(r, g, b, a);
             return this;
         }
 
+        @Override
         public VertexConsumer setColor(int argb) {
             store.colour(argb);
             return this;
         }
 
+        @Override
         public VertexConsumer setUv(float u, float v) {
             store.uv(u, v);
             return this;
         }
 
+        @Override
         public VertexConsumer setUv1(int u, int v) {
             return this;
         }
 
+        @Override
         public VertexConsumer setUv2(int u, int v) {
             store.light(u, v);
             return this;
         }
 
+        @Override
         public VertexConsumer setNormal(float x, float y, float z) {
             store.normal(x, y, z);
             return this;
@@ -223,12 +385,36 @@ final class ShipMeshCache {
             float nx, float ny, float nz) {
         out.addVertex(x, y, z, colour, u, v, OverlayTexture.NO_OVERLAY, light, nx, ny, nz);
     }
-*///?}
+    //?}
 
-// The recording consumer and the replayed vertex before 1.21: a vertex is begun by vertex(..), filled in by the
-// setters and closed by endVertex; a default colour, when set, replaces the colour given.
-//? if <1.21 {
-/*    private static final class Recorder implements VertexConsumer {
+    //? if >=26.3 {
+    private abstract static class Unused implements VertexConsumer {
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            return this;
+        }
+    }
+    //?} else if >=1.21.11 {
+    /*private abstract static class Unused implements VertexConsumer {
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            return this;
+        }
+    }
+    *///?} else if >=1.21 {
+    /*private abstract static class Unused implements VertexConsumer {
+    }
+    *///?}
+
+    // The recording consumer and the replayed vertex before 1.21: a vertex is begun by vertex(..), filled in by the
+    // setters and closed by endVertex; a default colour, when set, replaces the colour given.
+    //? if <1.21 {
+    /*private static final class Recorder implements VertexConsumer {
         final VertexStore store;
         private boolean defaulted;
         private int defaultArgb = -1;
@@ -291,8 +477,5 @@ final class ShipMeshCache {
                 ((colour & 0xFF) + 0.5F) / 255.0F, ((colour >>> 24) + 0.5F) / 255.0F, u, v,
                 OverlayTexture.NO_OVERLAY, light, nx, ny, nz);
     }
-*///?}
-
-//? if <1.21.9 {
-/*}
-*///?}
+    *///?}
+}
