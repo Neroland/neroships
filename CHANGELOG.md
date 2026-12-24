@@ -4,6 +4,23 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.12] - 2026-12-24
+
+### Fixed
+
+- **The game no longer crashes on Forge for Minecraft 1.20 to 1.20.4, and on NeoForge for 1.20.2 to 1.20.4.** Both
+  loaders measure how far a player can reach in their own way, which the hook for using and breaking blocks aboard a
+  ship did not expect.
+- **Ships afloat are drawn where they are on Minecraft 1.20 to 1.20.4.** They were drawn as if you always looked level
+  and south, so a ship seemed to float beside you or was not in view at all. The outline of a ship block is fixed too.
+
+### Changed
+
+- Requires Neroland Core 1.37.1.
+- Updated Forge for 1.20.6, 1.21.1, 1.21.11 and 26.1.2 to 26.4.1, NeoForge for 26.4.1 to 26.4.1.5-beta and Fabric API
+  for 26.3 and 26.4.1.
+- Crash report tags `dist` and `runtime` are now named `mc_side` and `build`.
+
 ## [0.1.0-beta.11] - 2026-12-20
 
 ### Fixed

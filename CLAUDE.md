@@ -6,9 +6,9 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-beta.8 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.1.0-beta.12 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
-the anchor block, spinning propellers, the captain's log)** (`mod_version`; Core pin 1.36.0).
+the anchor block, spinning propellers, the captain's log)** (`mod_version`; Core pin 1.37.1).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
 128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
@@ -226,7 +226,8 @@ AABB, Level, List)`; `LevelRendererMixin` targets `renderLevel(float, long, bool
 range): `PlayerMixin` redirects `Level.noCollision` in `maybeBackOffFromEdge` (the sneak edge) instead of
 `canFallAtLeast`, and has no reach hook; `ServerGamePacketListenerImplMixin` redirects the two distance tests in
 `handleUseItemOn` and `ServerPlayerGameModeMixin` the one in `handleBlockBreakAction`, answering in range when
-`ShipUse.reaches`; `ContainerReachMixin` (`RandomizableContainerBlockEntity`, `AbstractFurnaceBlockEntity`,
+`ShipUse.reaches` (Forge and NeoForge call their own `Player.canReach(BlockPos, double)` there instead, so a `ModifyArg`
+raises its padding for a ship block in reach; every one of these hooks has `require = 0`); `ContainerReachMixin` (`RandomizableContainerBlockEntity`, `AbstractFurnaceBlockEntity`,
 `BrewingStandBlockEntity`) and `MenuReachMixin` (`AbstractContainerMenu.stillValid(ContainerLevelAccess, Player,
 Block)`) turn a false `stillValid` true for a ship block in reach; `ContainerOpenersCounterMixin` targets
 `getOpenCount(Level, BlockPos)`; `LocalPlayerMixin` targets the RETURN of `GameRenderer.pick(float)`. Below 1.20.2
