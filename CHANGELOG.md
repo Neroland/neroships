@@ -23,7 +23,25 @@ All notable changes to NeroShips are documented here. The format follows
   one to set up its berth, or break it and place it again if the water is on another side.
 - The colony Harbour has a mooring post where its berth marker stood.
 - Players and servers both need this version: the network protocol changed.
+
+## [0.1.0-beta.15] - 2026-12-24
+
+### Added
+
+- A NeroShips exhibit in Neroland Core's demo world (Singleplayer, Nero Mods Demo) on Minecraft 26.3 and newer: a
+  coaster moored in its own basin, ready to board and launch, the three helms with the ship's instruments, a small
+  harbour, working deck gear, and a mast with its sails set, each with a short sign.
+
+### Changed
+
 - Requires Neroland Core 1.37.3.
+- Updated the Neroland build plugins to 0.6.1.
+
+### Fixed
+
+- The creative inventory no longer crashes when a Forge client joins a server without NeroShips.
+- Ships float at the height their weight asks for. The water under a hull's own overhanging sides was taken for the surface, which set most hulls a block or two too low; ships already afloat are set right when their world is next opened.
+- A ship is no longer drawn black in places, on some sides of its hull or just after a launch or joining a world.
 
 ## [0.1.0-beta.14] - 2026-12-24
 

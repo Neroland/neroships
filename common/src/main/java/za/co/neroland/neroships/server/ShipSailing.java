@@ -2,8 +2,10 @@ package za.co.neroland.neroships.server;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -88,6 +90,8 @@ public final class ShipSailing {
     private static final Map<Integer, Long> WATERLINE_SEARCH = new HashMap<>();
     /** Ticks a docking ship may stand still against something before its pilot is given the wheel back. */
     private static final int DOCK_PATIENCE = 40;
+    /** Ships whose waterline has been found or checked this session. */
+    private static final Set<Integer> WATERLINE_CHECKED = new HashSet<>();
     /** Ticks between two searches for the waterline of a ship that has none. */
     private static final int WATERLINE_RETRY = 100;
     private static final Map<Integer, Bridge> BRIDGES = new HashMap<>();
@@ -365,10 +369,18 @@ public final class ShipSailing {
         }
     }
 
-    /** A ship with no known waterline (launched before it was kept) looks for one now and then. */
+    /** How far below the water found under the ship a kept waterline may be before it is raised, in blocks. */
+    private static final double WATERLINE_SLACK = 0.25;
+
+    /**
+     * A ship with no known waterline (launched before it was kept) looks for one now and then. A kept waterline is
+     * checked once a session against the water under the ship: ships with overhanging sides used to keep one too low.
+     * It is only ever raised: just after a launch the water has not yet filled the place the hull stood in.
+     */
     private static ShipRecord findWaterline(ShipStore store, ServerLevel level, ShipRecord ship,
             ShipBuoyancy.State buoy, long now) {
-        if (!Double.isNaN(ship.waterline())) {
+        boolean known = !Double.isNaN(ship.waterline());
+        if (known && (WATERLINE_CHECKED.contains(ship.id()) || !PRESENTED.containsKey(ship.id()))) {
             return ship;
         }
         Long last = WATERLINE_SEARCH.get(ship.id());
@@ -381,6 +393,10 @@ public final class ShipSailing {
             return ship;
         }
         WATERLINE_SEARCH.remove(ship.id());
+        WATERLINE_CHECKED.add(ship.id());
+        if (known && found <= ship.waterline() + WATERLINE_SLACK) {
+            return ship;
+        }
         ShipRecord next = ship.withWaterline(found);
         store.put(next);
         return next;
@@ -480,6 +496,7 @@ public final class ShipSailing {
         BRIDGES.clear();
         PRESENTED.clear();
         WATERLINE_SEARCH.clear();
+        WATERLINE_CHECKED.clear();
     }
 
     private static void write(ShipStore store, int shipId, Live live) {
@@ -494,5 +511,6 @@ public final class ShipSailing {
         BRIDGES.keySet().removeIf(id -> store.ship(id).isEmpty());
         PRESENTED.keySet().removeIf(id -> store.ship(id).isEmpty());
         WATERLINE_SEARCH.keySet().removeIf(id -> store.ship(id).isEmpty());
+        WATERLINE_CHECKED.removeIf(id -> store.ship(id).isEmpty());
     }
 }

@@ -637,5 +637,19 @@
   "neroships.gallery.label.berth": "A berth: use the marker to see its outline",
   "neroships.gallery.label.berth_dock": "Tap the ship ahead, then stop: she docks here by herself",
   "quest.neroships.ships_log.dock.title": "Into the Berth",
-  "quest.neroships.ships_log.dock.desc": "Set a Berth Marker on a pier, sail up to its outline and stop: the ship docks herself."
+  "quest.neroships.ships_log.dock.desc": "Set a Berth Marker on a pier, sail up to its outline and stop: the ship docks herself.",
+  "demo.neroships.name": "NeroShips",
+  "demo.neroships.guide.1": "Build a ship from blocks, launch it and sail it.",
+  "demo.neroships.guide.2": "Climb the steps to board the coaster.",
+  "demo.neroships.guide.3": "Its helm launches it inside the basin.",
+  "demo.neroships.ship.title": "A coaster at its moorings",
+  "demo.neroships.ship.try": "Climb aboard and use the helm to launch it",
+  "demo.neroships.bridge.title": "Helms and instruments",
+  "demo.neroships.bridge.try": "Use the binnacle, or sit in the chair",
+  "demo.neroships.harbour.title": "Harbour: jetty, buoys and a light",
+  "demo.neroships.harbour.try": "Ring the harbour bell on the jetty",
+  "demo.neroships.gear.title": "Deck gear that works",
+  "demo.neroships.gear.try": "Open the sea chest, then fire the cannon",
+  "demo.neroships.rigging.title": "Mast, sails and signals",
+  "demo.neroships.rigging.try": "Climb the shrouds, or use the bell and horn"
 }

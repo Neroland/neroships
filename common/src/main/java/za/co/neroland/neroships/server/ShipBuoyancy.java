@@ -506,25 +506,10 @@ public final class ShipBuoyancy {
     /** The water's surface around a hull standing in the world ({@code cells} in world cells), or NaN. */
     public static double waterlineAround(ServerLevel level, List<Cell> cells) {
         int keel = Integer.MAX_VALUE;
-        Set<Cell> hull = new HashSet<>(cells);
         for (Cell c : cells) {
             keel = Math.min(keel, c.y());
         }
-        List<Integer> xz = new ArrayList<>();
-        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (Cell c : cells) {
-            if (c.y() != keel) {
-                continue;
-            }
-            for (int[] d : sides) {
-                Cell n = c.offset(d[0], 0, d[1]);
-                if (!hull.contains(n)) {
-                    xz.add(n.x());
-                    xz.add(n.z());
-                }
-            }
-        }
-        return Waterline.find(sample(xz), keel, probe(level));
+        return Waterline.find(sample(Waterline.around(cells)), keel, probe(level));
     }
 
     /** The water's surface under a ship afloat at its pose, or NaN (a ship launched before its waterline was kept). */

@@ -115,8 +115,24 @@ public abstract class ClientChunkCacheMixin {
         /*chunk.replaceWithPacketData(buffer, heightmaps, blockEntities);
         *///?}
         neroships$plotChunks.put(ChunkPos.pack(x, z), chunk);
+        neroships$lightAround(x, z);
         level.onChunkLoaded(pos);
         cir.setReturnValue(chunk);
+    }
+
+    /**
+     * The chunks beside a plot are never sent, and the light engine takes such a neighbour for a dark one, which draws
+     * the sides of a hull that stand on the plot's edge black. They are open sky, so they are lit as that.
+     */
+    @Unique
+    private void neroships$lightAround(int x, int z) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if ((dx != 0 || dz != 0) && !ClientShips.expectsChunk(x + dx, z + dz)) {
+                    level.getLightEngine().setLightEnabled(new ChunkPos(x + dx, z + dz), true);
+                }
+            }
+        }
     }
 
     /** Where vanilla has no chunk, a ship's plot chunk answers. */

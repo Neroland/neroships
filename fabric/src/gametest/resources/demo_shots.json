@@ -1,0 +1,15 @@
+{
+  "modId": "neroships",
+  "shots": [
+    { "slug": "plot", "camera": [-5, 19, 27], "target": [13, 3, 14] },
+    { "slug": "entrance", "camera": [-9, 2.5, 16.5], "target": [14, 4, 16.5] },
+    { "slug": "coaster", "camera": [20.5, 9, 24.5], "target": [14, 7, 6.5] },
+    { "slug": "window", "camera": [20.5, 1, 17.5], "target": [20.5, 3.8, 9] },
+    { "slug": "deck", "camera": [19, 14, 9.5], "target": [8, 11.5, 6.5] },
+    { "slug": "bridge", "camera": [5, 1.6, 15.5], "target": [5, 1.6, 22] },
+    { "slug": "harbour", "camera": [11.5, 4.5, 19], "target": [14, 1.5, 29] },
+    { "slug": "gear", "camera": [17.5, 1.8, 15.5], "target": [17.5, 1.6, 22] },
+    { "slug": "rigging", "camera": [20.5, 4.5, 14.2], "target": [24.5, 5, 22] },
+    { "slug": "chest_screen", "camera": [15.5, 1, 18], "target": [15.5, 1.4, 20.5], "open": [15, 1, 20] }
+  ]
+}
