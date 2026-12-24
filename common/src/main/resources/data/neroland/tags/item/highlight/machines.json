@@ -16,6 +16,7 @@
     "neroships:searchlight",
     "neroships:signal_cannon",
     "neroships:fog_horn",
+    "neroships:berth_marker",
     "neroships:harbour_bell"
   ]
 }

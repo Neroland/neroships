@@ -20,11 +20,13 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.client.BerthScreen;
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.ShipClient;
 import za.co.neroland.neroships.client.render.NameplateRenderer;
 import za.co.neroland.neroships.entity.SeatEntity;
+import za.co.neroland.neroships.menu.BerthMenu;
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.menu.ModMenus;
 import za.co.neroland.neroships.registry.ModBlockEntities;
@@ -108,8 +110,10 @@ final class ForgeClientSetup {
 
     private static void screens() {
         MenuScreens.ScreenConstructor<HelmMenu, HelmScreen> helm = HelmScreen::new;
+        MenuScreens.ScreenConstructor<BerthMenu, BerthScreen> berth = BerthScreen::new;
         //? if >=26.4 {
         registerClient(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.HELM.get()), helm);
+        registerClient(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.BERTH.get()), berth);
         EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
         registerClient(BuiltInClientRegistries.ENTITY_RENDERER,
                 BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get()), seat);
@@ -117,6 +121,7 @@ final class ForgeClientSetup {
         //?} else {
         /*// Before 26.4 there are no client registries: vanilla's screen map, opened by Forge's access transformer.
         MenuScreens.register(ModMenus.HELM.get(), helm);
+        MenuScreens.register(ModMenus.BERTH.get(), berth);
         *///?}
     }
 

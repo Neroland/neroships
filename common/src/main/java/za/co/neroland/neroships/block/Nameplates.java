@@ -95,6 +95,11 @@ public final class Nameplates {
         return stack.isEmpty() ? player.isShiftKeyDown() : customName(stack) != null;
     }
 
+    /** Whether {@code player} may letter, name or set the block at {@code pos}. */
+    public static boolean mayLetter(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        return mayLetter(level, pos, player, ShipAccess.shipAt(level, pos));
+    }
+
     private static boolean mayLetter(ServerLevel level, BlockPos pos, ServerPlayer player,
             Optional<ShipRecord> ship) {
         if (ship.isPresent()) {

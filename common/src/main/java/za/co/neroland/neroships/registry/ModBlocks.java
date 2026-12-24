@@ -25,6 +25,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.block.BerthMarkerBlock;
 import za.co.neroland.neroships.block.AnchorBlock;
 import za.co.neroland.neroships.block.BuoyBlock;
 import za.co.neroland.neroships.block.CapstanBlock;
@@ -151,6 +152,9 @@ public final class ModBlocks {
     private static Block horizontal(ContentTable.Row row, BlockBehaviour.Properties p) {
         if (row.has("nameplate")) {
             return new NameboardBlock(p, row);
+        }
+        if (row.has("berth")) {
+            return new BerthMarkerBlock(p, row);
         }
         if (row.has("spins")) {
             return new PropellerBlock(p, row);

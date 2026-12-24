@@ -49,6 +49,7 @@ public final class ShipServer {
         HammockSleep.tick(server);
         ShipTracking.tick(server);
         HelmMenu.tick(server);
+        Berths.tick(server);
         LaunchPreviews.tick(server);
     }
 
@@ -110,5 +111,6 @@ public final class ShipServer {
         ShipSailing.clear();
         ShipTracking.clear();
         LaunchPreviews.clear();
+        Berths.clear();
     }
 }

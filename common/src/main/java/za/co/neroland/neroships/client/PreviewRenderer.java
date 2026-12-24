@@ -1,5 +1,6 @@
 package za.co.neroland.neroships.client;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -25,7 +26,10 @@ import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.neroships.ship.hull.Cell;
 
-/** Draws this player's open launch preview in the world as lines ({@link PreviewLines}), beside the ships. */
+/**
+ * Draws this player's open launch preview ({@link PreviewLines}) and the berths they are shown ({@link BerthLines}) in
+ * the world as lines, beside the ships.
+ */
 public final class PreviewRenderer {
 
     private PreviewRenderer() {
@@ -34,30 +38,48 @@ public final class PreviewRenderer {
     //? if >=1.21.9 {
     /** Called from the level renderer each frame, after the ships (see {@code LevelRendererMixin}). */
     public static void submit(LevelRenderState state, SubmitNodeCollector collector) {
-        List<PreviewLines.Line> lines = ClientPreview.lines();
-        if (lines.isEmpty() || state.cameraRenderState == null || state.cameraRenderState.pos == null) {
+        if (state.cameraRenderState == null || state.cameraRenderState.pos == null) {
             return;
         }
-        collector.submitCustomGeometry(at(new PoseStack(), state.cameraRenderState.pos), RenderTypes.lines(),
-                (pose, consumer) -> draw(lines, pose, consumer));
+        for (Group g : groups()) {
+            collector.submitCustomGeometry(at(new PoseStack(), g, state.cameraRenderState.pos), RenderTypes.lines(),
+                    (pose, consumer) -> draw(g.lines(), pose, consumer));
+        }
     }
     //?} else {
     /*// Called from the level renderer each frame, after the ships (see {@code LevelRendererMixin}).
     public static void render(PoseStack frame, MultiBufferSource buffers,
             net.minecraft.client.Camera view) {
-        List<PreviewLines.Line> lines = ClientPreview.lines();
-        if (lines.isEmpty()) {
-            return;
+        for (Group g : groups()) {
+            frame.pushPose();
+            draw(g.lines(), at(frame, g, view.getPosition()).last(), buffers.getBuffer(RenderTypes.lines()));
+            frame.popPose();
         }
-        frame.pushPose();
-        draw(lines, at(frame, view.getPosition()).last(), buffers.getBuffer(RenderTypes.lines()));
-        frame.popPose();
     }
     *///?}
 
-    private static PoseStack at(PoseStack poseStack, Vec3 camera) {
-        Cell min = ClientPreview.view().min();
-        poseStack.translate(min.x() - camera.x, min.y() - camera.y, min.z() - camera.z);
+    /** Lines drawn from a point in the world. */
+    private record Group(double x, double y, double z, List<PreviewLines.Line> lines) {
+    }
+
+    /** The open launch preview and every berth being shown. */
+    private static List<Group> groups() {
+        List<Group> out = new ArrayList<>();
+        List<PreviewLines.Line> preview = ClientPreview.lines();
+        if (!preview.isEmpty()) {
+            Cell min = ClientPreview.view().min();
+            out.add(new Group(min.x(), min.y(), min.z(), preview));
+        }
+        for (ClientBerths.Shown b : ClientBerths.shown()) {
+            if (!b.lines().isEmpty()) {
+                out.add(new Group(b.berth().minX(), b.berth().y(), b.berth().minZ(), b.lines()));
+            }
+        }
+        return out;
+    }
+
+    private static PoseStack at(PoseStack poseStack, Group g, Vec3 camera) {
+        poseStack.translate(g.x() - camera.x, g.y() - camera.y, g.z() - camera.z);
         return poseStack;
     }
 

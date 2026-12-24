@@ -66,6 +66,11 @@
       "quest": "neroships:ships_log/busy_harbour",
       "x": 8,
       "y": 5
+    },
+    {
+      "quest": "neroships:ships_log/dock",
+      "x": 6,
+      "y": 0
     }
   ]
 }

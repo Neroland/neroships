@@ -14,11 +14,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.client.BerthScreen;
 import za.co.neroland.neroships.client.ClientPreview;
 import za.co.neroland.neroships.client.PreviewScreen;
 import za.co.neroland.neroships.command.GalleryCommands;
 import za.co.neroland.neroships.command.GalleryLayout;
 import za.co.neroland.neroships.command.Workboat;
+import za.co.neroland.neroships.server.ShipPilots;
+import za.co.neroland.neroships.server.ShipSailing;
+import za.co.neroland.neroships.ship.motion.Throttle;
+import za.co.neroland.neroships.ship.storage.ShipStore;
 
 /**
  * Smoke test for the 26.4 Fabric client: NeroShips is loaded, a singleplayer world starts with it, and the launch preview
@@ -37,6 +42,7 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
             sp.getConnection().waitForChunksRender();
             ctx.waitTicks(20);
             previewALaunch(ctx, sp);
+            dockInABerth(ctx, sp);
         }
     }
 
@@ -92,6 +98,49 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
         ctx.takeScreenshot("launch_preview_launched");
         check(ctx.computeOnClient(mc -> mc.level.getBlockState(helm).isAir()
                 && !mc.level.getBlockState(pier).isAir()), "the boat should be afloat and the pier left behind");
+    }
+
+    /** At the gallery's east quay: the marker's screen and outline, the pilot's guide, and the ship docking by itself. */
+    private static void dockInABerth(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        BlockPos origin = new BlockPos(0, 200, 0);
+        BlockPos marker = GalleryLayout.BERTH.at(origin);
+        sp.getServer().runCommand("setblock 14 202 1 minecraft:barrier");
+        sp.getServer().runCommand("tp @a 14.5 203 1.5 152 30");
+        ctx.waitTicks(10);
+        use(ctx, marker);
+        ctx.waitFor(mc -> mc.gui.screen() instanceof BerthScreen);
+        ctx.waitTicks(20);
+        ctx.takeScreenshot("berth_screen");
+        ctx.setScreen(() -> null);
+        ctx.waitTicks(5);
+
+        sp.getServer().runCommand("tp @a 3.5 206.5 -1.5 190 38");
+        sp.getServer().runCommand("setblock 3 205 -2 minecraft:barrier");
+        int ship = sp.getServer().computeOnServer(server -> {
+            ShipStore store = ShipStore.get(server);
+            int id = store.gallery().orElseThrow().ship();
+            ShipPilots.take(server.getPlayerList().getPlayers().get(0), store.ship(id).orElseThrow());
+            ShipSailing.weigh(server, id);
+            return id;
+        });
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("berth_guide");
+        sp.getServer().runOnServer(server -> ShipSailing.setThrottle(server, ship, Throttle.SLOW_AHEAD));
+        ctx.waitTicks(15);
+        sp.getServer().runOnServer(server -> ShipSailing.setThrottle(server, ship, Throttle.STOP));
+        for (int i = 0; i < 200 && !sp.getServer().computeOnServer(server -> ShipSailing.docking(ship)); i++) {
+            ctx.waitTick();
+        }
+        check(sp.getServer().computeOnServer(server -> ShipSailing.docking(ship)), "the ship should start docking");
+        ctx.waitTicks(40);
+        ctx.takeScreenshot("berth_docking");
+        for (int i = 0; i < 600 && sp.getServer().computeOnServer(server -> ShipSailing.docking(ship)); i++) {
+            ctx.waitTick();
+        }
+        check(sp.getServer().computeOnServer(server -> ShipStore.get(server).ship(ship).orElseThrow().anchored()),
+                "the ship should lie at anchor in its berth");
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("berth_docked");
     }
 
     private static void use(ClientGameTestContext ctx, BlockPos pos) {

@@ -10,37 +10,36 @@
   "unlocks": ["nerocolonies:fisher"],
   "capacity": {"housing": 0, "storage": 0, "jobs": 2},
   "palette": {
-    "#": "neroships:berth_marker",
-    "A": "neroships:bollard",
-    "B": "neroships:caulked_planks",
-    "C": "neroships:dark_deck_planking",
-    "D": "neroships:harbour_light[lit=true]",
-    "E": "neroships:mooring_post",
-    "F": "neroships:oiled_deck_planking",
-    "G": "neroships:pier_lamp",
+    "#": "neroships:bollard",
+    "A": "neroships:caulked_planks",
+    "B": "neroships:dark_deck_planking",
+    "C": "neroships:harbour_light[lit=true]",
+    "D": "neroships:mooring_post",
+    "E": "neroships:oiled_deck_planking",
+    "F": "neroships:pier_lamp",
     "_": "minecraft:air"
   },
   "layers": [
     [
-      "CCCCCCCCCCC",
-      "FFFFFFFFFFF",
-      "FFFFFFFFFFF",
-      "FFFFFFFFFFF",
-      "FFFFFFFFFFF",
-      "FFFFFFFFFFF",
-      "FFFFFFFFFFF",
-      "FFFFFFFFFFF",
-      "FFFFFFFFFFF"
+      "BBBBBBBBBBB",
+      "EEEEEEEEEEE",
+      "EEEEEEEEEEE",
+      "EEEEEEEEEEE",
+      "EEEEEEEEEEE",
+      "EEEEEEEEEEE",
+      "EEEEEEEEEEE",
+      "EEEEEEEEEEE",
+      "EEEEEEEEEEE"
     ],
     [
-      "_A_E_#_E_AD",
+      "_#_D_D_D_#C",
       "___________",
       "___________",
       "___________",
       "___________",
-      "_________B_",
-      "_________B_",
-      "_G_________",
+      "_________A_",
+      "_________A_",
+      "_F_________",
       "___________"
     ],
     [
@@ -49,7 +48,7 @@
       "___________",
       "___________",
       "___________",
-      "_________B_",
+      "_________A_",
       "___________",
       "___________",
       "___________"
@@ -102,10 +101,9 @@
   "materials": [
     {"item": "neroships:oiled_deck_planking", "count": 40},
     {"item": "neroships:dark_deck_planking", "count": 5},
+    {"item": "neroships:mooring_post", "count": 3},
     {"item": "neroships:bollard", "count": 2},
     {"item": "neroships:caulked_planks", "count": 2},
-    {"item": "neroships:mooring_post", "count": 2},
-    {"item": "neroships:berth_marker", "count": 1},
     {"item": "neroships:harbour_light", "count": 1},
     {"item": "neroships:pier_lamp", "count": 1}
   ],

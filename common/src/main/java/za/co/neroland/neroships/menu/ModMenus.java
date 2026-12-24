@@ -21,6 +21,9 @@ public final class ModMenus {
     public static final RegistryEntry<MenuType<HelmMenu>> HELM =
             MENUS.register("helm", key -> new MenuType<>(HelmMenu::new, FeatureFlags.VANILLA_SET));
 
+    public static final RegistryEntry<MenuType<BerthMenu>> BERTH =
+            MENUS.register("berth", key -> new MenuType<>(BerthMenu::new, FeatureFlags.VANILLA_SET));
+
     private ModMenus() {
     }
 

@@ -16,6 +16,8 @@ public interface ClientSink {
 
     default void pilot(ShipPayloads.PilotState p) { }
 
+    default void berthGuide(ShipPayloads.BerthGuide p) { }
+
     default void pilotHud(ShipPayloads.PilotHud p) { }
 
     default void buoy(ShipPayloads.ShipBuoy p) { }

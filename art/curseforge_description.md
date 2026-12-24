@@ -12,6 +12,7 @@ Nothing turns into a model or a picture. Your deck is still planks, your chest s
 - 🚶 **Live on board.** Walk the deck under way, cook, sort chests, place and break blocks. Players and animals ride along.
 - 🌊 **Mind the hull.** A sound hull keeps the sea out, even below the waterline. Knock a hole in it and water pours in. Patch it, or go down with her.
 - ⚓ **She handles like her size.** Light boats are quick. Heavy cargo makes a ship sit deeper, turn slower and need more water under the keel.
+- 🛟 **Come alongside.** Mark a berth on your pier, stop near it, and the ship eases herself in and drops anchor.
 - 👥 **Crew up.** Name captains and crew, choose whether visitors may come aboard, and keep strangers off the wheel and out of your chests.
 - 🎺 **114 blocks to dress her up.** Sails, figureheads, a crow's nest, a fog horn, a signal cannon and propellers that really turn.
 
@@ -30,7 +31,7 @@ Nothing turns into a model or a picture. Your deck is still planks, your chest s
 All of these are optional:
 
 - **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)** shows your ships and course on the map, to you and your crew only.
-- **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** adds Ship's Log, a chapter of 13 quests.
+- **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** adds Ship's Log, a chapter of 14 quests.
 - **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)** can build a Harbour in three stages, home to a fisher.
 - **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** adds seven seafaring trophies to earn and display.
 

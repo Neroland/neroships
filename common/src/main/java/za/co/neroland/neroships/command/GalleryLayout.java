@@ -7,12 +7,16 @@ import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 
+import za.co.neroland.neroships.ship.berth.BerthPlan;
+import za.co.neroland.neroships.ship.berth.Lie;
+
 /**
  * The floor plan of {@code /neroships gallery}, as offsets from its origin (the block the player stood in; X east,
  * Z south, Y up). A stone harbour north of the origin: a quay around a basin of water three deep, its surface level
  * with the quay, sea lanterns along the basin's edge, and two workboats on the water, each at least one block of
  * water away from the quay and from each other so that a launch takes exactly the boat. A third is tied to the quay by a
- * pier, for the launch preview to cut off. The moored boats stay as blocks; the afloat boat is launched by the build and turned to {@link #AFLOAT_TURNS}. West of the basin the quay
+ * pier, for the launch preview to cut off. The moored boats stay as blocks. A Berth Marker
+ * on the east quay marks a berth the afloat ship docks in; the afloat boat is launched by the build and turned to {@link #AFLOAT_TURNS}. West of the basin the quay
  * runs on under the content wall ({@link GalleryContentLayout}). Pure: the build, the clear, the capture shots and the
  * tests all read this one plan.
  */
@@ -62,6 +66,11 @@ public final class GalleryLayout {
     public static final int PIER_FROM_Z = -18;
     public static final int PIER_TO_Z = BASIN_MIN_Z - 1;
 
+    /** The Berth Marker on the east quay, facing the basin: the afloat ship docks there. */
+    public static final Offset BERTH = new Offset(BASIN_MAX_X + 1, 0, -10);
+    /** Its berth: a workboat's length and one block to spare each way, against the quay, bow north like the ship. */
+    public static final BerthPlan BERTH_PLAN = new BerthPlan(Lie.BOW_RIGHT, Workboat.LENGTH + 2, Workboat.WIDTH + 1, 0);
+
     /** What the shell holds at one cell. */
     public enum Kind {
         /** Not part of the gallery. */
@@ -100,6 +109,8 @@ public final class GalleryLayout {
             new Label(MOORED_BOAT.plus(Workboat.LENGTH / 2, 3, Workboat.WIDTH / 2), "neroships.gallery.label.moored"),
             new Label(PIER_BOAT.plus(Workboat.LENGTH / 2, 4, Workboat.WIDTH / 2), "neroships.gallery.label.pier"),
             new Label(PIER_BOAT.plus(Workboat.LENGTH / 2, 3, Workboat.WIDTH / 2), "neroships.gallery.label.pier_cut"),
+            new Label(BERTH.plus(0, 4, 0), "neroships.gallery.label.berth"),
+            new Label(BERTH.plus(0, 3, 0), "neroships.gallery.label.berth_dock"),
             new Label(new Offset(3, 6, -10), "neroships.gallery.label.afloat"),
             new Label(new Offset(3, 5, -10), "neroships.gallery.label.wheel"),
             new Label(new Offset(3, 4, -10), "neroships.gallery.label.screen"),

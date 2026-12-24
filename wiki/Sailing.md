@@ -58,6 +58,28 @@ way, water too shallow, and so on).
 The ship's top speed, its turn rate and the water it needs are server settings: `shipTopSpeed`, `shipTurnRate`,
 `minWaterDepth` and `keelClearance` (see the configuration on the [home page](Home.md)).
 
+## Docking in a berth
+
+A [Berth Marker](Harbour.md#berth-marker) on a pier marks where a ship should lie. Within 48 blocks of one, the pilot
+panel adds the berth's name, whether you can use it, and the way to go: blocks ahead or astern, blocks to the left or
+right, and how far to turn. The place your ship will lie is drawn on the water, green when it is free.
+
+![A ship at the wheel beside a berth: the panel says Stop here to dock and the ship's place is outlined in green](images/berth-guide.png)
+
+1. Steer towards the outline and slow down.
+2. Within 8 blocks of the place and 30 degrees of its heading, the panel says **Stop here to dock**. Set the telegraph
+   to **Stop**.
+3. The ship eases herself in, turns to line up, and drops anchor when she is exactly in place.
+
+![The ship docked at the pier, at anchor](images/berth-docked.png)
+
+Press any steering key while she is docking to take her back. Every step passes the same tests as steering, so a
+docking ship never pushes through a block; if something is in the way for two seconds she stops and tells you. The
+panel says why a berth cannot be used: another ship is in it, something is in the way, the water is too shallow, or it
+is too small. A docked ship lies square to the grid, so she moors exactly where she is.
+
+To leave, weigh anchor and sail. She docks again only once she has been under way.
+
 ## What stops a ship
 
 Every tick the server tests where the ship would be next. Each hull block, turned to the ship's heading, must not

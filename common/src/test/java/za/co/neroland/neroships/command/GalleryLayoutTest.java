@@ -10,6 +10,11 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.neroships.command.GalleryLayout.Kind;
 import za.co.neroland.neroships.command.GalleryLayout.Offset;
+import za.co.neroland.neroships.ship.Heading;
+import za.co.neroland.neroships.ship.berth.Berth;
+import za.co.neroland.neroships.ship.berth.Docking;
+import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.pose.ShipPose;
 
 class GalleryLayoutTest {
 
@@ -90,6 +95,25 @@ class GalleryLayoutTest {
         Offset ahead = helm.plus(1, 0, 0);
         assertEquals(helm.plus(0, 0, 1), GalleryLayout.turned(ahead, helm, 1));
         assertEquals(helm.plus(0, 0, -1), GalleryLayout.turned(ahead, helm, 3));
+    }
+
+    @Test
+    void theAfloatShipFitsTheBerthAndIsInReachOfIt() {
+        Offset at = GalleryLayout.BERTH;
+        assertEquals(Kind.AIR, GalleryLayout.shell(at.dx(), at.dy(), at.dz()));
+        assertFalse(GalleryLayout.inBasin(at.dx(), at.dz()));
+        Berth berth = new Berth(new Cell(at.dx(), at.dy(), at.dz()), Heading.WEST, GalleryLayout.BERTH_PLAN);
+        Berth.Place place = berth.place(new Cell(Workboat.LENGTH, 3, Workboat.WIDTH),
+                new Cell(Workboat.HELM.getX(), 1, Workboat.HELM.getZ()), Heading.EAST);
+        assertEquals(GalleryLayout.AFLOAT_TURNS, place.turns());
+        Berth.Rect hull = place.hull();
+        assertTrue(GalleryLayout.inBasin(hull.minX(), hull.minZ()) && GalleryLayout.inBasin(hull.maxX(), hull.maxZ()));
+        for (Offset c : GalleryLayout.boatCells(GalleryLayout.AFLOAT_BOAT, GalleryLayout.AFLOAT_TURNS)) {
+            assertTrue(c.dx() < hull.minX(), "the ship starts outside the berth");
+        }
+        Offset helm = GalleryLayout.helmOf(GalleryLayout.AFLOAT_BOAT);
+        assertTrue(Docking.offsets(new ShipPose(helm.dx() + 0.5, 0, helm.dz() + 0.5, 270), Heading.EAST, place)
+                .inReach(0));
     }
 
     @Test

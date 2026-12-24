@@ -596,10 +596,16 @@ block("pier_nameboard", "Pier Nameboard", "harbour", "horizontal", "An enamel bo
                 "on both sides of the board by a block-entity renderer. Use with a renamed item or a Name Tag "
                 "copies the item's name (nothing consumed); sneak-use with an empty hand clears it. Never shows a "
                 "ship's name by itself. Text box: tools/content/README.md, 'Nameplates'.")
-block("berth_marker", "Berth Marker", "harbour", "plain", "A striped post with an azure lamp.",
-      "The Berth Marker is an azure and white striped post with a small azure lamp, to mark where a ship moors.",
+block("berth_marker", "Berth Marker", "harbour", "horizontal",
+      "Marks a berth. Place it at the water's edge, looking out; use it to set how a ship lies.",
+      "The Berth Marker is an azure and white striped post with an azure lamp and an arm that points out over the "
+      "water; it keeps where a ship lies at a pier and which way, and guides its pilot in.",
       STEEL, [shaped(["T", "X", "M"], {"T": TORCH, "X": "minecraft:light_blue_dye", "M": "neroships:mooring_post"})],
-      light=5, shape=[[4, 0, 4, 12, 15, 12]], waterloggable=True, tags=["harbour", "lights"])
+      light=5, properties=FACING, facing_rule="bow", shape=[[4, 0, 4, 12, 15, 12], [6, 7, 1, 10, 11, 4]],
+      waterloggable=True, tags=["harbour", "lights"], highlight="machines", traits=["berth"], block_entity="berth",
+      behaviour="Block entity 'berth': how a ship lies (bow left, bow right, bow in, stern in), the berth's length "
+                "and beam, its distance from the marker and one optional name (ShipNames.clean, at most 24 "
+                "characters). Use opens its screen; a named item letters it. The arm is on the facing side.")
 
 block("pier_lamp", "Pier Lamp", "harbour", "plain", "An iron lamp post for a pier.",
       "The Pier Lamp is an iron post with a glass lamp head of light level 15, to light a pier or a quay.",

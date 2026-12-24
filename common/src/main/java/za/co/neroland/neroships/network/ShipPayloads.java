@@ -12,6 +12,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.ship.Heading;
+import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -150,6 +152,41 @@ public final class ShipPayloads {
 
         @Override
         public Type<PilotState> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Where a berth lies on the water: to a pilot, the place their ship would take in the berth it is near and how far
+     * it still has to go; to someone with a Berth Marker's screen open, the whole berth ({@code shipId} 0). It lasts
+     * {@code ticks} on the client. Block positions of the marker the receiver is at or near; no player.
+     */
+    public record BerthGuide(int shipId, BerthState state, String name, int minX, int minZ, int maxX, int maxZ,
+            double y, Heading bow, float ahead, float side, float turn, int ticks) implements CustomPacketPayload {
+        public static final Type<BerthGuide> TYPE = payloadType("berth_guide");
+        public static final StreamCodec<FriendlyByteBuf, BerthGuide> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.shipId);
+                    b.writeByte(p.state.ordinal());
+                    b.writeUtf(p.name, 64);
+                    b.writeInt(p.minX);
+                    b.writeInt(p.minZ);
+                    b.writeInt(p.maxX);
+                    b.writeInt(p.maxZ);
+                    b.writeDouble(p.y);
+                    b.writeByte(p.bow.ordinal());
+                    b.writeFloat(p.ahead);
+                    b.writeFloat(p.side);
+                    b.writeFloat(p.turn);
+                    b.writeVarInt(p.ticks);
+                },
+                b -> new BerthGuide(b.readVarInt(), BerthState.byIndex(b.readUnsignedByte()), b.readUtf(64),
+                        b.readInt(), b.readInt(), b.readInt(), b.readInt(), b.readDouble(),
+                        Heading.values()[b.readUnsignedByte() & 3], b.readFloat(), b.readFloat(), b.readFloat(),
+                        b.readVarInt()));
+
+        @Override
+        public Type<BerthGuide> type() {
             return TYPE;
         }
     }

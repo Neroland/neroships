@@ -11,7 +11,7 @@ NeroColonies: the Harbour is plain data that NeroColonies reads.
 
 Every level opens the Fisher trade. Only the best finished level's morale counts.
 
-- **Harbour I**: an oiled plank quay with bollards, mooring posts, a berth marker, a harbour light and a pier lamp.
+- **Harbour I**: an oiled plank quay with bollards, mooring posts, a harbour light and a pier lamp.
 - **Harbour II** adds a shed with a hanging lantern, a bench, a life ring and an anchor.
 - **Harbour III** adds a berth with a moored boat: hull, deck, mast, spars, furled sails, a pennant and fenders.
 
