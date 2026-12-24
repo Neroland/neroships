@@ -15,7 +15,7 @@ All notable changes to NeroShips are documented here. The format follows
   to rest exactly in place and drops anchor. Touch a steering key to take her back.
 - Name a berth by using a renamed item or a Name Tag on its marker. Land claims are respected.
 - A new milestone for your first docking, and a Ship's Log quest for it with NeroQuests.
-- The gallery has a berth to dock its ship in.
+- The gallery has a berth to dock its ship in, and the demo world's Berth Marker faces the water.
 
 ### Changed
 
