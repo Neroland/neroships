@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -64,6 +65,8 @@ public final class ShipTracking {
         final ServerPlayer player;
         final Level level;
         final Map<Integer, Tracked> ships = new HashMap<>();
+        /** Plot chunks about to be sent, each with the light work it waits for. */
+        final Map<Long, CompletableFuture<?>> lighting = new HashMap<>();
         final LongSet delivered = new LongOpenHashSet();
 
         Viewer(ServerPlayer player) {
@@ -240,7 +243,10 @@ public final class ShipTracking {
         }
     }
 
-    /** Sends a plot chunk to the viewer, unless vanilla already sends it to them. */
+    /**
+     * Sends a plot chunk to the viewer, unless vanilla already sends it to them. It goes out once the light engine has
+     * done its work there: a chunk sent before that (just loaded, or just filled by a launch) is drawn black.
+     */
     private static void deliver(Viewer v, long key) {
         int cx = ChunkPos.getX(key);
         int cz = ChunkPos.getZ(key);
@@ -251,6 +257,15 @@ public final class ShipTracking {
         if (chunk == null) {
             return;
         }
+        CompletableFuture<?> light = v.lighting.get(key);
+        if (light == null) {
+            v.lighting.put(key, level.getChunkSource().getLightEngine().waitForPendingTasks(cx, cz));
+            return;
+        }
+        if (!light.isDone()) {
+            return;
+        }
+        v.lighting.remove(key);
         v.player.connection.send(new ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null));
         v.delivered.add(key);
         anyDelivered = true;
@@ -258,6 +273,7 @@ public final class ShipTracking {
 
     /** Takes a delivered plot chunk back from {@code to} (the viewer's player, or its respawned successor). */
     private static void withdraw(Viewer v, long key, ServerPlayer to) {
+        v.lighting.remove(key);
         if (!v.delivered.remove(key)) {
             return;
         }
@@ -274,6 +290,7 @@ public final class ShipTracking {
             ShipNetwork.send(to, new ShipPayloads.ShipForget(id));
         }
         v.ships.clear();
+        v.lighting.clear();
         for (long key : v.delivered.toLongArray()) {
             withdraw(v, key, to);
         }
