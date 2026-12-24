@@ -22,6 +22,7 @@ All notable changes to NeroShips are documented here. The format follows
 
 - Using a moored helm opens the preview. Sneak and use it to launch straight away, as before.
 - Players and servers both need this version: the network protocol changed.
+- Rewritten store page description: shorter, current, with a first-hour guide.
 
 ## [0.1.0-beta.13] - 2026-12-24
 
