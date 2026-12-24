@@ -10,8 +10,10 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
 - a stone harbour 31 blocks wide and 38 deep, with a basin of water three blocks deep and sea lanterns along the
   basin's edge;
 - a **moored workboat** on the west side of the basin: an 11 by 5 plank deck with a Ship Helm, a chest with known
-  items, a furnace with fuel and ore, and a lever, redstone dust and a redstone lamp. Right-click its helm to launch
-  it: the ship is then yours;
+  items, a furnace with fuel and ore, and a lever, redstone dust and a redstone lamp. Right-click its helm
+  for the [launch preview](Ship-Helm.md#the-launch-preview) and launch it: the ship is then yours;
+- a second **moored workboat** north of it, joined to the quay by a pier. Its launch preview shows the whole quay as
+  part of the hull; cut the pier where it meets the boat and she is ready to launch;
 - a **ship afloat** on the east side: the same workboat, launched by the gallery and turned to face north, drawn
   from ship storage like any ship that has sailed. It has **no owner**, so anyone may sail it. Walk onto its deck
   from the quay, right-click its helm to take the wheel, and sneak and right-click the helm with an empty hand to
@@ -56,7 +58,7 @@ somewhere else clears the earlier gallery first.
 empties the whole footprint, fleet basin included, and removes the labels and item frames. It is refused while a ship
 is still being launched or moored; try again a moment later. Nothing drops. If the ship cannot be moored back because
 something is in the way, the clear is refused
-and the message names the ship; move what is in the way and try again. A ship you launched yourself from the moored
+and the message names the ship; move what is in the way and try again. A ship you launched yourself from a moored
 workboat is yours: moor it with `/neroships moor` before clearing, or it stays afloat.
 
 ## Screenshots

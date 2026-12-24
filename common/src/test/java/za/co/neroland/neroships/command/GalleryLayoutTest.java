@@ -111,4 +111,16 @@ class GalleryLayoutTest {
         assertTrue(keys.contains("neroships.gallery.label.wheel"));
         assertTrue(keys.contains("neroships.gallery.label.screen"));
     }
+
+    @Test
+    void thePierJoinsItsBoatToTheQuayAndNothingElse() {
+        List<Offset> boat = GalleryLayout.boatCells(GalleryLayout.PIER_BOAT, 0);
+        assertTrue(GalleryLayout.afloatInBasin(boat));
+        assertTrue(GalleryLayout.apart(boat, GalleryLayout.boatCells(GalleryLayout.MOORED_BOAT, 0)));
+        assertTrue(GalleryLayout.apart(boat, GalleryLayout.boatCells(GalleryLayout.AFLOAT_BOAT,
+                GalleryLayout.AFLOAT_TURNS)));
+        assertTrue(boat.contains(new Offset(GalleryLayout.PIER_X, 0, GalleryLayout.PIER_FROM_Z + 1)));
+        assertFalse(GalleryLayout.inBasin(GalleryLayout.PIER_X, GalleryLayout.PIER_TO_Z));
+        assertTrue(GalleryLayout.inBasin(GalleryLayout.PIER_X, GalleryLayout.PIER_TO_Z + 1));
+    }
 }

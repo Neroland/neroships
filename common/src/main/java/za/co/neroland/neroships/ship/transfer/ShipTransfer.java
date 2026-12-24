@@ -43,6 +43,7 @@ import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.ShipCrew;
 import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.hull.HullOptions;
 import za.co.neroland.neroships.ship.hull.HullScanner;
 import za.co.neroland.neroships.ship.pose.GridRotation;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -127,6 +128,7 @@ public final class ShipTransfer {
         // Waiting for the plot (entry == null).
         final BlockPos helmPos;
         final ServerPlayer launcher;
+        HullOptions options = HullOptions.NONE;
         int waited;
         int[] chunks;
         // Running.
@@ -219,11 +221,17 @@ public final class ShipTransfer {
      */
     public static Result launch(ServerLevel level, BlockPos helmPos, StopAt stop, ServerPlayer launcher,
             Consumer<Result> onDone) {
+        return launch(level, helmPos, HullOptions.NONE, stop, launcher, onDone);
+    }
+
+    /** {@link #launch(ServerLevel, BlockPos, StopAt, ServerPlayer, Consumer)} with what the launch preview left out. */
+    public static Result launch(ServerLevel level, BlockPos helmPos, HullOptions options, StopAt stop,
+            ServerPlayer launcher, Consumer<Result> onDone) {
         MinecraftServer server = level.getServer();
         if (busy(server)) {
             return done(onDone, Result.fail("neroships.transfer.busy"));
         }
-        Plan plan = plan(level, helmPos, launcher);
+        Plan plan = plan(level, helmPos, options, launcher);
         if (plan.refused != null) {
             return done(onDone, plan.refused);
         }
@@ -234,6 +242,7 @@ public final class ShipTransfer {
         }
         Job waiting = new Job(server, level, stop, onDone, helmPos.immutable(), launcher);
         waiting.chunks = plan.chunks;
+        waiting.options = options;
         job = waiting;
         return Result.started("neroships.launch.loading", 0);
     }
@@ -241,6 +250,7 @@ public final class ShipTransfer {
     /** What a launch needs to know before it starts: the hull, its plot, or why it is refused. */
     private static final class Plan {
         Result refused;
+        HullOptions options = HullOptions.NONE;
         HullScanner.Result scan;
         BlockState helm;
         String dimension;
@@ -250,8 +260,9 @@ public final class ShipTransfer {
         int[] chunks;
     }
 
-    private static Plan plan(ServerLevel level, BlockPos helmPos, ServerPlayer launcher) {
+    private static Plan plan(ServerLevel level, BlockPos helmPos, HullOptions options, ServerPlayer launcher) {
         Plan plan = new Plan();
+        plan.options = options;
         ShipStore store = ShipStore.get(level.getServer());
         plan.helm = level.getBlockState(helmPos);
         if (!ShipHelmBlock.isHelm(plan.helm)) {
@@ -268,7 +279,8 @@ public final class ShipTransfer {
             }
         }
         HullScanner.Limits limits = limits();
-        HullScanner.Result scan = HullScanner.scan(ShipBlocks.cell(helmPos), new LevelHullProbe(level), limits);
+        HullScanner.Result scan = HullScanner.scan(ShipBlocks.cell(helmPos), options.over(new LevelHullProbe(level)),
+                limits);
         switch (scan.status()) {
             case TOO_MANY_BLOCKS:
                 plan.refused = Result.fail("neroships.launch.too_many", limits.maxBlocks());
@@ -287,6 +299,10 @@ public final class ShipTransfer {
                 return plan;
             default:
                 break;
+        }
+        if (!options.whole() && !HullPairs.split(level, scan.cells()).isEmpty()) {
+            plan.refused = Result.fail("neroships.launch.split");
+            return plan;
         }
         if (launcher != null && ClaimChecks.active()) {
             for (Cell c : scan.cells()) {
@@ -343,6 +359,7 @@ public final class ShipTransfer {
         Heading bow = plan.helm.hasProperty(HorizontalDirectionalBlock.FACING)
                 ? ShipBlocks.heading(plan.helm.getValue(HorizontalDirectionalBlock.FACING))
                 : Heading.NORTH;
+        bow = bow.rotate(plan.options.bowTurns());
         double waterline = ShipBuoyancy.waterlineAround(level, scan.cells());
         ShipRecord ship = new ShipRecord(store.claimId(), plan.dimension, plan.plotIndex, origin, scan.size(),
                 ShipBlocks.cell(helmPos).minus(min),
@@ -519,7 +536,7 @@ public final class ShipTransfer {
                     done(j.onDone, Result.fail("neroships.transfer.busy"));
                     return;
                 }
-                Plan plan = plan(j.level, j.helmPos, j.launcher);
+                Plan plan = plan(j.level, j.helmPos, j.options, j.launcher);
                 if (plan.refused != null) {
                     PlotChunks.unforce(j.level, j.chunks);
                     done(j.onDone, plan.refused);

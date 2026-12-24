@@ -35,6 +35,7 @@ public final class ShipClient implements ClientSink {
     public static void tick() {
         ClientShips.tick();
         ShipFunnels.tick();
+        ClientPreview.tick();
         Minecraft mc = Minecraft.getInstance();
         if (ClientShips.pilotShip() == 0 || mc.player == null) {
             lastSent = -1;
@@ -119,5 +120,15 @@ public final class ShipClient implements ClientSink {
     @Override
     public void helmView(ShipPayloads.HelmView p) {
         ClientHelm.receive(p);
+    }
+
+    @Override
+    public void launchView(ShipPayloads.LaunchView p) {
+        ClientPreview.receive(p);
+    }
+
+    @Override
+    public void launchViewEnd() {
+        ClientPreview.end();
     }
 }

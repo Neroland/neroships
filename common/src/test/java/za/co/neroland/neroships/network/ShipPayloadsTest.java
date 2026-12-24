@@ -1,6 +1,7 @@
 package za.co.neroland.neroships.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
@@ -63,5 +64,21 @@ class ShipPayloadsTest {
         assertEquals("", blank.name());
         assertEquals(blank, roundTrip(ShipPayloads.ShipName.STREAM_CODEC, blank));
         assertEquals("ship_name", ShipPayloads.ShipName.TYPE.id().getPath());
+    }
+
+    @Test
+    void launchPreviewRoundTrips() {
+        ShipPayloads.LaunchView v = new ShipPayloads.LaunchView(new Cell(-3, 64, 9), new Cell(-5, 63, 7),
+                new Cell(4, 2, 3), new int[] {0, 12, 3, 1}, 2, Double.NaN, 0.5, Double.NaN, 6.5, 13, true,
+                java.util.List.of(), java.util.List.of(),
+                java.util.List.of(new ShipPayloads.MarkedCell(new Cell(-1, 63, 8), 1)), false);
+        ShipPayloads.LaunchView back = roundTrip(ShipPayloads.LaunchView.STREAM_CODEC, v.showing());
+        assertTrue(back.sameAs(v));
+        assertTrue(back.show());
+        assertTrue(back.ready());
+        ShipPayloads.PreviewAction a = new ShipPayloads.PreviewAction(ShipPayloads.PreviewAction.TRIM, 3, -5);
+        assertEquals(a, roundTrip(ShipPayloads.PreviewAction.STREAM_CODEC, a));
+        assertEquals(new ShipPayloads.LaunchViewEnd(),
+                roundTrip(ShipPayloads.LaunchViewEnd.STREAM_CODEC, new ShipPayloads.LaunchViewEnd()));
     }
 }

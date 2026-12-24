@@ -63,7 +63,10 @@ straight after, so the erasure reaches it too.
   and forgotten straight away. Never saved or logged.
 - **Which ships each online player is being sent**: kept while the player is near the ship and online, forgotten
   when they move away, change dimension, log out or the server stops. Never saved or logged.
-- **Rate limits** for the helm screen, the wheel and the export command, and short-lived message cooldowns: kept
+- **An open launch preview**: which moored helm a player is previewing and the blocks and sides they left out. Shown to
+  that player alone, and forgotten when they launch, cancel, walk away, change dimension or log out, after ten minutes
+  without use, on data erasure and when the server stops. Never saved, exported or logged.
+- **Rate limits** for the launch preview, the helm screen, the wheel and the export command, and short-lived message cooldowns: kept
   per online player for a few seconds and never saved.
 
 A ship's position and blocks are sent only to players in its dimension within their view distance of it, the same

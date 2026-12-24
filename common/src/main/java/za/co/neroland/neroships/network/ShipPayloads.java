@@ -1,6 +1,7 @@
 package za.co.neroland.neroships.network;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.network.FriendlyByteBuf;
@@ -407,6 +408,139 @@ public final class ShipPayloads {
 
         @Override
         public Type<HelmEdit> type() {
+            return TYPE;
+        }
+    }
+
+    /** One marked cell of a launch preview; {@code mark} is the ordinal of {@code server.LaunchSurvey.Mark}. */
+    public record MarkedCell(Cell cell, int mark) {
+    }
+
+    /**
+     * Clientbound: what would sail from the helm at {@code helm}, for the one player previewing it. The hull is
+     * {@code runs} ({@code ship.hull.CellRuns}) over the box at {@code min}; {@code waterline} is NaN without water and
+     * {@code under} the water left under the keel; {@code changed} says something is cut or trimmed off; {@code show}
+     * asks the client to open the panel. A hull with {@code blockers} cannot launch.
+     */
+    public record LaunchView(Cell helm, Cell min, Cell size, int[] runs, int bow, double waterline, double draft,
+            double under, double tonnes, int blocks, boolean changed, List<Component> blockers,
+            List<Component> warnings, List<MarkedCell> marks, boolean show) implements CustomPacketPayload {
+        public static final Type<LaunchView> TYPE = payloadType("launch_view");
+        public static final StreamCodec<FriendlyByteBuf, LaunchView> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    writeCell(b, p.helm);
+                    writeCell(b, p.min);
+                    writeCell(b, p.size);
+                    b.writeVarIntArray(p.runs);
+                    b.writeByte(p.bow);
+                    b.writeDouble(p.waterline);
+                    b.writeDouble(p.draft);
+                    b.writeDouble(p.under);
+                    b.writeDouble(p.tonnes);
+                    b.writeVarInt(p.blocks);
+                    b.writeBoolean(p.changed);
+                    writeLines(b, p.blockers);
+                    writeLines(b, p.warnings);
+                    b.writeVarInt(p.marks.size());
+                    for (MarkedCell m : p.marks) {
+                        writeCell(b, m.cell());
+                        b.writeByte(m.mark());
+                    }
+                    b.writeBoolean(p.show);
+                },
+                b -> new LaunchView(readCell(b), readCell(b), readCell(b), b.readVarIntArray(), b.readUnsignedByte(),
+                        b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readVarInt(),
+                        b.readBoolean(), readLines(b), readLines(b), readMarks(b), b.readBoolean()));
+
+        /** Whether nothing stops the launch. */
+        public boolean ready() {
+            return blockers.isEmpty();
+        }
+
+        /** This view, asking the client to open its panel. */
+        public LaunchView showing() {
+            return new LaunchView(helm, min, size, runs, bow, waterline, draft, under, tonnes, blocks, changed,
+                    blockers, warnings, marks, true);
+        }
+
+        /** Whether both would launch the same blocks, bow and warnings; the weight of a chest filled since is let pass. */
+        public boolean sameHull(LaunchView o) {
+            return helm.equals(o.helm) && min.equals(o.min) && size.equals(o.size) && Arrays.equals(runs, o.runs)
+                    && bow == o.bow && warnings.equals(o.warnings);
+        }
+
+        /** Whether both views show the same (the panel request aside). */
+        public boolean sameAs(LaunchView o) {
+            return sameHull(o) && Double.compare(waterline, o.waterline) == 0
+                    && Double.compare(draft, o.draft) == 0 && Double.compare(under, o.under) == 0
+                    && Double.compare(tonnes, o.tonnes) == 0 && blocks == o.blocks && changed == o.changed
+                    && blockers.equals(o.blockers) && marks.equals(o.marks);
+        }
+
+        private static void writeLines(FriendlyByteBuf b, List<Component> lines) {
+            b.writeVarInt(lines.size());
+            for (Component line : lines) {
+                ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.encode(b, line);
+            }
+        }
+
+        private static List<Component> readLines(FriendlyByteBuf b) {
+            int n = b.readVarInt();
+            List<Component> lines = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                lines.add(ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.decode(b));
+            }
+            return List.copyOf(lines);
+        }
+
+        private static List<MarkedCell> readMarks(FriendlyByteBuf b) {
+            int n = b.readVarInt();
+            List<MarkedCell> marks = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                marks.add(new MarkedCell(readCell(b), b.readUnsignedByte()));
+            }
+            return List.copyOf(marks);
+        }
+
+        @Override
+        public Type<LaunchView> type() {
+            return TYPE;
+        }
+    }
+
+    /** Clientbound: the receiver's launch preview is over. */
+    public record LaunchViewEnd() implements CustomPacketPayload {
+        public static final Type<LaunchViewEnd> TYPE = payloadType("launch_view_end");
+        public static final StreamCodec<FriendlyByteBuf, LaunchViewEnd> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> { }, b -> new LaunchViewEnd());
+
+        @Override
+        public Type<LaunchViewEnd> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * Serverbound: one press on the sender's own launch preview. {@code side} (the ordinal of
+     * {@code HullOptions.Side}) and {@code amount} (blocks in, or out when negative) are read for {@link #TRIM} only.
+     */
+    public record PreviewAction(int op, int side, int amount) implements CustomPacketPayload {
+        public static final int LAUNCH = 0;
+        public static final int CANCEL = 1;
+        public static final int TURN_BOW = 2;
+        public static final int TRIM = 3;
+        public static final int RESET = 4;
+        public static final Type<PreviewAction> TYPE = payloadType("preview_action");
+        public static final StreamCodec<FriendlyByteBuf, PreviewAction> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeByte(p.op);
+                    b.writeByte(p.side);
+                    b.writeByte(p.amount);
+                },
+                b -> new PreviewAction(b.readUnsignedByte(), b.readUnsignedByte(), b.readByte()));
+
+        @Override
+        public Type<PreviewAction> type() {
             return TYPE;
         }
     }

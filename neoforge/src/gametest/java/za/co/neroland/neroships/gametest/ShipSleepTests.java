@@ -42,6 +42,7 @@ final class ShipSleepTests {
     /** The hammock's two halves on the open deck, facing (foot to head) along the bow. */
     private static final BlockPos FOOT = new BlockPos(6, 1, 2);
     private static final BlockPos HEAD = new BlockPos(7, 1, 2);
+    private static final int MIDNIGHT = 18000;
     private static final int SLEEP_AT = 2;
     private static final int TURN_TICKS = 14;
     private static final int AHEAD_TICKS = 40;
@@ -59,6 +60,9 @@ final class ShipSleepTests {
             return;
         }
         ShipBuoyancy.setBobbingForTests(0);
+        // The environment sets the clock when its batch starts, but thousands of ticks can pass while the structure's
+        // chunks load: set it again here, or the night may be over before the test begins. The environment restores it.
+        level.dimensionType().defaultClock().ifPresent(clock -> server.clockManager().setTotalTicks(clock, MIDNIGHT));
         Workboat.build(level, origin);
         BlockState hammock = ModBlocks.block("hammock").defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
         int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;

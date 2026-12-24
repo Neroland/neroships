@@ -4,10 +4,24 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.0-beta.14] - 2026-12-24
+
+### Added
+
+- **Launch preview.** Using the helm of a moored ship now shows what would sail before anything moves: the hull is
+  outlined in the world, with an arrow at the bow and the waterline she will float at. A panel gives her blocks, size,
+  weight, draft and the water below the keel.
+- **Clear reasons.** The preview marks what stops a launch (too large, land you may not build on, half a door left
+  behind) and what is worth checking (a second helm, too heavy, openings below the waterline, shallow water), and says
+  how to fix it.
+- **Leave the pier behind.** Trim any side of the hull, or cut single blocks off it by sneaking and using them with an
+  empty hand, and launch only the ship. The bow can be turned without placing the helm again.
+- The gallery has a workboat joined to a pier to try the preview on.
 
 ### Changed
 
+- Using a moored helm opens the preview. Sneak and use it to launch straight away, as before.
+- Players and servers both need this version: the network protocol changed.
 - Rewritten store page description: shorter, current, with a first-hour guide.
 
 ## [0.1.0-beta.13] - 2026-12-24

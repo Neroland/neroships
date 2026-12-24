@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.platform.Services;
+import za.co.neroland.neroships.server.LaunchPreviews;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipTracking;
 
@@ -32,7 +33,7 @@ public final class ShipNetwork {
             StreamCodec<? super FriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) { }
 
     public static final String CHANNEL = "main";
-    public static final String PROTOCOL_VERSION = "5";
+    public static final String PROTOCOL_VERSION = "6";
     private static final List<Clientbound<?>> CLIENTBOUND = new ArrayList<>();
     private static final List<Serverbound<?>> SERVERBOUND = new ArrayList<>();
     private static final AtomicBoolean DECLARED = new AtomicBoolean();
@@ -70,6 +71,7 @@ public final class ShipNetwork {
         serverbound(ShipPayloads.ShipReady.TYPE, ShipPayloads.ShipReady.STREAM_CODEC, ShipTracking::ready);
         serverbound(ShipPayloads.PilotInput.TYPE, ShipPayloads.PilotInput.STREAM_CODEC, ShipPilots::input);
         serverbound(ShipPayloads.HelmEdit.TYPE, ShipPayloads.HelmEdit.STREAM_CODEC, HelmMenu::edit);
+        serverbound(ShipPayloads.PreviewAction.TYPE, ShipPayloads.PreviewAction.STREAM_CODEC, LaunchPreviews::action);
 
         clientbound(ShipPayloads.ShipTrack.TYPE, ShipPayloads.ShipTrack.STREAM_CODEC,
                 p -> ClientSink.Holder.get().track(p));
@@ -89,6 +91,10 @@ public final class ShipNetwork {
                 p -> ClientSink.Holder.get().notice(p));
         clientbound(ShipPayloads.HelmView.TYPE, ShipPayloads.HelmView.STREAM_CODEC,
                 p -> ClientSink.Holder.get().helmView(p));
+        clientbound(ShipPayloads.LaunchView.TYPE, ShipPayloads.LaunchView.STREAM_CODEC,
+                p -> ClientSink.Holder.get().launchView(p));
+        clientbound(ShipPayloads.LaunchViewEnd.TYPE, ShipPayloads.LaunchViewEnd.STREAM_CODEC,
+                p -> ClientSink.Holder.get().launchViewEnd());
     }
 
     /** Sends to one player; false when the client has no NeroShips channel. Never throws. */

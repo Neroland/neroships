@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.state.level.LevelRenderState;
 /*import net.minecraft.client.renderer.SubmitNodeStorage;
 *///?}
 
+import za.co.neroland.neroships.client.PreviewRenderer;
 import za.co.neroland.neroships.client.ShipRenderer;
 
 /**
@@ -42,6 +43,7 @@ public abstract class LevelRendererMixin {
     private void neroships$submitShips(LevelRenderState levelRenderState, SubmitNodeCollector submitNodeCollector,
             boolean renderOutline, CallbackInfo ci) {
         ShipRenderer.submit((LevelRenderer) (Object) this, levelRenderState, submitNodeCollector);
+        PreviewRenderer.submit(levelRenderState, submitNodeCollector);
     }
 
     @Inject(method = "submitBlockOutline(Lcom/mojang/blaze3d/vertex/PoseStack;"
@@ -60,6 +62,7 @@ public abstract class LevelRendererMixin {
     private void neroships$submitShips(PoseStack poseStack, LevelRenderState levelRenderState,
             SubmitNodeStorage submitNodeStorage, CallbackInfo ci) {
         ShipRenderer.submit((LevelRenderer) (Object) this, levelRenderState, submitNodeStorage);
+        PreviewRenderer.submit(levelRenderState, submitNodeStorage);
     }
 
     @Inject(method = "renderBlockOutline(Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"
@@ -83,6 +86,7 @@ public abstract class LevelRendererMixin {
             MultiBufferSource.BufferSource crumblingBufferSource, net.minecraft.client.Camera camera,
             float partialTick, CallbackInfo ci) {
         ShipRenderer.render(poseStack, bufferSource, camera, partialTick);
+        PreviewRenderer.render(poseStack, bufferSource, camera);
     }
 
     @org.spongepowered.asm.mixin.injection.Group(name = "neroships$ships", min = 1, max = 1)
@@ -96,6 +100,7 @@ public abstract class LevelRendererMixin {
             float partialTick, net.minecraft.client.renderer.culling.Frustum frustum,
             org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
         ShipRenderer.render(poseStack, bufferSource, camera, partialTick);
+        PreviewRenderer.render(poseStack, bufferSource, camera);
     }
 
     @org.spongepowered.asm.mixin.injection.Group(name = "neroships$outline", min = 1, max = 1)
@@ -160,6 +165,7 @@ public abstract class LevelRendererMixin {
             org.joml.Matrix4f projectionMatrix, CallbackInfo ci) {
         ShipRenderer.render(new PoseStack(), this.renderBuffers.bufferSource(), camera,
                 deltaTracker.getGameTimeDeltaPartialTick(false));
+        PreviewRenderer.render(new PoseStack(), this.renderBuffers.bufferSource(), camera);
     }
     *///?} else if >=1.20.5 <1.21 {
     /*// 1.20.5 and 1.20.6: the frame's partial tick is a float, the pose a matrix.
@@ -174,6 +180,7 @@ public abstract class LevelRendererMixin {
             net.minecraft.client.renderer.LightTexture lightTexture, org.joml.Matrix4f frustumMatrix,
             org.joml.Matrix4f projectionMatrix, CallbackInfo ci) {
         ShipRenderer.render(new PoseStack(), this.renderBuffers.bufferSource(), camera, partialTick);
+        PreviewRenderer.render(new PoseStack(), this.renderBuffers.bufferSource(), camera);
     }
     *///?} else if <1.20.5 {
     /*// 1.20.4 and older: the frame starts from a PoseStack that already holds the camera's rotation.
@@ -189,6 +196,7 @@ public abstract class LevelRendererMixin {
             net.minecraft.client.renderer.LightTexture lightTexture, org.joml.Matrix4f projectionMatrix,
             CallbackInfo ci) {
         ShipRenderer.render(poseStack, this.renderBuffers.bufferSource(), camera, partialTick);
+        PreviewRenderer.render(poseStack, this.renderBuffers.bufferSource(), camera);
     }
     *///?}
 }

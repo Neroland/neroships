@@ -14,6 +14,7 @@ import za.co.neroland.nerolandcore.data.PlayerDataExport;
 import za.co.neroland.nerolandcore.data.SavedDataRecovery;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.server.LaunchPreviews;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.CrewExport;
 import za.co.neroland.neroships.ship.storage.ShipStore;
@@ -59,6 +60,9 @@ public final class ShipData {
 
     /** Erases {@code player} from every crew, then refreshes the backup when anything changed. */
     static void erase(MinecraftServer server, UUID player) {
+        if (player != null) {
+            LaunchPreviews.forget(server, player);
+        }
         ShipStore store = store(server);
         if (store == null || player == null) {
             return;

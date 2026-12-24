@@ -41,6 +41,8 @@ public final class NeroShipsGameTests {
         FUNCTIONS.register("owner_pilots_and_anchors", () -> ShipCrewTests::ownerPilotsAndAnchors);
         FUNCTIONS.register("stranger_cannot_pilot_or_open", () -> ShipCrewTests::strangerCannotPilotOrOpen);
         FUNCTIONS.register("crew_opens_containers", () -> ShipCrewTests::crewOpensContainers);
+        FUNCTIONS.register("cut_leaves_the_pier", () -> LaunchPreviewTests::cutLeavesThePier);
+        FUNCTIONS.register("trim_never_splits_a_door", () -> LaunchPreviewTests::trimNeverSplitsADoor);
         FUNCTIONS.register("every_block_places_and_works", () -> ContentTests::everyBlockPlacesAndWorks);
         FUNCTIONS.register("multi_chunk_launch_sails_and_moors",
                 () -> ShipFleetTests::multiChunkLaunchSailsAndMoors);

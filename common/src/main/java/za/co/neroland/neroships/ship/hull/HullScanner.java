@@ -45,9 +45,11 @@ public final class HullScanner {
 
     /**
      * The scan's outcome. On {@link Status#OK}, {@code cells} is every hull cell (start first) and {@code min}/{@code max}
-     * are its inclusive bounds; otherwise {@code cells} is empty.
+     * are its inclusive bounds; otherwise {@code cells} is empty. A failed scan still tells how far it came:
+     * {@code reached} is every cell it had taken (all of them on success) and {@code stoppedAt} the cell it stopped at,
+     * or null, so the launch preview can show where the trouble is.
      */
-    public record Result(Status status, List<Cell> cells, Cell min, Cell max) {
+    public record Result(Status status, List<Cell> cells, Cell min, Cell max, List<Cell> reached, Cell stoppedAt) {
 
         public boolean ok() {
             return status == Status.OK;
@@ -58,8 +60,8 @@ public final class HullScanner {
             return ok() ? new Cell(max.x() - min.x() + 1, max.y() - min.y() + 1, max.z() - min.z() + 1) : Cell.ZERO;
         }
 
-        static Result failed(Status status) {
-            return new Result(status, List.of(), Cell.ZERO, Cell.ZERO);
+        static Result failed(Status status, List<Cell> reached, Cell stoppedAt) {
+            return new Result(status, List.of(), Cell.ZERO, Cell.ZERO, List.copyOf(reached), stoppedAt);
         }
     }
 
@@ -69,10 +71,10 @@ public final class HullScanner {
     public static Result scan(Cell start, HullProbe probe, Limits limits) {
         HullProbe.Kind first = probe.at(start.x(), start.y(), start.z());
         if (first == HullProbe.Kind.UNLOADED) {
-            return Result.failed(Status.UNLOADED);
+            return Result.failed(Status.UNLOADED, List.of(), start);
         }
         if (first != HullProbe.Kind.HULL) {
-            return Result.failed(Status.NOT_HULL);
+            return Result.failed(Status.NOT_HULL, List.of(), start);
         }
         List<Cell> cells = new ArrayList<>();
         Set<Cell> seen = new HashSet<>(Math.min(1 << 16, limits.maxBlocks() * 2));
@@ -89,7 +91,7 @@ public final class HullScanner {
             Cell c = queue.poll();
             cells.add(c);
             if (cells.size() > limits.maxBlocks()) {
-                return Result.failed(Status.TOO_MANY_BLOCKS);
+                return Result.failed(Status.TOO_MANY_BLOCKS, cells, c);
             }
             minX = Math.min(minX, c.x());
             minY = Math.min(minY, c.y());
@@ -98,10 +100,10 @@ public final class HullScanner {
             maxY = Math.max(maxY, c.y());
             maxZ = Math.max(maxZ, c.z());
             if (maxX - minX + 1 > limits.maxSpan() || maxZ - minZ + 1 > limits.maxSpan()) {
-                return Result.failed(Status.TOO_LARGE);
+                return Result.failed(Status.TOO_LARGE, cells, c);
             }
             if (maxY - minY + 1 > limits.maxHeight()) {
-                return Result.failed(Status.TOO_TALL);
+                return Result.failed(Status.TOO_TALL, cells, c);
             }
             for (int[] f : FACES) {
                 Cell n = c.offset(f[0], f[1], f[2]);
@@ -110,7 +112,7 @@ public final class HullScanner {
                 }
                 HullProbe.Kind kind = probe.at(n.x(), n.y(), n.z());
                 if (kind == HullProbe.Kind.UNLOADED) {
-                    return Result.failed(Status.UNLOADED);
+                    return Result.failed(Status.UNLOADED, cells, n);
                 }
                 seen.add(n);
                 if (kind == HullProbe.Kind.HULL) {
@@ -118,6 +120,7 @@ public final class HullScanner {
                 }
             }
         }
-        return new Result(Status.OK, List.copyOf(cells), new Cell(minX, minY, minZ), new Cell(maxX, maxY, maxZ));
+        List<Cell> hull = List.copyOf(cells);
+        return new Result(Status.OK, hull, new Cell(minX, minY, minZ), new Cell(maxX, maxY, maxZ), hull, null);
     }
 }

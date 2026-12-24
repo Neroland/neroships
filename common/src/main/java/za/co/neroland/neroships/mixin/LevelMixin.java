@@ -12,6 +12,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.server.LaunchPreviews;
 
 /**
  * Tells NeroShips that a block changed, so a ship's weight is counted again (server) and its hull cache is rebuilt
@@ -32,6 +33,7 @@ public abstract class LevelMixin {
             CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ()) {
             ShipBodies.blockChanged((Level) (Object) this, pos);
+            LaunchPreviews.blockChanged((Level) (Object) this, pos);
         }
     }
 
