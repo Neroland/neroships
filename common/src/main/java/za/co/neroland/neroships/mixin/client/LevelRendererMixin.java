@@ -72,22 +72,51 @@ public abstract class LevelRendererMixin {
         }
     }
     *///?} else if >=1.21.2 {
-    /*@Inject(method = "renderBlockEntities(Lcom/mojang/blaze3d/vertex/PoseStack;"
+    /*// Forge gives both methods one more parameter, and its renderBlockEntities returns whether anything glows. One
+    // injection of each group finds its target on every loader, and the group fails loudly when neither does.
+    @org.spongepowered.asm.mixin.injection.Group(name = "neroships$ships", min = 1, max = 1)
+    @Inject(method = "renderBlockEntities(Lcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/Camera;F)V",
-            at = @At("HEAD"))
+            at = @At("HEAD"), require = 0)
     private void neroships$renderShips(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
             MultiBufferSource.BufferSource crumblingBufferSource, net.minecraft.client.Camera camera,
             float partialTick, CallbackInfo ci) {
         ShipRenderer.render(poseStack, bufferSource, camera, partialTick);
     }
 
+    @org.spongepowered.asm.mixin.injection.Group(name = "neroships$ships", min = 1, max = 1)
+    @Inject(method = "renderBlockEntities(Lcom/mojang/blaze3d/vertex/PoseStack;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/Camera;F"
+            + "Lnet/minecraft/client/renderer/culling/Frustum;)Z",
+            at = @At("HEAD"), require = 0)
+    private void neroships$renderShipsOnForge(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource,
+            MultiBufferSource.BufferSource crumblingBufferSource, net.minecraft.client.Camera camera,
+            float partialTick, net.minecraft.client.renderer.culling.Frustum frustum,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+        ShipRenderer.render(poseStack, bufferSource, camera, partialTick);
+    }
+
+    @org.spongepowered.asm.mixin.injection.Group(name = "neroships$outline", min = 1, max = 1)
     @Inject(method = "renderBlockOutline(Lnet/minecraft/client/Camera;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lcom/mojang/blaze3d/vertex/PoseStack;Z)V",
-            at = @At("HEAD"), cancellable = true)
+            at = @At("HEAD"), cancellable = true, require = 0)
     private void neroships$outlineAtTheShip(net.minecraft.client.Camera camera,
             MultiBufferSource.BufferSource bufferSource, PoseStack poseStack, boolean translucentPass,
             CallbackInfo ci) {
+        if (ShipRenderer.renderOutline(poseStack, camera, bufferSource, translucentPass)) {
+            ci.cancel();
+        }
+    }
+
+    @org.spongepowered.asm.mixin.injection.Group(name = "neroships$outline", min = 1, max = 1)
+    @Inject(method = "renderBlockOutline(Lnet/minecraft/client/Camera;"
+            + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lcom/mojang/blaze3d/vertex/PoseStack;ZF)V",
+            at = @At("HEAD"), cancellable = true, require = 0)
+    private void neroships$outlineAtTheShipOnForge(net.minecraft.client.Camera camera,
+            MultiBufferSource.BufferSource bufferSource, PoseStack poseStack, boolean translucentPass,
+            float partialTick, CallbackInfo ci) {
         if (ShipRenderer.renderOutline(poseStack, camera, bufferSource, translucentPass)) {
             ci.cancel();
         }

@@ -216,7 +216,8 @@ differs on an older line, the mixin carries a `//?` block: `EntityMixin` targets
 there); `ClientChunkCacheMixin` targets the older `replaceWithPacketData(int, int, FriendlyByteBuf, Map, Consumer)`
 below 26.3, and the `replaceWithPacketData(int, int, FriendlyByteBuf, CompoundTag, Consumer)` heightmap tag form below
 1.21.5; `LevelRendererMixin` targets `submitBlockEntities` and `renderBlockOutline` below 26.2, the heads of
-`renderBlockEntities` and `renderBlockOutline(Camera, BufferSource, PoseStack, boolean)` below 1.21.9, and on 1.21.1
+`renderBlockEntities` and `renderBlockOutline(Camera, BufferSource, PoseStack, boolean)` below 1.21.9 (Forge adds a
+`Frustum` and a partial tick there, so each has two injections in one `@Group` with `min = 1`), and on 1.21.1
 the `popPush("blockentities")` call in `renderLevel` and `renderHitOutline`; `LocalPlayerMixin` targets
 `GameRenderer.pick(Entity, double, double, float)` below 1.21.11; `ContainerOpenersCounterMixin` targets
 `getPlayersWithContainerOpen(Level, BlockPos)` below 1.21.10; `PlayerMixin` targets `canFallAtLeast(double, double,

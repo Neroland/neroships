@@ -11,6 +11,8 @@ All notable changes to NeroShips are documented here. The format follows
 - **The game no longer crashes on Forge for Minecraft 1.20 to 1.20.4, and on NeoForge for 1.20.2 to 1.20.4.** Both
   loaders measure how far a player can reach in their own way, which the hook for using and breaking blocks aboard a
   ship did not expect.
+- **The game no longer crashes on Forge for Minecraft 1.21.3 to 1.21.8.** Forge's version of two drawing steps takes
+  more information than the plain game's, which the hook that draws ships did not expect.
 - **Ships afloat are drawn where they are on Minecraft 1.20 to 1.20.4.** They were drawn as if you always looked level
   and south, so a ship seemed to float beside you or was not in view at all. The outline of a ship block is fixed too.
 
