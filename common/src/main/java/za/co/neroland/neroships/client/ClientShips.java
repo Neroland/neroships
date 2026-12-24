@@ -19,6 +19,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 import za.co.neroland.neroships.block.PropellerBlock;
@@ -32,7 +34,9 @@ import za.co.neroland.neroships.ship.buoyancy.Flooding;
 import za.co.neroland.neroships.ship.buoyancy.Heave;
 import za.co.neroland.neroships.ship.fitting.PropellerSpin;
 import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.pose.Box3;
 import za.co.neroland.neroships.ship.pose.Point3;
+import za.co.neroland.neroships.ship.deck.DeckGeometry;
 import za.co.neroland.neroships.ship.deck.DeckRule;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
@@ -79,6 +83,15 @@ public final class ClientShips {
         int blocksVersion;
         /** {@code ShipMeshCache}'s recorded mesh of the drawable blocks (1.21.8 and older), or null. */
         Object mesh;
+        /**
+         * Ticks since this player was found standing in the ship as it began to be tracked (a hull launched under them,
+         * a ship they logged in or respawned on), or -1 when not boarding. See {@link #board}.
+         */
+        int boardTicks = -1;
+        /** Ticks the boarding player has been settled onto the deck since the ship's blocks arrived. */
+        int boardSettled;
+        /** The height the boarding player is held at until the ship's blocks arrive. */
+        double boardY;
         /** The ship's weight as the server last sent it, or null before the first. */
         ShipPayloads.ShipBuoy buoy;
         Heave.Swell swell;
@@ -177,6 +190,11 @@ public final class ClientShips {
         }
     }
 
+    /** At most this many ticks a boarding player is held at their height while the ship's blocks are on their way. */
+    static final int BOARD_HOLD_TICKS = 100;
+    /** For this many ticks after the ship's blocks arrive, a boarding player whose feet sank into the deck is lifted. */
+    static final int BOARD_SETTLE_TICKS = 10;
+
     /** Ticks a ship counts as under way after its last move. */
     static final int UNDER_WAY_HOLD = 10;
 
@@ -218,6 +236,11 @@ public final class ClientShips {
         SHIPS.put(ship.id, ship);
         for (long key : ship.chunks) {
             EXPECTED.add(key);
+        }
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (boardable(player) && player.level() == seenLevel && bounds(ship).contains(player.position())) {
+            ship.boardTicks = 0;
+            ship.boardY = player.getY();
         }
         // Ready for the blocks: the server sends the plot chunk only after this, so the chunk cache knows to keep it.
         Services.NETWORK.sendToServer(new ShipPayloads.ShipReady(ship.id));
@@ -325,8 +348,80 @@ public final class ClientShips {
             }
             bodies.add(ShipBodies.Body.of(ship.id, ship.plotOrigin, ship.size, new ShipTransform(to, ship.pivot),
                     water(ship)));
+            if (ship.boardTicks >= 0) {
+                board(level, player, ship);
+            }
         }
         ShipBodies.set(level, bodies);
+    }
+
+    /** Whether {@code player} can be held or settled while boarding (not riding, flying or spectating). */
+    private static boolean boardable(LocalPlayer player) {
+        return player != null && !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying;
+    }
+
+    /** The box collision looks for the ship in, at the pose it stands at for collision. */
+    private static AABB bounds(Ship ship) {
+        return ShipBodies.Body.of(ship.id, ship.plotOrigin, ship.size, new ShipTransform(ship.shown, ship.pivot))
+                .bounds();
+    }
+
+    /**
+     * Boarding: this player stood in the ship when this client began to track it, most often because the hull was
+     * launched under their feet. The server clears the hull's blocks from the world at once, but the ship's own blocks
+     * reach this client only after it has answered the tracking message, a round trip later; in between there is
+     * nothing to stand on. So, for at most {@link #BOARD_HOLD_TICKS}, the player is held at the height they stood at
+     * (they can still walk and jump), and once the ship's blocks are here, feet that sank into the deck in the
+     * meantime are lifted back onto it ({@link DeckRule#sunkFeetTop}), where there is room. Without this the player
+     * ends up inside the deck, which vanilla collision lets them fall through.
+     */
+    private static void board(ClientLevel level, LocalPlayer player, Ship ship) {
+        if (!boardable(player) || player.level() != level || !bounds(ship).contains(player.position())) {
+            ship.boardTicks = -1;
+            return;
+        }
+        ship.boardTicks++;
+        if (ship.loadedChunks < ship.chunks.length) {
+            if (ship.boardTicks > BOARD_HOLD_TICKS) {
+                ship.boardTicks = -1;
+                return;
+            }
+            if (player.getY() < ship.boardY) {
+                player.setPos(player.getX(), ship.boardY, player.getZ());
+                Vec3 v = player.getDeltaMovement();
+                player.setDeltaMovement(v.x, 0, v.z);
+                player.resetFallDistance();
+            }
+            return;
+        }
+        settle(level, player, ship);
+        if (++ship.boardSettled >= BOARD_SETTLE_TICKS) {
+            ship.boardTicks = -1;
+        }
+    }
+
+    /** Lifts this player onto the deck their feet sank into, when there is room above it. */
+    private static void settle(ClientLevel level, LocalPlayer player, Ship ship) {
+        ShipTransform t = new ShipTransform(ship.shown, ship.pivot);
+        LevelDeckShapes shapes = new LevelDeckShapes(level, ship.plotOrigin, CollisionContext.empty());
+        Box3 box = ShipBodies.box3(player.getBoundingBox());
+        List<Box3> found = new ArrayList<>();
+        DeckGeometry.forEachWorldBox(t, ship.size, box, shapes, found::add);
+        double top = DeckRule.sunkFeetTop(box, found, DeckRule.BOARD_LIFT);
+        if (Double.isNaN(top)) {
+            return;
+        }
+        Box3 lifted = box.move(0, top - box.minY(), 0);
+        AABB room = new AABB(lifted.minX(), lifted.minY() + 1.0e-3, lifted.minZ(), lifted.maxX(), lifted.maxY(),
+                lifted.maxZ());
+        if (DeckGeometry.touches(t, ship.size, ShipBodies.box3(room), shapes) || !level.noCollision(player, room)) {
+            return;
+        }
+        player.setPos(player.getX(), top, player.getZ());
+        Vec3 v = player.getDeltaMovement();
+        player.setDeltaMovement(v.x, Math.max(0, v.y), v.z);
+        player.resetFallDistance();
+        player.setOnGround(true);
     }
 
     /**

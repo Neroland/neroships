@@ -1,7 +1,11 @@
 package za.co.neroland.neroships.ship.deck;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -73,5 +77,38 @@ class DeckRuleTest {
             assertTrue(DeckRule.supported(t, SIZE, player(onDeck.x(), onDeck.y(), onDeck.z()), deck),
                     "yaw " + yaw);
         }
+    }
+
+    /** The ship's world boxes that overlap {@code entity}. */
+    private static List<Box3> boxesAt(FakeDeck deck, Box3 entity) {
+        List<Box3> out = new ArrayList<>();
+        DeckGeometry.forEachWorldBox(AT_REST, SIZE, entity, deck, out::add);
+        return out;
+    }
+
+    @Test
+    void feetSunkIntoTheDeckBelongOnItsTop() {
+        FakeDeck deck = new FakeDeck().deck(5, 3);
+        // Fell for a few ticks before the deck arrived: the feet are 0.6 into the deck (top at 64).
+        Box3 sunk = player(100.5, 63.4, 200.5);
+        assertEquals(64.0, DeckRule.sunkFeetTop(sunk, boxesAt(deck, sunk), DeckRule.BOARD_LIFT), 1.0e-9);
+    }
+
+    @Test
+    void standingOnTheDeckOrBesideAFittingIsNotSunk() {
+        FakeDeck deck = new FakeDeck().deck(5, 3).solid(0, 1, 1);
+        Box3 standing = player(100.5, 64.0, 200.5);
+        assertTrue(Double.isNaN(DeckRule.sunkFeetTop(standing, boxesAt(deck, standing), DeckRule.BOARD_LIFT)));
+        // Beside the fitting at (0, 1, 1), which starts at the feet: not a floor the feet sank into.
+        Box3 beside = new Box3(100.0, 64.0, 200.2, 100.6, 65.8, 200.8);
+        assertTrue(Double.isNaN(DeckRule.sunkFeetTop(beside, boxesAt(deck, beside), DeckRule.BOARD_LIFT)));
+    }
+
+    @Test
+    void feetFarBelowTheDeckAreNotLifted() {
+        FakeDeck deck = new FakeDeck().deck(5, 3);
+        // Already 1.5 under the deck top: fallen through, too far to lift.
+        Box3 below = player(100.5, 62.5, 200.5);
+        assertTrue(Double.isNaN(DeckRule.sunkFeetTop(below, boxesAt(deck, below), DeckRule.BOARD_LIFT)));
     }
 }
