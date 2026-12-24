@@ -259,7 +259,13 @@ public final class ShipTracking {
         }
         CompletableFuture<?> light = v.lighting.get(key);
         if (light == null) {
+            //? if >=1.20.2 {
             v.lighting.put(key, level.getChunkSource().getLightEngine().waitForPendingTasks(cx, cz));
+            //?} else {
+            /*// The light engine cannot be asked before 1.20.2: give it a second.
+            v.lighting.put(key, CompletableFuture.runAsync(() -> { },
+                    CompletableFuture.delayedExecutor(1, java.util.concurrent.TimeUnit.SECONDS)));
+            *///?}
             return;
         }
         if (!light.isDone()) {

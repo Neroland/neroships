@@ -21,7 +21,7 @@ All notable changes to NeroShips are documented here. The format follows
 
 - The creative inventory no longer crashes when a Forge client joins a server without NeroShips.
 - Ships float at the height their weight asks for. The water under a hull's own overhanging sides was taken for the surface, which set most hulls a block or two too low; ships already afloat are set right when their world is next opened.
-- A ship is no longer drawn black in places just after a launch or after joining a world.
+- A ship is no longer drawn black in places, on some sides of its hull or just after a launch or joining a world.
 
 ## [0.1.0-beta.14] - 2026-12-24
 
