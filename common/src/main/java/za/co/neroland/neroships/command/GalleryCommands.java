@@ -105,6 +105,10 @@ public final class GalleryCommands {
         placeShell(level, origin);
         Workboat.build(level, GalleryLayout.MOORED_BOAT.at(origin));
         Workboat.build(level, GalleryLayout.AFLOAT_BOAT.at(origin));
+        Workboat.build(level, GalleryLayout.PIER_BOAT.at(origin));
+        for (int z = GalleryLayout.PIER_FROM_Z; z >= GalleryLayout.PIER_TO_Z; z--) {
+            write(level, origin.offset(GalleryLayout.PIER_X, 0, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        }
         for (GalleryLayout.Label l : GalleryLayout.LABELS) {
             label(level, l.at().at(origin), l.key());
         }

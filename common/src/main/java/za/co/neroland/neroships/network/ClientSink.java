@@ -26,6 +26,10 @@ public interface ClientSink {
 
     default void helmView(ShipPayloads.HelmView p) { }
 
+    default void launchView(ShipPayloads.LaunchView p) { }
+
+    default void launchViewEnd() { }
+
     /** The installed sink. */
     final class Holder {
         private static volatile ClientSink sink = NONE;

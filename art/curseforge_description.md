@@ -8,7 +8,7 @@ Nothing turns into a model or a picture. Your deck is still planks, your chest s
 
 ## Why you'll want it
 
-- ⛵ **Sail what you build.** A rowing boat or a four-deck steamer up to 64 blocks across and 48 tall: if it floats free, the helm launches it.
+- ⛵ **Sail what you build.** A rowing boat or a four-deck steamer up to 64 blocks across and 48 tall: if it floats, the helm launches it, and a preview shows you what will sail first.
 - 🚶 **Live on board.** Walk the deck under way, cook, sort chests, place and break blocks. Players and animals ride along.
 - 🌊 **Mind the hull.** A sound hull keeps the sea out, even below the waterline. Knock a hole in it and water pours in. Patch it, or go down with her.
 - ⚓ **She handles like her size.** Light boats are quick. Heavy cargo makes a ship sit deeper, turn slower and need more water under the keel.
@@ -20,8 +20,8 @@ Nothing turns into a model or a picture. Your deck is still planks, your chest s
 ## Your first hour
 
 1. Craft a **Ship Helm** from planks, two copper ingots and a compass.
-2. Build a hull on open water, clear of the shore. Anything touching the ship comes along, and that includes the beach.
-3. Place the helm facing the way you want to go, then right-click it to launch.
+2. Build a hull on open water. It can stay joined to a pier: you can cut that off before you launch.
+3. Place the helm facing the way you want to go, then right-click it. A preview outlines what will sail and tells you what is in the way. Press **Launch** when it looks right.
 4. Sneak and right-click the helm with an empty hand to open its screen, name your ship and press **Weigh anchor**.
 5. Right-click the helm to take the wheel. Tap forward to go faster, steer left and right, and sneak to let go. **Moor** on the helm screen sets her back into the world.
 

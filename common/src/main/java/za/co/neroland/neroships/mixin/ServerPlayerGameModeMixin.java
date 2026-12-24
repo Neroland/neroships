@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
+import za.co.neroland.neroships.server.LaunchPreviews;
 import za.co.neroland.neroships.use.ShipUse;
 
 /**
@@ -73,6 +74,12 @@ public abstract class ServerPlayerGameModeMixin {
         if (refused != null) {
             ShipUse.tellRefused(user, refused);
             cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
+        // While a launch preview is open, sneaking with an empty hand cuts a block out of the hull (or puts it back).
+        if (user.isSecondaryUseActive() && user.getMainHandItem().isEmpty() && LaunchPreviews.toggleCut(user, level,
+                hit.getBlockPos(), hand == InteractionHand.MAIN_HAND)) {
+            cir.setReturnValue(InteractionResult.SUCCESS);
         }
     }
 

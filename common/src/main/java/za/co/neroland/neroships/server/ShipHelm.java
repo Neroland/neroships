@@ -16,6 +16,7 @@ import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.hull.HullOptions;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
@@ -45,12 +46,10 @@ public final class ShipHelm {
     public static void use(ServerLevel level, BlockPos pos, ServerPlayer player, boolean sneaking) {
         Optional<ShipRecord> afloat = ShipAccess.shipAt(level, pos);
         if (afloat.isEmpty()) {
-            if (sneaking) {
-                ShipNotices.info(player, Component.translatable("neroships.notice.moored_helm"),
-                        Component.translatable("neroships.notice.moored_helm.body"));
-                return;
+            // The preview first; sneaking launches at once, and so does a client that cannot show a preview.
+            if (sneaking || !LaunchPreviews.open(level, pos, player)) {
+                launch(level, pos, LaunchPreviews.optionsFor(level, pos, player), player);
             }
-            launch(level, pos, player);
             return;
         }
         ShipRecord ship = afloat.get();
@@ -64,10 +63,14 @@ public final class ShipHelm {
         }
     }
 
-    private static void launch(ServerLevel level, BlockPos pos, ServerPlayer player) {
+    /** Launches the moored hull with its helm at {@code pos} as {@code options} leave it, and tells {@code player}. */
+    static void launch(ServerLevel level, BlockPos pos, HullOptions options, ServerPlayer player) {
         // The outcome is told once, when it comes: at once for a small ship, after the last slice for a large one.
-        ShipTransfer.Result result = ShipTransfer.launch(level, pos, ShipTransfer.StopAt.NONE, player,
+        ShipTransfer.Result result = ShipTransfer.launch(level, pos, options, ShipTransfer.StopAt.NONE, player,
                 done -> launched(player, done));
+        if (result.ok() || result.pending()) {
+            LaunchPreviews.end(player);
+        }
         if (result.pending()) {
             ShipNotices.info(player, Component.translatable("neroships.notice.launching"), result.message());
         }

@@ -49,6 +49,7 @@ public final class ShipServer {
         HammockSleep.tick(server);
         ShipTracking.tick(server);
         HelmMenu.tick(server);
+        LaunchPreviews.tick(server);
     }
 
     /** When the server stops: write every moving ship's pose and water, then forget all session memory. */
@@ -108,5 +109,6 @@ public final class ShipServer {
         ShipPilots.clear();
         ShipSailing.clear();
         ShipTracking.clear();
+        LaunchPreviews.clear();
     }
 }
