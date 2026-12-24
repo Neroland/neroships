@@ -4,6 +4,12 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Rewritten store page description: shorter, current, with a first-hour guide.
+
 ## [0.1.0-beta.13] - 2026-12-24
 
 ### Added
