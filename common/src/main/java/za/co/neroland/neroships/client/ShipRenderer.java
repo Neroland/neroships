@@ -123,8 +123,9 @@ public final class ShipRenderer {
         }
     }
     //?} else {
-    /*public static void render(MultiBufferSource.BufferSource buffers, net.minecraft.client.Camera view,
-            float partialTick) {
+    /*// poseStack is the frame's own pose: before 1.20.5 it holds the camera's rotation, from 1.20.5 the model view does.
+    public static void render(PoseStack poseStack, MultiBufferSource.BufferSource buffers,
+            net.minecraft.client.Camera view, float partialTick) {
         if (ClientShips.ships().isEmpty()) {
             return;
         }
@@ -136,7 +137,6 @@ public final class ShipRenderer {
         Vec3 camera = view.getPosition();
         net.minecraft.client.renderer.block.BlockRenderDispatcher blocks = minecraft.getBlockRenderer();
         BlockEntityRenderDispatcher blockEntities = minecraft.getBlockEntityRenderDispatcher();
-        PoseStack poseStack = new PoseStack();
         ShipMeshCache.beginFrame();
         for (ClientShips.Ship ship : ClientShips.ships()) {
             if (ship.blockPositions.isEmpty() && ship.spinPositions.isEmpty()) {
@@ -264,8 +264,8 @@ public final class ShipRenderer {
         return true;
     }
     *///?} else {
-    /*public static boolean renderOutline(net.minecraft.client.Camera view, MultiBufferSource.BufferSource buffers,
-            boolean translucentPass) {
+    /*public static boolean renderOutline(PoseStack poseStack, net.minecraft.client.Camera view,
+            MultiBufferSource.BufferSource buffers, boolean translucentPass) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null || !(minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)
@@ -287,7 +287,7 @@ public final class ShipRenderer {
         ShipPose pose = ship.pose(minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         Point3 pivot = ship.pivot();
         Cell origin = ship.plotOrigin();
-        PoseStack poseStack = new PoseStack();
+        poseStack.pushPose();
         poseStack.translate(pose.x() - camera.x, pose.y() - camera.y, pose.z() - camera.z);
         poseStack.mulPose(Axis.YP.rotationDegrees((float) -pose.yaw()));
         poseStack.translate(pos.getX() - origin.x() - pivot.x(), pos.getY() - origin.y() - pivot.y(),
@@ -301,6 +301,7 @@ public final class ShipRenderer {
         // 0x66000000 is vanilla's black at alpha 102.
         drawShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, highContrast ? -11010079 : 0x66000000,
                 lineWidth());
+        poseStack.popPose();
         buffers.endLastBatch();
         return true;
     }

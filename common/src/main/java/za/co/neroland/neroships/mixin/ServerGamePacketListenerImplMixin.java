@@ -50,8 +50,10 @@ public abstract class ServerGamePacketListenerImplMixin {
     /*// Before 1.20.5 using a block measures the distance twice with fixed limits (eyes to the block's centre, and the
     // player's feet to it); for a ship block both pass when the 1.20.5 rule passes from the eyes carried into plot
     // space (ShipUse.reaches, buffer 1 like 1.20.5's handler). Every other block is measured as vanilla measures it.
+    // Forge and NeoForge replace one or both measurements with their own Player.canReach(BlockPos, double padding), so
+    // no single hook is required: the redirects serve the vanilla calls and neroships$shipBlockPadding the loaders'.
     @org.spongepowered.asm.mixin.injection.Redirect(method = "handleUseItemOn", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
+            target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"), require = 0)
     private double neroships$eyesToShipBlock(net.minecraft.world.phys.Vec3 eyes, net.minecraft.world.phys.Vec3 centre) {
         if (za.co.neroland.neroships.use.ShipUse.reaches(player, net.minecraft.core.BlockPos.containing(centre), 1.0)) {
             return 0.0;
@@ -60,12 +62,34 @@ public abstract class ServerGamePacketListenerImplMixin {
     }
 
     @org.spongepowered.asm.mixin.injection.Redirect(method = "handleUseItemOn", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerPlayer;distanceToSqr(DDD)D"))
+            target = "Lnet/minecraft/server/level/ServerPlayer;distanceToSqr(DDD)D"), require = 0)
     private double neroships$feetToShipBlock(ServerPlayer self, double x, double y, double z) {
         if (za.co.neroland.neroships.use.ShipUse.reaches(self, net.minecraft.core.BlockPos.containing(x, y, z), 1.0)) {
             return 0.0;
         }
         return self.distanceToSqr(x, y, z);
+    }
+
+    // The loaders' reach test: a ship block in reach gets a padding no distance exceeds.
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "handleUseItemOn", index = 1, require = 0,
+            at = @At(value = "INVOKE", remap = false,
+                    target = "Lnet/minecraft/server/level/ServerPlayer;canReach(Lnet/minecraft/core/BlockPos;D)Z"))
+    private double neroships$shipBlockPadding(net.minecraft.core.BlockPos pos, double padding) {
+        return za.co.neroland.neroships.use.ShipUse.reaches(player, pos, 1.0) ? 1.0E9 : padding;
+    }
+
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "handleUseItemOn", index = 1, require = 0,
+            at = @At(value = "INVOKE", remap = false,
+                    target = "Lnet/minecraft/server/level/ServerPlayer;canReachRaw(Lnet/minecraft/core/BlockPos;D)Z"))
+    private double neroships$shipBlockPadding2(net.minecraft.core.BlockPos pos, double padding) {
+        return za.co.neroland.neroships.use.ShipUse.reaches(player, pos, 1.0) ? 1.0E9 : padding;
+    }
+
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "testPlayerCanReach", index = 1, require = 0, remap = false,
+            at = @At(value = "INVOKE", remap = false,
+                    target = "Lnet/minecraft/server/level/ServerPlayer;canReach(Lnet/minecraft/core/BlockPos;D)Z"))
+    private double neroships$shipBlockPadding3(net.minecraft.core.BlockPos pos, double padding) {
+        return za.co.neroland.neroships.use.ShipUse.reaches(player, pos, 1.0) ? 1.0E9 : padding;
     }
     *///?}
 }
