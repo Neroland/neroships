@@ -6,9 +6,9 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-beta.12 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.1.0-beta.14 — launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
-the anchor block, spinning propellers, the captain's log)** (`mod_version`; Core pin 1.37.1).
+the anchor block, spinning propellers, the captain's log)** (`mod_version`; Core pin 1.37.2).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
 128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
@@ -94,6 +94,12 @@ ticks (`ServerLevelMixin`), so entities and the camera see a dry hold while worl
 The client draws a water mask over dry columns at the waterline (`client.ShipWater`, vanilla's boat technique) and the
 flood water standing in breached cells; `ShipBuoy` carries the surface, local waterline, flood and flags. Notices
 (`neroships.notice.leaking`, `.sinking`), the helm screen and the pilot panel warn; `shipFlooding` turns inflow off.
+
+0.1.0-beta.14 adds `demo/NeroShipsDemoModule`, the exhibit for Core's Nero Mods Demo world (`>=26.3` only): the gallery's
+`Coaster` fixture moored in a walled basin, with at least one block of water between it and the walls so the hull scan
+takes in the ship alone, and four stops of helms, harbour blocks, deck gear and rigging. It launches nothing and stores no
+owner. After a change to a fixture, the launch rules or a content block, check it with `:fabric:26.4.1:captureDemo` (shots
+in `fabric/src/gametest/resources/demo_shots.json`, images in `art/demo/`).
 
 ## Repository layout
 

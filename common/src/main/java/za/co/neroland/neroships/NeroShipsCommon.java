@@ -80,6 +80,9 @@ public final class NeroShipsCommon {
         //    from its own events.
         // 7b. Family integrations: Core map layers, the quest hook, record gates and the launch threshold channel.
         FleetIntegrations.init();
+        // 7c. The exhibit in Core's Nero Mods Demo world (26.3 and newer); built only when a player creates that world.
+        //? if >=26.3
+        za.co.neroland.neroships.demo.NeroShipsDemoModule.register();
         // 8. The NeroLink module goes last and swallows its own failures.
         ShipLinkModule.init();
     }
