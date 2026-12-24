@@ -15,8 +15,12 @@ import net.minecraft.server.level.ServerPlayer;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.network.ShipPayloads;
+import za.co.neroland.neroships.progression.ShipMilestones;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.berth.Berth;
+import za.co.neroland.neroships.ship.berth.BerthState;
+import za.co.neroland.neroships.ship.berth.Docking;
 import za.co.neroland.neroships.ship.buoyancy.Handling;
 import za.co.neroland.neroships.ship.motion.Compass;
 import za.co.neroland.neroships.ship.motion.Conn;
@@ -65,6 +69,14 @@ public final class ShipSailing {
         final Conn conn;
         long lastNotice = Long.MIN_VALUE / 2;
         MoveRule.Verdict lastStop = MoveRule.Verdict.CLEAR;
+        /** The berth its pilot is guided to; null when none is near. Looked up every few ticks. */
+        Berths.Approach approach;
+        /** The telegraph has been off Stop since the ship last docked or was taken out of a berth. */
+        boolean mayDock;
+        /** The place it is being eased into; null when its pilot steers. */
+        Berth.Place docking;
+        /** Ticks the ship has not moved while docking. */
+        int stuck;
 
         Bridge(boolean anchored) {
             this.conn = new Conn(anchored);
@@ -76,6 +88,8 @@ public final class ShipSailing {
     private static final Map<Integer, ShipPose> PRESENTED = new HashMap<>();
     /** When each ship with no known waterline was last searched for one. */
     private static final Map<Integer, Long> WATERLINE_SEARCH = new HashMap<>();
+    /** Ticks a docking ship may stand still against something before its pilot is given the wheel back. */
+    private static final int DOCK_PATIENCE = 40;
     /** Ships whose waterline has been found or checked this session. */
     private static final Set<Integer> WATERLINE_CHECKED = new HashSet<>();
     /** Ticks between two searches for the waterline of a ship that has none. */
@@ -214,7 +228,13 @@ public final class ShipSailing {
             } else if (!conn.anchored() && !conn.anchoring()) {
                 conn.release();
             }
-            sail(server, store, level, ship, bridge, pilot, buoy, top, rate, scales.accel(), water, now);
+            if (now % HUD_INTERVAL == 0) {
+                bridge.approach = pilot.isEmpty() ? null
+                        : Berths.nearest(level, store, ship, pose(ship), buoy, water, speed(ship.id()));
+            }
+            if (!dock(server, store, level, ship, bridge, pilot.orElse(null), buoy, water, now)) {
+                sail(server, store, level, ship, bridge, pilot, buoy, top, rate, scales.accel(), water, now);
+            }
             ship = store.ship(ship.id()).orElse(ship);
             floatAtDraft(store, ship, buoy);
             ship = store.ship(ship.id()).orElse(ship);
@@ -223,6 +243,72 @@ public final class ShipSailing {
         if (now % HUD_INTERVAL == 0) {
             sendPanels(store);
         }
+    }
+
+    /**
+     * Eases a ship into its berth, one tick at a time. It starts once a pilot who has sailed puts the telegraph to Stop
+     * close to a free berth, nearly square to it, and the ship has slowed; the pilot takes over again by touching the
+     * telegraph or a turn key. Every step passes the same move test as steering. Returns whether the ship is docking.
+     */
+    private static boolean dock(MinecraftServer server, ShipStore store, ServerLevel level, ShipRecord ship,
+            Bridge bridge, ServerPlayer pilot, ShipBuoyancy.State buoy, MoveRule.Water water, long now) {
+        Conn conn = bridge.conn;
+        boolean steering = conn.throttle() != Throttle.STOP
+                || (conn.steeringFlags() & (Steering.LEFT | Steering.RIGHT)) != 0;
+        if (conn.throttle() != Throttle.STOP) {
+            bridge.mayDock = true;
+        }
+        if (pilot == null || steering || conn.anchored() || conn.anchoring()) {
+            bridge.docking = null;
+            return false;
+        }
+        if (bridge.docking == null) {
+            Berths.Approach a = bridge.approach;
+            if (!bridge.mayDock || a == null || !a.state().free()
+                    || !Docking.offsets(pose(ship), ship.bow(), a.place()).inReach(speed(ship.id()))) {
+                return false;
+            }
+            bridge.mayDock = false;
+            bridge.docking = a.place();
+            bridge.stuck = 0;
+        }
+        Live live = LIVE.computeIfAbsent(ship.id(), k -> new Live(ship.pose()));
+        live.state = Steering.State.REST;
+        MoveRule.Outcome out = MoveRule.resolve(buoy.hull(), ship.pivot(), live.pose,
+                Docking.next(live.pose, bridge.docking), water, new LevelMoveProbe(level));
+        if (out.kind() == MoveRule.Kind.NONE) {
+            bridge.stuck++;
+        } else {
+            bridge.stuck = 0;
+            live.pose = out.pose();
+            live.unsaved = true;
+        }
+        if (Docking.offsets(live.pose, ship.bow(), bridge.docking).arrived()) {
+            bridge.docking = null;
+            settle(server, ship.id());
+            conn.anchor();
+            conn.settle(Steering.State.REST);
+            store.ship(ship.id()).ifPresent(r -> store.put(r.withAnchored(true)));
+            ShipNotices.good(pilot, Component.translatable("neroships.notice.docked"),
+                    bridge.approach != null && !bridge.approach.marker().name().isEmpty()
+                            ? Component.literal(bridge.approach.marker().name())
+                            : Component.translatable("neroships.notice.docked.body"));
+            ShipMilestones.record(server, pilot.getUUID(), ShipMilestones.FIRST_DOCKING);
+        } else if (bridge.stuck > DOCK_PATIENCE) {
+            bridge.docking = null;
+            settle(server, ship.id());
+            ShipNotices.warn(pilot, Component.translatable("neroships.notice.dock_blocked"),
+                    Component.translatable("neroships.notice.dock_blocked.body"));
+        } else if (++live.sinceSave >= SAVE_INTERVAL && live.unsaved) {
+            write(store, ship.id(), live);
+        }
+        return true;
+    }
+
+    /** Whether ship {@code shipId} is being eased into a berth. */
+    public static boolean docking(int shipId) {
+        Bridge b = BRIDGES.get(shipId);
+        return b != null && b.docking != null;
     }
 
     /** Steering and the move test for one ship (nothing when it lies still at anchor or has nowhere to go). */
@@ -381,6 +467,11 @@ public final class ShipSailing {
             ShipNetwork.send(pilot.get(), new ShipPayloads.PilotHud(ship.id(),
                     b == null ? Throttle.STOP.ordinal() : b.conn.throttle().ordinal(), anchor,
                     (float) (speed(ship.id()) * 20.0), (float) Compass.bearing(ship.bow(), p.yaw())));
+            if (b != null && b.approach != null) {
+                Berths.sendGuide(pilot.get(), ship, b.docking == null ? b.approach
+                        : new Berths.Approach(b.approach.marker(), b.approach.berth(), b.docking, BerthState.DOCKING,
+                                Docking.offsets(p, ship.bow(), b.docking)));
+            }
         }
     }
 

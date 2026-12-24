@@ -238,7 +238,7 @@ public final class NeroShipsDemoModule implements DemoModule {
         put(ctx, "bollard", 10, 2, 27, null);
         put(ctx, "pier_lamp", 12, 2, 29, null);
         put(ctx, "harbour_bell", 12, 2, 27, Direction.NORTH);
-        put(ctx, "berth_marker", 9, 2, 25, null);
+        put(ctx, "berth_marker", 9, 2, 25, Direction.SOUTH);
         put(ctx, "tyre_fender", 8, 1, 24, Direction.NORTH);
         put(ctx, "life_ring", 14, 1, 24, Direction.NORTH);
         put(ctx, "pier_nameboard", 11, 2, 29, Direction.NORTH);

@@ -12,6 +12,7 @@ import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
 
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.network.ShipPayloads;
+import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.motion.Compass;
 import za.co.neroland.neroships.ship.motion.Throttle;
 
@@ -30,6 +31,8 @@ public final class PilotPanel {
     private static final int WIDTH = 132;
     private static final int LINE = 10;
     private static final int HEIGHT = 6 + 6 * LINE;
+    /** Added below when the ship is near a berth: a rule, its name and state, and the way still to go. */
+    private static final int BERTH_HEIGHT = 3 + 3 * LINE;
     /** Room for a line: the width less the text's left inset and a right margin. */
     private static final int TEXT_ROOM = WIDTH - 7 - 4;
     /** Bottom of the vanilla status-effect icons in the top-right corner. */
@@ -77,12 +80,14 @@ public final class PilotPanel {
             y = EFFECTS_BOTTOM;
         }
         int x = right ? graphics.guiWidth() - MARGIN - WIDTH : MARGIN;
-        bottom = y + HEIGHT;
-        graphics.fill(x, y, x + WIDTH, y + HEIGHT, PANEL);
+        ShipPayloads.BerthGuide berth = ClientBerths.guide(h.shipId());
+        int height = berth == null ? HEIGHT : HEIGHT + BERTH_HEIGHT - (showsWay(berth) ? 0 : LINE);
+        bottom = y + height;
+        graphics.fill(x, y, x + WIDTH, y + height, PANEL);
         graphics.fill(x, y, x + WIDTH, y + 1, EDGE);
-        graphics.fill(x, y + HEIGHT - 1, x + WIDTH, y + HEIGHT, EDGE);
-        graphics.fill(x + WIDTH - 1, y, x + WIDTH, y + HEIGHT, EDGE);
-        graphics.fill(x, y, x + 2, y + HEIGHT, ACCENT);
+        graphics.fill(x, y + height - 1, x + WIDTH, y + height, EDGE);
+        graphics.fill(x + WIDTH - 1, y, x + WIDTH, y + height, EDGE);
+        graphics.fill(x, y, x + 2, y + height, ACCENT);
         Font font = mc.font;
         int tx = x + 7;
         int ty = y + 4;
@@ -124,6 +129,38 @@ public final class PilotPanel {
                     String.format(Locale.ROOT, "%.0f", buoy.tonnes()),
                     String.format(Locale.ROOT, "%.1f", buoy.draft())), tx, ty, SUBTLE);
         }
+        if (berth != null) {
+            ty += LINE;
+            graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);
+            berth(graphics, font, berth, tx, ty + 3);
+        }
+    }
+
+    /** The berth the ship is near: its name, its state, and how far ahead or astern, to which side and how to turn. */
+    private static void berth(GuiGraphicsExtractor graphics, Font font, ShipPayloads.BerthGuide b, int x, int y) {
+        line(graphics, font, b.name().isEmpty() ? Component.translatable("neroships.pilot.panel.berth")
+                : Component.literal(b.name()), x, y, ACCENT);
+        line(graphics, font, Component.translatable(b.state().key()), x, y + LINE, BerthLines.colour(b.state()));
+        if (!showsWay(b)) {
+            return;
+        }
+        int ahead = Math.round(b.ahead());
+        int side = Math.round(b.side());
+        int turn = Math.round(b.turn());
+        Component along = Component.translatable(ahead < 0 ? "neroships.pilot.panel.berth.astern"
+                : "neroships.pilot.panel.berth.ahead", Math.abs(ahead));
+        Component across = Component.translatable(side < 0 ? "neroships.pilot.panel.berth.port"
+                : "neroships.pilot.panel.berth.starboard", Math.abs(side));
+        Component way = turn == 0 ? Component.translatable("neroships.pilot.panel.berth.way_square", along, across)
+                : Component.translatable("neroships.pilot.panel.berth.way", along, across,
+                        Component.translatable(turn < 0 ? "neroships.pilot.panel.berth.turn_port"
+                                : "neroships.pilot.panel.berth.turn_starboard", Math.abs(turn)));
+        line(graphics, font, way, x, y + 2 * LINE, TEXT);
+    }
+
+    /** Whether the panel gives the way to the berth: not once docked, nor for a berth too small for the ship. */
+    private static boolean showsWay(ShipPayloads.BerthGuide b) {
+        return b.state() != BerthState.TOO_LARGE && b.state() != BerthState.DOCKED;
     }
 
     /** One line, shrunk or cut to the panel's width so a long value never runs past its edge. */

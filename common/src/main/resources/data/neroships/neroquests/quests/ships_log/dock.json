@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.ships_log.dock.title",
+  "description": "quest.neroships.ships_log.dock.desc",
+  "icon": "neroships:berth_marker",
+  "prerequisites": [
+    "neroships:ships_log/weigh_anchor"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_docking"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 75
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:fender",
+      "count": 4
+    }
+  ],
+  "scope": "player"
+}

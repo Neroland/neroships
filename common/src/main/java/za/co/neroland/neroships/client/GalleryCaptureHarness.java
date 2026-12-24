@@ -277,6 +277,7 @@ public final class GalleryCaptureHarness {
         shots.add(shot(o, "ship_helm", moored.dx() + 2.5, 2.6, moored.dz() + 2.5, moored.dx(), 1.4, moored.dz()));
         shots.add(shot(o, "ship_afloat", 9, 5, -3, afloat.dx(), 0.5, afloat.dz() - 4));
         shots.add(shot(o, "ship_afloat_bow", afloat.dx(), 4, afloat.dz() - 13, afloat.dx(), 0.5, afloat.dz() - 4));
+        shots.add(shot(o, "berth_marker", 10.2, 1.6, -7.2, GalleryLayout.BERTH.dx(), 0.9, GalleryLayout.BERTH.dz()));
         shots.add(shot(o, "content_wall", -12, 10, 8, -27, 0.5, -18));
         shots.add(shot(o, "content_fittings", -29, 3, -12, -32, 0.5, -18));
         // The fleet basin, east of the harbour: the three ships from the south-east, then the steamer's bow.

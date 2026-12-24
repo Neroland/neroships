@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -21,6 +22,9 @@ import net.minecraft.world.level.storage.TagValueInput;
 //?}
 import net.minecraft.world.phys.AABB;
 
+import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
+import za.co.neroland.neroships.block.FittingBlock;
+import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.hull.Cell;
@@ -108,6 +112,12 @@ public final class GalleryCommands {
         Workboat.build(level, GalleryLayout.PIER_BOAT.at(origin));
         for (int z = GalleryLayout.PIER_FROM_Z; z >= GalleryLayout.PIER_TO_Z; z--) {
             write(level, origin.offset(GalleryLayout.PIER_X, 0, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
+        }
+        BlockPos berth = GalleryLayout.BERTH.at(origin);
+        write(level, berth, ModBlocks.block("berth_marker").defaultBlockState().setValue(FittingBlock.FACING,
+                Direction.WEST));
+        if (level.getBlockEntity(berth) instanceof BerthMarkerBlockEntity marker) {
+            marker.setPlan(GalleryLayout.BERTH_PLAN);
         }
         for (GalleryLayout.Label l : GalleryLayout.LABELS) {
             label(level, l.at().at(origin), l.key());

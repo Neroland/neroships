@@ -13,9 +13,9 @@ manifest.json schema (version 1). Generated; never edit it by hand.
     mass           "light" | "medium" | "heavy" | "very_heavy": the neroships:mass/<class> block tag it goes in
     hardness, resistance, tool ("axe" | "pickaxe"), requires_tool (always false: every block drops by hand)
     occludes       true only for full opaque cubes
-    waterloggable, block_entity (null | "container_27" | "nameplate"), render_layer ("solid" | "cutout" | "translucent")
+    waterloggable, block_entity (null | "container_27" | "nameplate" | "berth"), render_layer ("solid" | "cutout" | "translucent")
     traits[]       behaviour flags: helm, seat, bed, container, toggle, dyeable, climbable, floats, rings_on_use,
-                   shows_heading, shows_depth, no_collision, needs_support, anchor_point, nameplate, spins,
+                   shows_heading, shows_depth, no_collision, needs_support, anchor_point, nameplate, berth, spins,
                    signal_cannon, fog_horn, whistle, lists_ships
     behaviour      the rule to implement, in a sentence or two
     model, item_model ("block" | "generated"), item_texture, stack_size, craft_remainder

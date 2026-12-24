@@ -20,12 +20,14 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 
+import za.co.neroland.neroships.client.BerthScreen;
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.PilotPanel;
 import za.co.neroland.neroships.client.ShipClient;
 import za.co.neroland.neroships.client.render.NameplateRenderer;
 import za.co.neroland.neroships.entity.SeatEntity;
+import za.co.neroland.neroships.menu.BerthMenu;
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.menu.ModMenus;
 import za.co.neroland.neroships.registry.ModBlockEntities;
@@ -48,11 +50,15 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 GalleryCaptureHarness.registerClientCommands(dispatcher));
         MenuScreens.ScreenConstructor<HelmMenu, HelmScreen> helm = HelmScreen::new;
+        MenuScreens.ScreenConstructor<BerthMenu, BerthScreen> berth = BerthScreen::new;
         EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
         //? if >=26.4 {
         Registry.register(BuiltInClientRegistries.MENU_SCREEN,
                 ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.HELM.get())),
                 helm);
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN,
+                ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.BERTH.get())),
+                berth);
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
                 ResourceKey.create(ClientRegistries.ENTITY_RENDERER,
                         BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get())),
@@ -62,6 +68,7 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
         //?} else {
         /*// Before 26.4 there are no client registries: vanilla's maps, opened by Fabric API's transitive wideners.
         MenuScreens.register(ModMenus.HELM.get(), helm);
+        MenuScreens.register(ModMenus.BERTH.get(), berth);
         EntityRendererRegistry.register(ModEntities.SEAT.get(), seat);
         BlockEntityRendererRegistry.register(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         *///?}

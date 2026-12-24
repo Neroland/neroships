@@ -4,6 +4,26 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.16] - 2026-12-24
+
+### Added
+
+- **Berths.** Put a Berth Marker at the water's edge and use it to set how ships lie there: bow to the left, bow to
+  the right, bow in or stern in, and how long and wide the berth is. Its outline shows in the water.
+- **Docking.** Near a berth, the pilot sees where the ship will lie, how far there is to go and whether the berth is
+  free, too small, too shallow or blocked. Set the telegraph to Stop close to it and the ship eases herself in, comes
+  to rest exactly in place and drops anchor. Touch a steering key to take her back.
+- Name a berth by using a renamed item or a Name Tag on its marker. Land claims are respected.
+- A new milestone for your first docking, and a Ship's Log quest for it with NeroQuests.
+- The gallery has a berth to dock its ship in, and the demo world's Berth Marker faces the water.
+
+### Changed
+
+- The Berth Marker now faces the way you look when you place it. Markers placed in earlier versions face north; use
+  one to set up its berth, or break it and place it again if the water is on another side.
+- The colony Harbour has a mooring post where its berth marker stood.
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0-beta.15] - 2026-12-24
 
 ### Added

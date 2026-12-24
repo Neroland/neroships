@@ -143,6 +143,7 @@ final class GalleryTests {
             }
             helper.assertTrue(store.gallery().isEmpty(), "the gallery site must be forgotten");
             helper.assertTrue(store.journal().isEmpty(), "no journal entry may stay open");
+            helper.assertTrue(level.getBlockState(GalleryLayout.BERTH.at(origin)).isAir(), "the berth marker must go");
             assertAir(helper, level, origin, GalleryLayout.MIN_X, GalleryLayout.MAX_X, GalleryLayout.BED_Y,
                     GalleryLayout.CLEAR_TOP_Y, GalleryLayout.MIN_Z, GalleryLayout.MAX_Z);
             assertAir(helper, level, origin, GalleryFleetLayout.MIN_X, GalleryFleetLayout.MAX_X,

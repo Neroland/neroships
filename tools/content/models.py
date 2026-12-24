@@ -393,6 +393,9 @@ def build():
     m["berth_marker"] = model([
         box(4, 0, 4, 12, 1, 12, IR), box(6, 1, 6, 10, 12, 10, "marker_stripes"),
         box(5, 12, 5, 11, 13, 11, IR), box(6.5, 13, 6.5, 9.5, 15, 9.5, "glow_azure"),
+        # The arm that points out over the water: two arrow-shaped steps with a small lamp at the tip.
+        box(6.5, 8, 4, 9.5, 10, 6, IR), box(5.5, 7.5, 3, 10.5, 10.5, 4, "marker_stripes"),
+        box(7, 8, 2, 9, 10, 3, IR), box(7.5, 8.5, 1, 8.5, 9.5, 2, "glow_azure"),
     ], "marker_stripes")
     # ------------------------------------------------------------------------------------------------------
     # 0.1.0-beta.8

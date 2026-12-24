@@ -38,6 +38,9 @@ never logged or put in telemetry. It stays until someone clears it (sneak-use wi
 because it is free text that is not tied to anyone, Neroland Core's erasure does not reach it, so do not letter a
 plate with personal details.
 
+A Berth Marker keeps its berth's name in the same way: one cleaned line, no player id, never logged. It is sent to the
+person at the wheel of a ship near the berth and to a player using the marker. Break the marker to remove it.
+
 A Ship Plaque on a ship afloat shows that ship's name, which is sent to the players who can see the ship (the same
 players who are sent its blocks) and is not stored on the plaque.
 

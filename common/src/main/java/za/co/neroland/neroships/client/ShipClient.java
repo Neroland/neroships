@@ -36,6 +36,7 @@ public final class ShipClient implements ClientSink {
         ClientShips.tick();
         ShipFunnels.tick();
         ClientPreview.tick();
+        ClientBerths.tick();
         Minecraft mc = Minecraft.getInstance();
         if (ClientShips.pilotShip() == 0 || mc.player == null) {
             lastSent = -1;
@@ -91,6 +92,7 @@ public final class ShipClient implements ClientSink {
         ClientShips.pilot(p);
         if (p.shipId() == 0) {
             PilotPanel.clear();
+            ClientBerths.clearGuide();
         }
         // Keys held when the wheel is taken (the sneak key of a sneaking use) must be released first.
         lastSent = inputFlags(Minecraft.getInstance().options) | (Minecraft.getInstance().options.keyShift.isDown()
@@ -100,6 +102,11 @@ public final class ShipClient implements ClientSink {
     @Override
     public void pilotHud(ShipPayloads.PilotHud p) {
         PilotPanel.update(p);
+    }
+
+    @Override
+    public void berthGuide(ShipPayloads.BerthGuide p) {
+        ClientBerths.receive(p);
     }
 
     @Override

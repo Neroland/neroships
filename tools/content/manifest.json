@@ -8561,18 +8561,25 @@
       "kind": "block",
       "name": "Berth Marker",
       "group": "harbour",
-      "archetype": "plain",
-      "tooltip": "A striped post with an azure lamp.",
-      "wiki": "The Berth Marker is an azure and white striped post with a small azure lamp, to mark where a ship moors.",
+      "archetype": "horizontal",
+      "tooltip": "Marks a berth. Place it at the water's edge, looking out; use it to set how a ship lies.",
+      "wiki": "The Berth Marker is an azure and white striped post with an azure lamp and an arm that points out over the water; it keeps where a ship lies at a pier and which way, and guides its pilot in.",
       "sound": "METAL",
       "map_color": "METAL",
       "hardness": 3.5,
       "resistance": 6.0,
       "tool": "pickaxe",
       "mass": "heavy",
-      "properties": {},
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
       "light": 5,
-      "block_entity": null,
+      "block_entity": "berth",
       "render_layer": "solid",
       "shape": [
         [
@@ -8582,11 +8589,21 @@
           12,
           15,
           12
+        ],
+        [
+          6,
+          7,
+          1,
+          10,
+          11,
+          4
         ]
       ],
       "waterloggable": true,
-      "facing_rule": null,
-      "traits": [],
+      "facing_rule": "bow",
+      "traits": [
+        "berth"
+      ],
       "item_model": "block",
       "stack_size": 64,
       "loot": "self",
@@ -8595,9 +8612,9 @@
         "lights"
       ],
       "vanilla_tags": [],
-      "highlight": "materials",
+      "highlight": "machines",
       "model": "berth_marker",
-      "behaviour": "",
+      "behaviour": "Block entity 'berth': how a ship lies (bow left, bow right, bow in, stern in), the berth's length and beam, its distance from the marker and one optional name (ShipNames.clean, at most 24 characters). Use opens its screen; a named item letters it. The arm is on the facing side.",
       "requires_tool": false,
       "occludes": false,
       "recipes": [
@@ -8624,7 +8641,7 @@
       "tab_order": 109,
       "lang": {
         "block.neroships.berth_marker": "Berth Marker",
-        "block.neroships.berth_marker.tooltip": "A striped post with an azure lamp."
+        "block.neroships.berth_marker.tooltip": "Marks a berth. Place it at the water's edge, looking out; use it to set how a ship lies."
       },
       "mineable_tag": "minecraft:mineable/pickaxe",
       "loot_table": "data/neroships/loot_table/blocks/berth_marker.json"

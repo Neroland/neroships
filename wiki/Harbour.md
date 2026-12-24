@@ -48,7 +48,30 @@ Use it with a renamed item or a Name Tag to letter it; the item is kept. Sneak a
 
 ### Berth Marker
 
-The Berth Marker is an azure and white striped post with a small azure lamp, to mark where a ship moors.
+The Berth Marker is an azure and white striped post with a small azure lamp. It marks a berth: the place a ship lies
+at a pier, and which way she points. A ship that stops near a free berth docks in it by herself.
+
+![The screen of a Berth Marker, with the outline of its berth and an arrow for the bow drawn on the water](images/berth-marker.png)
+
+**Setting up a berth.** Stand on the pier looking out over the water and place the marker at the edge. Use it to open
+its screen:
+
+| Setting | What it does |
+|---------|--------------|
+| Ships lie | Seen looking out from the marker: alongside with the bow to the left or right, or end on with the bow in or the stern in. |
+| Length | How long a ship the berth takes, 3 to 128 blocks. |
+| Beam | How wide a ship it takes, 3 to 64 blocks. |
+| Gap | Blocks of water left between the pier and the ship, 0 to 8. |
+
+The outline follows every change, and stays for ten seconds after you close the screen. Use a renamed item or a Name
+Tag on the marker to name the berth; the item is kept. Anyone who may use blocks where the marker stands may set it.
+A marker aboard a ship does nothing.
+
+**Docking.** See [Docking in a berth](Sailing.md#docking-in-a-berth).
+
+A marker placed before 0.1.0-beta.16 faces north and becomes a berth when you first use it. If the water is on another
+side, break it and place it again.
+
 
 - Crafting, shaped 1 by 3 (makes 1): top row Torch; middle row Light Blue Dye; bottom row Mooring Post.
 

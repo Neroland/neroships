@@ -42,7 +42,7 @@ Blocks and items, with their recipes:
 - [Deck Fittings](Deck-Fittings.md): instruments, the anchor and capstan, bell, signal cannon, fog horn, seats,
   hammock, cargo, lamps, the ship plaque and decoration.
 - [Harbour](Harbour.md): bollards, mooring posts, cleats, fenders, buoys, the harbour light and bell, pier lamps,
-  the pier nameboard and berth markers.
+  the pier nameboard, and berth markers that ships dock at.
 - [Items and Materials](Items-and-Materials.md): rope, canvas, brass fittings, tar, the sextant, the captain's log
   and the boatswain's whistle.
 

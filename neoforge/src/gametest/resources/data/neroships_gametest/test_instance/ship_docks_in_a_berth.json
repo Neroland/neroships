@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:ship_docks_in_a_berth",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:sailing_basin",
+  "max_ticks": 600
+}
