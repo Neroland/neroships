@@ -57,6 +57,11 @@ public final class ShipPlan {
         PENNANT,
         /** A lookout basket set on top of a mast. */
         CROWS_NEST,
+        /** An airship's gas bag, and the coloured bands and fin on it. */
+        ENVELOPE,
+        ENVELOPE_BAND,
+        /** A Lift Drive, built fully charged. */
+        DRIVE,
         HELM;
 
         /** Whether the part is a container (its filled slots add cargo weight). */
@@ -132,6 +137,10 @@ public final class ShipPlan {
     }
 
     /** The highest layer used, plus one. */
+    public boolean has(Part part) {
+        return cells.values().stream().anyMatch(p -> p.part() == part);
+    }
+
     public int height() {
         int top = 0;
         for (Cell c : cells.keySet()) {

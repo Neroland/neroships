@@ -12,6 +12,7 @@ import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.block.CargoBlockEntity;
 import za.co.neroland.neroships.block.CargoHoistBlockEntity;
+import za.co.neroland.neroships.block.LiftDriveBlockEntity;
 import za.co.neroland.neroships.block.NameplateBlockEntity;
 
 /**
@@ -60,6 +61,15 @@ public final class ModBlockEntities {
             key -> new BlockEntityType<>(CargoHoistBlockEntity::new, Set.of(ModBlocks.block("cargo_hoist"))));
             //?} else {
             /*key -> BlockEntityType.Builder.of(CargoHoistBlockEntity::new, ModBlocks.block("cargo_hoist"))
+                    .build(null));
+            *///?}
+
+    public static final RegistryEntry<BlockEntityType<LiftDriveBlockEntity>> LIFT =
+            BLOCK_ENTITIES.register("lift",
+            //? if >=1.21.2 {
+            key -> new BlockEntityType<>(LiftDriveBlockEntity::new, Set.of(ModBlocks.block("lift_drive"))));
+            //?} else {
+            /*key -> BlockEntityType.Builder.of(LiftDriveBlockEntity::new, ModBlocks.block("lift_drive"))
                     .build(null));
             *///?}
 

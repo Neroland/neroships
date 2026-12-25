@@ -34,7 +34,8 @@ In the world:
 The panel shows the number of blocks, the size (length, beam and height), the weight, the draft and the water left
 below the keel. On the right it lists what stops the launch (red) and what is worth knowing (yellow), each with its
 fix. A hull that is too large, reaches into land you may not build on or splits a door or bed cannot launch. A second
-helm, an overloaded hull, openings below the waterline and shallow or missing water are warnings only.
+helm, an overloaded hull, openings below the waterline and shallow or missing water are warnings only, and so are an
+[airship](Airships.md) that is too heavy to fly and empty Lift Drives.
 
 You can change what sails without moving a block:
 

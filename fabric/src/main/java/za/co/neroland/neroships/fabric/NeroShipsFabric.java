@@ -5,7 +5,9 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
+import za.co.neroland.nerolandcore.platform.FabricEnergyLookup;
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.registry.ModBlockEntities;
 
 /** Fabric entry point for NeroShips: common init, payloads, commands and the server hooks. */
 public final class NeroShipsFabric implements ModInitializer {
@@ -15,6 +17,7 @@ public final class NeroShipsFabric implements ModInitializer {
         NeroShipsCommon.LOGGER.info("[NeroShips] Fabric bootstrap");
         NeroShipsCommon.init();
         FabricShipNetwork.registerCommon();
+        FabricEnergyLookup.ENERGY.registerForBlockEntity((drive, side) -> drive.getEnergy(), ModBlockEntities.LIFT.get());
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> NeroShipsCommon.registerCommands(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(NeroShipsCommon::onServerStarted);

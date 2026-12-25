@@ -26,6 +26,7 @@ import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.transfer.ShipJournal;
 import za.co.neroland.neroships.ship.voyage.Ferry;
 import za.co.neroland.neroships.ship.voyage.Voyage;
@@ -89,6 +90,14 @@ public final class ShipStore extends SavedData {
                 .apply(i, Service::new));
     }
 
+    /** A ship in the air or set down on land. */
+    private record Flying(int ship, boolean landed) {
+        static final Codec<Flying> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("ship").forGetter(Flying::ship),
+                Codec.BOOL.optionalFieldOf("landed", false).forGetter(Flying::landed))
+                .apply(i, Flying::new));
+    }
+
     public static final Codec<ShipStore> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("schema", SCHEMA).forGetter(s -> SCHEMA),
             Codec.INT.optionalFieldOf("next_id", 1).forGetter(s -> s.nextId),
@@ -96,13 +105,16 @@ public final class ShipStore extends SavedData {
             ShipJournal.CODEC.optionalFieldOf("journal").forGetter(s -> Optional.ofNullable(s.journal)),
             GallerySite.CODEC.optionalFieldOf("gallery").forGetter(s -> Optional.ofNullable(s.gallery)),
             Route.CODEC.listOf().optionalFieldOf("voyages", List.of()).forGetter(ShipStore::routes),
-            Service.CODEC.listOf().optionalFieldOf("ferries", List.of()).forGetter(ShipStore::services))
+            Service.CODEC.listOf().optionalFieldOf("ferries", List.of()).forGetter(ShipStore::services),
+            Flying.CODEC.listOf().optionalFieldOf("flying", List.of()).forGetter(ShipStore::flying))
             .apply(i, ShipStore::new));
 
     private int nextId = 1;
     private final Map<Integer, ShipRecord> ships = new TreeMap<>();
     private final Map<Integer, Voyage> voyages = new TreeMap<>();
     private final Map<Integer, Ferry> ferries = new TreeMap<>();
+    /** Ships in the air or on land; a ship that is not here floats. */
+    private final Map<Integer, Flight.Phase> flights = new TreeMap<>();
     private ShipJournal journal;
     private GallerySite gallery;
 
@@ -110,7 +122,7 @@ public final class ShipStore extends SavedData {
     }
 
     private ShipStore(int schema, int nextId, List<ShipRecord> ships, Optional<ShipJournal> journal,
-            Optional<GallerySite> gallery, List<Route> voyages, List<Service> ferries) {
+            Optional<GallerySite> gallery, List<Route> voyages, List<Service> ferries, List<Flying> flying) {
         this.nextId = Math.max(1, nextId);
         for (ShipRecord r : ships) {
             this.ships.put(r.id(), r);
@@ -128,6 +140,17 @@ public final class ShipStore extends SavedData {
                 this.ferries.put(s.ship(), s.ferry());
             }
         }
+        for (Flying f : flying) {
+            if (this.ships.containsKey(f.ship())) {
+                this.flights.put(f.ship(), f.landed() ? Flight.Phase.LANDED : Flight.Phase.AIRBORNE);
+            }
+        }
+    }
+
+    private List<Flying> flying() {
+        List<Flying> out = new ArrayList<>();
+        flights.forEach((ship, phase) -> out.add(new Flying(ship, phase == Flight.Phase.LANDED)));
+        return out;
     }
 
     private List<Service> services() {
@@ -195,6 +218,7 @@ public final class ShipStore extends SavedData {
     public void remove(int id) {
         voyages.remove(id);
         ferries.remove(id);
+        flights.remove(id);
         if (ships.remove(id) != null) {
             setDirty();
         }
@@ -234,6 +258,24 @@ public final class ShipStore extends SavedData {
             ferries.remove(id);
         } else {
             ferries.put(id, ferry);
+        }
+        setDirty();
+    }
+
+    /** Whether ship {@code id} floats, flies or stands on land. */
+    public Flight.Phase phase(int id) {
+        return flights.getOrDefault(id, Flight.Phase.WATER);
+    }
+
+    /** Keeps ship {@code id}'s phase of flight (nothing for a ship that is not stored). */
+    public void setPhase(int id, Flight.Phase phase) {
+        if (!ships.containsKey(id) || phase == phase(id)) {
+            return;
+        }
+        if (phase == Flight.Phase.WATER) {
+            flights.remove(id);
+        } else {
+            flights.put(id, phase);
         }
         setDirty();
     }

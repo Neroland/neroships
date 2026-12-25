@@ -17,6 +17,7 @@ import za.co.neroland.neroships.ship.Heading;
 import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Voyage;
@@ -216,6 +217,38 @@ public final class ShipPayloads {
     }
 
     /**
+     * The flight part of the pilot panel, for a ship with Lift Drives. Not {@code set}: nothing to show.
+     *
+     * @param altitude  the keel's height, a whole block
+     * @param clearance blocks between the keel and the ground or water under it, {@code -1} for none in sight
+     * @param energy    the drives' charge in percent
+     * @param lift      tonnes the drives hold up together
+     */
+    public record PilotFlight(boolean set, Flight.Phase phase, int altitude, int clearance, int energy, int lift) {
+        public static final PilotFlight NONE = new PilotFlight(false, Flight.Phase.WATER, 0, 0, 0, 0);
+
+        static void write(FriendlyByteBuf b, PilotFlight f) {
+            b.writeBoolean(f.set);
+            if (f.set) {
+                b.writeByte(f.phase.ordinal());
+                b.writeVarInt(f.altitude);
+                b.writeVarInt(f.clearance);
+                b.writeVarInt(f.energy);
+                b.writeVarInt(f.lift);
+            }
+        }
+
+        static PilotFlight read(FriendlyByteBuf b) {
+            if (!b.readBoolean()) {
+                return NONE;
+            }
+            Flight.Phase[] phases = Flight.Phase.values();
+            return new PilotFlight(true, phases[Math.min(b.readUnsignedByte(), phases.length - 1)], b.readVarInt(),
+                    b.readVarInt(), b.readVarInt(), b.readVarInt());
+        }
+    }
+
+    /**
      * The pilot panel, sent to the pilot a few times a second.
      *
      * @param throttle the telegraph step's ordinal ({@code ship.motion.Throttle})
@@ -224,9 +257,10 @@ public final class ShipPayloads {
      * @param speed    blocks per second along the bow (negative astern)
      * @param bearing  the bow's bearing, clockwise degrees from north
      * @param course   the way to the next stop
+     * @param flight   height and energy, for a ship that flies
      */
-    public record PilotHud(int shipId, int throttle, int anchor, float speed, float bearing, PilotCourse course)
-            implements CustomPacketPayload {
+    public record PilotHud(int shipId, int throttle, int anchor, float speed, float bearing, PilotCourse course,
+            PilotFlight flight) implements CustomPacketPayload {
         public static final int UNDER_WAY = 0;
         public static final int ANCHORING = 1;
         public static final int ANCHORED = 2;
@@ -239,9 +273,10 @@ public final class ShipPayloads {
                     b.writeFloat(p.speed);
                     b.writeFloat(p.bearing);
                     PilotCourse.write(b, p.course);
+                    PilotFlight.write(b, p.flight);
                 },
                 b -> new PilotHud(b.readVarInt(), b.readUnsignedByte(), b.readUnsignedByte(), b.readFloat(),
-                        b.readFloat(), PilotCourse.read(b)));
+                        b.readFloat(), PilotCourse.read(b), PilotFlight.read(b)));
 
         @Override
         public Type<PilotHud> type() {
@@ -284,7 +319,7 @@ public final class ShipPayloads {
      * @param blocks  how many blocks were counted
      * @param flags   {@code ShipBuoy.*} bits
      * @param bobbing   the server's {@code shipBobbing} (0 still, 1 the full bob)
-     * @param surface   the world height of the water's surface it floats on, NaN when not known
+     * @param surface   the world height of the water's surface it floats on, NaN when not known or not afloat on water
      * @param waterline that surface in ship space (its draft plus however far it sank), for the water aboard
      * @param flood     water aboard through a breach, cubic blocks (0 for a dry hull)
      */

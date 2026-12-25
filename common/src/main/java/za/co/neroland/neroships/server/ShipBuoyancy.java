@@ -69,6 +69,7 @@ public final class ShipBuoyancy {
         MoveRule.Hull hull;
         Hydrostatics.Profile profile;
         ShipMass mass = ShipMass.NONE;
+        List<BlockPos> lifts = List.of();
         Hydrostatics.Floating floating;
         double shownDraft = Double.NaN;
         boolean blocksChanged;
@@ -86,6 +87,11 @@ public final class ShipBuoyancy {
         long savedAt;
         boolean warnedLeak;
         boolean warnedSinking;
+
+        /** Where in the plot the ship's Lift Drives are. */
+        public List<BlockPos> lifts() {
+            return lifts;
+        }
 
         public MoveRule.Hull hull() {
             return hull;
@@ -327,7 +333,7 @@ public final class ShipBuoyancy {
         } else if (s.flood == 0) {
             s.warnedLeak = false;
         }
-        if (s.sinking() && !s.warnedSinking) {
+        if (s.sinking() && !s.warnedSinking && !Double.isNaN(ship.waterline())) {
             s.warnedSinking = true;
             tellAboard(level, ship.id(), "neroships.notice.sinking");
         } else if (!s.sinking()) {
@@ -379,7 +385,7 @@ public final class ShipBuoyancy {
     }
 
     /** A one-shot notice to every player standing on ship {@code shipId} and to its pilot. */
-    private static void tellAboard(ServerLevel level, int shipId, String key) {
+    static void tellAboard(ServerLevel level, int shipId, String key) {
         ShipBodies.Body body = null;
         for (ShipBodies.Body b : ShipBodies.bodies(level)) {
             if (b.shipId() == shipId) {
@@ -406,6 +412,7 @@ public final class ShipBuoyancy {
         Cell size = ship.size();
         if (blocks || s.hull == null) {
             List<Cell> cells = new ArrayList<>();
+            List<BlockPos> lifts = new ArrayList<>();
             ShipMass.Builder mass = new ShipMass.Builder();
             Flooding.Grid grid = new Flooding.Grid(size.x(), size.y(), size.z());
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -420,12 +427,16 @@ public final class ShipBuoyancy {
                         if (!state.isAir()) {
                             cells.add(new Cell(x, y, z));
                             mass.add(classOf(state));
+                            if (LiftDrives.is(state)) {
+                                lifts.add(p.immutable());
+                            }
                             grid.set(x, y, z, HullWater.code(state, level, p));
                         }
                     }
                 }
             }
             s.hull = MoveRule.Hull.of(cells);
+            s.lifts = List.copyOf(lifts);
             s.profile = Hydrostatics.Profile.of(cells);
             s.mass = mass.build(0);
             s.grid = grid;
@@ -480,9 +491,9 @@ public final class ShipBuoyancy {
         bobbingForTests = bobbing;
     }
 
-    /** The vertical bob of ship {@code ship} at game time {@code gameTime} (0 when it is not afloat). */
+    /** The vertical bob of ship {@code ship} at game time {@code gameTime} (0 when it is not afloat, or not on water). */
     public static double heave(ShipRecord ship, long gameTime) {
-        if (ship.state() != ShipLifecycle.AFLOAT) {
+        if (ship.state() != ShipLifecycle.AFLOAT || Double.isNaN(ship.waterline())) {
             return 0;
         }
         State s = STATES.get(ship.id());

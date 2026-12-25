@@ -50,6 +50,7 @@ VANILLA_MASS = {
 # stairs, slabs, doors, trapdoors and panes. A door or trapdoor keeps it out only while it is shut (its "open" state);
 # every full cube keeps it out anyway. The grated Deck Hatch is in #minecraft:trapdoors but not in
 # #minecraft:wooden_trapdoors, so it lets water through.
+LIFT_FUEL = ["#minecraft:coals"]
 WATERTIGHT = ["#minecraft:stairs", "#minecraft:slabs", "#minecraft:doors", "#minecraft:wooden_trapdoors",
               "minecraft:iron_trapdoor", "neroships:steel_deck_hatch", "minecraft:glass_pane", {"id": "#c:glass_panes", "required": False}]
 
@@ -496,6 +497,16 @@ block("fog_horn", "Fog Horn", "deck_fittings", "horizontal", "Use it to sound th
                 "SoundEvents.GOAT_HORN_SOUND_VARIANTS, pitch ~0.6; a note-block didgeridoo below 1.19 is not "
                 "needed) at the block, 60-tick cooldown; a rising redstone edge sounds it too. Works afloat "
                 "(sound at the ship's world position). The bell mouth is on the facing side.")
+block("lift_drive", "Lift Drive", "deck_fittings", "horizontal",
+      "Makes a ship an airship. Feed it coal or Neroland energy.",
+      "The Lift Drive is a steel cage around a glowing core; aboard a ship it burns energy to hold her in the air.",
+      STEEL, [shaped(["HPH", "UFU", "HPH"], {"H": H, "P": "neroships:propeller", "U": "minecraft:copper_block",
+                                             "F": "minecraft:blast_furnace"})],
+      properties=FACING, facing_rule="player", shape=[[1, 0, 1, 15, 16, 15]], light=7, waterloggable=True,
+      tags=["deck_fittings"], highlight="machines", traits=["lift"], block_entity="lift",
+      behaviour="Block entity 'lift' (Core energy buffer). Use with an item of neroships:lift_fuel to add energy, "
+                "empty-handed to read its charge and what it lifts. Aboard an afloat ship every drive holds up "
+                "liftPerDrive tonnes while it has energy; the gauge is on the facing side.")
 
 # ---------------------------------------------------------------------------------------------------------
 # 6. Decoration.

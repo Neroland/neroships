@@ -20,6 +20,19 @@ Only the ship's owner and its captains may use it; others get a notice. It does 
 
 - Crafting, shaped 3 by 3 (makes 1): top row Stick, Wooden Mast, Stick; middle row Rope Coil, Wooden Mast, Rope Coil; bottom row any deck planking, any deck planking, any deck planking.
 
+### Lift Drive
+
+The Lift Drive is a steel cage around a glowing core. Aboard a ship it burns energy to hold her in the air.
+
+One drive holds up 100 tonnes (server setting `liftPerDrive`) and stores 400,000 NF. Right-click it with coal or charcoal
+to add energy, or connect Neroland energy to any side. Right-click it with an empty hand to read its charge and what it
+lifts. See [Airships](Airships.md).
+
+![Two Lift Drives on an airship's deck](images/lift-drive.png)
+
+- Crafting, shaped 3 by 3 (makes 1): top row Steel Hull Plating, Propeller, Steel Hull Plating; middle row Block of
+  Copper, Blast Furnace, Block of Copper; bottom row Steel Hull Plating, Propeller, Steel Hull Plating.
+
 ### Ship's Bell
 
 The Ship's Bell hangs in a wooden frame and rings when used.

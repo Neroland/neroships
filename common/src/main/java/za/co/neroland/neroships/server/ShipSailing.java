@@ -25,6 +25,7 @@ import za.co.neroland.neroships.ship.berth.Docking;
 import za.co.neroland.neroships.ship.buoyancy.Handling;
 import za.co.neroland.neroships.ship.motion.Compass;
 import za.co.neroland.neroships.ship.motion.Conn;
+import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.motion.MoveRule;
 import za.co.neroland.neroships.ship.motion.Steering;
 import za.co.neroland.neroships.ship.motion.Throttle;
@@ -202,8 +203,20 @@ public final class ShipSailing {
                 // Its plot is still loading after a restart: it waits where it is.
                 continue;
             }
-            ship = findWaterline(store, level, ship, buoy, now);
-            if (buoy.sinking()) {
+            Flight.Phase phase = store.phase(ship.id());
+            if (phase == Flight.Phase.WATER) {
+                ship = findWaterline(store, level, ship, buoy, now);
+                if (Double.isNaN(ship.waterline()) && !buoy.lifts().isEmpty()) {
+                    // Launched on dry land: she lies on it until her drives lift her.
+                    phase = Flight.Phase.LANDED;
+                    store.setPhase(ship.id(), phase);
+                }
+            } else if (phase == Flight.Phase.LANDED && buoy.lifts().isEmpty()) {
+                phase = Flight.Phase.WATER;
+                store.setPhase(ship.id(), phase);
+            }
+            boolean airborne = phase == Flight.Phase.AIRBORNE;
+            if (phase == Flight.Phase.WATER && buoy.sinking()) {
                 // Going down or lying sunk: no steering, its telegraph to stop, its height down as it sinks.
                 settle(server, ship.id());
                 bridge(ship).conn.setThrottle(Throttle.STOP);
@@ -213,17 +226,31 @@ public final class ShipSailing {
                 carryRiders(level, ship);
                 continue;
             }
-            Handling.Scales scales = buoy.scales();
+            Handling.Scales scales = airborne ? Handling.scales(buoy.tonnes(), false) : buoy.scales();
             double top = baseTop * scales.speed();
             double rate = baseRate * scales.turn();
-            MoveRule.Water water = Double.isNaN(ship.waterline()) ? MoveRule.Water.ofDepth(depth)
+            MoveRule.Water water = airborne ? new MoveRule.Water(0, 0)
+                    : Double.isNaN(ship.waterline()) ? MoveRule.Water.ofDepth(depth)
                     : new MoveRule.Water(buoy.shownDraft(),
                             depth == 0 ? 0 : Math.max(depth, buoy.shownDraft() + clearance));
             Bridge bridge = bridge(ship);
             Conn conn = bridge.conn;
             Optional<ServerPlayer> pilot = ShipPilots.pilotOf(ship.id());
+            int lift = 0;
             if (pilot.isPresent()) {
-                if (conn.input(ShipPilots.flagsFor(ship.id())) == Conn.Effect.IGNORED_ANCHORED
+                int flags = ShipPilots.flagsFor(ship.id());
+                if (airborne || !buoy.lifts().isEmpty()) {
+                    // With drives aboard, jump and sprint are her height; the telegraph alone stops her.
+                    lift = flags & (Steering.STOP | Steering.DESCEND);
+                    flags &= ~(Steering.STOP | Steering.DESCEND);
+                }
+                if (phase == Flight.Phase.LANDED) {
+                    flags = 0;
+                    conn.setThrottle(Throttle.STOP);
+                }
+                boolean held = conn.input(flags) == Conn.Effect.IGNORED_ANCHORED
+                        || lift != 0 && (conn.anchored() || conn.anchoring());
+                if (held
                         && now - bridge.lastNotice >= NOTICE_COOLDOWN) {
                     bridge.lastNotice = now;
                     ShipNotices.info(pilot.get(), Component.translatable("neroships.notice.at_anchor"),
@@ -233,13 +260,21 @@ public final class ShipSailing {
                 conn.release();
             }
             if (now % HUD_INTERVAL == 0) {
-                bridge.approach = pilot.isEmpty() ? null
+                bridge.approach = pilot.isEmpty() || phase != Flight.Phase.WATER ? null
                         : Berths.nearest(level, store, ship, pose(ship), buoy, water, speed(ship.id()));
             }
-            if (!dock(server, store, level, ship, bridge, pilot.orElse(null), buoy, water, now)) {
+            if (phase != Flight.Phase.WATER) {
+                bridge.docking = null;
+            }
+            if (phase != Flight.Phase.WATER || !dock(server, store, level, ship, bridge, pilot.orElse(null), buoy, water, now)) {
                 sail(server, store, level, ship, bridge, pilot, buoy, top, rate, scales.accel(), water, now);
             }
             ship = store.ship(ship.id()).orElse(ship);
+            if (airborne || !buoy.lifts().isEmpty()) {
+                ShipFlight.tick(store, level, ship, buoy, lift, conn.anchored() || conn.anchoring(),
+                        pilot.orElse(null), now);
+                ship = store.ship(ship.id()).orElse(ship);
+            }
             floatAtDraft(store, ship, buoy);
             ship = store.ship(ship.id()).orElse(ship);
             carryRiders(level, ship);
@@ -415,20 +450,32 @@ public final class ShipSailing {
     /** Eases the ship's height so it floats at its shown draft (its waterline on the water's surface). */
     private static void floatAtDraft(ShipStore store, ShipRecord ship, ShipBuoyancy.State buoy) {
         double rest = ShipBuoyancy.restY(ship, buoy);
-        if (Double.isNaN(rest)) {
+        ShipPose now = pose(ship);
+        if (Double.isNaN(rest) || Math.abs(now.y() - rest) < 1.0e-6) {
             return;
         }
+        moveTo(store, ship, new ShipPose(now.x(), rest, now.z(), now.yaw()));
+    }
+
+    /** Lifts an airship {@code height} blocks into the air at once, where she then hovers (the gallery's airship). */
+    public static void hover(MinecraftServer server, int shipId, double height) {
+        ShipStore store = ShipStore.get(server);
+        store.ship(shipId).ifPresent(ship -> {
+            store.put(ship.withWaterline(Double.NaN));
+            store.setPhase(shipId, Flight.Phase.AIRBORNE);
+            ShipPose now = pose(ship);
+            moveTo(store, ship, new ShipPose(now.x(), now.y() + height, now.z(), now.yaw()));
+        });
+    }
+
+    /** Puts {@code ship} at {@code next}: its live pose while it is under way, else its record. */
+    static void moveTo(ShipStore store, ShipRecord ship, ShipPose next) {
         Live live = LIVE.get(ship.id());
-        ShipPose now = live == null ? ship.pose() : live.pose;
-        if (Math.abs(now.y() - rest) < 1.0e-6) {
-            return;
-        }
-        ShipPose next = new ShipPose(now.x(), rest, now.z(), now.yaw());
         if (live != null) {
             live.pose = next;
             live.unsaved = true;
         } else {
-            store.put(ship.withPose(next));
+            store.ship(ship.id()).ifPresent(r -> store.put(r.withPose(next)));
         }
     }
 
@@ -477,7 +524,8 @@ public final class ShipSailing {
             ShipNetwork.send(pilot.get(), new ShipPayloads.PilotHud(ship.id(),
                     b == null ? Throttle.STOP.ordinal() : b.conn.throttle().ordinal(), anchor,
                     (float) (speed(ship.id()) * 20.0), (float) Compass.bearing(ship.bow(), p.yaw()),
-                    Voyages.course(store, ship, b == null || b.approach == null ? null : b.approach.marker())));
+                    Voyages.course(store, ship, b == null || b.approach == null ? null : b.approach.marker()),
+                    ShipFlight.panel(store, (ServerLevel) pilot.get().level(), ship)));
             if (b != null && b.approach != null) {
                 Berths.sendGuide(pilot.get(), ship, b.docking == null ? b.approach
                         : new Berths.Approach(b.approach.marker(), b.approach.berth(), b.docking, BerthState.DOCKING,
@@ -508,6 +556,7 @@ public final class ShipSailing {
         PRESENTED.clear();
         WATERLINE_SEARCH.clear();
         WATERLINE_CHECKED.clear();
+        ShipFlight.clear();
     }
 
     private static void write(ShipStore store, int shipId, Live live) {
@@ -523,5 +572,6 @@ public final class ShipSailing {
         PRESENTED.keySet().removeIf(id -> store.ship(id).isEmpty());
         WATERLINE_SEARCH.keySet().removeIf(id -> store.ship(id).isEmpty());
         WATERLINE_CHECKED.removeIf(id -> store.ship(id).isEmpty());
+        ShipFlight.prune(store);
     }
 }

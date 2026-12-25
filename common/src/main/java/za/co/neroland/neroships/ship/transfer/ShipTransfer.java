@@ -97,7 +97,7 @@ public final class ShipTransfer {
             this(ok, message, shipId, where, false);
         }
 
-        static Result fail(String key, Object... args) {
+        public static Result fail(String key, Object... args) {
             return new Result(false, Component.translatable(key, args), 0, Optional.empty());
         }
 

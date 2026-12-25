@@ -14,6 +14,7 @@ import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.motion.Compass;
+import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.motion.Throttle;
 
 /**
@@ -36,6 +37,10 @@ public final class PilotPanel {
     private static final int COURSE_HEIGHT = 3 + 2 * LINE;
     /** Added below when the ship is near a berth: a rule, its name and state, and the way still to go. */
     private static final int BERTH_HEIGHT = 3 + 3 * LINE;
+    /** Added below for a ship with Lift Drives: a rule, her height, the room under her and the drives' charge. */
+    private static final int FLIGHT_HEIGHT = 3 + 3 * LINE;
+    /** The drives' charge below which the panel warns, in percent. */
+    private static final int LOW_ENERGY = (int) (Flight.LOW_ENERGY * 100);
     /** Room for a line: the width less the text's left inset and a right margin. */
     private static final int TEXT_ROOM = WIDTH - 7 - 4;
     /** Bottom of the vanilla status-effect icons in the top-right corner. */
@@ -88,6 +93,9 @@ public final class PilotPanel {
         if (h.course().set()) {
             height += COURSE_HEIGHT;
         }
+        if (h.flight().set()) {
+            height += FLIGHT_HEIGHT;
+        }
         bottom = y + height;
         graphics.fill(x, y, x + WIDTH, y + height, PANEL);
         graphics.fill(x, y, x + WIDTH, y + 1, EDGE);
@@ -136,6 +144,11 @@ public final class PilotPanel {
                     String.format(Locale.ROOT, "%.1f", buoy.draft())), tx, ty, SUBTLE);
         }
         ty += LINE;
+        if (h.flight().set()) {
+            graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);
+            flight(graphics, font, h.flight(), tx, ty + 3);
+            ty += FLIGHT_HEIGHT;
+        }
         if (h.course().set()) {
             graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);
             course(graphics, font, h.course(), bearing, tx, ty + 3);
@@ -145,6 +158,20 @@ public final class PilotPanel {
             graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);
             berth(graphics, font, berth, tx, ty + 3);
         }
+    }
+
+    /** The keel's height, what is under it, and what the drives have left. */
+    private static void flight(GuiGraphicsExtractor graphics, Font font, ShipPayloads.PilotFlight f, int x, int y) {
+        line(graphics, font, Component.translatable("neroships.pilot.panel.altitude", f.altitude()), x, y, TEXT);
+        Component under = switch (f.phase()) {
+            case WATER -> Component.translatable("neroships.pilot.panel.on_water");
+            case LANDED -> Component.translatable("neroships.pilot.panel.landed");
+            case AIRBORNE -> f.clearance() < 0 ? Component.translatable("neroships.pilot.panel.clear_below")
+                    : Component.translatable("neroships.pilot.panel.clearance", f.clearance());
+        };
+        line(graphics, font, under, x, y + LINE, f.phase() == Flight.Phase.AIRBORNE ? TEXT : SUBTLE);
+        line(graphics, font, Component.translatable("neroships.pilot.panel.lift", f.energy(), f.lift()), x,
+                y + 2 * LINE, f.energy() <= LOW_ENERGY ? WARN : SUBTLE);
     }
 
     /** The next stop: its name, how far, in which direction, and how far off the bow it lies. */

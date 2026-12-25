@@ -27,6 +27,7 @@ Core is consumed per cell as `za.co.neroland.nerolandcore:nerolandcore-<loader>-
 | Core API | Used for |
 |----------|----------|
 | `config.ConfigSchema` / `ConfigManager` / `ConfigValue` | `config/neroships.properties` |
+| `energy.EnergyBuffer` / `NeroEnergyStorage`, `nerolandcore:energy` lookup | The Lift Drive's buffer (insert only) and its registration on each loader |
 | `economy.CurrencyApi` / `CoreCurrencies` | Ferry fares: `hasRealProvider`, `getBalance` and one `transfer` from passenger to owner (source `neroships`, reason `ferry_fare`). With no provider, trips are free |
 | `registry.RegistrationProvider` | Cross-loader registration (the creative tab so far) |
 

@@ -23,6 +23,7 @@ import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 
 /**
@@ -41,8 +42,8 @@ final class GalleryTests {
     private static final BlockPos ORIGIN = new BlockPos(40, 11, 50);
     /** The three multi-deck fleet ships, in build order (coaster, tall ship, steamer); the holed launch comes after. */
     private static final int FLEET = 3;
-    /** Every fleet slot: the three ships and the holed launch. */
-    private static final int SLOTS = FLEET + 1;
+    /** Every fleet slot: the three ships, the holed launch and the airship. */
+    private static final int SLOTS = FLEET + 2;
 
     private GalleryTests() {
     }
@@ -93,7 +94,7 @@ final class GalleryTests {
             helper.assertTrue(itemFrames(level, origin).size() == frames, "every item hangs in a frame");
             return true;
         }).then(() -> {
-            // The fleet launches one ship after the other; wait until all four are afloat.
+            // The fleet launches one ship after the other; wait until all are afloat.
             ShipStore.GallerySite site = store.gallery().orElse(null);
             helper.assertTrue(site != null, "the gallery site must stay recorded");
             return site.fleet().size() == SLOTS && Steps.idle(server);
@@ -120,6 +121,7 @@ final class GalleryTests {
                             + " left a block at " + cell);
                 }
             }
+            helper.assertTrue(store.phase(fleet.get(SLOTS - 1)) == Flight.Phase.AIRBORNE, "the airship must hover");
             helper.assertTrue(labels(level, origin).size()
                     == GalleryLayout.LABELS.size() + GalleryContentLayout.LABELS.size() + 2 * SLOTS,
                     "every label is up");

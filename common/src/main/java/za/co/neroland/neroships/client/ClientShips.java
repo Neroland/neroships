@@ -471,7 +471,7 @@ public final class ClientShips {
         double dx = ship.current.x() - ship.previous.x();
         double dz = ship.current.z() - ship.previous.z();
         double speed = Math.sqrt(dx * dx + dz * dz);
-        if (b == null || speed < WAKE_SPEED) {
+        if (b == null || Float.isNaN(b.surface()) || speed < WAKE_SPEED) {
             return false;
         }
         ShipTransform t = new ShipTransform(ship.current, ship.pivot);

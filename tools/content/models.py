@@ -548,6 +548,18 @@ def build():
         box(7.75, 4, 13.75, 8.25, 8, 14.25, "chain"), box(7.25, 3, 13.5, 8.75, 4, 14.5, BR),
     ], BR)
 
+    # lift drive: a steel cage of four posts around a glowing core, a brass coil above and below it, a gauge in front
+    m["lift_drive"] = model([
+        box(1, 0, 1, 15, 3, 15, IR), box(1, 13, 1, 15, 16, 15, IR),
+        box(1.5, 3, 1.5, 4, 13, 4, ST), box(12, 3, 1.5, 14.5, 13, 4, ST),
+        box(1.5, 3, 12, 4, 13, 14.5, ST), box(12, 3, 12, 14.5, 13, 14.5, ST),
+        box(5.5, 4.5, 5.5, 10.5, 11.5, 10.5, "glow_azure"),
+        box(4.5, 3, 4.5, 11.5, 4.5, 11.5, BR), box(4.5, 11.5, 4.5, 11.5, 13, 11.5, BR),
+        box(4.75, 7.25, 4.75, 11.25, 8.75, 5.5, BR), box(4.75, 7.25, 10.5, 11.25, 8.75, 11.25, BR),
+        box(4.75, 7.25, 5.5, 5.5, 8.75, 10.5, BR), box(10.5, 7.25, 5.5, 11.25, 8.75, 10.5, BR),
+        box(6, 0.75, 0.5, 10, 2.25, 1, "glow_azure"), box(5, 13.75, 0.5, 11, 15.25, 1, BR),
+    ], ST)
+
     # dolphin figurehead: a leaping dolphin, tail flukes against the hull, head and beak diving toward the bow
     DP = "figurehead_dolphin"
     head = ("x", -22.5, [8, 10, 5])

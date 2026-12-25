@@ -26,6 +26,7 @@ public final class NeroShipsNeoForge {
         // to our mod event bus.
         RegistrationProvider.attach(modEventBus);
         NeoForgeShipNetwork.register(modEventBus);
+        NeoForgeShipCapabilities.register(modEventBus);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
                 NeroShipsCommon.registerCommands(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) ->

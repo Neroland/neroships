@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:airship_lands_and_glides_down",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:sailing_basin",
+  "max_ticks": 1600,
+  "sky_access": true
+}

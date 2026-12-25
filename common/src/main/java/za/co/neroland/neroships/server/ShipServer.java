@@ -12,6 +12,7 @@ import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 
 import za.co.neroland.neroships.ship.storage.ShipStore;
@@ -74,6 +75,13 @@ public final class ShipServer {
     /** {@link #moor(MinecraftServer, int)}, telling {@code onDone} the final outcome once, whenever it comes. */
     public static ShipTransfer.Result moor(MinecraftServer server, int shipId,
             Consumer<ShipTransfer.Result> onDone) {
+        if (ShipStore.get(server).phase(shipId) == Flight.Phase.AIRBORNE) {
+            ShipTransfer.Result refused = ShipTransfer.Result.fail("neroships.moor.airborne");
+            if (onDone != null) {
+                onDone.accept(refused);
+            }
+            return refused;
+        }
         ShipSailing.settle(server, shipId);
         ShipRecord ship = ShipStore.get(server).ship(shipId).filter(r -> r.state() == ShipLifecycle.AFLOAT)
                 .orElse(null);

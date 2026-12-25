@@ -1,0 +1,259 @@
+package za.co.neroland.neroships.gametest;
+
+import java.util.List;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
+import za.co.neroland.nerolandcore.platform.EnergyLookup;
+import za.co.neroland.neroships.block.LiftDriveBlockEntity;
+import za.co.neroland.neroships.command.Workboat;
+import za.co.neroland.neroships.registry.ModBlocks;
+import za.co.neroland.neroships.server.LiftDrives;
+import za.co.neroland.neroships.server.ShipBuoyancy;
+import za.co.neroland.neroships.server.ShipPilots;
+import za.co.neroland.neroships.server.ShipSailing;
+import za.co.neroland.neroships.server.ShipServer;
+import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.motion.Flight;
+import za.co.neroland.neroships.ship.motion.Steering;
+import za.co.neroland.neroships.ship.motion.Throttle;
+import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+
+/** A workboat with a Lift Drive takes off, flies over the basin's wall, comes down on water, lands and glides down. */
+final class ShipFlightTests {
+
+    private static final BlockPos DECK = new BlockPos(2, 4, 6);
+    private static final BlockPos DRIVE = new BlockPos(3, 1, 3);
+    private static final int WALL_X = 22;
+
+    /** One flight's ship, pilot and starting state. */
+    private static final class Trip {
+        final GameTestHelper helper;
+        final ServerLevel level;
+        final MinecraftServer server;
+        final BlockPos origin;
+        final BlockPos helm;
+        ShipTransferTests.Snapshot original;
+        int charge;
+        int id;
+        ServerPlayer pilot;
+        ShipPose start;
+        double mark;
+        int ticks;
+
+        Trip(GameTestHelper helper) {
+            this.helper = helper;
+            this.level = helper.getLevel();
+            this.server = level.getServer();
+            this.origin = helper.absolutePos(DECK);
+            this.helm = origin.offset(Workboat.HELM);
+        }
+
+        /** Builds, charges and launches the boat, and puts a pilot at its wheel with the anchor weighed. */
+        boolean launch() {
+            if (!Steps.idle(server)) {
+                return false;
+            }
+            Workboat.build(level, origin);
+            if (level.getBlockEntity(origin.offset(Workboat.FURNACE)) instanceof Container furnace) {
+                furnace.setItem(0, ItemStack.EMPTY);
+            }
+            BlockPos drive = origin.offset(DRIVE);
+            level.setBlock(drive, ModBlocks.block("lift_drive").defaultBlockState(), Block.UPDATE_ALL);
+            pilot = helper.makeMockServerPlayerInLevel();
+            ItemStack coal = new ItemStack(Items.COAL, 2);
+            LiftDrives.feed(level, drive, pilot, coal);
+            helper.assertTrue(((LiftDriveBlockEntity) level.getBlockEntity(drive)).stored() == LiftDrives.FUEL_ENERGY,
+                    "a piece of coal should charge the drive");
+            NeroEnergyStorage power = EnergyLookup.INSTANCE.find(level, drive, Direction.UP);
+            helper.assertTrue(power != null && power.insert(1000, false) == 1000,
+                    "the drive should take power through Core's lookup");
+            charge = LiftDrives.FUEL_ENERGY + 1000;
+            original = ShipTransferTests.Snapshot.around(level, helm);
+            ShipTransfer.Result launched = ShipTransfer.launch(level, helm);
+            helper.assertTrue(launched.ok(), "launch refused: " + launched.message().getString());
+            id = launched.shipId();
+            start = ship().pose();
+            ShipPilots.take(pilot, ship());
+            ShipSailing.weigh(server, id);
+            return true;
+        }
+
+        ShipRecord ship() {
+            return ShipStore.get(server).ship(id).orElseThrow();
+        }
+
+        Flight.Phase phase() {
+            return ShipStore.get(server).phase(id);
+        }
+
+        ShipPose pose() {
+            return ShipSailing.pose(ship());
+        }
+
+        LiftDriveBlockEntity drive() {
+            BlockPos at = ShipBuoyancy.known(id).lifts().get(0);
+            return (LiftDriveBlockEntity) level.getBlockEntity(at);
+        }
+
+        boolean keys(int flags) {
+            ShipPilots.setFlags(pilot, flags);
+            return true;
+        }
+
+        boolean atLeast(int wait) {
+            if (ticks++ < wait) {
+                return false;
+            }
+            ticks = 0;
+            return true;
+        }
+
+        /** Tops the drive up to its charge at launch, moors, and checks every block and item came back. */
+        boolean moor(int turns) {
+            if (!Steps.idle(server)) {
+                return false;
+            }
+            LiftDriveBlockEntity drive = drive();
+            drive.burn(drive.stored());
+            drive.add(charge);
+            keys(0);
+            ShipPilots.release(pilot);
+            ShipPose pose = pose();
+            ShipTransfer.Result moored = ShipServer.moor(server, id);
+            helper.assertTrue(moored.ok(), "mooring refused: " + moored.message().getString());
+            BlockPos newHelm = BlockPos.containing(pose.x(), pose.y(), pose.z());
+            original.assertTurned(helper, level, newHelm, turns);
+            ShipTransferTests.assertIdle(helper, server, id);
+            ShipTransferTests.assertNoDrops(helper, level);
+            helper.assertTrue(phase() == Flight.Phase.WATER, "a moored ship's phase should be forgotten");
+            level.removeBlock(newHelm.subtract(Workboat.HELM).offset(DRIVE), false);
+            Workboat.clear(level, newHelm.subtract(Workboat.HELM));
+            return true;
+        }
+
+        void leave() {
+            if (pilot != null) {
+                server.getPlayerList().remove(pilot);
+            }
+        }
+    }
+
+    private ShipFlightTests() {
+    }
+
+    /** Up from the water, over the wall that stops a boat, back again and down onto the water, burning energy. */
+    static void airshipFliesOverTheWall(GameTestHelper helper) {
+        Trip t = new Trip(helper);
+        double wallFace = helper.absolutePos(new BlockPos(WALL_X, 0, 0)).getX();
+        double bowReach = 0.5 + (Workboat.LENGTH - 1 - Workboat.HELM.getX());
+        Steps.of(helper).cleanup(t::leave)
+                .then(t::launch)
+                .then(() -> t.atLeast(60))
+                .then(() -> {
+                    // By now she has settled to her draft.
+                    t.start = t.pose();
+                    return t.keys(Steering.STOP);
+                })
+                .then(() -> t.pose().y() > t.start.y() + 14)
+                .then(() -> {
+                    helper.assertTrue(t.phase() == Flight.Phase.AIRBORNE, "the ship should be in the air");
+                    helper.assertTrue(t.drive().stored() < t.charge, "flying should burn energy");
+                    helper.assertTrue(!ShipServer.moor(t.server, t.id).ok(), "a ship in the air should not moor");
+                    ShipSailing.setThrottle(t.server, t.id, Throttle.FULL_AHEAD);
+                    return t.keys(0);
+                })
+                .then(() -> t.atLeast(20))
+                .then(() -> {
+                    t.mark = t.pose().y();
+                    return true;
+                })
+                .then(() -> t.pose().x() + bowReach > wallFace + 3)
+                .then(() -> {
+                    helper.assertTrue(Math.abs(t.pose().y() - t.mark) < 1.0e-6, "she should hold her height");
+                    ShipSailing.setThrottle(t.server, t.id, Throttle.FULL_ASTERN);
+                    return true;
+                })
+                .then(() -> t.pose().x() < t.start.x() + 2)
+                .then(() -> {
+                    ShipSailing.setThrottle(t.server, t.id, Throttle.STOP);
+                    return t.keys(Steering.DESCEND);
+                })
+                .then(() -> t.phase() == Flight.Phase.WATER)
+                .then(() -> t.atLeast(20))
+                .then(() -> {
+                    helper.assertTrue(Math.abs(t.pose().y() - t.start.y()) < 0.05,
+                            "she should float where she floated: " + (t.pose().y() - t.start.y()));
+                    helper.assertTrue(!Double.isNaN(t.ship().waterline()), "she should know her waterline again");
+                    return t.moor(0);
+                }).start();
+    }
+
+    /** Lands exactly on a stone field, takes off again, runs dry, and turns while she sinks slowly back onto it. */
+    static void airshipLandsAndGlidesDown(GameTestHelper helper) {
+        Trip t = new Trip(helper);
+        int fieldY = t.origin.getY() + 6;
+        List<BlockPos> field = BlockPos.betweenClosedStream(t.origin.offset(-2, 6, -6), t.origin.offset(12, 6, 10))
+                .map(BlockPos::immutable).toList();
+        Steps.of(helper).cleanup(() -> {
+            t.leave();
+            field.forEach(p -> t.level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        })
+                .then(t::launch)
+                .then(() -> t.atLeast(5) && t.keys(Steering.STOP))
+                .then(() -> t.pose().y() > t.start.y() + 12)
+                .then(() -> {
+                    field.forEach(p -> t.level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS));
+                    return t.keys(Steering.DESCEND);
+                })
+                .then(() -> t.phase() == Flight.Phase.LANDED)
+                .then(() -> {
+                    double keel = t.pose().y() - 0.5 - Workboat.HELM.getY();
+                    helper.assertTrue(Math.abs(keel - (fieldY + 1)) < 1.0e-6, "she should stand on the stone: " + keel);
+                    t.mark = t.drive().stored();
+                    ShipSailing.setThrottle(t.server, t.id, Throttle.FULL_AHEAD);
+                    return t.keys(0);
+                })
+                .then(() -> t.atLeast(20))
+                .then(() -> {
+                    helper.assertTrue(t.drive().stored() == t.mark, "a landed ship should burn nothing");
+                    helper.assertTrue(!ShipSailing.underWay(t.id), "a landed ship should not sail");
+                    return t.keys(Steering.STOP);
+                })
+                .then(() -> t.pose().y() > fieldY + 7)
+                .then(() -> {
+                    t.drive().burn(t.drive().stored());
+                    t.mark = t.pose().y();
+                    return t.keys(Steering.RIGHT);
+                })
+                .then(() -> t.atLeast(40))
+                .then(() -> {
+                    double sunk = t.mark - t.pose().y();
+                    // Her last bit of climb runs out first.
+                    helper.assertTrue(sunk > 0.2 && sunk < 2.1, "she should sink slowly: " + sunk);
+                    helper.assertTrue(t.pose().yaw() > 5, "she should still answer the wheel: " + t.pose().yaw());
+                    return t.keys(0);
+                })
+                .then(() -> t.phase() == Flight.Phase.LANDED)
+                .then(() -> {
+                    ShipStore store = ShipStore.get(t.server);
+                    ShipSailing.settle(t.server, t.id);
+                    ShipPose p = t.pose();
+                    store.put(t.ship().withPose(new ShipPose(p.x(), p.y(), p.z(), 0)));
+                    return t.moor(0);
+                }).start();
+    }
+}

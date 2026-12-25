@@ -22,7 +22,7 @@ make a new one whenever you want a fresh copy.
 | [The coaster](Ship-Helm.md) | A two-deck ship moored in its own basin, with steps up to its deck | Climb aboard, go into the wheelhouse and use the Brass Helm to launch it |
 | [Helms and instruments](Helms.md) | The three helms, a binnacle, a depth sounder and a chart table | Use the binnacle, or sit in the captain's chair |
 | [Harbour](Harbour.md) | A jetty with its bell and lamps, channel buoys and a harbour light | Ring the harbour bell |
-| [Deck gear](Deck-Fittings.md) | A sea chest, a signal cannon, a capstan, a winch and stacked cargo | Open the sea chest for a sextant and a captain's log, then fire the cannon |
+| [Deck gear](Deck-Fittings.md) | A sea chest, a signal cannon, a capstan, a winch, a Lift Drive and stacked cargo | Open the sea chest for a sextant and a captain's log, then fire the cannon |
 | [Rigging](Rigging-and-Sails.md) | A mast with striped sails, shrouds and a crow's nest, and the signals beside it | Climb the shrouds, or use the bell and the fog horn |
 
 The coaster belongs to nobody until it is launched. As with any ship, whoever launches it becomes its owner (see

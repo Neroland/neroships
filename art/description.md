@@ -15,8 +15,9 @@ Nothing turns into a model or a picture. Your deck is still planks, your chest s
 - 🛟 **Come alongside.** Mark a berth on your pier, stop near it, and the ship eases herself in and drops anchor.
 - 🧭 **Run a ferry.** Save the berths you call at as a route, and the panel at the wheel points you to the next one. Fit a Ticket Box, set a fare and get paid when your passengers arrive.
 - 📦 **Move freight.** Put a Cargo Hoist on the pier and tell your ship to load or unload at each stop. The hoist does the rest when she docks.
+- 🎈 **Take to the air.** Build Lift Drives into any ship, feed them coal or power, and hold jump at the wheel. Hover, cross the mountains and land on water or open ground.
 - 👥 **Crew up.** Name captains and crew, choose whether visitors may come aboard, and keep strangers off the wheel and out of your chests.
-- 🎺 **116 blocks to dress her up.** Sails, figureheads, a crow's nest, a fog horn, a signal cannon and propellers that really turn.
+- 🎺 **117 blocks to dress her up.** Sails, figureheads, a crow's nest, a fog horn, a signal cannon and propellers that really turn.
 
 ![A holed boat filling with water and settling into the sea beside a tall ship](https://raw.githubusercontent.com/Neroland/neroships/main/art/gallery/neroships_gallery_02_holed_launch_sinking.png)
 

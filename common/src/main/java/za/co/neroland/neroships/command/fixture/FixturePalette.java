@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.block.LiftDriveBlockEntity;
 import za.co.neroland.neroships.command.fixture.ShipPlan.Facing;
 import za.co.neroland.neroships.command.fixture.ShipPlan.Part;
 import za.co.neroland.neroships.command.fixture.ShipPlan.Piece;
@@ -85,7 +86,7 @@ public final class FixturePalette {
 
     /**
      * Builds {@code plan} with its ship-space origin (stern, north side, keel) at {@code origin}, bow east. Every part
-     * is written without side effects, crates and barrel racks get a little cargo, and neighbours are settled once at
+     * is written without side effects, crates and barrel racks get a little cargo, Lift Drives a full charge, and neighbours are settled once at
      * the end (so fences, panes and rails join up). Returns every cell placed.
      */
     public static List<BlockPos> build(ServerLevel level, BlockPos origin, ShipPlan plan) {
@@ -101,6 +102,10 @@ public final class FixturePalette {
         }
         int n = 0;
         for (Map.Entry<Cell, Piece> e : plan.cells().entrySet()) {
+            if (e.getValue().part() == Part.DRIVE && level.getBlockEntity(origin.offset(e.getKey().x(), e.getKey().y(),
+                    e.getKey().z())) instanceof LiftDriveBlockEntity drive) {
+                drive.add(LiftDriveBlockEntity.CAPACITY);
+            }
             if (e.getValue().part() == Part.CHEST || e.getValue().part() == Part.BARREL) {
                 Cell c = e.getKey();
                 stock(level.getBlockEntity(origin.offset(c.x(), c.y(), c.z())), n++);

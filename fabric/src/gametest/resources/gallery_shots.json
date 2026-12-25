@@ -25,12 +25,12 @@
     {
       "slug": "fleet_afloat",
       "camera": [
-        63.0,
-        217.0,
-        -2.0
+        80.0,
+        221.0,
+        9.0
       ],
-      "yaw": 141.0,
-      "pitch": 25.0,
+      "yaw": 133.0,
+      "pitch": 22.0,
       "settleTicks": 100
     },
     {
@@ -131,6 +131,43 @@
       ],
       "yaw": 180.0,
       "pitch": 30.0,
+      "hud": true,
+      "settleTicks": 40
+    },
+    {
+      "slug": "airship",
+      "camera": [
+        83.0,
+        207.0,
+        3.0
+      ],
+      "yaw": 131.0,
+      "pitch": -3.0
+    },
+    {
+      "slug": "lift_drive",
+      "camera": [
+        69.5,
+        207.9,
+        -5.5
+      ],
+      "yaw": 180.0,
+      "pitch": 25.0
+    },
+    {
+      "slug": "airship_pilot",
+      "commands": [
+        "gamemode spectator",
+        "neroships pilot 6",
+        "wait 240"
+      ],
+      "camera": [
+        69.5,
+        209.0,
+        5.0
+      ],
+      "yaw": 180.0,
+      "pitch": 5.0,
       "hud": true,
       "settleTicks": 40
     }
