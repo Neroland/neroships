@@ -21,8 +21,8 @@ import za.co.neroland.neroships.ship.storage.ShipStore;
 
 /**
  * NeroShips' player data, wired into Neroland Core's compliance seams (common init step 4): the eraser takes a player
- * off every ship's crew (ships they owned become unowned and claimable) and then refreshes the store's recovery backup,
- * so the erasure reaches the last-known-good copy too; the exporter returns their own ships ({@link CrewExport}).
+ * off every ship's crew (ships they owned become unowned and claimable, and lose their name and route) and then
+ * refreshes the store's recovery backup, so the erasure reaches the last-known-good copy too; the exporter returns their own ships ({@link CrewExport}).
  * The ship store is the one player-keyed store. Nothing here logs a player.
  */
 public final class ShipData {
@@ -80,6 +80,6 @@ public final class ShipData {
             return null;
         }
         List<ShipRecord> ships = store.shipsOf(player);
-        return CrewExport.build(player, ships);
+        return CrewExport.build(player, ships, store::voyage);
     }
 }

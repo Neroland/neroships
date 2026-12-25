@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.google.gson.JsonObject;
@@ -16,11 +17,17 @@ import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.voyage.Stop;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 class CrewExportTest {
 
     private static final UUID OWNER = new UUID(0, 11);
     private static final UUID HAND = new UUID(0, 12);
+
+    private static final Voyage VOYAGE = Voyage.EMPTY
+            .withHome(Optional.of(new Stop("minecraft:overworld", new Cell(5, 63, -7), "Home Pier")))
+            .with(new Stop("minecraft:overworld", new Cell(900, 63, 40), "Northport"));
 
     private static ShipRecord ship(ShipCrew crew) {
         return new ShipRecord(4, "minecraft:overworld", 0, new Cell(0, 0, 0), new Cell(11, 5, 5), new Cell(2, 1, 2),
@@ -30,7 +37,7 @@ class CrewExportTest {
     @Test
     void theOwnerSeesTheirShipButNoOtherPlayersIds() {
         ShipCrew crew = ShipCrew.ownedBy(OWNER).with(HAND, Role.CREW).crew();
-        JsonObject out = CrewExport.build(OWNER, List.of(ship(crew)));
+        JsonObject out = CrewExport.build(OWNER, List.of(ship(crew)), id -> VOYAGE);
         String text = out.toString();
         assertFalse(text.contains(HAND.toString()), "another player's id");
         JsonObject s = out.getAsJsonArray("ships").get(0).getAsJsonObject();
@@ -38,19 +45,24 @@ class CrewExportTest {
         assertEquals("Sea Wren", s.get("name").getAsString());
         assertEquals(1, s.get("crew").getAsInt());
         assertTrue(s.get("anchored").getAsBoolean());
+        assertEquals("Home Pier", s.getAsJsonObject("home_berth").get("berth").getAsString());
+        assertEquals(900, s.getAsJsonArray("route").get(0).getAsJsonObject().get("x").getAsInt());
     }
 
     @Test
     void crewSeeTheirRoleButNotTheOwnersText() {
         ShipCrew crew = ShipCrew.ownedBy(OWNER).with(HAND, Role.CREW).crew();
-        JsonObject s = CrewExport.build(HAND, List.of(ship(crew))).getAsJsonArray("ships").get(0).getAsJsonObject();
+        JsonObject s = CrewExport.build(HAND, List.of(ship(crew)), id -> VOYAGE)
+                .getAsJsonArray("ships").get(0).getAsJsonObject();
         assertEquals("crew", s.get("role").getAsString());
         assertFalse(s.has("name"));
+        assertFalse(s.has("home_berth") || s.has("route"), "the route is the owner's");
         assertFalse(s.toString().contains(OWNER.toString()));
     }
 
     @Test
     void someoneOnNoShipHasNothingToExport() {
-        assertNull(CrewExport.build(new UUID(9, 9), List.of(ship(ShipCrew.ownedBy(OWNER)))));
+        assertNull(CrewExport.build(new UUID(9, 9), List.of(ship(ShipCrew.ownedBy(OWNER))),
+                id -> VOYAGE));
     }
 }

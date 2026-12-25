@@ -69,6 +69,10 @@ A marker aboard a ship does nothing.
 
 **Docking.** See [Docking in a berth](Sailing.md#docking-in-a-berth).
 
+**Home berth and routes.** A ship lying in a berth can keep it as her home or as a stop on her route: see
+[Sailing a route](Sailing.md#sailing-a-route). With a map mod, berths within 128 blocks of you are marked by name
+(see [Map Layers](Map-Layers.md#berths-nearby)).
+
 A marker placed before 0.1.0-beta.16 faces north and becomes a berth when you first use it. If the water is on another
 side, break it and place it again.
 

@@ -2,7 +2,7 @@
 
 ## Milestones
 
-NeroShips records nine milestones as Neroland Core player gates. They are records only: nothing in NeroShips or
+NeroShips records ten milestones as Neroland Core player gates. They are records only: nothing in NeroShips or
 anywhere else checks them to allow or refuse anything.
 
 | Gate | Opens when |
@@ -11,6 +11,7 @@ anywhere else checks them to allow or refuse anything.
 | `neroships:weighed_anchor` | You weigh a ship's anchor (credited to the pilot, else the owner). |
 | `neroships:first_voyage` | You sail 256 blocks at the wheel in one session. |
 | `neroships:first_docking` | A ship you are steering docks in a berth. |
+| `neroships:route_completed` | At the wheel, you dock at the last stop still to call at on a [route](Sailing.md#sailing-a-route) of two stops or more. |
 | `neroships:first_mooring` | You moor a ship from its helm. |
 | `neroships:named_ship` | You name a ship you own. |
 | `neroships:first_crew` | You add a captain or crew member to a ship you own. |
@@ -22,7 +23,7 @@ passes 1, 10, 25, 50, 100, 250, 500 or 1,000. Its scope is a dimension id, never
 
 ## The Ship's Log chapter
 
-With NeroQuests installed, chapter **Ship's Log** (`neroships:ships_log`) adds 14 quests. NeroShips does not depend
+With NeroQuests installed, chapter **Ship's Log** (`neroships:ships_log`) adds 15 quests. NeroShips does not depend
 on NeroQuests; the chapter is plain data that NeroQuests reads.
 
 | Quest | Goal | Reward |
@@ -32,6 +33,7 @@ on NeroQuests; the chapter is plain data that NeroQuests reads.
 | Weigh Anchor | Weigh an anchor. | 75 XP. |
 | Safe Harbour | Moor a ship. | 75 XP, 2 Bollards. |
 | Into the Berth | Dock in a berth. | 75 XP, 4 Fenders. |
+| Regular Service | Dock at every stop of a route in turn. | 150 XP, 2 Berth Markers. |
 | Christening | Name a ship. | 50 XP. |
 | Maiden Voyage | Sail 256 blocks at the wheel. | 150 XP, a Captain's Log. |
 | Ship's Company | Add a captain or crew member. | 100 XP, 2 Hammocks. |

@@ -4,6 +4,25 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.17] - 2026-12-24
+
+### Added
+
+- **Routes.** The helm screen has a Route page. While the ship lies in a berth, set it as her home berth or add it to
+  her route, up to eight stops. Press Sail to beside any of them to set a course for it.
+- **The way there.** On a course, the pilot panel names the next berth and shows how far it is, in which direction and
+  how far to turn. Dock there and the course moves on to the next stop, round and round.
+- **Berths and routes on the map.** With a map mod such as NeroMaps, berths within 128 blocks of you are marked by name.
+  A ship's home berth, stops and next leg show to her owner, captains and crew only.
+- A new milestone for sailing a whole route, and a Ship's Log quest for it with NeroQuests.
+- The gallery's ship has a home berth and a route to look at.
+- The privacy export lists the home berth and route of ships you own.
+
+### Changed
+
+- Requires Neroland Core 1.37.4.
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0-beta.16] - 2026-12-24
 
 ### Added

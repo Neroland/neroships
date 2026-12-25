@@ -3,24 +3,27 @@ package za.co.neroland.neroships.ship.crew;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.IntFunction;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.voyage.Stop;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 /**
  * A player's NeroShips data, for {@code /neroships privacy export} and Core's player-data export: every afloat ship
  * whose crew names them, with their own role on it. Never another player's UUID or name: the lists are given as counts.
- * The ship's name is given only to its owner (it is the owner's text). Pure.
+ * The ship's name, home berth and route are given only to its owner. Pure.
  */
 public final class CrewExport {
 
     private CrewExport() {
     }
 
-    /** {@code player}'s ships as JSON; {@code null} when no ship names them. */
-    public static JsonObject build(UUID player, List<ShipRecord> ships) {
+    /** {@code player}'s ships as JSON, with {@code voyages} by ship id; {@code null} when no ship names them. */
+    public static JsonObject build(UUID player, List<ShipRecord> ships, IntFunction<Voyage> voyages) {
         JsonArray list = new JsonArray();
         for (ShipRecord r : ships) {
             Role role = r.crew().roleOf(player);
@@ -35,6 +38,11 @@ public final class CrewExport {
                 o.addProperty("public_boarding", r.crew().publicBoarding());
                 o.addProperty("captains", r.crew().captains().size());
                 o.addProperty("crew", r.crew().crew().size());
+                Voyage voyage = voyages.apply(r.id());
+                voyage.home().ifPresent(h -> o.add("home_berth", stop(h)));
+                JsonArray route = new JsonArray();
+                voyage.stops().forEach(s -> route.add(stop(s)));
+                o.add("route", route);
             }
             o.addProperty("dimension", r.dimension());
             o.addProperty("state", r.state().name().toLowerCase(Locale.ROOT));
@@ -48,9 +56,20 @@ public final class CrewExport {
             return null;
         }
         JsonObject root = new JsonObject();
-        root.addProperty("stored", "Your role on each afloat ship that lists you. Kept while the ship is afloat; "
+        root.addProperty("stored", "Your role on each afloat ship that lists you, and the home berth and route of "
+                + "ships you own. Kept while the ship is afloat; "
                 + "gone when it moors. Erasure takes you off every ship and leaves ships you owned unowned.");
         root.add("ships", list);
         return root;
+    }
+
+    private static JsonObject stop(Stop s) {
+        JsonObject o = new JsonObject();
+        o.addProperty("berth", s.name());
+        o.addProperty("dimension", s.dimension());
+        o.addProperty("x", s.marker().x());
+        o.addProperty("y", s.marker().y());
+        o.addProperty("z", s.marker().z());
+        return o;
     }
 }

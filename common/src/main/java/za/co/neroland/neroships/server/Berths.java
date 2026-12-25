@@ -1,7 +1,9 @@
 package za.co.neroland.neroships.server;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,7 @@ import net.minecraft.world.SimpleMenuProvider;
 
 import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.block.Nameplates;
+import za.co.neroland.neroships.fleet.BerthView;
 import za.co.neroland.neroships.menu.BerthMenu;
 import za.co.neroland.neroships.menu.MenuOpener;
 import za.co.neroland.neroships.network.ShipNetwork;
@@ -38,6 +41,8 @@ public final class Berths {
 
     /** How near a berth a pilot is guided to it, in blocks from the ship's place in it. */
     static final double GUIDE_RANGE = 48.0;
+    /** Farthest a marker can be from a ship it guides: the range, and the longest berth with the ship in it. */
+    private static final double REACH = GUIDE_RANGE + 160;
     /** How near before the water and the way in are looked at. */
     private static final double SURVEY_RANGE = 24.0;
     /** Ticks a berth's outline stays up after its marker's screen is closed. */
@@ -175,8 +180,7 @@ public final class Berths {
         double tightAt = SURVEY_RANGE;
         for (BerthMarkerBlockEntity marker : here.values()) {
             BlockPos pos = marker.getBlockPos();
-            double far = GUIDE_RANGE + 160;
-            if (Math.abs(pos.getX() - pose.x()) > far || Math.abs(pos.getZ() - pose.z()) > far
+            if (Math.abs(pos.getX() - pose.x()) > REACH || Math.abs(pos.getZ() - pose.z()) > REACH
                     || ShipAccess.shipAt(level, pos).isPresent()) {
                 continue;
             }
@@ -204,6 +208,35 @@ public final class Berths {
         Docking.Offsets offsets = Docking.offsets(pose, ship.bow(), place);
         return new Approach(best, berth, place, state(level, store, ship, pose, buoy, water, place, offsets, speed),
                 offsets);
+    }
+
+    /** The marker of the berth {@code ship} lies in, square and in its place; null when it lies in none. */
+    static BerthMarkerBlockEntity lyingAt(ServerLevel level, ShipRecord ship) {
+        ShipPose pose = ShipSailing.pose(ship);
+        for (BerthMarkerBlockEntity marker : LOADED.getOrDefault(level, Map.of()).values()) {
+            BlockPos pos = marker.getBlockPos();
+            if (Math.abs(pos.getX() - pose.x()) > REACH || Math.abs(pos.getZ() - pose.z()) > REACH) {
+                continue;
+            }
+            Berth.Place place = marker.berth().place(ship.size(), ship.helm(), ship.bow());
+            if (place != null && Docking.offsets(pose, ship.bow(), place).there()) {
+                return marker;
+            }
+        }
+        return null;
+    }
+
+    /** What the map shows of the berths standing in {@code level}'s loaded chunks. */
+    public static List<BerthView> views(ServerLevel level) {
+        List<BerthView> out = new ArrayList<>();
+        String dimension = level.dimension().identifier().toString();
+        for (BerthMarkerBlockEntity marker : LOADED.getOrDefault(level, Map.of()).values()) {
+            BlockPos pos = marker.getBlockPos();
+            if (ShipAccess.shipAt(level, pos).isEmpty()) {
+                out.add(new BerthView(dimension, pos.getX(), pos.getY(), pos.getZ(), marker.name()));
+            }
+        }
+        return out;
     }
 
     private static BerthState state(ServerLevel level, ShipStore store, ShipRecord ship, ShipPose pose,

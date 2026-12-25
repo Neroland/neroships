@@ -19,6 +19,8 @@ import za.co.neroland.neroships.ship.crew.ShipCrew;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.voyage.Stop;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 class ShipDataErasureTest {
 
@@ -32,11 +34,15 @@ class ShipDataErasureTest {
                 true);
     }
 
+    private static final Voyage VOYAGE = Voyage.EMPTY.with(new Stop("minecraft:overworld", new Cell(1, 2, 3), "Pier"));
+
     private static ShipStore seeded() {
         ShipStore store = new ShipStore();
         store.put(ship(1, ShipCrew.ownedBy(OWNER).with(HAND, Role.CAPTAIN).crew()).withName("First"));
         store.put(ship(2, ShipCrew.ownedBy(OTHER_OWNER).with(OWNER, Role.CREW).crew().with(HAND, Role.CREW).crew())
                 .withName("Second"));
+        store.setVoyage(1, VOYAGE);
+        store.setVoyage(2, VOYAGE);
         return store;
     }
 
@@ -53,6 +59,8 @@ class ShipDataErasureTest {
             assertFalse(first.mentions(HAND), "the erased owner's choices about others are gone too");
             assertEquals("", store.ship(1).orElseThrow().name(), "the erased owner's ship name is gone");
             assertEquals("Second", store.ship(2).orElseThrow().name(), "another owner's ship keeps its name");
+            assertTrue(store.voyage(1).isEmpty(), "the erased owner's route is gone");
+            assertEquals(VOYAGE, store.voyage(2), "another owner's ship keeps its route");
             ShipCrew second = store.ship(2).orElseThrow().crew();
             assertEquals(Role.OWNER, second.roleOf(OTHER_OWNER));
             assertEquals(Role.CREW, second.roleOf(HAND), "bystanders keep their roles");

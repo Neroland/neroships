@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.ships_log.ferry.title",
+  "description": "quest.neroships.ships_log.ferry.desc",
+  "icon": "neroships:chart_table",
+  "prerequisites": [
+    "neroships:ships_log/dock"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:route_completed"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 150
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:berth_marker",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

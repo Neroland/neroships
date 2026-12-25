@@ -14,7 +14,11 @@ saved-data recovery (which keeps one backup copy). For each ship afloat it holds
   whether it is at anchor;
 - **its owner, captains and crew, as game account ids (UUIDs)**: never names, skins or anything else about the
   player. A ship lists at most 16 captains and 32 crew;
-- whether visitors may use its blocks, and the **name its owner gave it** (up to 32 characters).
+- whether visitors may use its blocks, and the **name its owner gave it** (up to 32 characters);
+- its **home berth and route**, if its owner or a captain saved them: the dimension, position and name of at most nine
+  berth markers, which one it is heading for and which it has called at this round. No player id, and not who saved
+  them. They are shown only to the ship's owner, captains and crew (on the helm screen as distances, on a map as
+  places), never logged, and never sent to the companion app.
 
 It also holds the journal of a launch or mooring in progress (the blocks being moved and their contents, and a copy
 of the ship's record, cleared as soon as the transfer ends), and where the operator's gallery was built.
@@ -22,7 +26,7 @@ of the ship's record, cleared as soon as the transfer ends), and where the opera
 **Why**: to decide who may steer, anchor, moor, build on and use a ship (legitimate interest in running the game the
 server's players chose to play; GDPR Art. 6(1)(f), POPIA s11(1)(f)).
 
-**How long**: a ship's record, with its owner, lists and name, is deleted when the ship is moored. While a ship stays
+**How long**: a ship's record, with its owner, lists, name, home berth and route, is deleted when the ship is moored. While a ship stays
 afloat its record stays. If the server turns on Neroland Core's retention (`dataRetentionDays`), a player who has not
 played for that long is erased as below.
 
@@ -39,7 +43,8 @@ because it is free text that is not tied to anyone, Neroland Core's erasure does
 plate with personal details.
 
 A Berth Marker keeps its berth's name in the same way: one cleaned line, no player id, never logged. It is sent to the
-person at the wheel of a ship near the berth and to a player using the marker. Break the marker to remove it.
+person at the wheel of a ship near the berth, to a player using the marker and, with a map mod, to players within 128
+blocks. A ship that saves the berth on its route keeps a copy of the name (see above). Break the marker to remove it.
 
 A Ship Plaque on a ship afloat shows that ship's name, which is sent to the players who can see the ship (the same
 players who are sent its blocks) and is not stored on the plaque.
@@ -48,13 +53,13 @@ players who are sent its blocks) and is not stored on the plaque.
 
 - `/neroships privacy export` (any player) shows you, as JSON you can copy, every ship afloat that lists you: its
   number, your role, its dimension and position, its state and whether it is at anchor. If you own it, also its name,
-  the visitors setting and how many captains and crew it lists. Never another player's id or name.
+  the visitors setting, its home berth and route, and how many captains and crew it lists. Never another player's id or name.
 - Neroland Core's data export includes the same section.
 
 ### Erasure
 
 Neroland Core's data erasure (`/neroland data eraseme`, or an operator's erase) reaches NeroShips: you are taken off
-every ship's lists, and every ship you owned loses its owner, its lists and its name and becomes ownerless (anyone may
+every ship's lists, and every ship you owned loses its owner, its lists, its name, its home berth and its route and becomes ownerless (anyone may
 claim it). The ships themselves, being blocks other players may stand on, stay afloat. The backup copy is refreshed
 straight after, so the erasure reaches it too.
 
@@ -81,7 +86,9 @@ None of these stores anything new.
 
 - **Map layers** (Neroland Core's map API, read by a map mod such as NeroMaps): a ship's marker, with its name, state,
   heading and position, is shown only to its owner, captains and crew; the course ahead only to the player at its
-  wheel. An ownerless ship is shown to nobody. Markers carry a short handle that changes every server start, never a
+  wheel; its home berth, route and next leg to its owner, captains and crew. An ownerless ship is shown to nobody.
+  Berth markers in loaded chunks within 128 blocks of a player are shown to that player by name, without saying who set
+  them. Markers carry a short handle that changes every server start, never a
   player id or name.
 - **Anchor alert**: when a ship anchors after its pilot left the wheel, its owner alone gets a located alert on their
   map (for five minutes at most). The alert text is fixed; it names no player and no ship.

@@ -21,6 +21,7 @@ import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipHelm;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
+import za.co.neroland.neroships.server.Voyages;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.Role;
 import za.co.neroland.neroships.ship.crew.ShipCrew;
@@ -130,7 +131,7 @@ public class HelmMenu extends AbstractContainerMenu {
         return true;
     }
 
-    /** Serverbound {@link ShipPayloads.HelmEdit}: one rename or list edit on the sender's open helm screen. */
+    /** Serverbound {@link ShipPayloads.HelmEdit}: one rename, list edit or route change on the sender's open helm screen. */
     public static void edit(ShipPayloads.HelmEdit p, ServerPlayer sender) {
         if (!(sender.containerMenu instanceof HelmMenu menu) || menu.containerId != p.containerId()
                 || !menu.stillValid(sender) || !menu.charge()) {
@@ -145,6 +146,8 @@ public class HelmMenu extends AbstractContainerMenu {
         ShipHelm.Outcome out;
         if (p.op() == ShipPayloads.HelmEdit.RENAME) {
             out = ShipHelm.rename(sender, ship, p.text());
+        } else if (p.op() >= ShipPayloads.HelmEdit.SET_HOME) {
+            out = Voyages.edit(sender, ship, p.op(), p.index());
         } else if (!ShipAccess.mayManage(sender, ship)) {
             out = new ShipHelm.Outcome(false, Component.translatable("neroships.refuse.manage"));
         } else {
@@ -274,6 +277,9 @@ public class HelmMenu extends AbstractContainerMenu {
         List<String> hands = manage ? names(server, crew.crew()) : List.of();
         ShipNetwork.send(viewer, new ShipPayloads.HelmView(containerId, ship.id(), ship.name(), flags, role.ordinal(),
                 blocks, ship.size(), tonnes, draft, owner, captains, hands, status));
+        if (Voyages.maySee(viewer, ship)) {
+            ShipNetwork.send(viewer, Voyages.view(server, ship, containerId));
+        }
     }
 
     private static List<String> names(MinecraftServer server, List<UUID> ids) {

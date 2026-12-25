@@ -19,7 +19,8 @@ import za.co.neroland.neroships.ship.motion.Throttle;
 /**
  * The pilot panel: a steady card in the notification corner while this player has the wheel, with the bow's compass
  * point and bearing, the speed, the telegraph step, the anchor, and the ship's weight and draft (or a warning when it
- * is overloaded). Its room is reserved on Core's notification stack
+ * is overloaded); below them the next stop of the route and the way to it, and the berth it is near.
+ * Its room is reserved on Core's notification stack
  * ({@link NeroNotifications#reserve}), so notices stack below it instead of over it. Each loader draws it from one HUD
  * layer ({@link #render}). Client only; memory only.
  */
@@ -31,6 +32,8 @@ public final class PilotPanel {
     private static final int WIDTH = 132;
     private static final int LINE = 10;
     private static final int HEIGHT = 6 + 6 * LINE;
+    /** Added below on a course: a rule, the stop's name, and the way to it. */
+    private static final int COURSE_HEIGHT = 3 + 2 * LINE;
     /** Added below when the ship is near a berth: a rule, its name and state, and the way still to go. */
     private static final int BERTH_HEIGHT = 3 + 3 * LINE;
     /** Room for a line: the width less the text's left inset and a right margin. */
@@ -82,6 +85,9 @@ public final class PilotPanel {
         int x = right ? graphics.guiWidth() - MARGIN - WIDTH : MARGIN;
         ShipPayloads.BerthGuide berth = ClientBerths.guide(h.shipId());
         int height = berth == null ? HEIGHT : HEIGHT + BERTH_HEIGHT - (showsWay(berth) ? 0 : LINE);
+        if (h.course().set()) {
+            height += COURSE_HEIGHT;
+        }
         bottom = y + height;
         graphics.fill(x, y, x + WIDTH, y + height, PANEL);
         graphics.fill(x, y, x + WIDTH, y + 1, EDGE);
@@ -129,11 +135,35 @@ public final class PilotPanel {
                     String.format(Locale.ROOT, "%.0f", buoy.tonnes()),
                     String.format(Locale.ROOT, "%.1f", buoy.draft())), tx, ty, SUBTLE);
         }
+        ty += LINE;
+        if (h.course().set()) {
+            graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);
+            course(graphics, font, h.course(), bearing, tx, ty + 3);
+            ty += COURSE_HEIGHT;
+        }
         if (berth != null) {
-            ty += LINE;
             graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);
             berth(graphics, font, berth, tx, ty + 3);
         }
+    }
+
+    /** The next stop: its name, how far, in which direction, and how far off the bow it lies. */
+    private static void course(GuiGraphicsExtractor graphics, Font font, ShipPayloads.PilotCourse c, double bearing,
+            int x, int y) {
+        Component name = c.name().isEmpty() ? Component.translatable("neroships.pilot.panel.berth")
+                : Component.literal(c.name());
+        line(graphics, font, Component.translatable("neroships.pilot.panel.course", name), x, y, ACCENT);
+        if (c.distance() < 0) {
+            line(graphics, font, Component.translatable("neroships.helm.route.elsewhere"), x, y + LINE, SUBTLE);
+            return;
+        }
+        int turn = (int) Math.round(Compass.turn(bearing, c.bearing()));
+        Component way = Component.translatable("neroships.helm.route.way",
+                String.format(Locale.ROOT, "%,d", Math.round(c.distance())),
+                Component.translatable(Compass.pointKey(c.bearing())));
+        line(graphics, font, turn == 0 ? way : Component.translatable("neroships.pilot.panel.course.way", way,
+                Component.translatable(turn < 0 ? "neroships.pilot.panel.berth.port"
+                        : "neroships.pilot.panel.berth.starboard", Math.abs(turn) + "°")), x, y + LINE, TEXT);
     }
 
     /** The berth the ship is near: its name, its state, and how far ahead or astern, to which side and how to turn. */

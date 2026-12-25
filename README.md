@@ -5,8 +5,8 @@
 **NeroShips** is the ship mod of the Neroland mod family. You build a ship out of ordinary blocks, and it sails as
 those same live blocks: drawn and collided where the ship is, steered by the server.
 
-> **Status: 0.1.0-beta.16.** The Ship Helm previews a hull and launches it into ship storage; its owner and captains take the wheel
-> at the helm, sail it on water with a six-step engine telegraph, dock it in a berth, anchor it and moor it back, turned to any of the
+> **Status: 0.1.0-beta.17.** The Ship Helm previews a hull and launches it into ship storage; its owner and captains take the wheel
+> at the helm, sail it on water with a six-step engine telegraph, dock it in a berth, follow a saved route, anchor it and moor it back, turned to any of the
 > four headings, with every block and item kept. Each ship has an owner, captains and crew. Players, mobs and items
 > stand on the deck and are carried with the ship. 114 ship blocks and 7 items (helms, planking and plating,
 > railings, rigging and sails, seats, cargo, lamps, instruments, signals, name plates and harbour blocks) build and
@@ -23,7 +23,7 @@ recipes, tags and English names (`python3 tools/gen_textures.py`, then `python3 
 
 - Minecraft 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 or 26.4.1 (NeoForge from 1.20.2, Forge on every line but 1.20.5)
 - Fabric (with Fabric API), NeoForge or Forge
-- [Neroland Core](https://github.com/Neroland/neroland-core) 1.37.3 or newer (below 2.0)
+- [Neroland Core](https://github.com/Neroland/neroland-core) 1.37.4 or newer (below 2.0)
 
 NeroShips depends on Neroland Core and nothing else.
 

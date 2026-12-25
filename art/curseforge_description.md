@@ -13,6 +13,7 @@ Nothing turns into a model or a picture. Your deck is still planks, your chest s
 - 🌊 **Mind the hull.** A sound hull keeps the sea out, even below the waterline. Knock a hole in it and water pours in. Patch it, or go down with her.
 - ⚓ **She handles like her size.** Light boats are quick. Heavy cargo makes a ship sit deeper, turn slower and need more water under the keel.
 - 🛟 **Come alongside.** Mark a berth on your pier, stop near it, and the ship eases herself in and drops anchor.
+- 🧭 **Run a ferry.** Save the berths you call at as a route, and the panel at the wheel points you to the next one.
 - 👥 **Crew up.** Name captains and crew, choose whether visitors may come aboard, and keep strangers off the wheel and out of your chests.
 - 🎺 **114 blocks to dress her up.** Sails, figureheads, a crow's nest, a fog horn, a signal cannon and propellers that really turn.
 

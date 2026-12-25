@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
+import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.network.ShipPayloads;
@@ -30,6 +31,7 @@ import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.ship.voyage.Stop;
 
 /**
  * Moves ships. Each afloat ship has a bridge ({@link Conn}: the telegraph, the pilot's keys, the anchor). Each server
@@ -75,6 +77,8 @@ public final class ShipSailing {
         boolean mayDock;
         /** The place it is being eased into; null when its pilot steers. */
         Berth.Place docking;
+        /** The marker of the berth it is being eased into. */
+        BerthMarkerBlockEntity dockingAt;
         /** Ticks the ship has not moved while docking. */
         int stuck;
 
@@ -270,6 +274,7 @@ public final class ShipSailing {
             }
             bridge.mayDock = false;
             bridge.docking = a.place();
+            bridge.dockingAt = a.marker();
             bridge.stuck = 0;
         }
         Live live = LIVE.computeIfAbsent(ship.id(), k -> new Live(ship.pose()));
@@ -289,10 +294,13 @@ public final class ShipSailing {
             conn.anchor();
             conn.settle(Steering.State.REST);
             store.ship(ship.id()).ifPresent(r -> store.put(r.withAnchored(true)));
+            Optional<Stop> next = Voyages.arrived(server, ship, bridge.dockingAt, pilot);
+            String berth = bridge.dockingAt.name();
             ShipNotices.good(pilot, Component.translatable("neroships.notice.docked"),
-                    bridge.approach != null && !bridge.approach.marker().name().isEmpty()
-                            ? Component.literal(bridge.approach.marker().name())
-                            : Component.translatable("neroships.notice.docked.body"));
+                    next.isPresent() ? Component.translatable("neroships.notice.docked.next",
+                            Voyages.title(next.get()))
+                            : berth.isEmpty() ? Component.translatable("neroships.notice.docked.body")
+                            : Component.literal(berth));
             ShipMilestones.record(server, pilot.getUUID(), ShipMilestones.FIRST_DOCKING);
         } else if (bridge.stuck > DOCK_PATIENCE) {
             bridge.docking = null;
@@ -466,7 +474,8 @@ public final class ShipSailing {
             ShipPose p = pose(ship);
             ShipNetwork.send(pilot.get(), new ShipPayloads.PilotHud(ship.id(),
                     b == null ? Throttle.STOP.ordinal() : b.conn.throttle().ordinal(), anchor,
-                    (float) (speed(ship.id()) * 20.0), (float) Compass.bearing(ship.bow(), p.yaw())));
+                    (float) (speed(ship.id()) * 20.0), (float) Compass.bearing(ship.bow(), p.yaw()),
+                    Voyages.course(store, ship, b == null || b.approach == null ? null : b.approach.marker())));
             if (b != null && b.approach != null) {
                 Berths.sendGuide(pilot.get(), ship, b.docking == null ? b.approach
                         : new Berths.Approach(b.approach.marker(), b.approach.berth(), b.docking, BerthState.DOCKING,

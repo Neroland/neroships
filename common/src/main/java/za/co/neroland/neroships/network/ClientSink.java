@@ -28,6 +28,8 @@ public interface ClientSink {
 
     default void helmView(ShipPayloads.HelmView p) { }
 
+    default void helmRoute(ShipPayloads.HelmRoute p) { }
+
     default void launchView(ShipPayloads.LaunchView p) { }
 
     default void launchViewEnd() { }
