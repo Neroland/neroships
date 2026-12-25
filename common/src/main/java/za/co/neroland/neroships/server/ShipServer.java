@@ -51,6 +51,7 @@ public final class ShipServer {
         HelmMenu.tick(server);
         Berths.tick(server);
         Ferries.tick(server);
+        CargoHoists.tick(server);
         LaunchPreviews.tick(server);
     }
 
@@ -114,5 +115,6 @@ public final class ShipServer {
         LaunchPreviews.clear();
         Berths.clear();
         Ferries.clear();
+        CargoHoists.clear();
     }
 }

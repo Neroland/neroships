@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 //? if >=1.21.9 {
 import net.minecraft.client.input.KeyEvent;
 //?}
@@ -111,7 +112,8 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
     private String shapeOf(ShipPayloads.HelmView v) {
         return v == null ? "" : v.flags() + "/" + v.captains().size() + "/" + v.crew().size() + "/" + shown + "/"
                 + page + "/" + (route == null ? "" : route.docked() + "/" + route.course() + "/"
-                + route.home().isPresent() + "/" + route.stops().size()) + "/"
+                + route.home().map(ShipPayloads.RouteStop::cargo) + "/"
+                + route.stops().stream().map(ShipPayloads.RouteStop::cargo).toList()) + "/"
                 + (ferry == null ? "" : ferry.open() + "/" + ferry.fare() + "/" + ferry.maxFare());
     }
 
@@ -275,9 +277,16 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
                     HelmLayout.ROUTE_SAIL_W, 14, Component.translatable("neroships.helm.button.sail_to"),
                     HelmStyle.Kind.NORMAL, b -> edit(ShipPayloads.HelmEdit.SET_COURSE, c.index, "")));
             go.active = command && route.course() != c.index;
-            HelmStyle.Flat remove = addRenderableWidget(new HelmStyle.Flat(leftPos + HelmLayout.REMOVE_X, ly + 1,
-                    HelmLayout.REMOVE_W, 14, Component.translatable("neroships.helm.button.remove"),
+            String cargo = c.stop.cargo().id();
+            HelmStyle.Flat order = addRenderableWidget(new HelmStyle.Flat(leftPos + HelmLayout.ROUTE_CARGO_X, ly + 1,
+                    HelmLayout.ROUTE_CARGO_W, 14, Component.translatable("neroships.helm.cargo." + cargo),
+                    HelmStyle.Kind.NORMAL, b -> edit(ShipPayloads.HelmEdit.STOP_CARGO, c.index, "")));
+            order.active = command;
+            order.setTooltip(Tooltip.create(Component.translatable("neroships.helm.cargo." + cargo + ".tooltip")));
+            HelmStyle.Flat remove = addRenderableWidget(new HelmStyle.Flat(leftPos + HelmLayout.ROUTE_REMOVE_X, ly + 1,
+                    HelmLayout.ROUTE_REMOVE_W, 14, Component.translatable("neroships.helm.button.remove_stop"),
                     HelmStyle.Kind.NORMAL, b -> edit(ShipPayloads.HelmEdit.REMOVE_STOP, c.index, "")));
+            remove.setTooltip(Tooltip.create(Component.translatable("neroships.helm.button.remove_stop.tooltip")));
             remove.active = command;
             ly += HelmLayout.LIST_ROW;
         }
@@ -691,7 +700,7 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
                     HelmLayout.ROUTE_WAY_X - HelmLayout.ROUTE_NAME_X - 6, course ? HelmStyle.ACCENT : HelmStyle.TEXT,
                     HelmStyle.Align.LEFT);
             HelmStyle.fitted(graphics, font, way(c.stop).getString(), HelmLayout.ROUTE_WAY_X, ly + 4,
-                    HelmLayout.ROUTE_SAIL_X - HelmLayout.ROUTE_WAY_X - 4,
+                    HelmLayout.ROUTE_CARGO_X - HelmLayout.ROUTE_WAY_X - 4,
                     c.stop.gone() ? HelmStyle.WARN : HelmStyle.SUBTLE, HelmStyle.Align.LEFT);
             ly += HelmLayout.LIST_ROW;
         }

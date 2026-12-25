@@ -53,6 +53,33 @@ public record Voyage(Optional<Stop> home, List<Stop> stops, int course, int call
         return course == HOME ? home : course == NONE ? Optional.empty() : Optional.of(stops.get(course));
     }
 
+    /** The stop at {@code index} on the route, or the home berth for {@value #HOME}. */
+    public Optional<Stop> at(int index) {
+        return index == HOME ? home : index >= 0 && index < stops.size() ? Optional.of(stops.get(index))
+                : Optional.empty();
+    }
+
+    /** With {@code order} for the hoists at {@link #at at(index)}; unchanged when there is no such stop. */
+    public Voyage withCargo(int index, CargoOrder order) {
+        if (at(index).isEmpty()) {
+            return this;
+        }
+        if (index == HOME) {
+            return new Voyage(home.map(h -> h.withCargo(order)), stops, course, calls);
+        }
+        List<Stop> next = new ArrayList<>(stops);
+        next.set(index, next.get(index).withCargo(order));
+        return new Voyage(home, next, course, calls);
+    }
+
+    /** What the hoists at {@code berth} do for her: the route's order there, or else the home berth's. */
+    public CargoOrder cargoAt(Stop berth) {
+        int i = indexOf(berth);
+        CargoOrder order = i == NONE ? CargoOrder.NONE : stops.get(i).cargo();
+        return order != CargoOrder.NONE ? order
+                : home.filter(berth::sameBerth).map(Stop::cargo).orElse(CargoOrder.NONE);
+    }
+
     /** The place of {@code stop} on the route, or {@value #NONE}. */
     public int indexOf(Stop stop) {
         for (int i = 0; i < stops.size(); i++) {
@@ -114,7 +141,7 @@ public record Voyage(Optional<Stop> home, List<Stop> stops, int course, int call
 
     private Voyage renamed(Stop berth) {
         List<Stop> next = new ArrayList<>(stops);
-        next.replaceAll(s -> s.sameBerth(berth) ? berth : s);
-        return new Voyage(home.map(h -> h.sameBerth(berth) ? berth : h), next, course, calls);
+        next.replaceAll(s -> s.sameBerth(berth) ? s.named(berth.name()) : s);
+        return new Voyage(home.map(h -> h.sameBerth(berth) ? h.named(berth.name()) : h), next, course, calls);
     }
 }

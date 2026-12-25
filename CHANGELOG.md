@@ -4,6 +4,26 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.19] - 2026-12-25
+
+### Added
+
+- **Cargo Hoist.** Stand one on the pier within 8 blocks of a berth, with a chest or barrel beside it, and it loads or
+  unloads the ships that dock there.
+- **Cargo orders.** Every stop on a ship's Route page has a cargo button: Load, Unload or leave her cargo alone. The
+  hoists start as soon as she docks, so a freighter can work a whole route.
+- Hoists use Cargo Crates, Cargo Barrel Racks, barrels and NeroStorage's freight crates aboard. Chests are never touched.
+- With NeroLogistics, a hoist beside an Item Duct unloads straight into the network.
+- A redstone signal holds a hoist.
+- The server setting `cargoHoistRate` sets how many items a hoist moves each second (64 by default).
+- The gallery's berth and the demo world's harbour show a Cargo Hoist.
+- The privacy export lists the cargo order of each stop.
+
+### Changed
+
+- The Remove button on the Route page is now an X, to make room for the cargo button.
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0-beta.18] - 2026-12-25
 
 ### Added

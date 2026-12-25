@@ -79,6 +79,28 @@ side, break it and place it again.
 
 - Crafting, shaped 1 by 3 (makes 1): top row Torch; middle row Light Blue Dye; bottom row Mooring Post.
 
+### Cargo Hoist
+
+The Cargo Hoist is a small azure crane on a dark post. It moves goods between a ship lying in a berth and the pier.
+
+![A Cargo Hoist on the quay between a barrel and a Berth Marker, with the notice Loading cargo, 160 items moved](images/cargo-hoist.png)
+
+**Setting it up.** Stand it on the pier within 8 blocks of a [berth](#berth-marker), and put a chest, barrel or any
+other container against it. Use the hoist to see which berth it serves and what it is joined to. Several hoists at one
+berth work side by side.
+
+**Putting it to work.** The hoist follows the ship's orders: her owner or a captain chooses Load or Unload for each
+stop on the Route page. See [Carrying cargo](Sailing.md#carrying-cargo).
+
+- A hoist moves 64 items a second. The server setting `cargoHoistRate` changes that.
+- A redstone signal holds it until the signal goes.
+- With NeroLogistics, a hoist touching an Item Duct or Universal Duct also unloads into that network. Containers beside the hoist fill
+  first. To load from a network, let the network fill a container beside the hoist.
+- On claimed land, the hoist works only for a ship brought in by someone who may use blocks there.
+- A hoist aboard a ship does nothing.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Iron Ingot, Iron Ingot, Rope Coil; middle row any log, Brass Fittings, Iron Nugget; bottom row any log, empty, empty.
+
 ### Yellow Channel Buoy
 
 The Yellow Channel Buoy floats on water and marks a hazard or an anchorage with a dim yellow light.

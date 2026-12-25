@@ -302,6 +302,7 @@ public final class ShipSailing {
                             Voyages.title(next.get()))
                             : berth.isEmpty() ? Component.translatable("neroships.notice.docked.body")
                             : Component.literal(berth));
+            store.ship(ship.id()).ifPresent(r -> Voyages.handleCargo(server, r, pilot));
             ShipMilestones.record(server, pilot.getUUID(), ShipMilestones.FIRST_DOCKING);
         } else if (bridge.stuck > DOCK_PATIENCE) {
             bridge.docking = null;

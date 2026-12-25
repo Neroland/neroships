@@ -17,6 +17,7 @@ import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Ferry;
 import za.co.neroland.neroships.ship.voyage.Stop;
 import za.co.neroland.neroships.ship.voyage.Voyage;
@@ -28,7 +29,7 @@ class CrewExportTest {
 
     private static final Voyage VOYAGE = Voyage.EMPTY
             .withHome(Optional.of(new Stop("minecraft:overworld", new Cell(5, 63, -7), "Home Pier")))
-            .with(new Stop("minecraft:overworld", new Cell(900, 63, 40), "Northport"));
+            .with(new Stop("minecraft:overworld", new Cell(900, 63, 40), "Northport").withCargo(CargoOrder.UNLOAD));
     private static final Ferry FERRY = new Ferry(true, 25);
 
     private static ShipRecord ship(ShipCrew crew) {
@@ -51,6 +52,8 @@ class CrewExportTest {
         assertTrue(s.get("ferry").getAsBoolean());
         assertEquals(25, s.get("ferry_fare").getAsInt());
         assertEquals(900, s.getAsJsonArray("route").get(0).getAsJsonObject().get("x").getAsInt());
+        assertEquals("unload", s.getAsJsonArray("route").get(0).getAsJsonObject().get("cargo").getAsString());
+        assertEquals("none", s.getAsJsonObject("home_berth").get("cargo").getAsString());
     }
 
     @Test

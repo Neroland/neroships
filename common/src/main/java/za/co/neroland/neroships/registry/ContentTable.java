@@ -159,6 +159,7 @@ public final class ContentTable {
         block("harbour_light", "harbour", "plain", "METAL", "METAL", 3.5F, 6.0F, 15, true, boxes(box(3, 0, 3, 13, 16, 13)), true, null, List.of("toggle"), 64, null, false, "solid"),
         block("pier_nameboard", "harbour", "horizontal", "WOOD", "WOOD", 2.0F, 3.0F, 0, false, boxes(box(0, 0, 7, 16, 16, 9)), true, "player", List.of("nameplate"), 16, null, false, "solid"),
         block("berth_marker", "harbour", "horizontal", "METAL", "METAL", 3.5F, 6.0F, 5, false, boxes(box(4, 0, 4, 12, 15, 12), box(6, 7, 1, 10, 11, 4)), true, "bow", List.of("berth"), 64, null, false, "solid"),
+        block("cargo_hoist", "harbour", "horizontal", "METAL", "METAL", 3.5F, 6.0F, 0, false, boxes(box(2, 0, 2, 14, 3, 14), box(5, 3, 5, 11, 16, 11)), true, "bow", List.of("hoist"), 64, null, false, "solid"),
         block("pier_lamp", "harbour", "plain", "METAL", "METAL", 3.5F, 6.0F, 15, false, boxes(box(6, 0, 6, 10, 9, 10), box(4, 9, 4, 12, 16, 12)), true, null, List.of(), 64, null, false, "solid"),
         block("dock_cleat", "harbour", "horizontal", "METAL", "METAL", 3.5F, 6.0F, 0, false, boxes(box(1, 0, 5, 15, 5, 11)), true, "player", List.of(), 64, null, false, "solid"),
         block("tyre_fender", "harbour", "horizontal", "WOOL", "COLOR_BLACK", 0.8F, 0.8F, 0, false, boxes(box(2, 1, 12, 14, 16, 16)), true, "wall", List.of("needs_support"), 64, null, false, "solid"),

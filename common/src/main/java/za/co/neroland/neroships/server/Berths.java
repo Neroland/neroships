@@ -226,6 +226,18 @@ public final class Berths {
         return null;
     }
 
+    /** The marker of the nearest berth a Cargo Hoist at {@code hoist} serves; null when it reaches none. */
+    static BerthMarkerBlockEntity servedBy(ServerLevel level, BlockPos hoist) {
+        BerthMarkerBlockEntity best = null;
+        for (BerthMarkerBlockEntity marker : LOADED.getOrDefault(level, Map.of()).values()) {
+            if (CargoHoists.serves(marker, hoist) && ShipAccess.shipAt(level, marker.getBlockPos()).isEmpty()
+                    && (best == null || marker.getBlockPos().distSqr(hoist) < best.getBlockPos().distSqr(hoist))) {
+                best = marker;
+            }
+        }
+        return best;
+    }
+
     /** What the map shows of the berths standing in {@code level}'s loaded chunks. */
     public static List<BerthView> views(ServerLevel level) {
         List<BerthView> out = new ArrayList<>();

@@ -71,6 +71,7 @@ public final class CrewExport {
     private static JsonObject stop(Stop s) {
         JsonObject o = new JsonObject();
         o.addProperty("berth", s.name());
+        o.addProperty("cargo", s.cargo().id());
         o.addProperty("dimension", s.dimension());
         o.addProperty("x", s.marker().x());
         o.addProperty("y", s.marker().y());

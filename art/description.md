@@ -14,8 +14,9 @@ Nothing turns into a model or a picture. Your deck is still planks, your chest s
 - ⚓ **She handles like her size.** Light boats are quick. Heavy cargo makes a ship sit deeper, turn slower and need more water under the keel.
 - 🛟 **Come alongside.** Mark a berth on your pier, stop near it, and the ship eases herself in and drops anchor.
 - 🧭 **Run a ferry.** Save the berths you call at as a route, and the panel at the wheel points you to the next one. Fit a Ticket Box, set a fare and get paid when your passengers arrive.
+- 📦 **Move freight.** Put a Cargo Hoist on the pier and tell your ship to load or unload at each stop. The hoist does the rest when she docks.
 - 👥 **Crew up.** Name captains and crew, choose whether visitors may come aboard, and keep strangers off the wheel and out of your chests.
-- 🎺 **115 blocks to dress her up.** Sails, figureheads, a crow's nest, a fog horn, a signal cannon and propellers that really turn.
+- 🎺 **116 blocks to dress her up.** Sails, figureheads, a crow's nest, a fog horn, a signal cannon and propellers that really turn.
 
 ![A holed boat filling with water and settling into the sea beside a tall ship](https://raw.githubusercontent.com/Neroland/neroships/main/art/gallery/neroships_gallery_02_holed_launch_sinking.png)
 
@@ -33,6 +34,7 @@ All of these are optional:
 
 - **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)** shows your ships and course on the map, to you and your crew only.
 - **[NeroEconomy](https://www.curseforge.com/minecraft/mc-mods/neroeconomy)** brings the credits your ferry passengers pay with. Without it, every trip is free.
+- **[NeroLogistics](https://www.curseforge.com/minecraft/mc-mods/nerologistics)** takes your cargo from the pier straight into its item network.
 - **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** adds Ship's Log, a chapter of 14 quests.
 - **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)** can build a Harbour in three stages, home to a fisher.
 - **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** adds seven seafaring trophies to earn and display.

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IIR",
+    "LBN",
+    "L  "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "neroships:rope_coil",
+    "L": "#minecraft:logs",
+    "B": "neroships:brass_fittings",
+    "N": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "neroships:cargo_hoist",
+    "count": 1
+  }
+}

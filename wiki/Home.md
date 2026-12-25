@@ -9,7 +9,7 @@ headings, with every block and every item kept. Each ship has an owner, captains
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land. A
 ship may be up to 64 blocks across and 48 tall, with several decks; its weight sets how deep it floats and how it
 handles, and it rises and falls gently on the water. A whole hull keeps the water out; a holed one fills and sinks.
-It adds 115 ship blocks and 7 items to build and fit out a ship and its harbour.
+It adds 116 ship blocks and 7 items to build and fit out a ship and its harbour.
 
 ![Blocks and the item added in 0.1.0-beta.8](images/new-content-beta8.png)
 
@@ -80,6 +80,7 @@ Showcase:
 | `shipFlooding` | `true` | Whether a breached hull takes on water and can sink; a whole hull is dry inside either way. Server setting. |
 | `floodRate` | `0.05` | Water, in blocks a tick, that comes in through each open face of a breach below the waterline (0 to 1). Server setting. |
 | `maxFerryFare` | `1000` | The highest [ferry](Sailing.md#running-a-ferry) fare an owner may ask, in credits (at most 1,000,000). `0` makes every ferry free. Server setting. |
+| `cargoHoistRate` | `64` | Items a [Cargo Hoist](Harbour.md#cargo-hoist) moves each second (1 to 1,024). Server setting. |
 
 ## Privacy
 

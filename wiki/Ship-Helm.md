@@ -111,7 +111,8 @@ The crew page shows how many captains and crew the ship has, a field for an onli
 captain** and **Add crew**, the list with a **Remove** button on each row, six to a page, and **Back**.
 
 The Route page keeps the ship's home berth and the stops of her route; see
-[Sailing a route](Sailing.md#sailing-a-route).
+[Sailing a route](Sailing.md#sailing-a-route). The **Cargo** button beside each berth says whether she loads or unloads
+there; see [Carrying cargo](Sailing.md#carrying-cargo).
 
 ![The Route page of the helm screen](images/helm-route.png)
 

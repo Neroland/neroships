@@ -12,6 +12,8 @@ stonecutter active "26.4.1"
 
 neroland {
     dependsOnCore = true
+    // Optional sibling (compileOnly, never bundled or required): mavenLocal() or its GitHub Packages repository.
+    siblings("nerologistics")
     // No JEI/EMI integration.
     recipeViewers = false
     // Bundle wiki/*.md (plus index.json) under assets/neroships/wiki, as the template does.

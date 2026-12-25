@@ -116,10 +116,15 @@ public final class HelmLayout {
     // ---- route page (the crew page's rows, with these columns) -----------------------------------------------
 
     public static final int ROUTE_NAME_X = PAD + 34;
-    public static final int ROUTE_SAIL_W = 40;
-    public static final int ROUTE_SAIL_X = REMOVE_X - 4 - ROUTE_SAIL_W;
+    public static final int ROUTE_REMOVE_W = 15;
+    public static final int ROUTE_REMOVE_X = WIDTH - PAD - ROUTE_REMOVE_W - 2;
+    public static final int ROUTE_SAIL_W = 38;
+    public static final int ROUTE_SAIL_X = ROUTE_REMOVE_X - 4 - ROUTE_SAIL_W;
+    /** The stop's cargo order. */
+    public static final int ROUTE_CARGO_W = 42;
+    public static final int ROUTE_CARGO_X = ROUTE_SAIL_X - 4 - ROUTE_CARGO_W;
     /** The distance and direction, left of the buttons. */
-    public static final int ROUTE_WAY_X = ROUTE_SAIL_X - 62;
+    public static final int ROUTE_WAY_X = ROUTE_CARGO_X - 60;
 
     /** The Ferry button stands beside the route page's chip. */
     public static final int FERRY_BUTTON_Y = CREW_CHIPS_Y - 2;

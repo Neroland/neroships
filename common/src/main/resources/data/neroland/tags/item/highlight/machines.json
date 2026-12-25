@@ -18,6 +18,7 @@
     "neroships:signal_cannon",
     "neroships:fog_horn",
     "neroships:berth_marker",
+    "neroships:cargo_hoist",
     "neroships:harbour_bell"
   ]
 }

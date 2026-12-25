@@ -19,6 +19,7 @@ import za.co.neroland.neroships.ship.crew.Role;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Stop;
 import za.co.neroland.neroships.ship.voyage.Voyage;
 
@@ -79,6 +80,19 @@ public final class Voyages {
                 store.setVoyage(ship.id(), next);
                 return ShipHelm.Outcome.ok("neroships.helm.route.status.course_set", title(next.target().get()));
             }
+            case ShipPayloads.HelmEdit.STOP_CARGO -> {
+                Stop at = voyage.at(index).orElse(null);
+                if (at == null) {
+                    return new ShipHelm.Outcome(false, Component.empty());
+                }
+                CargoOrder order = at.cargo().next();
+                Voyage next = voyage.withCargo(index, order);
+                store.setVoyage(ship.id(), next);
+                if (lyingAt(server, ship).filter(at::sameBerth).isPresent()) {
+                    handleCargo(server, ship, player);
+                }
+                return ShipHelm.Outcome.ok("neroships.helm.route.status.cargo_" + order.id());
+            }
             default -> {
                 return new ShipHelm.Outcome(false, Component.empty());
             }
@@ -106,7 +120,7 @@ public final class Voyages {
         ShipPose at = ShipSailing.pose(ship);
         boolean near = stop.dimension().equals(ship.dimension());
         return new ShipPayloads.RouteStop(stop.name(), near ? (float) stop.distance(at.x(), at.z()) : -1f,
-                near ? (float) stop.bearing(at.x(), at.z()) : 0f, gone(server, stop));
+                near ? (float) stop.bearing(at.x(), at.z()) : 0f, gone(server, stop), stop.cargo());
     }
 
     /** Whether the stop's place is loaded and no Berth Marker stands there any more. Never loads a chunk. */
@@ -153,6 +167,16 @@ public final class Voyages {
             ShipMilestones.record(server, pilot.getUUID(), ShipMilestones.ROUTE_COMPLETED);
         }
         return arrival.onCourse() ? arrival.voyage().target() : Optional.empty();
+    }
+
+    /** Sets the Cargo Hoists at the berth {@code ship} lies in to work on the order she has for it, if any. */
+    static void handleCargo(MinecraftServer server, ShipRecord ship, ServerPlayer who) {
+        ServerLevel level = ShipTransfer.levelOf(server, ship.dimension());
+        BerthMarkerBlockEntity marker = level == null ? null : Berths.lyingAt(level, ship);
+        if (marker != null) {
+            CargoHoists.start(level, ship, marker,
+                    ShipStore.get(server).voyage(ship.id()).cargoAt(stop(ship.dimension(), marker)), who);
+        }
     }
 
     /**
