@@ -31,7 +31,7 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   Railings, windows and ways through, Deck fittings, Decoration, Harbour, Items). The blocks are set as placed, not
   fixed: you can use them (sit on the chair, open the crate, ring the bell, furl the sail);
 - a **fleet basin** east of the harbour and reaching north of it: a deep basin inside a stone quay with sea
-  lanterns, three larger ships with several decks and a holed launch, bows east, built from NeroShips blocks:
+  lanterns, three larger ships with several decks, a holed launch and an airship, bows east, built from NeroShips blocks:
   - a **two-deck coaster**, 21 blocks long: caulked planks and a teak deck, a hold of cargo crates, a wheelhouse
     aft with brass portholes and the Brass Helm, a stern lantern, brass railings and one mast with a sail (about
     210 t);
@@ -43,7 +43,10 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
     and iron boilers, a cargo deck, a passenger deck lined with steel portholes, and a white bridge with the Steel
     Helm, steel railings and a yellow plated stack capped by a funnel (about 3,540 t);
   - a **holed launch** east of the coaster, 13 blocks long: a small open boat with a cobblestone bottom, caulked plank
-    sides and the Brass Helm, with a hole two blocks tall in its port side below the waterline (about 90 t).
+    sides and the Brass Helm, with a hole two blocks tall in its port side below the waterline (about 90 t);
+  - an **airship** hovering east of the launch, 15 blocks long: a planked hull hung by four masts under a wool envelope,
+    with the Brass Helm and two charged Lift Drives (about 76 t). When its energy runs out it sinks slowly onto the
+    water below (see [Airships](Airships.md)).
 
   The gallery launches them one after another, which takes a few seconds; until then they stand in the basin as
   blocks. Afloat they have no owner, so anyone may sail them, and each floats as deep as its weight makes it, the

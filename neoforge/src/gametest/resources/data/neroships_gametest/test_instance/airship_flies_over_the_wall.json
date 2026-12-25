@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:airship_flies_over_the_wall",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:sailing_basin",
+  "max_ticks": 1600,
+  "sky_access": true
+}

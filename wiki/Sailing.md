@@ -26,7 +26,7 @@ The ship's speed is set by a telegraph with six steps:
 | Forward (tap) | One step ahead. |
 | Back (tap) | One step astern. |
 | Left / Right (hold) | Turn anticlockwise / clockwise about the helm. |
-| Jump (hold) | Telegraph to Stop, and brake hard: a halt in half a second from top speed. |
+| Jump (hold) | Telegraph to Stop, and brake hard: a halt in half a second from top speed. Aboard an [airship](Airships.md) it climbs instead, and sprint descends. |
 | Sneak | Leave the wheel. |
 
 A ship of up to 40 tonnes gathers way gently, reaching top speed in two seconds from rest, and eases off over four
@@ -51,7 +51,8 @@ across a server restart.
 
 While you have the wheel, a small panel in the corner of the screen shows the ship's heading (compass point and
 degrees), its speed in blocks a second, the telegraph step, whether it is under way, anchoring or at anchor, and its
-weight and draft (with a warning when it is overloaded). It
+weight and draft (with a warning when it is overloaded). An [airship](Airships.md) adds its height, the room below it
+and its lift energy. It
 sits with Neroland Core's notifications, which also show NeroShips' short messages (anchor down, something in the
 way, water too shallow, and so on).
 
@@ -158,7 +159,8 @@ not made. The ship then tries the move without the turn, the turn without the mo
 direction alone, so a ship meeting a wall at an angle slides along it, and one turning beside a quay keeps moving.
 
 A ship never sails into an area that is not loaded: the move is refused, and no chunk is ever loaded for it. A ship
-launched on dry land stays put unless `minWaterDepth` is `0`.
+launched on dry land stays put unless `minWaterDepth` is `0` or it can fly. In the air only blocks stop a ship: it needs
+no water under it. See [Airships](Airships.md).
 
 A sailing ship's position is saved when it stops and every five seconds while it moves, and before it moors or the
 server stops. `/neroships moor` moors the ship where it has sailed to.

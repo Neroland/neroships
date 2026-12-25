@@ -33,6 +33,7 @@ import za.co.neroland.neroships.ship.hull.CellRuns;
 import za.co.neroland.neroships.ship.hull.HullOptions;
 import za.co.neroland.neroships.ship.hull.HullProbe;
 import za.co.neroland.neroships.ship.hull.HullScanner;
+import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.transfer.HullPairs;
 import za.co.neroland.neroships.ship.transfer.LevelHullProbe;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
@@ -88,6 +89,18 @@ public final class LaunchSurvey {
         return facing.rotate(options.bowTurns());
     }
 
+    /** Warns when the Lift Drives cannot hold {@code tonnes} up, or have nothing to burn. */
+    private void flight(List<BlockPos> lifts, double tonnes) {
+        double holds = LiftDrives.lift(lifts);
+        if (!Flight.holds(holds, tonnes)) {
+            warnings.add(Component.translatable("neroships.preview.warn.lift_heavy", Math.round(holds),
+                    (long) Math.ceil(tonnes)));
+        }
+        if (NeroShipsConfig.liftEnergyRate() > 0 && LiftDrives.stored(level, lifts) == 0) {
+            warnings.add(Component.translatable("neroships.preview.warn.lift_empty"));
+        }
+    }
+
     /** Surveys the hull with its helm at {@code helm} for {@code player}, or null when no helm is there. */
     public static Result of(ServerLevel level, BlockPos helm, HullOptions options, ServerPlayer player) {
         Heading bow = bow(level, helm, options);
@@ -130,13 +143,27 @@ public final class LaunchSurvey {
             Hydrostatics.Floating floating = Hydrostatics.solve(Hydrostatics.Profile.of(relative(cells, min)), tonnes);
             draft = floating.draft();
             waterline = ShipBuoyancy.waterlineAround(level, cells);
-            if (floating.overloaded()) {
+            List<BlockPos> lifts = new ArrayList<>();
+            for (Cell c : cells) {
+                BlockPos at = ShipBlocks.pos(c);
+                if (LiftDrives.is(level.getBlockState(at))) {
+                    lifts.add(at);
+                }
+            }
+            if (!lifts.isEmpty()) {
+                flight(lifts, tonnes);
+            }
+            boolean onLand = Double.isNaN(waterline) && !lifts.isEmpty();
+            // On land with drives aboard she flies from where she stands: nothing about water is a warning for her.
+            if (floating.overloaded() && !onLand) {
                 warnings.add(Component.translatable("neroships.preview.warn.overloaded"));
-            } else if (NeroShipsConfig.shipFlooding()) {
+            } else if (!floating.overloaded() && !onLand && NeroShipsConfig.shipFlooding()) {
                 leaks(cells, min, size, draft);
             }
             if (Double.isNaN(waterline)) {
-                warnings.add(Component.translatable("neroships.preview.warn.no_water"));
+                if (!onLand) {
+                    warnings.add(Component.translatable("neroships.preview.warn.no_water"));
+                }
             } else {
                 under = depthUnder(cells, hull, waterline) - draft;
                 if (under < Math.max(NeroShipsConfig.keelClearance(), 0)) {

@@ -136,6 +136,6 @@ class FleetWatchTest {
         assertTrue(lines.contains("gate owner first_crew"), lines.toString());
         assertTrue(lines.contains("gate owner big_ship"), lines.toString());
         assertTrue(lines.contains("gate owner heavy_hauler"), lines.toString());
-        assertEquals(ShipMilestones.ALL.size(), 10);
+        assertEquals(ShipMilestones.ALL.size(), 11);
     }
 }

@@ -18,8 +18,10 @@ import za.co.neroland.neroships.command.GalleryLayout.Kind;
 import za.co.neroland.neroships.command.GalleryLayout.Offset;
 import za.co.neroland.neroships.command.fixture.FixturePalette;
 import za.co.neroland.neroships.server.ServerShipBodies;
+import za.co.neroland.neroships.command.fixture.ShipPlan;
 import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipPilots;
+import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.storage.PlotChunks;
 import za.co.neroland.neroships.ship.storage.ShipStore;
@@ -27,7 +29,8 @@ import za.co.neroland.neroships.ship.transfer.BlockMoves;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
- * The gallery's fleet: the deep basin of {@link GalleryFleetLayout}, its three multi-deck ships and the holed launch,
+ * The gallery's fleet: the deep basin of {@link GalleryFleetLayout}, its three multi-deck ships, the holed launch and
+ * the airship (lifted into the air once it is launched),
  * each launched through the normal journalled (and, for a large hull, sliced) launch, one after the other, labelled
  * with its name and, once afloat, the weight and draft the server counted. The fleet ships are recorded on the gallery
  * site; {@code gallery clear} removes them (their records and their storage plots) and wipes the basin back to air.
@@ -70,6 +73,9 @@ public final class GalleryFleet {
             store.setGallery(site.get().withFleetShip(result.shipId()));
             refill(level, origin, slot);
             store.ship(result.shipId()).ifPresent(ship -> labelWeight(level, origin, slot, ship));
+            if (slot.plan().has(ShipPlan.Part.DRIVE)) {
+                ShipSailing.hover(server, result.shipId(), GalleryFleetLayout.AIRSHIP_RISE);
+            }
             launchFrom(level, origin, slots, index + 1);
         });
     }

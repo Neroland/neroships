@@ -27,6 +27,7 @@ public final class ShipMilestones {
     public static final Identifier FIRST_VOYAGE = gate("first_voyage");
     public static final Identifier FIRST_MOORING = gate("first_mooring");
     public static final Identifier FIRST_DOCKING = gate("first_docking");
+    public static final Identifier FIRST_FLIGHT = gate("first_flight");
     public static final Identifier ROUTE_COMPLETED = gate("route_completed");
     public static final Identifier NAMED_SHIP = gate("named_ship");
     public static final Identifier FIRST_CREW = gate("first_crew");
@@ -35,7 +36,7 @@ public final class ShipMilestones {
 
     /** Every record gate, in the order the wiki lists them. */
     public static final List<Identifier> ALL = List.of(FIRST_LAUNCH, WEIGHED_ANCHOR, FIRST_VOYAGE, FIRST_MOORING,
-            FIRST_DOCKING, ROUTE_COMPLETED, NAMED_SHIP, FIRST_CREW, BIG_SHIP, HEAVY_HAULER);
+            FIRST_DOCKING, FIRST_FLIGHT, ROUTE_COMPLETED, NAMED_SHIP, FIRST_CREW, BIG_SHIP, HEAVY_HAULER);
 
     /** Blocks sailed as pilot in one server session for {@link #FIRST_VOYAGE}. */
     public static final double VOYAGE_BLOCKS = 256.0;

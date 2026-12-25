@@ -93,7 +93,8 @@ class FixtureStyleTest {
     @Test
     void everyChoiceExistsAndWeighsWhatTheTagsSay() {
         Map<String, MassClass> tagged = massOfEveryTaggedBlock();
-        for (FixtureStyle style : List.of(FixtureStyle.coaster(), FixtureStyle.tallShip(), FixtureStyle.steamer())) {
+        for (FixtureStyle style : List.of(FixtureStyle.coaster(), FixtureStyle.tallShip(), FixtureStyle.steamer(),
+                FixtureStyle.airship())) {
             for (Map.Entry<Part, FixtureStyle.Choice> e : style.choices().entrySet()) {
                 FixtureStyle.Choice c = e.getValue();
                 assertTrue(exists(c.block()), style.name() + " " + e.getKey() + ": no block " + c.block());
@@ -105,7 +106,7 @@ class FixtureStyleTest {
 
     @Test
     void everyPartAPlanUsesHasABlock() {
-        for (ShipPlan plan : List.of(Coaster.plan(), TallShip.plan(), Steamer.plan())) {
+        for (ShipPlan plan : List.of(Coaster.plan(), TallShip.plan(), Steamer.plan(), Airship.plan())) {
             for (ShipPlan.Piece piece : plan.cells().values()) {
                 assertNotNull(plan.style().choices().get(piece.part()), plan.key() + " has no block for " + piece.part());
             }

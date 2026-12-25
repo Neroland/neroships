@@ -22,8 +22,10 @@ public final class Steering {
     public static final int RIGHT = 8;
     /** Input flag: brake (the jump key). Overrides the others. */
     public static final int STOP = 16;
+    /** Input flag: descend (the sprint key), on a ship with a lift drive. There {@link #STOP} climbs instead. */
+    public static final int DESCEND = 64;
     /** Every steering flag; anything else in a received byte is ignored. */
-    public static final int MASK = FORWARD | BACK | LEFT | RIGHT | STOP;
+    public static final int MASK = FORWARD | BACK | LEFT | RIGHT | STOP | DESCEND;
     /** Input flag outside {@link #MASK}: leave the wheel (the sneak key). */
     public static final int RELEASE = 32;
 

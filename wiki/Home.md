@@ -3,13 +3,13 @@
 NeroShips is the ship mod of the Neroland mod family: build a ship out of ordinary blocks and sail it as those same
 live blocks.
 
-**Current version: 0.1.0-beta.15.** A hull can be launched into ship storage with the Ship Helm, sailed on water
+**Current version: 0.1.0-beta.20.** A hull can be launched into ship storage with the Ship Helm, sailed on water
 from its helm with a six-step engine telegraph, anchored, and moored back into the world, turned to any of the four
 headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land. A
 ship may be up to 64 blocks across and 48 tall, with several decks; its weight sets how deep it floats and how it
 handles, and it rises and falls gently on the water. A whole hull keeps the water out; a holed one fills and sinks.
-It adds 116 ship blocks and 7 items to build and fit out a ship and its harbour.
+A ship with a Lift Drive aboard [flies](Airships.md). It adds 117 ship blocks and 7 items to build and fit out a ship and its harbour.
 
 ![Blocks and the item added in 0.1.0-beta.8](images/new-content-beta8.png)
 
@@ -20,6 +20,7 @@ It adds 116 ship blocks and 7 items to build and fit out a ship and its harbour.
   what happens if a server stops part way.
 - [Sailing](Sailing.md): the wheel, the engine telegraph, the anchor, the pilot panel, what stops a ship and who
   sees it.
+- [Airships](Airships.md): Lift Drives, taking off, hovering, landing and what happens when the energy runs out.
 - [Weight and Draft](Weight-and-Draft.md): what a ship weighs, how deep it floats, overloading, how weight
   changes its handling, and the bob.
 - [Flooding and Sinking](Flooding-and-Sinking.md): why a whole hull stays dry, how a breach lets water in, and how a
@@ -81,6 +82,9 @@ Showcase:
 | `floodRate` | `0.05` | Water, in blocks a tick, that comes in through each open face of a breach below the waterline (0 to 1). Server setting. |
 | `maxFerryFare` | `1000` | The highest [ferry](Sailing.md#running-a-ferry) fare an owner may ask, in credits (at most 1,000,000). `0` makes every ferry free. Server setting. |
 | `cargoHoistRate` | `64` | Items a [Cargo Hoist](Harbour.md#cargo-hoist) moves each second (1 to 1,024). Server setting. |
+| `liftPerDrive` | `100` | Tonnes one [Lift Drive](Airships.md) holds in the air (1 to 100,000). Server setting. |
+| `liftEnergyRate` | `0.5` | Energy an [airship](Airships.md) uses each tick for every tonne she weighs while hovering (0 to 100). Climbing uses three times as much, descending half; `0` makes flight free. Server setting. |
+| `airshipCeiling` | `300` | The greatest height an airship climbs to (-64 to 4,000). Server setting. |
 
 ## Privacy
 

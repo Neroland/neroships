@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HPH",
+    "UFU",
+    "HPH"
+  ],
+  "key": {
+    "H": "neroships:steel_hull_plating",
+    "P": "neroships:propeller",
+    "U": "minecraft:copper_block",
+    "F": "minecraft:blast_furnace"
+  },
+  "result": {
+    "id": "neroships:lift_drive",
+    "count": 1
+  }
+}

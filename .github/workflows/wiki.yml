@@ -43,10 +43,11 @@ jobs:
         with:
           fetch-depth: 1
 
+      # Text pages only (-I): the compressed bytes of an image can spell a short name by chance.
       - name: Guard against private references in wiki/
         run: |
           set -euo pipefail
-          if grep -rniE "$PATTERN" wiki/; then
+          if grep -rnIiE "$PATTERN" wiki/; then
             echo "::error::wiki/ references private planning material. Remove the reference before publishing."
             exit 1
           fi

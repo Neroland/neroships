@@ -69,6 +69,9 @@ public final class ShipClient implements ClientSink {
         if (options.keyJump.isDown()) {
             flags |= Steering.STOP;
         }
+        if (options.keySprint.isDown()) {
+            flags |= Steering.DESCEND;
+        }
         return flags;
     }
 

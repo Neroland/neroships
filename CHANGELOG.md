@@ -4,6 +4,25 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.20] - 2026-12-25
+
+### Added
+
+- **Airships.** Put a Lift Drive aboard any ship and she can fly. At the wheel, hold jump to take off and climb, hold
+  sprint to descend, and let go of both to hover.
+- **Lift Drive.** Each one holds up 100 tonnes. Feed it coal or charcoal, or connect Neroland energy.
+- Airships land on water or on open ground, and can be launched from dry land.
+- Out of energy, an airship sinks slowly and still answers the wheel, so you can steer her to a safe landing.
+- The panel at the wheel shows an airship's height, the room below her, her energy and the weight she can hold.
+- The launch preview warns about an airship that is too heavy to fly or has empty Lift Drives.
+- A "first flight" milestone and the Ship's Log quest "Off the Water".
+- The server settings `liftPerDrive`, `liftEnergyRate` and `airshipCeiling`.
+- The gallery has an airship hovering beside its fleet, and the demo world shows a Lift Drive among its deck gear.
+
+### Changed
+
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0-beta.19] - 2026-12-25
 
 ### Added

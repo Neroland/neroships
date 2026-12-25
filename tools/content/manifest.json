@@ -52,7 +52,7 @@
     {
       "id": "deck_fittings",
       "title": "Deck fittings",
-      "count": 22
+      "count": 23
     },
     {
       "id": "decor",
@@ -70,7 +70,7 @@
       "count": 7
     }
   ],
-  "count": 123,
+  "count": 124,
   "entries": [
     {
       "id": "ship_helm",
@@ -7062,6 +7062,88 @@
       "loot_table": "data/neroships/loot_table/blocks/fog_horn.json"
     },
     {
+      "id": "lift_drive",
+      "kind": "block",
+      "name": "Lift Drive",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "Makes a ship an airship. Feed it coal or Neroland energy.",
+      "wiki": "The Lift Drive is a steel cage around a glowing core; aboard a ship it burns energy to hold her in the air.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 7,
+      "block_entity": "lift",
+      "render_layer": "solid",
+      "shape": [
+        [
+          1,
+          0,
+          1,
+          15,
+          16,
+          15
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "lift"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "lift_drive",
+      "behaviour": "Block entity 'lift' (Core energy buffer). Use with an item of neroships:lift_fuel to add energy, empty-handed to read its charge and what it lifts. Aboard an afloat ship every drive holds up liftPerDrive tonnes while it has energy; the gauge is on the facing side.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/lift_drive.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "HPH",
+            "UFU",
+            "HPH"
+          ],
+          "key": {
+            "H": "neroships:steel_hull_plating",
+            "P": "neroships:propeller",
+            "U": "minecraft:copper_block",
+            "F": "minecraft:blast_furnace"
+          },
+          "result": {
+            "id": "neroships:lift_drive",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 90,
+      "lang": {
+        "block.neroships.lift_drive": "Lift Drive",
+        "block.neroships.lift_drive.tooltip": "Makes a ship an airship. Feed it coal or Neroland energy."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/lift_drive.json"
+    },
+    {
       "id": "seabird_figurehead",
       "kind": "block",
       "name": "Seabird Figurehead",
@@ -7133,7 +7215,7 @@
           }
         }
       ],
-      "tab_order": 90,
+      "tab_order": 91,
       "lang": {
         "block.neroships.seabird_figurehead": "Seabird Figurehead",
         "block.neroships.seabird_figurehead.tooltip": "A carved seabird for the bow."
@@ -7213,7 +7295,7 @@
           }
         }
       ],
-      "tab_order": 91,
+      "tab_order": 92,
       "lang": {
         "block.neroships.serpent_figurehead": "Serpent Figurehead",
         "block.neroships.serpent_figurehead.tooltip": "A carved serpent for the bow."
@@ -7293,7 +7375,7 @@
           }
         }
       ],
-      "tab_order": 92,
+      "tab_order": 93,
       "lang": {
         "block.neroships.dolphin_figurehead": "Dolphin Figurehead",
         "block.neroships.dolphin_figurehead.tooltip": "A carved dolphin for the bow."
@@ -7373,7 +7455,7 @@
           }
         }
       ],
-      "tab_order": 93,
+      "tab_order": 94,
       "lang": {
         "block.neroships.lion_figurehead": "Lion Figurehead",
         "block.neroships.lion_figurehead.tooltip": "A carved lion for the bow."
@@ -7468,7 +7550,7 @@
           }
         }
       ],
-      "tab_order": 94,
+      "tab_order": 95,
       "lang": {
         "block.neroships.propeller": "Propeller",
         "block.neroships.propeller.tooltip": "A brass four-blade propeller."
@@ -7539,7 +7621,7 @@
           }
         }
       ],
-      "tab_order": 95,
+      "tab_order": 96,
       "lang": {
         "block.neroships.funnel": "Funnel",
         "block.neroships.funnel.tooltip": "A ship's funnel. Stacks; smokes when powered or under way."
@@ -7625,7 +7707,7 @@
           }
         }
       ],
-      "tab_order": 96,
+      "tab_order": 97,
       "lang": {
         "block.neroships.life_ring": "Life Ring",
         "block.neroships.life_ring.tooltip": "A red and white life ring for a wall or deck."
@@ -7705,7 +7787,7 @@
           }
         }
       ],
-      "tab_order": 97,
+      "tab_order": 98,
       "lang": {
         "block.neroships.fender": "Fender",
         "block.neroships.fender.tooltip": "A rope-netted bumper for a hull's side."
@@ -7789,7 +7871,7 @@
           }
         }
       ],
-      "tab_order": 98,
+      "tab_order": 99,
       "lang": {
         "block.neroships.ship_plaque": "Ship Plaque",
         "block.neroships.ship_plaque.tooltip": "A brass name plate. Shows the ship's name aboard."
@@ -7867,7 +7949,7 @@
           }
         }
       ],
-      "tab_order": 99,
+      "tab_order": 100,
       "lang": {
         "block.neroships.stern_lantern": "Stern Lantern",
         "block.neroships.stern_lantern.tooltip": "A tall crowned stern lamp. Stands or hangs."
@@ -7936,7 +8018,7 @@
           }
         }
       ],
-      "tab_order": 100,
+      "tab_order": 101,
       "lang": {
         "block.neroships.rope_pile": "Rope Pile",
         "block.neroships.rope_pile.tooltip": "A neat coil of heavy rope."
@@ -8021,7 +8103,7 @@
           }
         }
       ],
-      "tab_order": 101,
+      "tab_order": 102,
       "lang": {
         "block.neroships.cargo_net": "Cargo Net",
         "block.neroships.cargo_net.tooltip": "A rope net for a wall, deck or ceiling."
@@ -8101,7 +8183,7 @@
           }
         }
       ],
-      "tab_order": 102,
+      "tab_order": 103,
       "lang": {
         "block.neroships.ship_in_a_bottle": "Ship in a Bottle",
         "block.neroships.ship_in_a_bottle.tooltip": "A tiny ship under sail, in a bottle."
@@ -8171,7 +8253,7 @@
           }
         }
       ],
-      "tab_order": 103,
+      "tab_order": 104,
       "lang": {
         "block.neroships.bollard": "Bollard",
         "block.neroships.bollard.tooltip": "An iron mooring bollard for a pier."
@@ -8242,7 +8324,7 @@
           }
         }
       ],
-      "tab_order": 104,
+      "tab_order": 105,
       "lang": {
         "block.neroships.mooring_post": "Mooring Post",
         "block.neroships.mooring_post.tooltip": "A tarred post with a rope wrap."
@@ -8317,7 +8399,7 @@
           }
         }
       ],
-      "tab_order": 105,
+      "tab_order": 106,
       "lang": {
         "block.neroships.channel_buoy_red": "Red Channel Buoy",
         "block.neroships.channel_buoy_red.tooltip": "A lit red buoy. Floats on water."
@@ -8392,7 +8474,7 @@
           }
         }
       ],
-      "tab_order": 106,
+      "tab_order": 107,
       "lang": {
         "block.neroships.channel_buoy_green": "Green Channel Buoy",
         "block.neroships.channel_buoy_green.tooltip": "A lit green buoy. Floats on water."
@@ -8467,7 +8549,7 @@
           }
         }
       ],
-      "tab_order": 107,
+      "tab_order": 108,
       "lang": {
         "block.neroships.channel_buoy_yellow": "Yellow Channel Buoy",
         "block.neroships.channel_buoy_yellow.tooltip": "A lit yellow buoy. Floats on water."
@@ -8549,7 +8631,7 @@
           }
         }
       ],
-      "tab_order": 108,
+      "tab_order": 109,
       "lang": {
         "block.neroships.harbour_light": "Harbour Light",
         "block.neroships.harbour_light.tooltip": "A striped beacon. Use or power it to switch it."
@@ -8629,7 +8711,7 @@
           }
         }
       ],
-      "tab_order": 109,
+      "tab_order": 110,
       "lang": {
         "block.neroships.pier_nameboard": "Pier Nameboard",
         "block.neroships.pier_nameboard.tooltip": "An enamel board on two posts. Use a named item to letter it."
@@ -8719,7 +8801,7 @@
           }
         }
       ],
-      "tab_order": 110,
+      "tab_order": 111,
       "lang": {
         "block.neroships.berth_marker": "Berth Marker",
         "block.neroships.berth_marker.tooltip": "Marks a berth. Place it at the water's edge, looking out; use it to set how a ship lies."
@@ -8810,7 +8892,7 @@
           }
         }
       ],
-      "tab_order": 111,
+      "tab_order": 112,
       "lang": {
         "block.neroships.cargo_hoist": "Cargo Hoist",
         "block.neroships.cargo_hoist.tooltip": "Loads and unloads the ship in a berth near it. Put a chest or barrel beside it."
@@ -8890,7 +8972,7 @@
           }
         }
       ],
-      "tab_order": 112,
+      "tab_order": 113,
       "lang": {
         "block.neroships.pier_lamp": "Pier Lamp",
         "block.neroships.pier_lamp.tooltip": "An iron lamp post for a pier."
@@ -8968,7 +9050,7 @@
           }
         }
       ],
-      "tab_order": 113,
+      "tab_order": 114,
       "lang": {
         "block.neroships.dock_cleat": "Dock Cleat",
         "block.neroships.dock_cleat.tooltip": "A two-horned iron cleat with a turn of rope."
@@ -9048,7 +9130,7 @@
           }
         }
       ],
-      "tab_order": 114,
+      "tab_order": 115,
       "lang": {
         "block.neroships.tyre_fender": "Tyre Fender",
         "block.neroships.tyre_fender.tooltip": "An old tyre hung on a pier wall."
@@ -9130,7 +9212,7 @@
           }
         }
       ],
-      "tab_order": 115,
+      "tab_order": 116,
       "lang": {
         "block.neroships.harbour_bell": "Harbour Bell",
         "block.neroships.harbour_bell.tooltip": "A bell on a post. Use it to ring it."
@@ -9173,7 +9255,7 @@
           }
         }
       ],
-      "tab_order": 116,
+      "tab_order": 117,
       "lang": {
         "item.neroships.rope_coil": "Rope Coil",
         "item.neroships.rope_coil.tooltip": "Crafting material: rope for rigging and lashings."
@@ -9216,7 +9298,7 @@
           }
         }
       ],
-      "tab_order": 117,
+      "tab_order": 118,
       "lang": {
         "item.neroships.canvas_bolt": "Canvas Bolt",
         "item.neroships.canvas_bolt.tooltip": "Crafting material: sailcloth."
@@ -9259,7 +9341,7 @@
           }
         }
       ],
-      "tab_order": 118,
+      "tab_order": 119,
       "lang": {
         "item.neroships.brass_fittings": "Brass Fittings",
         "item.neroships.brass_fittings.tooltip": "Crafting material: cleats, rings and screws."
@@ -9300,7 +9382,7 @@
           }
         }
       ],
-      "tab_order": 119,
+      "tab_order": 120,
       "lang": {
         "item.neroships.tar_bucket": "Tar Bucket",
         "item.neroships.tar_bucket.tooltip": "Crafting material: tar for sealing planks. Gives the bucket back."
@@ -9344,7 +9426,7 @@
           }
         }
       ],
-      "tab_order": 120,
+      "tab_order": 121,
       "lang": {
         "item.neroships.sextant": "Sextant",
         "item.neroships.sextant.tooltip": "Use it to read your heading. Shows no coordinates."
@@ -9384,7 +9466,7 @@
           }
         }
       ],
-      "tab_order": 121,
+      "tab_order": 122,
       "lang": {
         "item.neroships.captains_log": "Captain's Log",
         "item.neroships.captains_log.tooltip": "A bound log book. Use it to list your ships afloat."
@@ -9427,7 +9509,7 @@
           }
         }
       ],
-      "tab_order": 122,
+      "tab_order": 123,
       "lang": {
         "item.neroships.boatswains_whistle": "Boatswain's Whistle",
         "item.neroships.boatswains_whistle.tooltip": "Use it to pipe a call."

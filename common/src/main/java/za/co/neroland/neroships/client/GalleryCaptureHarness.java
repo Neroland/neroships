@@ -284,6 +284,8 @@ public final class GalleryCaptureHarness {
         // The fleet basin, east of the harbour: the three ships from the south-east, then the steamer's bow.
         shots.add(shot(o, "fleet", 92, 30, 10, 50, 2, -25));
         shots.add(shot(o, "fleet_steamer", 88, 14, -24, 62, 8, -38));
+        shots.add(shot(o, "airship", 84, 10, 8, 67, 8, -10));
+        shots.add(shot(o, "lift_drive", 65, 11.6, -7, 68, 8.4, -10));
         return shots;
     }
 

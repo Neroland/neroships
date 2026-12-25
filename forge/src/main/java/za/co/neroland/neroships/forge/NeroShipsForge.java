@@ -28,6 +28,7 @@ public final class NeroShipsForge {
         /*RegistrationProvider.attach(context.getModEventBus());
         *///?}
         ForgeShipNetwork.register();
+        ForgeShipCapabilities.register();
         //? if >=1.21.6 {
         // Forge 26.x has no single global bus: each event class owns its BUS.
         RegisterCommandsEvent.BUS.addListener(event -> NeroShipsCommon.registerCommands(event.getDispatcher()));

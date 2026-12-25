@@ -330,6 +330,7 @@ def expected():
         put(DATA / (name + ".json"), t)
     put(DATA / "neroships/tags/block/watertight.json", {"replace": False, "values": list(design.WATERTIGHT)})
     put(DATA / "neroships/tags/block/cargo_holds.json", {"replace": False, "values": list(design.CARGO_HOLDS)})
+    put(DATA / "neroships/tags/item/lift_fuel.json", {"replace": False, "values": list(design.LIFT_FUEL)})
     put(TOOLS / "lang" / "content.en_us.json", lang)
     put(TOOLS / "content" / "manifest.json", manifest(entries))
     return files

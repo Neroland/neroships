@@ -105,6 +105,19 @@ public final class NeroShipsConfig {
             "cargoHoistRate", 64, 1, 1_024, true,
             "how many items a Cargo Hoist moves a second between a docked ship and the pier");
 
+    private static final ConfigValue<Integer> LIFT_PER_DRIVE = SCHEMA.intRange(
+            "liftPerDrive", 100, 1, 100_000, true,
+            "how many tonnes one Lift Drive holds in the air; a ship heavier than all her drives lift cannot fly");
+
+    private static final ConfigValue<Double> LIFT_ENERGY = SCHEMA.doubleRange(
+            "liftEnergyRate", 0.5, 0.0, 100.0, true,
+            "energy a tick an airship burns for every tonne she weighs while she hovers; climbing burns three times "
+                    + "as much, descending half; 0 makes flight free");
+
+    private static final ConfigValue<Integer> AIRSHIP_CEILING = SCHEMA.intRange(
+            "airshipCeiling", 300, -64, 4_000, true,
+            "the greatest height an airship's keel climbs to");
+
     private NeroShipsConfig() {
     }
 
@@ -186,6 +199,21 @@ public final class NeroShipsConfig {
     /** Items a Cargo Hoist moves a second. */
     public static int cargoHoistRate() {
         return CARGO_HOIST_RATE.get();
+    }
+
+    /** Tonnes one Lift Drive holds in the air. */
+    public static int liftPerDrive() {
+        return LIFT_PER_DRIVE.get();
+    }
+
+    /** Energy a tick for every tonne of a hovering airship. */
+    public static double liftEnergyRate() {
+        return LIFT_ENERGY.get();
+    }
+
+    /** The greatest height of an airship's keel. */
+    public static int airshipCeiling() {
+        return AIRSHIP_CEILING.get();
     }
 
     /** How much ships afloat bob, 0 to 1. */

@@ -12,6 +12,7 @@ import net.minecraft.network.codec.StreamCodec;
 import org.junit.jupiter.api.Test;
 
 import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Voyage;
@@ -43,8 +44,8 @@ class ShipPayloadsTest {
                 roundTrip(ShipPayloads.PilotState.STREAM_CODEC, new ShipPayloads.PilotState(0)));
         assertEquals(new ShipPayloads.ShipReady(12),
                 roundTrip(ShipPayloads.ShipReady.STREAM_CODEC, new ShipPayloads.ShipReady(12)));
-        assertEquals(new ShipPayloads.PilotInput(31),
-                roundTrip(ShipPayloads.PilotInput.STREAM_CODEC, new ShipPayloads.PilotInput(31)));
+        assertEquals(new ShipPayloads.PilotInput(127),
+                roundTrip(ShipPayloads.PilotInput.STREAM_CODEC, new ShipPayloads.PilotInput(127)));
     }
 
     @Test
@@ -56,10 +57,11 @@ class ShipPayloadsTest {
     @Test
     void pilotPayloadsRoundTrip() {
         ShipPayloads.PilotHud h = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.ANCHORING, 3.5f, 271.25f,
-                ShipPayloads.PilotCourse.NONE);
+                ShipPayloads.PilotCourse.NONE, ShipPayloads.PilotFlight.NONE);
         assertEquals(h, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, h));
         ShipPayloads.PilotHud bound = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.UNDER_WAY, 3.5f, 271.25f,
-                new ShipPayloads.PilotCourse(true, "Northport", 812.5f, 45f));
+                new ShipPayloads.PilotCourse(true, "Northport", 812.5f, 45f),
+                new ShipPayloads.PilotFlight(true, Flight.Phase.AIRBORNE, -12, -1, 87, 200));
         assertEquals(bound, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, bound));
         ShipPayloads.RouteStop port = new ShipPayloads.RouteStop("Northport", 812.5f, 45f, false,
                 CargoOrder.UNLOAD);
