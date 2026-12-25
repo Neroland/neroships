@@ -71,6 +71,11 @@ public final class GalleryLayout {
     /** Its berth: a workboat's length and one block to spare each way, against the quay, bow north like the ship. */
     public static final BerthPlan BERTH_PLAN = new BerthPlan(Lie.BOW_RIGHT, Workboat.LENGTH + 2, Workboat.WIDTH + 1, 0);
 
+    /** The Cargo Hoist beside the marker, its barrel of goods, and the crate they go to on the afloat ship's deck. */
+    public static final Offset HOIST = BERTH.plus(0, 0, -2);
+    public static final Offset HOIST_GOODS = HOIST.plus(0, 0, -1);
+    public static final Offset HOLD = AFLOAT_BOAT.plus(Workboat.LENGTH - 2, 1, Workboat.WIDTH / 2);
+
     /** What the shell holds at one cell. */
     public enum Kind {
         /** Not part of the gallery. */
@@ -111,6 +116,7 @@ public final class GalleryLayout {
             new Label(PIER_BOAT.plus(Workboat.LENGTH / 2, 3, Workboat.WIDTH / 2), "neroships.gallery.label.pier_cut"),
             new Label(BERTH.plus(0, 4, 0), "neroships.gallery.label.berth"),
             new Label(BERTH.plus(0, 3, 0), "neroships.gallery.label.berth_dock"),
+            new Label(HOIST.plus(0, 2, 0), "neroships.gallery.label.hoist"),
             new Label(new Offset(3, 6, -10), "neroships.gallery.label.afloat"),
             new Label(new Offset(3, 5, -10), "neroships.gallery.label.wheel"),
             new Label(new Offset(3, 4, -10), "neroships.gallery.label.screen"),

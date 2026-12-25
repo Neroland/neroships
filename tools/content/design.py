@@ -53,6 +53,12 @@ VANILLA_MASS = {
 WATERTIGHT = ["#minecraft:stairs", "#minecraft:slabs", "#minecraft:doors", "#minecraft:wooden_trapdoors",
               "minecraft:iron_trapdoor", "neroships:steel_deck_hatch", "minecraft:glass_pane", {"id": "#c:glass_panes", "required": False}]
 
+# The containers aboard that Cargo Hoists load and unload (data/neroships/tags/block/cargo_holds). Chests, trapped
+# chests and the Sea Chest are left out: they are the crew's own.
+CARGO_HOLDS = ["neroships:cargo_crate", "neroships:cargo_barrel_rack", "minecraft:barrel"] + [
+    {"id": "nerostorage:" + i, "required": False}
+    for i in ("freight_crate", "reinforced_freight_crate", "heavy_freight_crate")]
+
 P, S, D = "#minecraft:planks", "minecraft:stick", "#neroships:deck_planking"
 R, C, B, T = "neroships:rope_coil", "neroships:canvas_bolt", "neroships:brass_fittings", "neroships:tar_bucket"
 I, N, G, H = "minecraft:iron_ingot", "minecraft:iron_nugget", "minecraft:glass", "neroships:steel_hull_plating"
@@ -613,6 +619,16 @@ block("berth_marker", "Berth Marker", "harbour", "horizontal",
       behaviour="Block entity 'berth': how a ship lies (bow left, bow right, bow in, stern in), the berth's length "
                 "and beam, its distance from the marker and one optional name (ShipNames.clean, at most 24 "
                 "characters). Use opens its screen; a named item letters it. The arm is on the facing side.")
+
+block("cargo_hoist", "Cargo Hoist", "harbour", "horizontal",
+      "Loads and unloads the ship in a berth near it. Put a chest or barrel beside it.",
+      "The Cargo Hoist is a small striped derrick with a hook on a rope; standing by a berth it carries goods between "
+      "the containers beside it and the holds of the ship that docks there.",
+      STEEL, [shaped(["IIR", "LBN", "L  "], {"I": I, "R": R, "L": L, "B": B, "N": N})],
+      properties=FACING, facing_rule="bow", shape=[[2, 0, 2, 14, 3, 14], [5, 3, 5, 11, 16, 11]],
+      waterloggable=True, tags=["harbour"], highlight="machines", traits=["hoist"], block_entity="hoist",
+      behaviour="Block entity 'hoist' (saves nothing). Serves berths within 8 blocks; works on a docked ship's cargo "
+                "order for that stop, 64 items a second. A redstone signal holds it. The arm is on the facing side.")
 
 block("pier_lamp", "Pier Lamp", "harbour", "plain", "An iron lamp post for a pier.",
       "The Pier Lamp is an iron post with a glass lamp head of light level 15, to light a pier or a quay.",

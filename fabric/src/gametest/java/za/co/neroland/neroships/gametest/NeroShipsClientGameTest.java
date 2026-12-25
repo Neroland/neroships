@@ -11,6 +11,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -30,6 +31,7 @@ import za.co.neroland.neroships.command.GalleryLayout;
 import za.co.neroland.neroships.command.Workboat;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.registry.ModBlocks;
+import za.co.neroland.neroships.server.CargoHoists;
 import za.co.neroland.neroships.server.Ferries;
 import za.co.neroland.neroships.server.ShipHelm;
 import za.co.neroland.neroships.server.ShipPilots;
@@ -40,6 +42,7 @@ import za.co.neroland.neroships.ship.crew.ShipCrew;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Ferry;
 import za.co.neroland.neroships.ship.voyage.Stop;
 import za.co.neroland.neroships.ship.voyage.Voyage;
@@ -162,6 +165,18 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
                 "the ship should lie at anchor in its berth");
         ctx.waitTicks(10);
         ctx.takeScreenshot("berth_docked");
+        for (int i = 0; i < 400 && sp.getServer().computeOnServer(server -> CargoHoists.working(ship)); i++) {
+            ctx.waitTick();
+        }
+        check(sp.getServer().computeOnServer(server -> ((Container) server.overworld()
+                .getBlockEntity(GalleryLayout.HOIST_GOODS.at(origin))).isEmpty()), "the goods should be aboard");
+        sp.getServer().runCommand("setblock 10 201 -15 minecraft:barrier");
+        sp.getServer().runCommand("tp @a 10.3 202 -14.4 -62 24");
+        ctx.waitTicks(20);
+        ctx.takeScreenshot("cargo_hoist");
+        use(ctx, GalleryLayout.HOIST.at(origin));
+        ctx.waitTicks(5);
+        ctx.takeScreenshot("cargo_hoist_used");
     }
 
     /** In that berth: the helm's Route page saves her home and shows her stops, and the panel points at the next one. */
@@ -173,8 +188,9 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
             String overworld = "minecraft:overworld";
             ((BerthMarkerBlockEntity) server.overworld().getBlockEntity(marker)).setName("Gallery Quay");
             store.setVoyage(id, Voyage.EMPTY
-                    .with(new Stop(overworld, new Cell(marker.getX(), marker.getY(), marker.getZ()), "Gallery Quay"))
-                    .with(new Stop(overworld, new Cell(620, 63, -480), "Northport"))
+                    .with(new Stop(overworld, new Cell(marker.getX(), marker.getY(), marker.getZ()), "Gallery Quay")
+                            .withCargo(CargoOrder.UNLOAD))
+                    .with(new Stop(overworld, new Cell(620, 63, -480), "Northport").withCargo(CargoOrder.LOAD))
                     .with(new Stop(overworld, new Cell(-1240, 63, 310), "Saltmere"))
                     .headingFor(1));
             ShipRecord ship = store.ship(id).orElseThrow();

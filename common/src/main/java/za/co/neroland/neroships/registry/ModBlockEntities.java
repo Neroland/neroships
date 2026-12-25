@@ -11,6 +11,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.block.CargoBlockEntity;
+import za.co.neroland.neroships.block.CargoHoistBlockEntity;
 import za.co.neroland.neroships.block.NameplateBlockEntity;
 
 /**
@@ -50,6 +51,15 @@ public final class ModBlockEntities {
             key -> new BlockEntityType<>(BerthMarkerBlockEntity::new, Set.of(ModBlocks.block("berth_marker"))));
             //?} else {
             /*key -> BlockEntityType.Builder.of(BerthMarkerBlockEntity::new, ModBlocks.block("berth_marker"))
+                    .build(null));
+            *///?}
+
+    public static final RegistryEntry<BlockEntityType<CargoHoistBlockEntity>> HOIST =
+            BLOCK_ENTITIES.register("hoist",
+            //? if >=1.21.2 {
+            key -> new BlockEntityType<>(CargoHoistBlockEntity::new, Set.of(ModBlocks.block("cargo_hoist"))));
+            //?} else {
+            /*key -> BlockEntityType.Builder.of(CargoHoistBlockEntity::new, ModBlocks.block("cargo_hoist"))
                     .build(null));
             *///?}
 

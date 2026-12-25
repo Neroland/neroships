@@ -329,6 +329,7 @@ def expected():
             t["values"] = design.VANILLA_MASS[name.rsplit("/", 1)[1]] + t["values"]
         put(DATA / (name + ".json"), t)
     put(DATA / "neroships/tags/block/watertight.json", {"replace": False, "values": list(design.WATERTIGHT)})
+    put(DATA / "neroships/tags/block/cargo_holds.json", {"replace": False, "values": list(design.CARGO_HOLDS)})
     put(TOOLS / "lang" / "content.en_us.json", lang)
     put(TOOLS / "content" / "manifest.json", manifest(entries))
     return files

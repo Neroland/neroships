@@ -12,6 +12,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
@@ -31,6 +34,7 @@ import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.BlockMoves;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Stop;
 import za.co.neroland.neroships.ship.voyage.Voyage;
 import za.co.neroland.neroships.server.ShipServer;
@@ -121,6 +125,15 @@ public final class GalleryCommands {
         if (level.getBlockEntity(berth) instanceof BerthMarkerBlockEntity marker) {
             marker.setPlan(GalleryLayout.BERTH_PLAN);
         }
+        write(level, GalleryLayout.HOIST.at(origin), ModBlocks.block("cargo_hoist").defaultBlockState()
+                .setValue(FittingBlock.FACING, Direction.WEST));
+        write(level, GalleryLayout.HOIST_GOODS.at(origin), Blocks.BARREL.defaultBlockState());
+        if (level.getBlockEntity(GalleryLayout.HOIST_GOODS.at(origin)) instanceof Container goods) {
+            goods.setItem(0, new ItemStack(Items.SPRUCE_LOG, 64));
+            goods.setItem(1, new ItemStack(Items.WHEAT, 64));
+            goods.setItem(2, new ItemStack(Items.COD, 32));
+        }
+        write(level, GalleryLayout.HOLD.at(origin), ModBlocks.block("cargo_crate").defaultBlockState());
         for (GalleryLayout.Label l : GalleryLayout.LABELS) {
             label(level, l.at().at(origin), l.key());
         }
@@ -138,7 +151,7 @@ public final class GalleryCommands {
         ShipTransfer.setPose(server, id, helm, GalleryLayout.AFLOAT_TURNS);
         store.setGallery(new ShipStore.GallerySite(dimension, at, id));
         Stop pier = new Stop(dimension, new Cell(berth.getX(), berth.getY(), berth.getZ()), "");
-        store.setVoyage(id, Voyage.EMPTY.withHome(Optional.of(pier)).with(pier));
+        store.setVoyage(id, Voyage.EMPTY.withHome(Optional.of(pier)).with(pier.withCargo(CargoOrder.LOAD)));
         GalleryFleet.build(level, origin);
         return new Outcome(true, Component.translatable("neroships.gallery.built", id).append(" ")
                 .append(Component.translatable("neroships.gallery.fleet.launching")));

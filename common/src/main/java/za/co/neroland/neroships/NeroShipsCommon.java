@@ -9,6 +9,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 
 import za.co.neroland.neroships.command.ShipCommands;
+import za.co.neroland.neroships.compat.nerologistics.NeroLogisticsCompat;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.data.ShipData;
 import za.co.neroland.neroships.fleet.FleetIntegrations;
@@ -70,7 +71,8 @@ public final class NeroShipsCommon {
         //    so its eraser and exporter register with Core here, before any store can exist.
         ShipData.init();
 
-        // 5. Compat detection (reserved).
+        // 5. Compat detection: NeroLogistics item networks, for the Cargo Hoist.
+        NeroLogisticsCompat.init();
 
         // 6. Network payloads on NeroShips' own channel, neroships:main, declared once before any loader builds
         //    its channel (each loader registers them right after this init returns).

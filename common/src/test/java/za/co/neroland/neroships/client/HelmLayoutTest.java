@@ -49,9 +49,10 @@ class HelmLayoutTest {
     @Test
     void theRouteRowsColumnsDoNotOverlap() {
         assertTrue(HelmLayout.PAD + 4 < HelmLayout.ROUTE_NAME_X && HelmLayout.ROUTE_NAME_X + 60 < HelmLayout.ROUTE_WAY_X);
-        assertTrue(HelmLayout.ROUTE_WAY_X < HelmLayout.ROUTE_SAIL_X);
-        assertTrue(HelmLayout.ROUTE_SAIL_X + HelmLayout.ROUTE_SAIL_W < HelmLayout.REMOVE_X);
-        assertTrue(HelmLayout.REMOVE_X + HelmLayout.REMOVE_W <= HelmLayout.WIDTH - HelmLayout.PAD);
+        assertTrue(HelmLayout.ROUTE_WAY_X < HelmLayout.ROUTE_CARGO_X);
+        assertTrue(HelmLayout.ROUTE_CARGO_X + HelmLayout.ROUTE_CARGO_W < HelmLayout.ROUTE_SAIL_X);
+        assertTrue(HelmLayout.ROUTE_SAIL_X + HelmLayout.ROUTE_SAIL_W < HelmLayout.ROUTE_REMOVE_X);
+        assertTrue(HelmLayout.ROUTE_REMOVE_X + HelmLayout.ROUTE_REMOVE_W <= HelmLayout.WIDTH - HelmLayout.PAD);
         assertTrue(HelmLayout.ROUTE_BUTTON_Y + HelmLayout.SMALL_ROW < HelmLayout.DIVIDER_2);
     }
 

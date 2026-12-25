@@ -62,7 +62,7 @@
     {
       "id": "harbour",
       "title": "Harbour",
-      "count": 12
+      "count": 13
     },
     {
       "id": "items",
@@ -70,7 +70,7 @@
       "count": 7
     }
   ],
-  "count": 122,
+  "count": 123,
   "entries": [
     {
       "id": "ship_helm",
@@ -8728,6 +8728,97 @@
       "loot_table": "data/neroships/loot_table/blocks/berth_marker.json"
     },
     {
+      "id": "cargo_hoist",
+      "kind": "block",
+      "name": "Cargo Hoist",
+      "group": "harbour",
+      "archetype": "horizontal",
+      "tooltip": "Loads and unloads the ship in a berth near it. Put a chest or barrel beside it.",
+      "wiki": "The Cargo Hoist is a small striped derrick with a hook on a rope; standing by a berth it carries goods between the containers beside it and the holds of the ship that docks there.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": "hoist",
+      "render_layer": "solid",
+      "shape": [
+        [
+          2,
+          0,
+          2,
+          14,
+          3,
+          14
+        ],
+        [
+          5,
+          3,
+          5,
+          11,
+          16,
+          11
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "bow",
+      "traits": [
+        "hoist"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "harbour"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "cargo_hoist",
+      "behaviour": "Block entity 'hoist' (saves nothing). Serves berths within 8 blocks; works on a docked ship's cargo order for that stop, 64 items a second. A redstone signal holds it. The arm is on the facing side.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/cargo_hoist.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "IIR",
+            "LBN",
+            "L  "
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "R": "neroships:rope_coil",
+            "L": "#minecraft:logs",
+            "B": "neroships:brass_fittings",
+            "N": "minecraft:iron_nugget"
+          },
+          "result": {
+            "id": "neroships:cargo_hoist",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 111,
+      "lang": {
+        "block.neroships.cargo_hoist": "Cargo Hoist",
+        "block.neroships.cargo_hoist.tooltip": "Loads and unloads the ship in a berth near it. Put a chest or barrel beside it."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/cargo_hoist.json"
+    },
+    {
       "id": "pier_lamp",
       "kind": "block",
       "name": "Pier Lamp",
@@ -8799,7 +8890,7 @@
           }
         }
       ],
-      "tab_order": 111,
+      "tab_order": 112,
       "lang": {
         "block.neroships.pier_lamp": "Pier Lamp",
         "block.neroships.pier_lamp.tooltip": "An iron lamp post for a pier."
@@ -8877,7 +8968,7 @@
           }
         }
       ],
-      "tab_order": 112,
+      "tab_order": 113,
       "lang": {
         "block.neroships.dock_cleat": "Dock Cleat",
         "block.neroships.dock_cleat.tooltip": "A two-horned iron cleat with a turn of rope."
@@ -8957,7 +9048,7 @@
           }
         }
       ],
-      "tab_order": 113,
+      "tab_order": 114,
       "lang": {
         "block.neroships.tyre_fender": "Tyre Fender",
         "block.neroships.tyre_fender.tooltip": "An old tyre hung on a pier wall."
@@ -9039,7 +9130,7 @@
           }
         }
       ],
-      "tab_order": 114,
+      "tab_order": 115,
       "lang": {
         "block.neroships.harbour_bell": "Harbour Bell",
         "block.neroships.harbour_bell.tooltip": "A bell on a post. Use it to ring it."
@@ -9082,7 +9173,7 @@
           }
         }
       ],
-      "tab_order": 115,
+      "tab_order": 116,
       "lang": {
         "item.neroships.rope_coil": "Rope Coil",
         "item.neroships.rope_coil.tooltip": "Crafting material: rope for rigging and lashings."
@@ -9125,7 +9216,7 @@
           }
         }
       ],
-      "tab_order": 116,
+      "tab_order": 117,
       "lang": {
         "item.neroships.canvas_bolt": "Canvas Bolt",
         "item.neroships.canvas_bolt.tooltip": "Crafting material: sailcloth."
@@ -9168,7 +9259,7 @@
           }
         }
       ],
-      "tab_order": 117,
+      "tab_order": 118,
       "lang": {
         "item.neroships.brass_fittings": "Brass Fittings",
         "item.neroships.brass_fittings.tooltip": "Crafting material: cleats, rings and screws."
@@ -9209,7 +9300,7 @@
           }
         }
       ],
-      "tab_order": 118,
+      "tab_order": 119,
       "lang": {
         "item.neroships.tar_bucket": "Tar Bucket",
         "item.neroships.tar_bucket.tooltip": "Crafting material: tar for sealing planks. Gives the bucket back."
@@ -9253,7 +9344,7 @@
           }
         }
       ],
-      "tab_order": 119,
+      "tab_order": 120,
       "lang": {
         "item.neroships.sextant": "Sextant",
         "item.neroships.sextant.tooltip": "Use it to read your heading. Shows no coordinates."
@@ -9293,7 +9384,7 @@
           }
         }
       ],
-      "tab_order": 120,
+      "tab_order": 121,
       "lang": {
         "item.neroships.captains_log": "Captain's Log",
         "item.neroships.captains_log.tooltip": "A bound log book. Use it to list your ships afloat."
@@ -9336,7 +9427,7 @@
           }
         }
       ],
-      "tab_order": 121,
+      "tab_order": 122,
       "lang": {
         "item.neroships.boatswains_whistle": "Boatswain's Whistle",
         "item.neroships.boatswains_whistle.tooltip": "Use it to pipe a call."

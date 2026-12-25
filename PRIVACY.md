@@ -16,7 +16,7 @@ saved-data recovery (which keeps one backup copy). For each ship afloat it holds
   player. A ship lists at most 16 captains and 32 crew;
 - whether visitors may use its blocks, and the **name its owner gave it** (up to 32 characters);
 - its **home berth and route**, if its owner or a captain saved them: the dimension, position and name of at most nine
-  berth markers, which one it is heading for and which it has called at this round. No player id, and not who saved
+  berth markers, whether she loads or unloads cargo at each, which one it is heading for and which it has called at this round. No player id, and not who saved
   them. They are shown only to the ship's owner, captains and crew (on the helm screen as distances, on a map as
   places), never logged, and never sent to the companion app;
 - whether its owner **runs it as a ferry, and the fare**: a switch and a number. Visitors aboard are shown the next
@@ -55,7 +55,7 @@ players who are sent its blocks) and is not stored on the plaque.
 
 - `/neroships privacy export` (any player) shows you, as JSON you can copy, every ship afloat that lists you: its
   number, your role, its dimension and position, its state and whether it is at anchor. If you own it, also its name,
-  the visitors setting, its home berth and route, whether it runs as a ferry and its fare, and how many captains and crew it lists. Never another player's id or name.
+  the visitors setting, its home berth and route with the cargo order for each berth, whether it runs as a ferry and its fare, and how many captains and crew it lists. Never another player's id or name.
 - Neroland Core's data export includes the same section.
 
 ### Erasure
@@ -80,6 +80,8 @@ straight after, so the erasure reaches it too.
   price and the owner to be paid. A ticket goes when the ship docks at its stop, when the trip can no longer be made,
   when its holder logs out, on data erasure and when the server stops. The owner sees only counts and a sum, never who
   travelled. Never saved, exported or logged.
+- **Cargo being loaded or unloaded**: the ship, the berth, the hoists at work and a count of items. No player. It goes
+  when the work ends, when the ship leaves and when the server stops. Never saved, exported or logged.
 - **Rate limits** for the launch preview, the helm screen, the wheel and the export command, and short-lived message cooldowns: kept
   per online player for a few seconds and never saved.
 

@@ -32,6 +32,7 @@ import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Ferry;
 import za.co.neroland.neroships.ship.voyage.Stop;
 import za.co.neroland.neroships.ship.voyage.TicketBook;
@@ -133,7 +134,7 @@ public final class Ferries {
             ShipNotices.info(player, trip, Component.translatable("neroships.ferry.free"));
             return;
         }
-        TicketBook.Ticket ticket = new TicketBook.Ticket(ship.id(), to.get(), price, ship.crew().owner().orElseThrow());
+        TicketBook.Ticket ticket = new TicketBook.Ticket(ship.id(), to.get().withCargo(CargoOrder.NONE), price, ship.crew().owner().orElseThrow());
         long now = level.getServer().getTickCount();
         if (BOOK.offered(player.getUUID(), ticket, now)
                 && CurrencyApi.getBalance(player.getUUID(), CoreCurrencies.CREDITS) < price) {

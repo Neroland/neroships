@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:cargo_crate",
+    "neroships:cargo_barrel_rack",
+    "minecraft:barrel",
+    {
+      "id": "nerostorage:freight_crate",
+      "required": false
+    },
+    {
+      "id": "nerostorage:reinforced_freight_crate",
+      "required": false
+    },
+    {
+      "id": "nerostorage:heavy_freight_crate",
+      "required": false
+    }
+  ]
+}

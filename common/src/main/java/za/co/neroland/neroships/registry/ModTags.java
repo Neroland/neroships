@@ -13,6 +13,9 @@ public final class ModTags {
     /** Every helm: what a launch starts from, what is exempt from the use rule, what may not break afloat. */
     public static final TagKey<Block> HELMS = block("helms");
 
+    /** The containers aboard that Cargo Hoists load and unload. */
+    public static final TagKey<Block> CARGO_HOLDS = block("cargo_holds");
+
     private ModTags() {
     }
 

@@ -101,6 +101,10 @@ public final class NeroShipsConfig {
             "the highest fare, in credits, a ship's owner may ask of ferry passengers; 0 makes every ferry free. Fares "
                     + "need a mod that provides credits, such as NeroEconomy; without one ferries are free");
 
+    private static final ConfigValue<Integer> CARGO_HOIST_RATE = SCHEMA.intRange(
+            "cargoHoistRate", 64, 1, 1_024, true,
+            "how many items a Cargo Hoist moves a second between a docked ship and the pier");
+
     private NeroShipsConfig() {
     }
 
@@ -177,6 +181,11 @@ public final class NeroShipsConfig {
     /** The highest ferry fare, in credits; 0 makes every ferry free. */
     public static int maxFerryFare() {
         return MAX_FERRY_FARE.get();
+    }
+
+    /** Items a Cargo Hoist moves a second. */
+    public static int cargoHoistRate() {
+        return CARGO_HOIST_RATE.get();
     }
 
     /** How much ships afloat bob, 0 to 1. */

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Voyage;
 
 class ShipPayloadsTest {
@@ -60,9 +61,10 @@ class ShipPayloadsTest {
         ShipPayloads.PilotHud bound = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.UNDER_WAY, 3.5f, 271.25f,
                 new ShipPayloads.PilotCourse(true, "Northport", 812.5f, 45f));
         assertEquals(bound, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, bound));
-        ShipPayloads.RouteStop port = new ShipPayloads.RouteStop("Northport", 812.5f, 45f, false);
+        ShipPayloads.RouteStop port = new ShipPayloads.RouteStop("Northport", 812.5f, 45f, false,
+                CargoOrder.UNLOAD);
         ShipPayloads.HelmRoute r = new ShipPayloads.HelmRoute(3, true, "Home", Voyage.HOME, Optional.of(port),
-                List.of(port, new ShipPayloads.RouteStop("", -1f, 0f, true)));
+                List.of(port, new ShipPayloads.RouteStop("", -1f, 0f, true, CargoOrder.NONE)));
         assertEquals(r, roundTrip(ShipPayloads.HelmRoute.STREAM_CODEC, r));
         ShipPayloads.HelmFerry ferry = new ShipPayloads.HelmFerry(3, true, true, 25, 1000, true, true, "Northport", 4, 3);
         assertEquals(ferry, roundTrip(ShipPayloads.HelmFerry.STREAM_CODEC, ferry));

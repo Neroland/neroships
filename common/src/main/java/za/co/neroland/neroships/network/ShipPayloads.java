@@ -18,6 +18,7 @@ import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Voyage;
 
 /**
@@ -401,16 +402,18 @@ public final class ShipPayloads {
      * One berth on the helm screen's Route page: its name (possibly empty), blocks to it ({@code -1} in another
      * dimension), its bearing from north, and whether its marker is known to be gone.
      */
-    public record RouteStop(String name, float distance, float bearing, boolean gone) {
+    public record RouteStop(String name, float distance, float bearing, boolean gone, CargoOrder cargo) {
         static void write(FriendlyByteBuf b, RouteStop s) {
             b.writeUtf(s.name, 64);
             b.writeFloat(s.distance);
             b.writeFloat(s.bearing);
             b.writeBoolean(s.gone);
+            b.writeByte(s.cargo.ordinal());
         }
 
         static RouteStop read(FriendlyByteBuf b) {
-            return new RouteStop(b.readUtf(64), b.readFloat(), b.readFloat(), b.readBoolean());
+            return new RouteStop(b.readUtf(64), b.readFloat(), b.readFloat(), b.readBoolean(),
+                    CargoOrder.byIndex(b.readByte()));
         }
     }
 
@@ -564,6 +567,8 @@ public final class ShipPayloads {
         public static final int FERRY_OPEN = 9;
         /** Sets the fare to {@code index} credits. */
         public static final int FERRY_FARE = 10;
+        /** Steps the cargo order of the stop at {@code index} (or {@code Voyage.HOME}) to the next one. */
+        public static final int STOP_CARGO = 11;
         public static final int MAX_TEXT = 64;
         public static final Type<HelmEdit> TYPE = payloadType("helm_edit");
         public static final StreamCodec<FriendlyByteBuf, HelmEdit> STREAM_CODEC = StreamCodec.of(

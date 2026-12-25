@@ -13,6 +13,7 @@ import za.co.neroland.neroships.command.GalleryLayout.Offset;
 import za.co.neroland.neroships.ship.Heading;
 import za.co.neroland.neroships.ship.berth.Berth;
 import za.co.neroland.neroships.ship.berth.Docking;
+import za.co.neroland.neroships.ship.cargo.HoistRules;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 
@@ -114,6 +115,18 @@ class GalleryLayoutTest {
         Offset helm = GalleryLayout.helmOf(GalleryLayout.AFLOAT_BOAT);
         assertTrue(Docking.offsets(new ShipPose(helm.dx() + 0.5, 0, helm.dz() + 0.5, 270), Heading.EAST, place)
                 .inReach(0));
+    }
+
+    @Test
+    void theHoistServesTheBerthFromTheQuay() {
+        Offset at = GalleryLayout.BERTH;
+        Berth berth = new Berth(new Cell(at.dx(), at.dy(), at.dz()), Heading.WEST, GalleryLayout.BERTH_PLAN);
+        for (Offset o : List.of(GalleryLayout.HOIST, GalleryLayout.HOIST_GOODS)) {
+            assertEquals(Kind.AIR, GalleryLayout.shell(o.dx(), o.dy(), o.dz()));
+            assertFalse(GalleryLayout.inBasin(o.dx(), o.dz()));
+        }
+        Offset h = GalleryLayout.HOIST;
+        assertTrue(HoistRules.serves(berth.rect(), at.dy(), h.dx(), h.dy(), h.dz()));
     }
 
     @Test

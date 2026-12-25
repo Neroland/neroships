@@ -85,7 +85,7 @@ To leave, weigh anchor and sail. She docks again only once she has been under wa
 A ship can remember one home berth and a route of up to eight stops. You teach her by sailing there: dock in a berth,
 open the [helm screen](Ship-Helm.md#the-helm-screen), press **Route**, then **Set home berth** or **Add this berth**.
 
-![The Route page of the helm screen: the home berth and three stops with their distances, and the buttons to sail to or remove each](images/helm-route.png)
+![The Route page of the helm screen: the home berth and three stops with their distances, and the buttons for her cargo, to sail to and to remove each](images/helm-route.png)
 
 Press **Sail to** beside a berth to set a course for it. You still steer; the pilot panel names the berth and shows how
 far it is, its compass direction and how far to turn.
@@ -96,11 +96,29 @@ far it is, its compass direction and how far to turn.
   the first, so a ferry keeps going round.
 - A course for the home berth ends when you dock there.
 - Near the berth itself, the docking guide takes over from the course.
-- **Clear course** stops the guidance and keeps the route. **Remove** takes a berth off the list.
+- **Clear course** stops the guidance and keeps the route. **X** takes a berth off the list.
 - *Marker gone* means the berth marker is no longer there; *Another world* means the berth is in another dimension.
 
 The ship's owner and captains may change the route, and her crew can see it. Nobody else can. The home berth and
 route last as long as the ship is afloat: [mooring](Mooring-and-Ship-Storage.md) forgets them.
+
+## Carrying cargo
+
+A ship can load at one berth and unload at the next. Each berth needs a [Cargo Hoist](Harbour.md#cargo-hoist) with a
+container beside it.
+
+1. Put a [Cargo Crate](Deck-Fittings.md#cargo-crate), a Cargo Barrel Rack or a barrel aboard. These are her holds.
+   NeroStorage's freight crates count too. Chests are never touched, so keep your own things in one.
+2. Open the [helm screen](Ship-Helm.md#the-helm-screen) and press **Route**. Press the **Cargo** button beside a berth
+   until it says what you want: **Load** brings goods from the pier aboard, **Unload** puts everything in her holds
+   ashore, and **Cargo** leaves them alone.
+3. Dock there. The hoists start by themselves, and a notice tells you how much they moved.
+
+If you change the order while she lies in that berth, the hoists start on it at once.
+
+The hoists stop when there is nothing left to move or no room for it, and when she sails. They stop loading when she is
+too heavy for her hull: see [Weight and Draft](Weight-and-Draft.md). To choose what goes aboard, put only that in the
+container beside the hoist. A home berth that is also a stop on the route follows the stop's order.
 
 ## Running a ferry
 

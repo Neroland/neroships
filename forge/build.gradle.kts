@@ -1,3 +1,5 @@
+import za.co.neroland.gradle.nerolandNode
+
 // A MinecraftForge node (:forge:<mc>). Everything shared - ForgeGradle, JarJar, the legacy renamer and mixin refmap,
 // common/ source, Maven publishing, Neroland Core, Sentry, mods.toml tokens, the wiki bundle, runs, ecjCheck - is
 // za.co.neroland.forge; this file holds what NeroShips does differently.
@@ -9,3 +11,10 @@ plugins {
 // NeoForge picks the same file up through za.co.neroland.neoforge.
 val minecraft = extensions.getByType<net.minecraftforge.gradle.MinecraftExtensionForProject>()
 minecraft.accessTransformers.from(rootProject.file("common/src/main/resources/META-INF/accesstransformer.cfg"))
+
+val node = nerolandNode
+
+// NeroLogistics, compileOnly against its public API (compat/nerologistics); never shipped or required.
+dependencies {
+    node.siblingCompileOnly("nerologistics", rootProject.property("nerologistics_version").toString())
+}

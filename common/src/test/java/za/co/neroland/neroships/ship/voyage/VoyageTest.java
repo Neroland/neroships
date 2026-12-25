@@ -124,4 +124,44 @@ class VoyageTest {
         assertEquals(0.0, s.bearing(100.5, 50), 1.0e-9);
         assertEquals(180.0, s.bearing(100.5, -50), 1.0e-9);
     }
+
+    @Test
+    void aStopKeepsItsCargoOrderWhenItsBerthIsRenamed() {
+        Voyage v = route(2).withHome(Optional.of(stop(9))).withCargo(1, CargoOrder.LOAD)
+                .withCargo(Voyage.HOME, CargoOrder.UNLOAD);
+        Stop renamed = new Stop("minecraft:overworld", stop(1).marker(), "New Port");
+        Voyage after = v.arrived(renamed).voyage();
+        assertEquals(renamed.withCargo(CargoOrder.LOAD), after.stops().get(1));
+        assertEquals(CargoOrder.LOAD, after.cargoAt(renamed));
+        assertEquals(CargoOrder.UNLOAD, after.cargoAt(stop(9)));
+        assertEquals(CargoOrder.NONE, after.cargoAt(stop(0)));
+        assertSame(v, v.withCargo(2, CargoOrder.LOAD));
+    }
+
+    @Test
+    void theRoutesOrderComesBeforeTheHomeBerths() {
+        Voyage v = route(2).withHome(Optional.of(stop(1))).withCargo(Voyage.HOME, CargoOrder.UNLOAD);
+        assertEquals(CargoOrder.UNLOAD, v.cargoAt(stop(1)));
+        assertEquals(CargoOrder.LOAD, v.withCargo(1, CargoOrder.LOAD).cargoAt(stop(1)));
+    }
+
+    @Test
+    void cargoOrdersAreSavedAndOldRoutesHaveNone() {
+        Voyage v = route(2).withCargo(0, CargoOrder.UNLOAD);
+        JsonElement saved = Voyage.CODEC.encodeStart(JsonOps.INSTANCE, v).result().orElseThrow();
+        assertEquals(v, Voyage.CODEC.parse(JsonOps.INSTANCE, saved).result().orElseThrow());
+        saved.getAsJsonObject().getAsJsonArray("stops").forEach(s -> s.getAsJsonObject().remove("cargo"));
+        assertEquals(route(2), Voyage.CODEC.parse(JsonOps.INSTANCE, saved).result().orElseThrow());
+        saved.getAsJsonObject().getAsJsonArray("stops").forEach(s -> s.getAsJsonObject().addProperty("cargo", "swap"));
+        assertEquals(route(2), Voyage.CODEC.parse(JsonOps.INSTANCE, saved).result().orElseThrow());
+    }
+
+    @Test
+    void theButtonStepsThroughEveryOrder() {
+        assertEquals(CargoOrder.LOAD, CargoOrder.NONE.next());
+        assertEquals(CargoOrder.UNLOAD, CargoOrder.LOAD.next());
+        assertEquals(CargoOrder.NONE, CargoOrder.UNLOAD.next());
+        assertEquals(CargoOrder.NONE, CargoOrder.byIndex(-1));
+        assertEquals(CargoOrder.NONE, CargoOrder.byIndex(3));
+    }
 }

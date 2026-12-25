@@ -30,6 +30,7 @@ import za.co.neroland.neroships.block.AnchorBlock;
 import za.co.neroland.neroships.block.BuoyBlock;
 import za.co.neroland.neroships.block.CapstanBlock;
 import za.co.neroland.neroships.block.CargoCrateBlock;
+import za.co.neroland.neroships.block.CargoHoistBlock;
 import za.co.neroland.neroships.block.CargoRackBlock;
 import za.co.neroland.neroships.block.FaceFittingBlock;
 import za.co.neroland.neroships.block.FittingBlock;
@@ -155,6 +156,9 @@ public final class ModBlocks {
         }
         if (row.has("berth")) {
             return new BerthMarkerBlock(p, row);
+        }
+        if (row.has("hoist")) {
+            return new CargoHoistBlock(p, row);
         }
         if (row.has("spins")) {
             return new PropellerBlock(p, row);
