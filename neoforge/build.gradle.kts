@@ -15,7 +15,7 @@ val mc = node.mc
 // reaches the shipped jar. Run: gradlew :neoforge:26.4.1:runGameTestServer (exits non-zero on a failed test).
 if (mc == "26.4.1") {
     val gametest = sourceSets.maybeCreate("gametest").apply {
-        compileClasspath += sourceSets.main.get().output
+        compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
         runtimeClasspath += sourceSets.main.get().output
     }
     neoForge {

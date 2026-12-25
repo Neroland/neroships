@@ -180,6 +180,7 @@ public final class ModBlocks {
         return switch (row.id()) {
             case "binnacle" -> new InstrumentBlock(p, row, InstrumentBlock.Instrument.BINNACLE);
             case "depth_sounder" -> new InstrumentBlock(p, row, InstrumentBlock.Instrument.DEPTH_SOUNDER);
+            case "ticket_box" -> new InstrumentBlock(p, row, InstrumentBlock.Instrument.TICKET_BOX);
             case "chart_table" -> new InstrumentBlock(p, row, InstrumentBlock.Instrument.CHART_TABLE);
             default -> new FittingBlock(p, row);
         };

@@ -185,6 +185,7 @@ public final class NeroShipsDemoModule implements DemoModule {
         put(ctx, "depth_sounder", 5, 1, 20, Direction.NORTH);
         put(ctx, "steel_helm", 6, 1, 20, Direction.SOUTH);
         put(ctx, "chart_table", 7, 1, 20, Direction.NORTH);
+        put(ctx, "ticket_box", 8, 1, 20, Direction.NORTH);
         put(ctx, "captains_chair", 4, 1, 22, Direction.NORTH);
         put(ctx, "deck_bench", 2, 1, 22, Direction.NORTH);
         put(ctx, "mess_table", 6, 1, 22, null);

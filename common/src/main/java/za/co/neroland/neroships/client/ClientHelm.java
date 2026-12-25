@@ -4,11 +4,12 @@ import net.minecraft.client.Minecraft;
 
 import za.co.neroland.neroships.network.ShipPayloads;
 
-/** The latest helm view and route for the open helm screen. Client only; memory only. */
+/** The latest helm view, route and ferry settings for the open helm screen. Client only; memory only. */
 public final class ClientHelm {
 
     private static volatile ShipPayloads.HelmView view;
     private static volatile ShipPayloads.HelmRoute route;
+    private static volatile ShipPayloads.HelmFerry ferry;
 
     private ClientHelm() {
     }
@@ -27,6 +28,19 @@ public final class ClientHelm {
         }
     }
 
+    public static void receive(ShipPayloads.HelmFerry next) {
+        ferry = next;
+        if (Minecraft.getInstance().gui.screen() instanceof HelmScreen screen) {
+            screen.onFerry(next);
+        }
+    }
+
+    /** The ferry settings for helm menu {@code containerId}, or null when this player may not see them. */
+    public static ShipPayloads.HelmFerry ferry(int containerId) {
+        ShipPayloads.HelmFerry f = ferry;
+        return f != null && f.containerId() == containerId ? f : null;
+    }
+
     /** The route for helm menu {@code containerId}, or null when this player may not see it. */
     public static ShipPayloads.HelmRoute route(int containerId) {
         ShipPayloads.HelmRoute r = route;
@@ -42,5 +56,6 @@ public final class ClientHelm {
     public static void clear() {
         view = null;
         route = null;
+        ferry = null;
     }
 }

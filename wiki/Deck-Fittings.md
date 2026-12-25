@@ -52,6 +52,14 @@ Aboard a launched ship it shows the ship's name (or that it has none), its lengt
 
 - Crafting, shaped 3 by 3 (makes 1): top row Canvas Bolt, Map, Canvas Bolt; middle row any deck planking, empty, any deck planking; bottom row any deck planking, empty, any deck planking.
 
+### Ticket Box
+
+The Ticket Box is a wooden box with a glass front on a post; aboard a ferry, passengers take their tickets at it.
+
+Aboard a ship that [runs as a ferry](Sailing.md#running-a-ferry), use it once to see where she goes next and what the trip costs, and again to take a ticket. You pay on arrival. The ship's captains and crew are told they ride free. On land, or on a ship that carries no passengers, it only shows a notice.
+
+- Crafting, shaped 3 by 3 (makes 1): top row Brass Fittings, Paper, Brass Fittings; middle row any deck planking, Glass, any deck planking; bottom row empty, Stick, empty.
+
 ### Captain's Chair
 
 The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a ship, moored or afloat.

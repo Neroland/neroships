@@ -121,7 +121,33 @@ public final class HelmLayout {
     /** The distance and direction, left of the buttons. */
     public static final int ROUTE_WAY_X = ROUTE_SAIL_X - 62;
 
-    /** The crew and route pages' fixed height. */
+    /** The Ferry button stands beside the route page's chip. */
+    public static final int FERRY_BUTTON_Y = CREW_CHIPS_Y - 2;
+
+    // ---- ferry page (the crew page's height) -----------------------------------------------------------------
+
+    /** The switch, then the fare row, then the facts and the hint. */
+    public static final int FERRY_SWITCH_Y = CREW_ADD_Y;
+    public static final int FERRY_FARE_Y = FERRY_SWITCH_Y + ROW + ROW_GAP;
+    public static final int FERRY_FACTS_Y = FERRY_FARE_Y + ROW + 10;
+    public static final int FERRY_FACT = 14;
+    public static final int FERRY_HINT_Y = FERRY_FACTS_Y + 3 * FERRY_FACT + 4;
+    public static final int FERRY_HINT_LINES = 3;
+    /** The four fare buttons stand in the grid's second and third columns. */
+    public static final int[] FERRY_STEPS = {-10, -1, 1, 10};
+    public static final int FERRY_STEP_W = (span(2) - 3 * GAP) / 4;
+
+    /** X of fare button {@code i}, from the panel's left edge. */
+    public static int ferryStepX(int i) {
+        return columnX(1) + i * (FERRY_STEP_W + GAP);
+    }
+
+    /** The fare after a step, kept between 0 and {@code max}. */
+    public static int fareAfter(int fare, int step, int max) {
+        return Math.max(0, Math.min(max, Math.min(fare, max) + step));
+    }
+
+    /** The crew, route and ferry pages' fixed height. */
     public static final int CREW_HEIGHT = footerY(CREW_DIVIDER) + ROW + PAD;
     /** The tallest the panel gets (a manager of an ownerless ship, three SHIP rows); the screen is made this size. */
     public static final int MAX_HEIGHT = Math.max(mainHeight(3), CREW_HEIGHT);

@@ -342,6 +342,23 @@ def chart_table_top():
     return img
 
 
+@block("ticket_box_front")
+def ticket_box_front():
+    img = Img().each(lambda x, y: at(MAHOGANY, 2.0 + (noise(x, y, 92) - 0.5) * 0.7))
+    plate_frame(img, BRASS, 4, 3, 11, 7)
+    img.rect(5, 4, 10, 6, at(PAPER, 3.6))                                      # the fare card
+    for x, y in ((6, 4), (7, 4), (9, 4), (6, 6), (7, 6), (8, 6)):
+        img.set(x, y, at(IRON, 1.5))
+    img.set(9, 6, at(RED, 2.2))
+    for x in range(5, 11):                                                     # the ticket slot
+        img.set(x, 8, at(BLACK, 0.4))
+        img.set(x, 9, at(BRASS, 2.8))
+    for i in range(16):
+        t = noise(i, 1, 93) * 0.6
+        img.set(i, 0, at(MAHOGANY, 3.0 + t)); img.set(i, 15, at(MAHOGANY, 1.0 + t))
+    return img
+
+
 def signal_lamp_front(lit):
     img = metal(STEEL, 91)
     plate_frame(img, STEEL, 4, 3, 11, 10)

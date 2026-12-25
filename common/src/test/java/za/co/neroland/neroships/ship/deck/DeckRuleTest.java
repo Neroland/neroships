@@ -44,6 +44,17 @@ class DeckRuleTest {
     }
 
     @Test
+    void aPassengerIsOnBoardThoughTheirClientDrawsTheDeckALittleHigher() {
+        FakeDeck deck = new FakeDeck().deck(5, 3);
+        Box3 onASwell = player(100.5, 64.4, 200.5);
+        assertFalse(DeckRule.aboard(true, AT_REST, SIZE, onASwell, deck));
+        assertTrue(DeckRule.onBoard(true, AT_REST, SIZE, onASwell, deck));
+        assertTrue(DeckRule.onBoard(true, AT_REST, SIZE, player(100.5, 63.7, 200.5), deck));
+        assertFalse(DeckRule.onBoard(true, AT_REST, SIZE, player(100.5, 66.0, 200.5), deck), "on a bridge above");
+        assertFalse(DeckRule.onBoard(true, AT_REST, SIZE, player(110.5, 64.0, 200.5), deck), "on the quay");
+    }
+
+    @Test
     void standingOnSomethingElseAboveTheDeckDoesNotRide() {
         FakeDeck deck = new FakeDeck().deck(5, 3);
         // On a bridge two blocks above the deck: on the ground, but not on the ship.

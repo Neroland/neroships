@@ -122,6 +122,7 @@ public final class ContentTable {
         block("binnacle", "deck_fittings", "horizontal", "COPPER", "GOLD", 3.0F, 6.0F, 0, false, boxes(box(4, 0, 4, 12, 13, 12)), true, "player", List.of("shows_heading"), 64, null, false, "solid"),
         block("depth_sounder", "deck_fittings", "horizontal", "METAL", "METAL", 3.5F, 6.0F, 3, false, boxes(box(3, 0, 4, 13, 11, 12)), true, "player", List.of("shows_depth"), 64, null, false, "solid"),
         block("chart_table", "deck_fittings", "horizontal", "WOOD", "WOOD", 2.0F, 3.0F, 0, false, boxes(box(0, 0, 0, 16, 14, 16)), true, "player", List.of(), 64, null, false, "solid"),
+        block("ticket_box", "deck_fittings", "horizontal", "WOOD", "WOOD", 2.0F, 3.0F, 0, false, boxes(box(3, 0, 3, 13, 15, 13)), true, "player", List.of(), 64, null, false, "solid"),
         block("captains_chair", "deck_fittings", "horizontal", "WOOD", "WOOD", 2.0F, 3.0F, 0, false, boxes(box(2, 0, 3, 14, 8, 13), box(3, 8, 11, 13, 16, 13)), true, "player", List.of("seat"), 64, null, false, "solid"),
         block("deck_bench", "deck_fittings", "horizontal", "WOOD", "WOOD", 2.0F, 3.0F, 0, false, boxes(box(0, 0, 3, 16, 8, 12), box(0, 8, 12, 16, 15, 13)), true, "player", List.of("seat"), 64, null, false, "solid"),
         block("hammock", "deck_fittings", "two_cell", "WOOL", "WOOL", 0.8F, 0.8F, 0, false, boxes(box(2, 4, 0, 14, 10, 16)), false, null, List.of("bed"), 1, null, false, "solid"),

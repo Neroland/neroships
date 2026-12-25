@@ -14,6 +14,7 @@ import za.co.neroland.nerolandcore.data.PlayerDataExport;
 import za.co.neroland.nerolandcore.data.SavedDataRecovery;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.server.Ferries;
 import za.co.neroland.neroships.server.LaunchPreviews;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.CrewExport;
@@ -21,7 +22,8 @@ import za.co.neroland.neroships.ship.storage.ShipStore;
 
 /**
  * NeroShips' player data, wired into Neroland Core's compliance seams (common init step 4): the eraser takes a player
- * off every ship's crew (ships they owned become unowned and claimable, and lose their name and route) and then
+ * off every ship's crew (ships they owned become unowned and claimable, and lose their name, route and ferry
+ * service), forgets their ferry tickets, and then
  * refreshes the store's recovery backup, so the erasure reaches the last-known-good copy too; the exporter returns their own ships ({@link CrewExport}).
  * The ship store is the one player-keyed store. Nothing here logs a player.
  */
@@ -62,6 +64,7 @@ public final class ShipData {
     static void erase(MinecraftServer server, UUID player) {
         if (player != null) {
             LaunchPreviews.forget(server, player);
+            Ferries.forget(player);
         }
         ShipStore store = store(server);
         if (store == null || player == null) {
@@ -80,6 +83,6 @@ public final class ShipData {
             return null;
         }
         List<ShipRecord> ships = store.shipsOf(player);
-        return CrewExport.build(player, ships, store::voyage);
+        return CrewExport.build(player, ships, store::voyage, store::ferry);
     }
 }

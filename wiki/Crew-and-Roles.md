@@ -10,6 +10,8 @@ role. The server decides every one of these checks; the game never takes your cl
 | Take the wheel, weigh and drop anchor, moor | yes | yes | no | no |
 | Set the home berth, change the route, set a course | yes | yes | no | no |
 | See the ship's route | yes | yes | yes | no |
+| Run the ship as a [ferry](Sailing.md#running-a-ferry) and set the fare | yes | no | no | no |
+| Take a ferry ticket | rides free | rides free | rides free | yes |
 | Break and place blocks on the ship | yes | yes | no | no |
 | Open the ship's chests, barrels, furnaces and other containers | yes | yes | yes | no |
 | Use the ship's other blocks (doors, levers, buttons) | yes | yes | yes | while **Visitors** is on |
@@ -31,7 +33,7 @@ Server operators may do everything on every ship. They do not appear on a ship's
   becomes its owner, with empty lists. On a server with a land-claim mod you may claim a ship only where you may
   build.
 - Ownership lasts while the ship is afloat. When a ship is moored it becomes blocks again, and its owner, name,
-  lists and route are gone; whoever launches it next owns it.
+  lists, route and ferry settings are gone; whoever launches it next owns it.
 
 ## Adding captains and crew
 
@@ -45,7 +47,7 @@ wheel within a second.
 ## What is stored
 
 A ship's record keeps its owner, captains and crew as game account ids (UUIDs), never names; names are looked up
-only to show them on the owner's screen. The name given to a ship is kept with it, and so are its home berth and route. All of this goes when the ship
+only to show them on the owner's screen. The name given to a ship is kept with it, and so are its home berth, route and ferry settings. All of this goes when the ship
 moors. `/neroships privacy export` shows you what NeroShips keeps about you; Neroland Core's data erasure takes you off
-every ship, and a ship you owned loses its owner, lists, name and route. See `PRIVACY.md` in the repository for the full
+every ship, and a ship you owned loses its owner, lists, name, route and ferry settings. See `PRIVACY.md` in the repository for the full
 notice.
