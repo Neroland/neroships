@@ -222,7 +222,7 @@
   "block.neroships.pier_nameboard": "Pier Nameboard",
   "block.neroships.pier_nameboard.tooltip": "An enamel board on two posts. Use a named item to letter it.",
   "block.neroships.berth_marker": "Berth Marker",
-  "block.neroships.berth_marker.tooltip": "Marks a berth. Place it at the water's edge, looking out; use it to set how a ship lies.",
+  "block.neroships.berth_marker.tooltip": "Marks a berth. Place it at the water's edge or on a tower, looking out; use it to set how a ship lies.",
   "block.neroships.cargo_hoist": "Cargo Hoist",
   "block.neroships.cargo_hoist.tooltip": "Loads and unloads the ship in a berth near it. Put a chest or barrel beside it.",
   "block.neroships.pier_lamp": "Pier Lamp",

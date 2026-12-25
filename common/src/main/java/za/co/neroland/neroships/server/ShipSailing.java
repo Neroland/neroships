@@ -260,13 +260,17 @@ public final class ShipSailing {
                 conn.release();
             }
             if (now % HUD_INTERVAL == 0) {
-                bridge.approach = pilot.isEmpty() || phase != Flight.Phase.WATER ? null
+                bridge.approach = pilot.isEmpty() || phase == Flight.Phase.LANDED ? null
                         : Berths.nearest(level, store, ship, pose(ship), buoy, water, speed(ship.id()));
             }
-            if (phase != Flight.Phase.WATER) {
+            if (lift != 0) {
+                bridge.mayDock = true;
+            }
+            boolean free = phase == Flight.Phase.WATER || airborne && lift == 0 && ShipFlight.steady(ship.id());
+            if (!free) {
                 bridge.docking = null;
             }
-            if (phase != Flight.Phase.WATER || !dock(server, store, level, ship, bridge, pilot.orElse(null), buoy, water, now)) {
+            if (!free || !dock(server, store, level, ship, bridge, pilot.orElse(null), buoy, water, now)) {
                 sail(server, store, level, ship, bridge, pilot, buoy, top, rate, scales.accel(), water, now);
             }
             ship = store.ship(ship.id()).orElse(ship);
@@ -286,8 +290,8 @@ public final class ShipSailing {
 
     /**
      * Eases a ship into its berth, one tick at a time. It starts once a pilot who has sailed puts the telegraph to Stop
-     * close to a free berth, nearly square to it, and the ship has slowed; the pilot takes over again by touching the
-     * telegraph or a turn key. Every step passes the same move test as steering. Returns whether the ship is docking.
+     * close to a free berth, nearly square to it, and the ship has slowed (an airship hovers, near a tower berth's height);
+     * the pilot takes over again by touching the telegraph, a turn key or, in the air, climb or descend. Every step passes the same move test as steering. Returns whether the ship is docking.
      */
     private static boolean dock(MinecraftServer server, ShipStore store, ServerLevel level, ShipRecord ship,
             Bridge bridge, ServerPlayer pilot, ShipBuoyancy.State buoy, MoveRule.Water water, long now) {
@@ -303,7 +307,8 @@ public final class ShipSailing {
         }
         if (bridge.docking == null) {
             Berths.Approach a = bridge.approach;
-            if (!bridge.mayDock || a == null || !a.state().free()
+            if (!bridge.mayDock || a == null || a.place() == null || a.marker().isRemoved()
+                    || a.place().tower() != ShipFlight.airborne(store, ship.id()) || !a.state().free()
                     || !Docking.offsets(pose(ship), ship.bow(), a.place()).inReach(speed(ship.id()))) {
                 return false;
             }
@@ -457,14 +462,17 @@ public final class ShipSailing {
         moveTo(store, ship, new ShipPose(now.x(), rest, now.z(), now.yaw()));
     }
 
-    /** Lifts an airship {@code height} blocks into the air at once, where she then hovers (the gallery's airship). */
-    public static void hover(MinecraftServer server, int shipId, double height) {
+    /** Puts an airship straight into a tower berth, at anchor (the gallery's airship); nothing when it does not fit. */
+    public static void dockAt(MinecraftServer server, int shipId, Berth berth) {
         ShipStore store = ShipStore.get(server);
         store.ship(shipId).ifPresent(ship -> {
-            store.put(ship.withWaterline(Double.NaN));
+            Berth.Place place = berth.place(ship.size(), ship.helm(), ship.bow());
+            if (place == null || !place.tower()) {
+                return;
+            }
+            store.put(ship.withWaterline(Double.NaN).withAnchored(true));
             store.setPhase(shipId, Flight.Phase.AIRBORNE);
-            ShipPose now = pose(ship);
-            moveTo(store, ship, new ShipPose(now.x(), now.y() + height, now.z(), now.yaw()));
+            moveTo(store, ship, new ShipPose(place.x(), place.y(), place.z(), place.turns() * 90.0));
         });
     }
 

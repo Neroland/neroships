@@ -166,7 +166,8 @@ public final class ShipPayloads {
      * {@code ticks} on the client. Block positions of the marker the receiver is at or near; no player.
      */
     public record BerthGuide(int shipId, BerthState state, String name, int minX, int minZ, int maxX, int maxZ,
-            double y, Heading bow, float ahead, float side, float turn, int ticks) implements CustomPacketPayload {
+            double y, Heading bow, float ahead, float side, float turn, float up,
+            int ticks) implements CustomPacketPayload {
         public static final Type<BerthGuide> TYPE = payloadType("berth_guide");
         public static final StreamCodec<FriendlyByteBuf, BerthGuide> STREAM_CODEC = StreamCodec.of(
                 (b, p) -> {
@@ -182,12 +183,13 @@ public final class ShipPayloads {
                     b.writeFloat(p.ahead);
                     b.writeFloat(p.side);
                     b.writeFloat(p.turn);
+                    b.writeFloat(p.up);
                     b.writeVarInt(p.ticks);
                 },
                 b -> new BerthGuide(b.readVarInt(), BerthState.byIndex(b.readUnsignedByte()), b.readUtf(64),
                         b.readInt(), b.readInt(), b.readInt(), b.readInt(), b.readDouble(),
                         Heading.values()[b.readUnsignedByte() & 3], b.readFloat(), b.readFloat(), b.readFloat(),
-                        b.readVarInt()));
+                        b.readFloat(), b.readVarInt()));
 
         @Override
         public Type<BerthGuide> type() {

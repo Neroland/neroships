@@ -13,9 +13,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
 import za.co.neroland.nerolandcore.platform.EnergyLookup;
+import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
+import za.co.neroland.neroships.block.FittingBlock;
 import za.co.neroland.neroships.block.LiftDriveBlockEntity;
 import za.co.neroland.neroships.command.Workboat;
 import za.co.neroland.neroships.registry.ModBlocks;
@@ -25,6 +28,8 @@ import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.berth.BerthPlan;
+import za.co.neroland.neroships.ship.berth.Lie;
 import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.motion.Steering;
 import za.co.neroland.neroships.ship.motion.Throttle;
@@ -255,5 +260,74 @@ final class ShipFlightTests {
                     store.put(t.ship().withPose(new ShipPose(p.x(), p.y(), p.z(), 0)));
                     return t.moor(0);
                 }).start();
+    }
+
+    /** Docks at a tower berth in the air, hangs there on no energy until the marker goes, and comes down again. */
+    static void airshipDocksAtATower(GameTestHelper helper) {
+        Trip t = new Trip(helper);
+        BlockPos post = helper.absolutePos(new BlockPos(WALL_X, 16, 9));
+        BlockPos water = post.below(8);
+        BlockState marker = ModBlocks.block("berth_marker").defaultBlockState()
+                .setValue(FittingBlock.FACING, Direction.WEST);
+        Steps.of(helper).cleanup(() -> {
+            t.leave();
+            t.level.setBlock(post, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            t.level.setBlock(water, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        })
+                .then(t::launch)
+                .then(() -> {
+                    BerthPlan plan = new BerthPlan(Lie.BOW_IN, 17, 6, 1);
+                    for (BlockPos at : new BlockPos[] {post, water}) {
+                        t.level.setBlock(at, marker, Block.UPDATE_CLIENTS);
+                        // The lower one is a berth for ships afloat: an airship passes it by.
+                        ((BerthMarkerBlockEntity) t.level.getBlockEntity(at)).setPlan(plan.withTower(at == post));
+                    }
+                    return true;
+                })
+                .then(() -> t.atLeast(5) && t.keys(Steering.STOP))
+                .then(() -> t.pose().y() > post.getY() - 1.5)
+                .then(() -> {
+                    ShipSailing.setThrottle(t.server, t.id, Throttle.FULL_AHEAD);
+                    return t.keys(0);
+                })
+                .then(() -> t.pose().x() > t.start.x() + 1.5)
+                .then(() -> {
+                    ShipSailing.setThrottle(t.server, t.id, Throttle.STOP);
+                    return true;
+                })
+                .then(() -> ShipSailing.docking(t.id))
+                .then(() -> t.ship().anchored())
+                .then(() -> {
+                    ShipPose p = t.pose();
+                    BlockPos helm = helper.absolutePos(new BlockPos(10, 16, 8))
+                            .offset(Workboat.HELM.getX(), 0, Workboat.HELM.getZ());
+                    helper.assertTrue(p.equals(new ShipPose(helm.getX() + 0.5, post.getY() + 0.5, helm.getZ() + 0.5, 0)),
+                            "she should lie exactly at the tower: " + p);
+                    t.mark = t.drive().stored();
+                    t.start = p;
+                    return true;
+                })
+                .then(() -> t.atLeast(60))
+                .then(() -> {
+                    helper.assertTrue(t.drive().stored() == t.mark, "a ship at a tower should burn nothing");
+                    helper.assertTrue(t.pose().equals(t.start) && t.phase() == Flight.Phase.AIRBORNE,
+                            "she should hang where she docked: " + t.pose());
+                    t.drive().burn(t.drive().stored());
+                    return true;
+                })
+                .then(() -> t.atLeast(60))
+                .then(() -> {
+                    helper.assertTrue(t.pose().equals(t.start), "the tower should hold her without energy");
+                    t.level.setBlock(post, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    return true;
+                })
+                .then(() -> t.pose().y() < t.start.y() - 0.5)
+                .then(() -> {
+                    t.drive().add(LiftDrives.FUEL_ENERGY);
+                    ShipSailing.weigh(t.server, t.id);
+                    return t.keys(Steering.DESCEND);
+                })
+                .then(() -> t.phase() == Flight.Phase.WATER)
+                .then(() -> t.moor(0)).start();
     }
 }

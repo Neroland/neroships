@@ -5,20 +5,25 @@ import java.util.Locale;
 import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
+import za.co.neroland.neroships.block.FittingBlock;
 import za.co.neroland.neroships.command.GalleryLayout.Kind;
 import za.co.neroland.neroships.command.GalleryLayout.Offset;
 import za.co.neroland.neroships.command.fixture.FixturePalette;
 import za.co.neroland.neroships.server.ServerShipBodies;
 import za.co.neroland.neroships.command.fixture.ShipPlan;
+import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
@@ -30,7 +35,7 @@ import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
  * The gallery's fleet: the deep basin of {@link GalleryFleetLayout}, its three multi-deck ships, the holed launch and
- * the airship (lifted into the air once it is launched),
+ * the airship (docked in the air at its tower once it is launched),
  * each launched through the normal journalled (and, for a large hull, sliced) launch, one after the other, labelled
  * with its name and, once afloat, the weight and draft the server counted. The fleet ships are recorded on the gallery
  * site; {@code gallery clear} removes them (their records and their storage plots) and wipes the basin back to air.
@@ -43,6 +48,7 @@ public final class GalleryFleet {
     /** Builds the basin and the ships, then starts launching them in turn. */
     static void build(ServerLevel level, BlockPos origin) {
         placeShell(level, origin);
+        placeTower(level, origin);
         List<GalleryFleetLayout.Slot> slots = GalleryFleetLayout.slots();
         for (GalleryFleetLayout.Slot slot : slots) {
             FixturePalette.build(level, slot.corner().at(origin), slot.plan());
@@ -74,7 +80,10 @@ public final class GalleryFleet {
             refill(level, origin, slot);
             store.ship(result.shipId()).ifPresent(ship -> labelWeight(level, origin, slot, ship));
             if (slot.plan().has(ShipPlan.Part.DRIVE)) {
-                ShipSailing.hover(server, result.shipId(), GalleryFleetLayout.AIRSHIP_RISE);
+                if (level.getBlockEntity(GalleryFleetLayout.towerMarker().at(origin))
+                        instanceof BerthMarkerBlockEntity marker) {
+                    ShipSailing.dockAt(server, result.shipId(), marker.berth());
+                }
             }
             launchFrom(level, origin, slots, index + 1);
         });
@@ -115,6 +124,32 @@ public final class GalleryFleet {
                     }
                 }
             }
+        }
+    }
+
+    /** The airship's tower: its stone, the ladder up it and the Berth Marker on top. */
+    private static void placeTower(ServerLevel level, BlockPos origin) {
+        Offset marker = GalleryFleetLayout.towerMarker();
+        for (int dx = marker.dx() - 2; dx <= marker.dx() + 2; dx++) {
+            for (int dy = GalleryLayout.FLOOR_Y + 1; dy < marker.dy(); dy++) {
+                for (int dz = marker.dz(); dz <= marker.dz() + 3; dz++) {
+                    Kind kind = GalleryFleetLayout.tower(marker, dx, dy, dz);
+                    if (kind != Kind.AIR) {
+                        write(level, origin.offset(dx, dy, dz), stateFor(kind));
+                    }
+                }
+            }
+        }
+        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
+        for (Offset step : GalleryFleetLayout.towerLadder()) {
+            write(level, step.at(origin), ladder);
+        }
+        BlockPos pos = marker.at(origin);
+        write(level, pos, ModBlocks.block("berth_marker").defaultBlockState()
+                .setValue(FittingBlock.FACING, Direction.NORTH));
+        if (level.getBlockEntity(pos) instanceof BerthMarkerBlockEntity berth) {
+            berth.setPlan(GalleryFleetLayout.TOWER_PLAN);
+            berth.setName("Sky Tower");
         }
     }
 

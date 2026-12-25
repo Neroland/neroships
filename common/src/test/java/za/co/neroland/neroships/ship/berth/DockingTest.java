@@ -67,4 +67,32 @@ class DockingTest {
         assertFalse(new Docking.Offsets(0, 0, -40).inReach(0));
         assertSame(Heading.NORTH, PLACE.out());
     }
+
+    @Test
+    void anAirshipComesToTheTowersHeightBeforeItEasesIn() {
+        BerthPlan plan = BERTH.plan().withTower(true);
+        Berth.Place place = new Berth(BERTH.marker(), BERTH.facing(), plan).place(SIZE, HELM, Heading.EAST);
+        assertTrue(place.tower());
+        assertFalse(PLACE.tower());
+        assertEquals(64.5, place.y());
+        for (double height : new double[] {61.2, 64.5, 67.9}) {
+            ShipPose pose = new ShipPose(place.x() - 3, height, place.z() - 5, 12);
+            Docking.Offsets o = Docking.offsets(pose, Heading.EAST, place);
+            assertEquals(64.5 - height, o.up(), 1e-9);
+            assertTrue(o.inReach(0));
+            int ticks = 0;
+            while (!Docking.offsets(pose, Heading.EAST, place).arrived()) {
+                ShipPose next = Docking.next(pose, place);
+                assertTrue(Math.abs(next.y() - pose.y()) <= Docking.SPEED + 1e-9);
+                if (pose.y() != place.y()) {
+                    assertEquals(new ShipPose(pose.x(), next.y(), pose.z(), pose.yaw()), next);
+                }
+                pose = next;
+                assertTrue(++ticks < 1200, "never arrived from " + height);
+            }
+            assertEquals(place.y(), pose.y());
+        }
+        assertFalse(new Docking.Offsets(0, 0, 0, 4.5).inReach(0));
+        assertFalse(new Docking.Offsets(0, 0, 0, -0.5).there());
+    }
 }

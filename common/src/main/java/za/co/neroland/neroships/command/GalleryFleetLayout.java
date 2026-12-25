@@ -11,6 +11,8 @@ import za.co.neroland.neroships.command.fixture.Launch;
 import za.co.neroland.neroships.command.fixture.ShipPlan;
 import za.co.neroland.neroships.command.fixture.Steamer;
 import za.co.neroland.neroships.command.fixture.TallShip;
+import za.co.neroland.neroships.ship.berth.BerthPlan;
+import za.co.neroland.neroships.ship.berth.Lie;
 import za.co.neroland.neroships.ship.hull.Cell;
 
 /**
@@ -18,6 +20,7 @@ import za.co.neroland.neroships.ship.hull.Cell;
  * offsets from the same origin. A deep basin of water inside a stone quay with sea lanterns, and three multi-deck ships
  * on it, bows east, three blocks of water between them and from the quay: the coaster nearest the harbour, then the
  * tall ship, then the steamer; and east of the coaster, in its lane, the holed launch, which fills and goes down.
+ * East of that the airship, which docks in the air at a tower on the south quay once it is launched.
  * Each is built with its keel already as deep as the plan says it will float, so the launch hardly moves it. Pure:
  * the build, the clear and the tests read this one plan.
  */
@@ -39,8 +42,12 @@ public final class GalleryFleetLayout {
     public static final int CLEAR_TOP_Y = 26;
     /** Blocks of water between ships, and between a ship and the quay. */
     public static final int GAP = 3;
-    /** How far above the water the airship is lifted once it is launched. */
-    public static final double AIRSHIP_RISE = 6;
+    /** The airship's tower on the south quay: its middle, how far it reaches each way, and the marker's height. */
+    public static final int TOWER_HALF = 1;
+    public static final int TOWER_MARKER_Y = 7;
+    /** The tower berth: the airship lies along the quay in the air, bow east. */
+    public static final BerthPlan TOWER_PLAN = new BerthPlan(Lie.BOW_RIGHT, Airship.LENGTH + 2, Airship.BEAM + 1, 0,
+            true);
     /** The height of a still water source's surface above its block. */
     public static final double WATER_SURFACE = 8.0 / 9.0;
 
@@ -90,6 +97,36 @@ public final class GalleryFleetLayout {
         label = new Offset(corner.dx() + airship.length() / 2, GalleryLayout.FLOOR_Y + 3, coaster.label().dz());
         slots.add(new Slot(airship, corner, label));
         return slots;
+    }
+
+    /** The Berth Marker at the top of the airship's tower, facing north over the basin. */
+    public static Offset towerMarker() {
+        Slot airship = slots().get(4);
+        return new Offset(airship.corner().dx() + Airship.LENGTH / 2, TOWER_MARKER_Y, BASIN_MAX_Z + 1);
+    }
+
+    /** The ladder up the tower's south side, from the quay to its floor. */
+    public static List<Offset> towerLadder() {
+        Offset m = towerMarker();
+        List<Offset> out = new ArrayList<>();
+        for (int dy = GalleryLayout.FLOOR_Y + 1; dy < TOWER_MARKER_Y; dy++) {
+            out.add(new Offset(m.dx(), dy, m.dz() + 2 + 2 * TOWER_HALF));
+        }
+        return out;
+    }
+
+    /** The tower's stone: a shaft behind the quay's edge and a floor one block wider, with a lantern in each corner. */
+    static Kind tower(Offset marker, int dx, int dy, int dz) {
+        int x = Math.abs(dx - marker.dx());
+        int z = dz - marker.dz();
+        if (dy <= GalleryLayout.FLOOR_Y || dy >= TOWER_MARKER_Y || z < 0 || z > 1 + 2 * TOWER_HALF
+                || x > TOWER_HALF + 1) {
+            return Kind.AIR;
+        }
+        if (dy == TOWER_MARKER_Y - 1) {
+            return x == TOWER_HALF + 1 && (z == 0 || z == 1 + 2 * TOWER_HALF) ? Kind.LANTERN : Kind.QUAY;
+        }
+        return z > 0 && x <= TOWER_HALF ? Kind.QUAY : Kind.AIR;
     }
 
     /**

@@ -143,16 +143,19 @@ public final class Berths {
         Berth berth = marker.berth();
         Berth.Rect r = berth.rect();
         ShipNetwork.send(player, new ShipPayloads.BerthGuide(0, BerthState.PLAN, marker.name(), r.minX(), r.minZ(),
-                r.maxX(), r.maxZ(), surface(level, marker, r), berth.bow(), 0, 0, 0, ticks));
+                r.maxX(), r.maxZ(), surface(level, marker, r), berth.bow(), 0, 0, 0, 0, ticks));
     }
 
-    /** The height of the water in front of a marker, or the marker's own when there is none near below it. */
+    /**
+     * The height a berth is outlined at: of the water in front of its marker, or the marker's own at a tower and when
+     * there is no water near below it.
+     */
     private static double surface(ServerLevel level, BerthMarkerBlockEntity marker, Berth.Rect r) {
         BlockPos pos = marker.getBlockPos();
         int x = (r.minX() + r.maxX()) / 2;
         int z = (r.minZ() + r.maxZ()) / 2;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        if (level.hasChunk(x >> 4, z >> 4)) {
+        if (!marker.plan().tower() && level.hasChunk(x >> 4, z >> 4)) {
             for (int y = pos.getY() + 1; y >= pos.getY() - WATER_BELOW; y--) {
                 if (level.getFluidState(at.set(x, y, z)).is(FluidTags.WATER)) {
                     return y + 0.9;
@@ -166,7 +169,8 @@ public final class Berths {
 
     /**
      * The berth {@code ship} is nearest to: the nearest it fits, else the nearest it does not. Null when none is in
-     * range. The water and the way in are looked at only close by.
+     * range. A ship in the air is guided to tower berths only, any other to berths on the water only. The water and the
+     * way in are looked at only close by.
      */
     static Approach nearest(ServerLevel level, ShipStore store, ShipRecord ship, ShipPose pose,
             ShipBuoyancy.State buoy, MoveRule.Water water, double speed) {
@@ -174,13 +178,15 @@ public final class Berths {
         if (here == null || here.isEmpty()) {
             return null;
         }
+        boolean airborne = ShipFlight.airborne(store, ship.id());
         BerthMarkerBlockEntity best = null;
         BerthMarkerBlockEntity tight = null;
         double bestAt = GUIDE_RANGE;
         double tightAt = SURVEY_RANGE;
         for (BerthMarkerBlockEntity marker : here.values()) {
             BlockPos pos = marker.getBlockPos();
-            if (Math.abs(pos.getX() - pose.x()) > REACH || Math.abs(pos.getZ() - pose.z()) > REACH
+            if (marker.plan().tower() != airborne || airborne && Math.abs(pos.getY() - pose.y()) > GUIDE_RANGE
+                    || Math.abs(pos.getX() - pose.x()) > REACH || Math.abs(pos.getZ() - pose.z()) > REACH
                     || ShipAccess.shipAt(level, pos).isPresent()) {
                 continue;
             }
@@ -213,9 +219,11 @@ public final class Berths {
     /** The marker of the berth {@code ship} lies in, square and in its place; null when it lies in none. */
     static BerthMarkerBlockEntity lyingAt(ServerLevel level, ShipRecord ship) {
         ShipPose pose = ShipSailing.pose(ship);
+        boolean airborne = ShipFlight.airborne(ShipStore.get(level.getServer()), ship.id());
         for (BerthMarkerBlockEntity marker : LOADED.getOrDefault(level, Map.of()).values()) {
             BlockPos pos = marker.getBlockPos();
-            if (Math.abs(pos.getX() - pose.x()) > REACH || Math.abs(pos.getZ() - pose.z()) > REACH) {
+            if (marker.plan().tower() != airborne || Math.abs(pos.getX() - pose.x()) > REACH
+                    || Math.abs(pos.getZ() - pose.z()) > REACH) {
                 continue;
             }
             Berth.Place place = marker.berth().place(ship.size(), ship.helm(), ship.bow());
@@ -256,12 +264,13 @@ public final class Berths {
         if (offsets.there()) {
             return BerthState.DOCKED;
         }
-        if (occupied(store, ship, place.hull())) {
+        double y = place.tower() ? place.y() : pose.y();
+        if (occupied(store, ship, place.hull(), y - ship.pivot().y())) {
             return BerthState.OCCUPIED;
         }
         if (offsets.distance() <= SURVEY_RANGE) {
             MoveRule.Verdict verdict = MoveRule.check(buoy.hull(), ship.pivot(),
-                    new ShipPose(place.x(), pose.y(), place.z(), place.turns() * 90.0), water,
+                    new ShipPose(place.x(), y, place.z(), place.turns() * 90.0), water,
                     new LevelMoveProbe(level));
             if (verdict == MoveRule.Verdict.BLOCKED) {
                 return BerthState.BLOCKED;
@@ -273,8 +282,8 @@ public final class Berths {
         return offsets.inReach(speed) ? BerthState.READY : BerthState.OPEN;
     }
 
-    /** Whether another afloat ship's box reaches into {@code hull}. */
-    private static boolean occupied(ShipStore store, ShipRecord ship, Berth.Rect hull) {
+    /** Whether another afloat ship's box reaches into {@code ship}'s, lying in {@code hull} with its keel at {@code y}. */
+    private static boolean occupied(ShipStore store, ShipRecord ship, Berth.Rect hull, double y) {
         for (ShipRecord other : store.ships()) {
             if (other.id() == ship.id() || other.state() != ShipLifecycle.AFLOAT
                     || !other.dimension().equals(ship.dimension())) {
@@ -282,7 +291,8 @@ public final class Berths {
             }
             Box3 box = other.withPose(ShipSailing.pose(other)).transform()
                     .boxToWorld(new Box3(0.1, 0, 0.1, other.size().x() - 0.1, other.size().y(), other.size().z() - 0.1));
-            if (hull.overlaps(box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
+            if (hull.overlaps(box.minX(), box.minZ(), box.maxX(), box.maxZ()) && box.minY() < y + ship.size().y()
+                    && box.maxY() > y) {
                 return true;
             }
         }
@@ -297,6 +307,6 @@ public final class Berths {
                 ? surface((ServerLevel) approach.marker().getLevel(), approach.marker(), r) : ship.waterline();
         ShipNetwork.send(pilot, new ShipPayloads.BerthGuide(ship.id(), approach.state(), approach.marker().name(),
                 r.minX(), r.minZ(), r.maxX(), r.maxZ(), y, approach.berth().bow(), (float) o.ahead(),
-                (float) o.side(), (float) o.turn(), GUIDE_TICKS));
+                (float) o.side(), (float) o.turn(), (float) o.up(), GUIDE_TICKS));
     }
 }

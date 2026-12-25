@@ -50,11 +50,37 @@ Hold sprint over water or open ground.
 A landed airship stands still and uses no energy. Hold jump to take off again. You can [moor](Mooring-and-Ship-Storage.md)
 her on land or water, but not in the air.
 
-An airship docks in a [berth](Sailing.md#docking-in-a-berth) from the water, like any other ship.
+Afloat, an airship docks in a [berth](Sailing.md#docking-in-a-berth) like any other ship. In the air, she docks at a
+tower.
+
+## Docking at a tower
+
+A tower berth is a [Berth Marker](Harbour.md#berth-marker) set to **Airships**. She docks beside it in the air, with the
+deck her helm stands on level with the floor the marker stands on, so you can step across.
+
+![An airship lying in the air beside a stone tower in the gallery's basin](images/tower-berth.png)
+
+1. Build a tower with room beside it for the ship: her hull hangs below the marker's floor, and her masts and envelope
+   rise above it.
+2. Place a Berth Marker at the tower's edge, facing out. Open its screen and choose **Airships**, then set how ships
+   lie, the length and the beam.
+3. Fly within 48 blocks. The pilot panel names the berth and tells you how far to go: ahead or astern, left or right,
+   and up or down.
+4. Within 8 blocks of her place, 4 blocks of its height and 30 degrees of its heading, set the telegraph to **Stop** and
+   let go of jump and sprint. She comes level first, eases herself in and drops anchor.
+
+![An airship above a tower berth: the panel says how far to go and her place is outlined in the air](images/tower-guide.png)
+
+**An airship docked at a tower uses no energy** and never sinks, however long she stays. Weigh anchor, then climb, descend
+or sail to leave.
+
+A tower can be her home berth or a stop on her [route](Sailing.md#sailing-a-route), and
+[Cargo Hoists](Harbour.md#cargo-hoist) and the ferry work there as at a pier. A ship in the air never docks at a berth
+for ships afloat, and a ship on the water never docks at a tower.
 
 ## Energy
 
-Flying uses energy and sailing does not. A Lift Drive holds 400,000 NF. Fill it in either of two ways:
+Flying uses energy. Sailing, standing on land and lying at a [tower](#docking-at-a-tower) do not. A Lift Drive holds 400,000 NF. Fill it in either of two ways:
 
 - Right-click it with coal or charcoal, for 64,000 NF each.
 - Connect power. It takes Neroland energy from any side, from cables on land or from a generator aboard.

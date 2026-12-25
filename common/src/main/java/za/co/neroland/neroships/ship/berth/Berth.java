@@ -7,7 +7,8 @@ import za.co.neroland.neroships.ship.pose.GridRotation;
 /**
  * A berth in the world: the marker's cell, the way it faces (out over the water) and its plan. The berth is a
  * rectangle of block columns in front of the marker, centred on it along the pier, with its near edge
- * {@code offset} blocks off the marker's front. Pure.
+ * {@code offset} blocks off the marker's front. At a tower berth an airship lies in the air, the deck her helm stands on
+ * level with the floor the marker stands on. Pure.
  */
 public record Berth(Cell marker, Heading facing, BerthPlan plan) {
 
@@ -24,12 +25,18 @@ public record Berth(Cell marker, Heading facing, BerthPlan plan) {
      * Where one ship lies in this berth.
      *
      * @param x     world X of the centre of its helm
+     * @param y     world Y of the centre of its helm at a tower; NaN on the water, where a ship floats at its draft
      * @param z     world Z of the centre of its helm
      * @param turns clockwise quarter turns from the heading it was launched with
      * @param reach blocks from its helm to the farthest side of its hull, which swings widest as it turns
      * @param out   the way out over the water from the pier
      */
-    public record Place(double x, double z, int turns, int reach, Heading out, Rect hull) {
+    public record Place(double x, double y, double z, int turns, int reach, Heading out, Rect hull) {
+
+        /** Whether the ship lies here in the air. */
+        public boolean tower() {
+            return !Double.isNaN(y);
+        }
     }
 
     /** The world heading of the bow of a ship lying here. */
@@ -90,6 +97,7 @@ public record Berth(Cell marker, Heading facing, BerthPlan plan) {
         }
         Rect hull = rect(along(), width, depth);
         int reach = Math.max(Math.max(-minX, maxX), Math.max(-minZ, maxZ)) + 1;
-        return new Place(hull.minX() - minX + 0.5, hull.minZ() - minZ + 0.5, turns, reach, facing, hull);
+        return new Place(hull.minX() - minX + 0.5, plan.tower() ? marker.y() + 0.5 : Double.NaN,
+                hull.minZ() - minZ + 0.5, turns, reach, facing, hull);
     }
 }
