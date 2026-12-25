@@ -35,18 +35,19 @@ import static za.co.neroland.neroships.client.HelmLayout.span;
 /**
  * The helm screen, in the flat navy look of {@link HelmStyle} on the grid of {@link HelmLayout}: a header with the
  * ship's name and state chips, the owner and your role; tiles for blocks, size, weight and draft; the bridge buttons
- * (wheel, anchor, moor); for the ship's own people the route page (home berth, stops, course); for the owner the name
- * field, the visitors switch and the crew page; the claim button on a ship with no owner; and a footer with the last
+ * (wheel, anchor, moor); for the ship's own people the route page (home berth, stops, course) and behind it the ferry
+ * page (passengers and the fare, set by the owner); for the owner the name field, the visitors switch and the crew page; the claim button on a ship with no owner; and a footer with the last
  * outcome and Done. The panel is as tall as the rows shown. The client
  * decides nothing: it draws the server's {@link ShipPayloads.HelmView}, sends the button index through vanilla's
  * menu-button packet and each edit as one {@link ShipPayloads.HelmEdit}; the server checks both. Client only.
  */
 public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
 
-    private enum Page { MAIN, CREW, ROUTE }
+    private enum Page { MAIN, CREW, ROUTE, FERRY }
 
     private ShipPayloads.HelmView view;
     private ShipPayloads.HelmRoute route;
+    private ShipPayloads.HelmFerry ferry;
     private Page shown = Page.MAIN;
     private int page;
     private String shape = "";
@@ -96,10 +97,22 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         }
     }
 
+    /** The ship's ferry settings arrived from the server. */
+    void onFerry(ShipPayloads.HelmFerry next) {
+        if (next.containerId() != menu.containerId) {
+            return;
+        }
+        ferry = next;
+        if (!shapeOf(view).equals(shape)) {
+            rebuildWidgets();
+        }
+    }
+
     private String shapeOf(ShipPayloads.HelmView v) {
         return v == null ? "" : v.flags() + "/" + v.captains().size() + "/" + v.crew().size() + "/" + shown + "/"
                 + page + "/" + (route == null ? "" : route.docked() + "/" + route.course() + "/"
-                + route.home().isPresent() + "/" + route.stops().size());
+                + route.home().isPresent() + "/" + route.stops().size()) + "/"
+                + (ferry == null ? "" : ferry.open() + "/" + ferry.fare() + "/" + ferry.maxFare());
     }
 
     private boolean has(int flag) {
@@ -117,6 +130,9 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         }
         if (route == null) {
             route = ClientHelm.route(menu.containerId);
+        }
+        if (ferry == null) {
+            ferry = ClientHelm.ferry(menu.containerId);
         }
         shape = shapeOf(view);
         nameBox = null;
@@ -139,6 +155,7 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         switch (shown) {
             case CREW -> initCrewPage();
             case ROUTE -> initRoutePage();
+            case FERRY -> initFerryPage();
             default -> initMainPage();
         }
         int footer = HelmLayout.footerY(shown != Page.MAIN ? HelmLayout.CREW_DIVIDER : footerDivider());
@@ -209,10 +226,10 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         rebuildWidgets();
     }
 
-    private void backButton() {
+    private void backButton(Page to) {
         addRenderableWidget(new HelmStyle.Flat(leftPos + WIDTH - PAD - 56, topPos + PAD - 2, 56,
                 HelmLayout.SMALL_ROW, Component.translatable("neroships.helm.button.back"), HelmStyle.Kind.NORMAL,
-                b -> show(Page.MAIN)));
+                b -> show(to)));
     }
 
     /** One berth on the route page: the stop's place in {@link ShipPayloads.HelmRoute}, or {@code Voyage.HOME}. */
@@ -231,9 +248,14 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
     }
 
     private void initRoutePage() {
-        backButton();
+        backButton(Page.MAIN);
         if (route == null) {
             return;
+        }
+        if (ferry != null) {
+            addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(2), topPos + HelmLayout.FERRY_BUTTON_Y, COLUMN,
+                    HelmLayout.SMALL_ROW, Component.translatable("neroships.helm.button.ferry"),
+                    HelmStyle.Kind.NORMAL, b -> show(Page.FERRY)));
         }
         boolean command = has(ShipPayloads.HelmView.CAN_COMMAND);
         int y = topPos + HelmLayout.CREW_ADD_Y;
@@ -268,8 +290,30 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         b.active = active;
     }
 
+    private void initFerryPage() {
+        backButton(Page.ROUTE);
+        if (ferry == null) {
+            return;
+        }
+        boolean manage = has(ShipPayloads.HelmView.CAN_MANAGE);
+        boolean open = ferry.open();
+        HelmStyle.Flat carry = addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(0),
+                topPos + HelmLayout.FERRY_SWITCH_Y, span(3), ROW, Component.translatable("neroships.helm.ferry.carry"),
+                HelmStyle.Kind.SWITCH, open, b -> edit(ShipPayloads.HelmEdit.FERRY_OPEN, open ? 0 : 1, "")));
+        carry.active = manage;
+        for (int i = 0; i < HelmLayout.FERRY_STEPS.length; i++) {
+            int step = HelmLayout.FERRY_STEPS[i];
+            int next = HelmLayout.fareAfter(ferry.fare(), step, ferry.maxFare());
+            HelmStyle.Flat b = addRenderableWidget(new HelmStyle.Flat(leftPos + HelmLayout.ferryStepX(i),
+                    topPos + HelmLayout.FERRY_FARE_Y, HelmLayout.FERRY_STEP_W, ROW,
+                    Component.literal((step > 0 ? "+" : "") + step), HelmStyle.Kind.NORMAL,
+                    x -> edit(ShipPayloads.HelmEdit.FERRY_FARE, next, "")));
+            b.active = manage && next != ferry.fare();
+        }
+    }
+
     private void initCrewPage() {
-        backButton();
+        backButton(Page.MAIN);
         int y = topPos + HelmLayout.CREW_ADD_Y;
         playerFieldX = columnX(0);
         playerFieldY = HelmLayout.CREW_ADD_Y;
@@ -464,7 +508,7 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         if (playerBox != null && playerFieldW > 0) {
             HelmStyle.field(graphics, x + playerFieldX, y + playerFieldY, playerFieldW, ROW, playerBox.isFocused());
         }
-        if (view != null && shown != Page.MAIN) {
+        if (view != null && (shown == Page.CREW || shown == Page.ROUTE)) {
             int all = shown == Page.CREW ? entries().size() : calls().size();
             int rows = Math.min(HelmLayout.PER_PAGE, all - page * HelmLayout.PER_PAGE);
             for (int i = 0; i < rows; i++) {
@@ -489,6 +533,7 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         switch (shown) {
             case CREW -> labelsCrew(graphics);
             case ROUTE -> labelsRoute(graphics);
+            case FERRY -> labelsFerry(graphics);
             default -> labelsMain(graphics);
         }
         footer(graphics, shown != Page.MAIN ? HelmLayout.CREW_DIVIDER : footerDivider());
@@ -620,8 +665,8 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         String here = !route.docked() ? Component.translatable("neroships.helm.route.chip.not_docked").getString()
                 : route.berth().isEmpty() ? Component.translatable("neroships.helm.route.chip.docked").getString()
                 : Component.translatable("neroships.helm.route.chip.docked_at", route.berth()).getString();
-        HelmStyle.chip(graphics, font, here, PAD, HelmLayout.CREW_CHIPS_Y, HelmStyle.SLATE,
-                route.docked() ? HelmStyle.ACCENT : HelmStyle.SUBTLE);
+        HelmStyle.chip(graphics, font, HelmLayout.ellipsize(here, span(2) - HelmStyle.chipWidth(font, ""), font::width),
+                PAD, HelmLayout.CREW_CHIPS_Y, HelmStyle.SLATE, route.docked() ? HelmStyle.ACCENT : HelmStyle.SUBTLE);
         HelmStyle.divider(graphics, PAD, HelmLayout.CREW_ADD_Y - 5, INNER);
         List<Call> calls = calls();
         int ly = HelmLayout.CREW_LIST_Y;
@@ -651,6 +696,44 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
             ly += HelmLayout.LIST_ROW;
         }
         pagerLabel(graphics, HelmLayout.pages(calls.size()));
+    }
+
+    private void labelsFerry(GuiGraphicsExtractor graphics) {
+        HelmStyle.text(graphics, font, Component.translatable("neroships.helm.ferry.title").getString(), PAD,
+                HelmLayout.HEADER_Y, HelmStyle.ACCENT, 1.5f);
+        if (ferry == null) {
+            return;
+        }
+        HelmStyle.chip(graphics, font, Component.translatable(ferry.running() ? "neroships.helm.ferry.chip.running"
+                : "neroships.helm.ferry.chip.not_running").getString(), PAD, HelmLayout.CREW_CHIPS_Y, HelmStyle.SLATE,
+                ferry.running() ? HelmStyle.ACCENT : HelmStyle.SUBTLE);
+        HelmStyle.divider(graphics, PAD, HelmLayout.CREW_ADD_Y - 5, INNER);
+        int fare = Math.min(ferry.fare(), ferry.maxFare());
+        HelmStyle.fitted(graphics, font, (fare == 0 ? Component.translatable("neroships.helm.ferry.fare.free")
+                : Component.translatable("neroships.helm.ferry.fare", String.format(Locale.ROOT, "%,d", fare)))
+                .getString(), PAD, HelmLayout.FERRY_FARE_Y + 6, COLUMN, HelmStyle.TEXT, HelmStyle.Align.LEFT);
+        String next = !ferry.bound() ? Component.translatable("neroships.helm.ferry.no_course").getString()
+                : ferry.next().isEmpty() ? Component.translatable("neroships.pilot.panel.berth").getString()
+                : ferry.next();
+        int y = HelmLayout.FERRY_FACTS_Y;
+        y = fact(graphics, "neroships.helm.ferry.next", next, y);
+        y = fact(graphics, "neroships.helm.ferry.passengers", Integer.toString(ferry.passengers()), y);
+        fact(graphics, "neroships.helm.ferry.tickets", Integer.toString(ferry.tickets()), y);
+        int hy = HelmLayout.FERRY_HINT_Y;
+        for (String line : HelmLayout.wrap(Component.translatable(ferry.currency() ? "neroships.helm.ferry.hint"
+                : "neroships.helm.ferry.hint.no_currency").getString(), INNER, HelmLayout.FERRY_HINT_LINES,
+                font::width)) {
+            graphics.text(font, line, PAD, hy, HelmStyle.SUBTLE, false);
+            hy += 10;
+        }
+    }
+
+    /** One "label, value" line of the ferry page; returns the next line's y. */
+    private int fact(GuiGraphicsExtractor graphics, String key, String value, int y) {
+        HelmStyle.fitted(graphics, font, Component.translatable(key).getString(), PAD, y, COLUMN, HelmStyle.SUBTLE,
+                HelmStyle.Align.LEFT);
+        HelmStyle.fitted(graphics, font, value, columnX(1), y, span(2), HelmStyle.TEXT, HelmStyle.Align.LEFT);
+        return y + HelmLayout.FERRY_FACT;
     }
 
     /** How far a berth is and in which direction, or why that is not said. */

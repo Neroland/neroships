@@ -51,6 +51,16 @@ public final class DeckRule {
     }
 
     /**
+     * Whether a player with box {@code entity} is on board, as the server sees them. The player's own client places them
+     * on the deck it draws, a little behind the server's in the swell, so the deck may be {@value #BOARD_LIFT} blocks
+     * under the feet of someone who stands.
+     */
+    public static boolean onBoard(boolean onGround, ShipTransform transform, Cell size, Box3 entity,
+            DeckShapes shapes) {
+        return DeckGeometry.touches(transform, size, feet(entity, onGround ? BOARD_LIFT : AIR_REACH), shapes);
+    }
+
+    /**
      * Where the feet of an entity with box {@code entity} belong when they sank into the ship boxes {@code boxes}
      * (world space, each overlapping the entity): the highest top of a box that reaches below the feet and rises above
      * them by at most {@code maxLift}, or NaN when the feet are in no such box. A box beside the entity that starts at

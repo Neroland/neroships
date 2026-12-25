@@ -1,6 +1,7 @@
 package za.co.neroland.neroships.gametest;
 
 import java.util.List;
+import java.util.UUID;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -14,8 +15,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import za.co.neroland.nerolandcore.economy.Currency;
+import za.co.neroland.nerolandcore.economy.CurrencyApi;
+import za.co.neroland.nerolandcore.economy.CurrencyProvider;
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
+import za.co.neroland.neroships.block.FittingBlock;
 import za.co.neroland.neroships.client.BerthScreen;
 import za.co.neroland.neroships.client.ClientPreview;
 import za.co.neroland.neroships.client.HelmScreen;
@@ -23,14 +28,19 @@ import za.co.neroland.neroships.client.PreviewScreen;
 import za.co.neroland.neroships.command.GalleryCommands;
 import za.co.neroland.neroships.command.GalleryLayout;
 import za.co.neroland.neroships.command.Workboat;
+import za.co.neroland.neroships.network.ShipPayloads;
+import za.co.neroland.neroships.registry.ModBlocks;
+import za.co.neroland.neroships.server.Ferries;
 import za.co.neroland.neroships.server.ShipHelm;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.ship.ShipBlocks;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.crew.ShipCrew;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.voyage.Ferry;
 import za.co.neroland.neroships.ship.voyage.Stop;
 import za.co.neroland.neroships.ship.voyage.Voyage;
 
@@ -53,6 +63,7 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
             previewALaunch(ctx, sp);
             dockInABerth(ctx, sp);
             planARoute(ctx, sp);
+            openAFerry(ctx, sp);
         }
     }
 
@@ -185,6 +196,87 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
         ctx.setScreen(() -> null);
         ctx.waitTicks(10);
         ctx.takeScreenshot("route_panel");
+    }
+
+    /** On that route: the helm's Ferry page opens her to passengers, and a visitor takes a ticket at a Ticket Box. */
+    private static void openAFerry(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        CurrencyProvider before = CurrencyApi.provider();
+        BlockPos box = sp.getServer().computeOnServer(server -> {
+            CurrencyApi.setProvider(new RichProvider());
+            ShipStore store = ShipStore.get(server);
+            int id = store.gallery().orElseThrow().ship();
+            ShipRecord ship = store.ship(id).orElseThrow();
+            store.put(ship.withCrew(ShipCrew.ownedBy(server.getPlayerList().getPlayers().get(0).getUUID())));
+            store.setFerry(id, new Ferry(false, 25));
+            ShipPilots.release(server.getPlayerList().getPlayers().get(0));
+            BlockPos helm = ShipBlocks.pos(ship.plotOrigin()).offset(ship.helm().x(), ship.helm().y(), ship.helm().z());
+            BlockPos at = helm.offset(1, 0, -1);
+            server.overworld().setBlockAndUpdate(at, ModBlocks.block("ticket_box").defaultBlockState()
+                    .setValue(FittingBlock.FACING, Direction.NORTH));
+            ShipHelm.openScreen(server.getPlayerList().getPlayers().get(0), store.ship(id).orElseThrow(), helm);
+            return at;
+        });
+        try {
+            ctx.waitFor(mc -> mc.gui.screen() instanceof HelmScreen);
+            ctx.waitTicks(10);
+            ctx.clickScreenButton("neroships.helm.button.route");
+            ctx.waitTicks(5);
+            ctx.clickScreenButton("neroships.helm.button.ferry");
+            ctx.waitTicks(5);
+            ctx.clickScreenButton("neroships.helm.ferry.carry");
+            for (int i = 0; i < 100 && !sp.getServer().computeOnServer(server -> ferry(server).running()); i++) {
+                ctx.waitTick();
+            }
+            check(sp.getServer().computeOnServer(server -> ferry(server).running()), "the ferry should be running");
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("helm_ferry");
+            ctx.setScreen(() -> null);
+            // Now someone else's ship, so the player is a passenger.
+            sp.getServer().runOnServer(server -> {
+                ShipStore store = ShipStore.get(server);
+                ShipRecord ship = store.ship(store.gallery().orElseThrow().ship()).orElseThrow();
+                store.put(ship.withCrew(ShipCrew.ownedBy(new UUID(0, 1))));
+            });
+            ctx.waitTicks(200);
+            use(ctx, box);
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("ticket_box");
+            use(ctx, box);
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("ticket_taken");
+            check(sp.getServer().computeOnServer(server -> ferry(server).tickets()) == 1, "a ticket should be taken");
+        } finally {
+            sp.getServer().runOnServer(server -> CurrencyApi.setProvider(before));
+        }
+    }
+
+    private static ShipPayloads.HelmFerry ferry(MinecraftServer server) {
+        ShipStore store = ShipStore.get(server);
+        return Ferries.view(server, store.ship(store.gallery().orElseThrow().ship()).orElseThrow(), 0);
+    }
+
+    /** Everyone has credits; nothing is kept. */
+    private static final class RichProvider implements CurrencyProvider {
+
+        @Override
+        public long getBalance(UUID player, Currency currency) {
+            return 1000;
+        }
+
+        @Override
+        public boolean deposit(UUID player, Currency currency, long amount) {
+            return true;
+        }
+
+        @Override
+        public boolean withdraw(UUID player, Currency currency, long amount) {
+            return true;
+        }
+
+        @Override
+        public void forgetPlayer(UUID player) {
+            // Nothing is kept.
+        }
     }
 
     private static boolean hasHome(MinecraftServer server) {

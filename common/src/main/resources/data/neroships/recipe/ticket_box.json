@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "DGD",
+    " S "
+  ],
+  "key": {
+    "B": "neroships:brass_fittings",
+    "P": "minecraft:paper",
+    "D": "#neroships:deck_planking",
+    "G": "minecraft:glass",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "neroships:ticket_box",
+    "count": 1
+  }
+}

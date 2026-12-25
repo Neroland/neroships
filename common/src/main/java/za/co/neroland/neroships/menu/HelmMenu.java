@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.network.ShipPayloads;
+import za.co.neroland.neroships.server.Ferries;
 import za.co.neroland.neroships.server.ShipAccess;
 import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipHelm;
@@ -146,6 +147,8 @@ public class HelmMenu extends AbstractContainerMenu {
         ShipHelm.Outcome out;
         if (p.op() == ShipPayloads.HelmEdit.RENAME) {
             out = ShipHelm.rename(sender, ship, p.text());
+        } else if (p.op() == ShipPayloads.HelmEdit.FERRY_OPEN || p.op() == ShipPayloads.HelmEdit.FERRY_FARE) {
+            out = Ferries.edit(sender, ship, p.op(), p.index());
         } else if (p.op() >= ShipPayloads.HelmEdit.SET_HOME) {
             out = Voyages.edit(sender, ship, p.op(), p.index());
         } else if (!ShipAccess.mayManage(sender, ship)) {
@@ -279,6 +282,7 @@ public class HelmMenu extends AbstractContainerMenu {
                 blocks, ship.size(), tonnes, draft, owner, captains, hands, status));
         if (Voyages.maySee(viewer, ship)) {
             ShipNetwork.send(viewer, Voyages.view(server, ship, containerId));
+            ShipNetwork.send(viewer, Ferries.view(server, ship, containerId));
         }
     }
 

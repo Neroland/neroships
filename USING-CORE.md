@@ -27,6 +27,7 @@ Core is consumed per cell as `za.co.neroland.nerolandcore:nerolandcore-<loader>-
 | Core API | Used for |
 |----------|----------|
 | `config.ConfigSchema` / `ConfigManager` / `ConfigValue` | `config/neroships.properties` |
+| `economy.CurrencyApi` / `CoreCurrencies` | Ferry fares: `hasRealProvider`, `getBalance` and one `transfer` from passenger to owner (source `neroships`, reason `ferry_fare`). With no provider, trips are free |
 | `registry.RegistrationProvider` | Cross-loader registration (the creative tab so far) |
 
 NeroShips adds nothing to Core's creative tab and nothing to Core's network channel. `data.SavedDataRecovery`,

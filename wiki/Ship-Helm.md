@@ -115,8 +115,11 @@ The Route page keeps the ship's home berth and the stops of her route; see
 
 ![The Route page of the helm screen](images/helm-route.png)
 
+**Ferry** on the Route page opens the Ferry page, for the owner: a switch to carry passengers and the fare; see
+[Running a ferry](Sailing.md#running-a-ferry).
+
 Owner, captains and operators may use the wheel, the anchor and Moor, and change the route. Only the owner (or an operator) changes the
-name, the visitors setting and the crew. Every button is checked by the server, which also refuses it once you are
+name, the visitors setting, the crew and the ferry settings. Every button is checked by the server, which also refuses it once you are
 out of reach of the helm. The screen closes when the ship moors or sails out of your reach.
 
 ## What does not come along yet

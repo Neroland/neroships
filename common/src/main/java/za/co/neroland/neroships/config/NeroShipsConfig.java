@@ -96,6 +96,11 @@ public final class NeroShipsConfig {
             "water, in cubic blocks per tick, that comes in through each opening of a breached hull below the "
                     + "waterline (at most 16 openings count)");
 
+    private static final ConfigValue<Integer> MAX_FERRY_FARE = SCHEMA.intRange(
+            "maxFerryFare", 1_000, 0, 1_000_000, true,
+            "the highest fare, in credits, a ship's owner may ask of ferry passengers; 0 makes every ferry free. Fares "
+                    + "need a mod that provides credits, such as NeroEconomy; without one ferries are free");
+
     private NeroShipsConfig() {
     }
 
@@ -167,6 +172,11 @@ public final class NeroShipsConfig {
     /** Water per opening per tick through a breach, cubic blocks. */
     public static double floodRate() {
         return FLOOD_RATE.get();
+    }
+
+    /** The highest ferry fare, in credits; 0 makes every ferry free. */
+    public static int maxFerryFare() {
+        return MAX_FERRY_FARE.get();
     }
 
     /** How much ships afloat bob, 0 to 1. */

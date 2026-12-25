@@ -102,6 +102,33 @@ far it is, its compass direction and how far to turn.
 The ship's owner and captains may change the route, and her crew can see it. Nobody else can. The home berth and
 route last as long as the ship is afloat: [mooring](Mooring-and-Ship-Storage.md) forgets them.
 
+## Running a ferry
+
+The owner of a ship can carry passengers along her route for a fare. She needs a route of two stops or more, and
+**Visitors may use blocks** switched on.
+
+1. Fit a [Ticket Box](Deck-Fittings.md#ticket-box) aboard, where passengers can reach it.
+2. Open the [helm screen](Ship-Helm.md#the-helm-screen), press **Route**, then **Ferry**.
+3. Switch on **Carry passengers along the route** and set the fare for a trip to the next stop.
+4. Set a course and sail. The page counts the passengers aboard and the tickets taken; it never says who they are.
+
+![The Ferry page of the helm screen: carrying passengers switched on, a fare of 25, and the next stop, passengers and tickets](images/helm-ferry.png)
+
+As a passenger:
+
+- When you step aboard, a notice shows the next stop and the fare.
+- Use the Ticket Box to see the price, and use it again to take a ticket. Nothing is paid yet, but you need enough
+  credits to take one.
+- You pay when she docks at that stop with you still aboard. The owner is told how much came in and from how many.
+- Step off early, log out, or sail with a captain who never gets there, and you pay nothing.
+- A ticket is for one trip at the price you were shown, even if the fare changes on the way.
+
+![A passenger takes a ticket to Northport for 25 credits at the Ticket Box](images/ticket-taken.png)
+
+The ship's own captains and crew ride free. Fares are in credits, so they need a mod that provides them, such as
+NeroEconomy; on a server without one every trip is free. The server setting `maxFerryFare` (1,000 by default) caps
+the fare. The ferry settings last as long as the ship is afloat.
+
 ## What stops a ship
 
 Every tick the server tests where the ship would be next. Each hull block, turned to the ship's heading, must not

@@ -135,6 +135,11 @@ public final class ShipClient implements ClientSink {
     }
 
     @Override
+    public void helmFerry(ShipPayloads.HelmFerry p) {
+        ClientHelm.receive(p);
+    }
+
+    @Override
     public void launchView(ShipPayloads.LaunchView p) {
         ClientPreview.receive(p);
     }

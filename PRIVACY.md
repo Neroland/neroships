@@ -18,7 +18,9 @@ saved-data recovery (which keeps one backup copy). For each ship afloat it holds
 - its **home berth and route**, if its owner or a captain saved them: the dimension, position and name of at most nine
   berth markers, which one it is heading for and which it has called at this round. No player id, and not who saved
   them. They are shown only to the ship's owner, captains and crew (on the helm screen as distances, on a map as
-  places), never logged, and never sent to the companion app.
+  places), never logged, and never sent to the companion app;
+- whether its owner **runs it as a ferry, and the fare**: a switch and a number. Visitors aboard are shown the next
+  stop's name and the fare. No passenger is ever stored.
 
 It also holds the journal of a launch or mooring in progress (the blocks being moved and their contents, and a copy
 of the ship's record, cleared as soon as the transfer ends), and where the operator's gallery was built.
@@ -26,7 +28,7 @@ of the ship's record, cleared as soon as the transfer ends), and where the opera
 **Why**: to decide who may steer, anchor, moor, build on and use a ship (legitimate interest in running the game the
 server's players chose to play; GDPR Art. 6(1)(f), POPIA s11(1)(f)).
 
-**How long**: a ship's record, with its owner, lists, name, home berth and route, is deleted when the ship is moored. While a ship stays
+**How long**: a ship's record, with its owner, lists, name, home berth, route and ferry settings, is deleted when the ship is moored. While a ship stays
 afloat its record stays. If the server turns on Neroland Core's retention (`dataRetentionDays`), a player who has not
 played for that long is erased as below.
 
@@ -53,13 +55,13 @@ players who are sent its blocks) and is not stored on the plaque.
 
 - `/neroships privacy export` (any player) shows you, as JSON you can copy, every ship afloat that lists you: its
   number, your role, its dimension and position, its state and whether it is at anchor. If you own it, also its name,
-  the visitors setting, its home berth and route, and how many captains and crew it lists. Never another player's id or name.
+  the visitors setting, its home berth and route, whether it runs as a ferry and its fare, and how many captains and crew it lists. Never another player's id or name.
 - Neroland Core's data export includes the same section.
 
 ### Erasure
 
 Neroland Core's data erasure (`/neroland data eraseme`, or an operator's erase) reaches NeroShips: you are taken off
-every ship's lists, and every ship you owned loses its owner, its lists, its name, its home berth and its route and becomes ownerless (anyone may
+every ship's lists, and every ship you owned loses its owner, its lists, its name, its home berth, its route and its ferry settings and becomes ownerless (anyone may
 claim it). The ships themselves, being blocks other players may stand on, stay afloat. The backup copy is refreshed
 straight after, so the erasure reaches it too.
 
@@ -74,6 +76,10 @@ straight after, so the erasure reaches it too.
 - **An open launch preview**: which moored helm a player is previewing and the blocks and sides they left out. Shown to
   that player alone, and forgotten when they launch, cancel, walk away, change dimension or log out, after ten minutes
   without use, on data erasure and when the server stops. Never saved, exported or logged.
+- **Ferry passengers and tickets**: who is aboard a running ferry, and for each ticket its holder, the ship, the stop, the
+  price and the owner to be paid. A ticket goes when the ship docks at its stop, when the trip can no longer be made,
+  when its holder logs out, on data erasure and when the server stops. The owner sees only counts and a sum, never who
+  travelled. Never saved, exported or logged.
 - **Rate limits** for the launch preview, the helm screen, the wheel and the export command, and short-lived message cooldowns: kept
   per online player for a few seconds and never saved.
 
@@ -106,6 +112,12 @@ None of these stores anything new.
 
 All of this session memory is dropped for a player by Neroland Core's data erasure, together with the ship records
 above.
+
+### Fares
+
+A fare is paid through Neroland Core's currency API, straight from the passenger's balance to the owner's, when the ferry
+arrives. NeroShips keeps no record of it. The mod that provides the credits (NeroEconomy, for example) may list the
+payment in both players' transaction history under its own privacy rules.
 
 ### Logs, alerts and notifications
 

@@ -505,8 +505,42 @@ public final class ShipPayloads {
     }
 
     /**
+     * The helm screen's Ferry page, sent with {@link HelmRoute}. Passengers and tickets are counts; nobody is named.
+     *
+     * @param open     whether the owner has opened the ship to passengers
+     * @param running  whether she carries them now (open, owned, visitors allowed, two stops)
+     * @param maxFare  the server's highest fare (0: every ferry is free)
+     * @param currency whether the server has credits to pay with
+     * @param bound    whether she has a course, which is then {@code next} (its name, possibly empty)
+     */
+    public record HelmFerry(int containerId, boolean open, boolean running, int fare, int maxFare, boolean currency,
+            boolean bound, String next, int passengers, int tickets) implements CustomPacketPayload {
+        public static final Type<HelmFerry> TYPE = payloadType("helm_ferry");
+        public static final StreamCodec<FriendlyByteBuf, HelmFerry> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.containerId);
+                    b.writeBoolean(p.open);
+                    b.writeBoolean(p.running);
+                    b.writeVarInt(p.fare);
+                    b.writeVarInt(p.maxFare);
+                    b.writeBoolean(p.currency);
+                    b.writeBoolean(p.bound);
+                    b.writeUtf(p.next, 64);
+                    b.writeVarInt(p.passengers);
+                    b.writeVarInt(p.tickets);
+                },
+                b -> new HelmFerry(b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readVarInt(),
+                        b.readBoolean(), b.readBoolean(), b.readUtf(64), b.readVarInt(), b.readVarInt()));
+
+        @Override
+        public Type<HelmFerry> type() {
+            return TYPE;
+        }
+    }
+
+    /**
      * One edit on the open helm screen: rename, add a captain or crew member by an online player's name, or remove one
-     * by their place on the list; or a change to the ship's home berth and route. The server
+     * by their place on the list; or a change to the ship's home berth, route or ferry service. The server
      * re-checks the open menu, the ship, the sender's rights and its rate limit.
      *
      * @param op    {@code HelmEdit.*}
@@ -526,6 +560,10 @@ public final class ShipPayloads {
         public static final int ADD_STOP = 6;
         public static final int REMOVE_STOP = 7;
         public static final int SET_COURSE = 8;
+        /** Opens the ship to passengers ({@code index} 1) or closes it (0). */
+        public static final int FERRY_OPEN = 9;
+        /** Sets the fare to {@code index} credits. */
+        public static final int FERRY_FARE = 10;
         public static final int MAX_TEXT = 64;
         public static final Type<HelmEdit> TYPE = payloadType("helm_edit");
         public static final StreamCodec<FriendlyByteBuf, HelmEdit> STREAM_CODEC = StreamCodec.of(

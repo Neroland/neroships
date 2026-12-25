@@ -33,7 +33,7 @@ public final class ShipNetwork {
             StreamCodec<? super FriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) { }
 
     public static final String CHANNEL = "main";
-    public static final String PROTOCOL_VERSION = "8";
+    public static final String PROTOCOL_VERSION = "9";
     private static final List<Clientbound<?>> CLIENTBOUND = new ArrayList<>();
     private static final List<Serverbound<?>> SERVERBOUND = new ArrayList<>();
     private static final AtomicBoolean DECLARED = new AtomicBoolean();
@@ -95,6 +95,8 @@ public final class ShipNetwork {
                 p -> ClientSink.Holder.get().helmView(p));
         clientbound(ShipPayloads.HelmRoute.TYPE, ShipPayloads.HelmRoute.STREAM_CODEC,
                 p -> ClientSink.Holder.get().helmRoute(p));
+        clientbound(ShipPayloads.HelmFerry.TYPE, ShipPayloads.HelmFerry.STREAM_CODEC,
+                p -> ClientSink.Holder.get().helmFerry(p));
         clientbound(ShipPayloads.LaunchView.TYPE, ShipPayloads.LaunchView.STREAM_CODEC,
                 p -> ClientSink.Holder.get().launchView(p));
         clientbound(ShipPayloads.LaunchViewEnd.TYPE, ShipPayloads.LaunchViewEnd.STREAM_CODEC,

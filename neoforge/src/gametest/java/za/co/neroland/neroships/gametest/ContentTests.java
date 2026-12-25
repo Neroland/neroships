@@ -239,7 +239,7 @@ final class ContentTests {
                 && plate.text().isEmpty(), "a sneak-use clears the nameboard");
 
         // Deck instruments and the capstan answer on land with a notice; they must not fail.
-        for (String id : List.of("binnacle", "depth_sounder", "chart_table", "capstan")) {
+        for (String id : List.of("binnacle", "depth_sounder", "chart_table", "ticket_box", "capstan")) {
             helper.assertTrue(useEmpty(player, level, placed.get(id)).consumesAction(), id + " should answer a use");
         }
 

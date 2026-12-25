@@ -39,7 +39,7 @@ public final class GalleryContentLayout {
             List.of(new Segment("hull", 19, 24), all("decor")),
             List.of(all("access")),
             List.of(new Segment("deck_fittings", 0, 19)),
-            List.of(new Segment("deck_fittings", 19, 21), all("harbour")),
+            List.of(new Segment("deck_fittings", 19, 22), all("harbour")),
             List.of(all("items")));
 
     /**

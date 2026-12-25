@@ -9,6 +9,7 @@
     "neroships:ships_bell",
     "neroships:binnacle",
     "neroships:depth_sounder",
+    "neroships:ticket_box",
     "neroships:cargo_crate",
     "neroships:cargo_barrel_rack",
     "neroships:signal_lamp",

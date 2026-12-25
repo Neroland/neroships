@@ -381,6 +381,13 @@ block("chart_table", "Chart Table", "deck_fittings", "horizontal", "A navigator'
       WOOD, [shaped(["CMC", "D D", "D D"], {"C": C, "M": "minecraft:map", "D": D})],
       properties=FACING, facing_rule="player", shape=[[0, 0, 0, 16, 14, 16]], waterloggable=True, tags=["deck_fittings"],
       behaviour="Decorative. A later phase may open the ship's own map from it.")
+block("ticket_box", "Ticket Box", "deck_fittings", "horizontal", "Aboard a ferry: use it twice to take a ticket to the next stop.",
+      "The Ticket Box sells passage on a ship run as a ferry: used aboard, it shows the next stop and the fare, and used again it gives a ticket. The fare is paid on arrival.",
+      WOOD, [shaped(["BPB", "DGD", " S "], {"B": B, "P": "minecraft:paper", "D": D, "G": G, "S": S})],
+      properties=FACING, facing_rule="player", shape=[[3, 0, 3, 13, 15, 13]], waterloggable=True,
+      tags=["deck_fittings"], highlight="machines",
+      behaviour="On use aboard an afloat ship: the ferry's next stop and fare, then a ticket (server.Ferries). On "
+                "land: a notice. No block entity; it holds no credits.")
 block("captains_chair", "Captain's Chair", "deck_fittings", "horizontal", "Use it to sit down.",
       "The Captain's Chair is a mahogany armchair with an azure cushion; use it to sit, on land or aboard a ship, moored or afloat.",
       WOOD, [shaped(["D  ", "DCD", "S S"], {"D": D, "C": C, "S": S})],

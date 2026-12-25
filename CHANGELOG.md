@@ -4,6 +4,23 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.18] - 2026-12-25
+
+### Added
+
+- **Ferries.** Open your ship to passengers and set a fare on the helm screen's new Ferry page. She needs a route of two
+  stops or more, and visitors allowed aboard.
+- **Ticket Box.** Passengers use it twice to take a ticket to the next stop. They pay you when she docks there with them
+  still aboard; if she never arrives, or they get off early, nobody pays.
+- Fares are in credits and need a mod that provides them, such as NeroEconomy. Without one, every trip is free.
+- The server setting `maxFerryFare` caps the fare (1,000 by default; 0 makes every ferry free).
+- The gallery and the demo world's exhibit show the Ticket Box.
+- The privacy export lists whether ships you own run as ferries, and their fare.
+
+### Changed
+
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0-beta.17] - 2026-12-24
 
 ### Added

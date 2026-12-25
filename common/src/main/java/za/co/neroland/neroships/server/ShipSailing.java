@@ -295,6 +295,7 @@ public final class ShipSailing {
             conn.settle(Steering.State.REST);
             store.ship(ship.id()).ifPresent(r -> store.put(r.withAnchored(true)));
             Optional<Stop> next = Voyages.arrived(server, ship, bridge.dockingAt, pilot);
+            Ferries.arrived(server, ship, Voyages.stop(ship.dimension(), bridge.dockingAt));
             String berth = bridge.dockingAt.name();
             ShipNotices.good(pilot, Component.translatable("neroships.notice.docked"),
                     next.isPresent() ? Component.translatable("neroships.notice.docked.next",

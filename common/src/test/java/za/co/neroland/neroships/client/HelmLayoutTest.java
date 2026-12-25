@@ -128,4 +128,16 @@ class HelmLayoutTest {
         assertTrue(HelmLayout.canRename("New", "Old"));
         assertTrue(HelmLayout.canRename("New", ""));
     }
+
+    @Test
+    void theFerryPageFitsAndTheFareStaysInRange() {
+        int last = HelmLayout.FERRY_STEPS.length - 1;
+        assertTrue(HelmLayout.ferryStepX(last) + HelmLayout.FERRY_STEP_W <= HelmLayout.WIDTH - HelmLayout.PAD);
+        assertTrue(HelmLayout.ferryStepX(0) >= HelmLayout.columnX(0) + HelmLayout.COLUMN);
+        assertTrue(HelmLayout.FERRY_HINT_Y + HelmLayout.FERRY_HINT_LINES * 10 <= HelmLayout.CREW_DIVIDER);
+        assertEquals(0, HelmLayout.fareAfter(5, -10, 1000));
+        assertEquals(1000, HelmLayout.fareAfter(995, 10, 1000));
+        assertEquals(15, HelmLayout.fareAfter(5, 10, 1000));
+        assertEquals(40, HelmLayout.fareAfter(500, -10, 50), "a fare over the server's highest starts from that");
+    }
 }
