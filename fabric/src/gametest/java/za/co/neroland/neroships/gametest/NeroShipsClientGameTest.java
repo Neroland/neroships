@@ -27,6 +27,7 @@ import za.co.neroland.neroships.client.ClientPreview;
 import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.PreviewScreen;
 import za.co.neroland.neroships.command.GalleryCommands;
+import za.co.neroland.neroships.command.GalleryFleetLayout;
 import za.co.neroland.neroships.command.GalleryLayout;
 import za.co.neroland.neroships.command.Workboat;
 import za.co.neroland.neroships.network.ShipPayloads;
@@ -67,6 +68,7 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
             dockInABerth(ctx, sp);
             planARoute(ctx, sp);
             openAFerry(ctx, sp);
+            dockAtATower(ctx, sp);
         }
     }
 
@@ -177,6 +179,52 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
         use(ctx, GalleryLayout.HOIST.at(origin));
         ctx.waitTicks(5);
         ctx.takeScreenshot("cargo_hoist_used");
+    }
+
+    /** At the fleet basin's tower: the airship leaves her berth in the air, climbs a little and docks there again. */
+    private static void dockAtATower(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        BlockPos marker = GalleryFleetLayout.towerMarker().at(new BlockPos(0, 200, 0));
+        ctx.setScreen(() -> null);
+        sp.getServer().runCommand("setblock 74 209 1 minecraft:barrier");
+        sp.getServer().runCommand("tp @a 74.5 210 1.5 135 28");
+        int ship = sp.getServer().computeOnServer(server -> {
+            ShipPilots.release(server.getPlayerList().getPlayers().get(0));
+            return ShipStore.get(server).gallery().orElseThrow().fleet().get(4);
+        });
+        ctx.waitTicks(60);
+        sp.getConnection().waitForChunksRender();
+        use(ctx, marker);
+        ctx.waitFor(mc -> mc.gui.screen() instanceof BerthScreen);
+        ctx.waitTicks(20);
+        ctx.takeScreenshot("tower_screen");
+        ctx.setScreen(() -> null);
+        sp.getServer().runCommand("setblock 80 211 8 minecraft:barrier");
+        sp.getServer().runCommand("tp @a 80.5 212 8.5 142 22");
+        double height = sp.getServer().computeOnServer(server -> {
+            ShipStore store = ShipStore.get(server);
+            ShipPilots.take(server.getPlayerList().getPlayers().get(0), store.ship(ship).orElseThrow());
+            ShipSailing.weigh(server, ship);
+            ShipSailing.setThrottle(server, ship, Throttle.SLOW_AHEAD);
+            return store.ship(ship).orElseThrow().pose().y();
+        });
+        ctx.waitTicks(5);
+        ctx.getInput().holdKeyFor(o -> o.keyJump, 20);
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("tower_guide");
+        sp.getServer().runOnServer(server -> ShipSailing.setThrottle(server, ship, Throttle.STOP));
+        for (int i = 0; i < 200 && !sp.getServer().computeOnServer(server -> ShipSailing.docking(ship)); i++) {
+            ctx.waitTick();
+        }
+        check(sp.getServer().computeOnServer(server -> ShipSailing.docking(ship)), "the airship should start docking");
+        for (int i = 0; i < 800 && sp.getServer().computeOnServer(server -> ShipSailing.docking(ship)); i++) {
+            ctx.waitTick();
+        }
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("tower_docked");
+        check(sp.getServer().computeOnServer(server -> {
+            ShipRecord r = ShipStore.get(server).ship(ship).orElseThrow();
+            return r.anchored() && r.pose().y() == height;
+        }), "the airship should lie at anchor at her tower");
     }
 
     /** In that berth: the helm's Route page saves her home and shows her stops, and the panel points at the next one. */

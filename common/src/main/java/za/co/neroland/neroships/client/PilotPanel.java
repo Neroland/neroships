@@ -89,7 +89,8 @@ public final class PilotPanel {
         }
         int x = right ? graphics.guiWidth() - MARGIN - WIDTH : MARGIN;
         ShipPayloads.BerthGuide berth = ClientBerths.guide(h.shipId());
-        int height = berth == null ? HEIGHT : HEIGHT + BERTH_HEIGHT - (showsWay(berth) ? 0 : LINE);
+        int height = berth == null ? HEIGHT : HEIGHT + BERTH_HEIGHT - (showsWay(berth) ? 0 : LINE)
+                + (showsRise(berth) ? LINE : 0);
         if (h.course().set()) {
             height += COURSE_HEIGHT;
         }
@@ -213,6 +214,16 @@ public final class PilotPanel {
                         Component.translatable(turn < 0 ? "neroships.pilot.panel.berth.turn_port"
                                 : "neroships.pilot.panel.berth.turn_starboard", Math.abs(turn)));
         line(graphics, font, way, x, y + 2 * LINE, TEXT);
+        if (showsRise(b)) {
+            int up = Math.round(b.up());
+            line(graphics, font, Component.translatable(up < 0 ? "neroships.pilot.panel.berth.down"
+                    : "neroships.pilot.panel.berth.up", Math.abs(up)), x, y + 3 * LINE, TEXT);
+        }
+    }
+
+    /** Whether the panel says how far to climb or descend to a tower berth. */
+    private static boolean showsRise(ShipPayloads.BerthGuide b) {
+        return showsWay(b) && Math.round(b.up()) != 0;
     }
 
     /** Whether the panel gives the way to the berth: not once docked, nor for a berth too small for the ship. */

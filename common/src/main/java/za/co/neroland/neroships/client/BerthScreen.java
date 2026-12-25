@@ -10,20 +10,21 @@ import za.co.neroland.neroships.ship.berth.BerthPlan;
 import za.co.neroland.neroships.ship.berth.Lie;
 
 /**
- * The Berth Marker's screen, in the look of {@link HelmStyle}: how a ship lies, the berth's length and beam and its
+ * The Berth Marker's screen, in the look of {@link HelmStyle}: whether it takes ships on the water or airships, how a ship lies, the berth's length and beam and its
  * distance from the marker. It stands at the left edge and leaves the world undimmed, because the berth's outline on
  * the water is what is being set. Every press is a vanilla menu button; the server changes the marker. Client only.
  */
 public class BerthScreen extends AbstractContainerScreen<BerthMenu> {
 
     private static final int WIDTH = 176;
-    private static final int HEIGHT = 170;
+    private static final int HEIGHT = 204;
     private static final int PAD = 10;
     private static final int INNER = WIDTH - 2 * PAD;
     private static final int GAP = 4;
-    private static final int LIE_Y = 36;
+    private static final int KIND_Y = 36;
+    private static final int LIE_Y = 70;
     private static final int LIE_H = 18;
-    private static final int ROWS_Y = 86;
+    private static final int ROWS_Y = 120;
     private static final int ROW = 20;
     private static final int STEP_W = 20;
     private static final String[] SETTINGS = {"length", "beam", "offset"};
@@ -46,6 +47,13 @@ public class BerthScreen extends AbstractContainerScreen<BerthMenu> {
         clearWidgets();
         shown = menu.plan();
         int half = (INNER - GAP) / 2;
+        for (int i = 0; i < 2; i++) {
+            boolean tower = i == 1;
+            addRenderableWidget(new HelmStyle.Flat(leftPos + PAD + i * (half + GAP), topPos + KIND_Y, half, LIE_H,
+                    Component.translatable(tower ? "neroships.berth.kind.tower" : "neroships.berth.kind.water"),
+                    tower == shown.tower() ? HelmStyle.Kind.PRIMARY : HelmStyle.Kind.NORMAL,
+                    b -> press(tower ? BerthMenu.BUTTON_TOWER : BerthMenu.BUTTON_WATER)));
+        }
         for (Lie lie : Lie.values()) {
             int i = lie.ordinal();
             addRenderableWidget(new HelmStyle.Flat(leftPos + PAD + (i % 2) * (half + GAP),
@@ -99,6 +107,7 @@ public class BerthScreen extends AbstractContainerScreen<BerthMenu> {
     *///?}
         BerthPlan plan = menu.plan();
         HelmStyle.fitted(graphics, font, title.getString(), PAD, PAD, INNER, HelmStyle.TEXT, HelmStyle.Align.LEFT);
+        HelmStyle.caption(graphics, font, Component.translatable("neroships.berth.kind"), PAD, KIND_Y - 9);
         HelmStyle.caption(graphics, font, Component.translatable("neroships.berth.lie"), PAD, LIE_Y - 9);
         int[] values = {plan.length(), plan.beam(), plan.offset()};
         for (int row = 0; row < SETTINGS.length; row++) {

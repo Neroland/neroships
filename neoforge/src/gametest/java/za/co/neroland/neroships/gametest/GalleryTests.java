@@ -122,6 +122,8 @@ final class GalleryTests {
                 }
             }
             helper.assertTrue(store.phase(fleet.get(SLOTS - 1)) == Flight.Phase.AIRBORNE, "the airship must hover");
+            helper.assertTrue(store.ship(fleet.get(SLOTS - 1)).orElseThrow().pose().y()
+                    == origin.getY() + GalleryFleetLayout.TOWER_MARKER_Y + 0.5, "the airship must lie at her tower");
             helper.assertTrue(labels(level, origin).size()
                     == GalleryLayout.LABELS.size() + GalleryContentLayout.LABELS.size() + 2 * SLOTS,
                     "every label is up");

@@ -44,9 +44,10 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
     Helm, steel railings and a yellow plated stack capped by a funnel (about 3,540 t);
   - a **holed launch** east of the coaster, 13 blocks long: a small open boat with a cobblestone bottom, caulked plank
     sides and the Brass Helm, with a hole two blocks tall in its port side below the waterline (about 90 t);
-  - an **airship** hovering east of the launch, 15 blocks long: a planked hull hung by four masts under a wool envelope,
-    with the Brass Helm and two charged Lift Drives (about 76 t). When its energy runs out it sinks slowly onto the
-    water below (see [Airships](Airships.md)).
+  - an **airship** docked in the air at a stone tower on the south quay, 15 blocks long: a planked hull hung by four
+    masts under a wool envelope, with the Brass Helm and two charged Lift Drives (about 76 t). A ladder leads up to
+    the tower's Berth Marker, and the airship lies there without using energy (see [Docking at a
+    tower](Airships.md#docking-at-a-tower)).
 
   The gallery launches them one after another, which takes a few seconds; until then they stand in the basin as
   blocks. Afloat they have no owner, so anyone may sail them, and each floats as deep as its weight makes it, the

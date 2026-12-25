@@ -17,7 +17,7 @@ import za.co.neroland.neroships.ship.berth.BerthPlan;
 import za.co.neroland.neroships.ship.berth.Lie;
 
 /**
- * The Berth Marker's menu. It holds no items: the four numbers of the marker's {@link BerthPlan} are synced as menu
+ * The Berth Marker's menu. It holds no items: the settings of the marker's {@link BerthPlan} are synced as menu
  * data and every change is a vanilla menu button, checked again on the server (the menu still valid, the marker still
  * there, the player's right to change it) and limited to {@value #ACTIONS_PER_SECOND} a second. While it is open the
  * viewer is sent the berth's outline.
@@ -26,6 +26,9 @@ public class BerthMenu extends AbstractContainerMenu {
 
     /** Buttons 0..3 choose a {@link Lie} by index. */
     public static final int BUTTON_LIE = 0;
+    /** This button makes it a berth on the water, the next one a tower berth. */
+    public static final int BUTTON_WATER = 4;
+    public static final int BUTTON_TOWER = 5;
     /** From here, four buttons a setting: the settings in the order of the menu data, the steps of {@link #STEPS}. */
     public static final int BUTTON_STEP = 10;
     /** What the four step buttons add. */
@@ -35,6 +38,8 @@ public class BerthMenu extends AbstractContainerMenu {
     public static final int LENGTH = 1;
     public static final int BEAM = 2;
     public static final int OFFSET = 3;
+    public static final int TOWER = 4;
+    private static final int DATA = 5;
 
     private static final int ACTIONS_PER_SECOND = 12;
     private static final int OUTLINE_TICKS = 20;
@@ -48,7 +53,7 @@ public class BerthMenu extends AbstractContainerMenu {
 
     /** The client's menu. */
     public BerthMenu(int containerId, Inventory inventory) {
-        this(containerId, BlockPos.ZERO, new SimpleContainerData(4));
+        this(containerId, BlockPos.ZERO, new SimpleContainerData(DATA));
     }
 
     /** The server's menu for {@code marker}. */
@@ -61,7 +66,8 @@ public class BerthMenu extends AbstractContainerMenu {
                     case LIE -> plan.lie().ordinal();
                     case LENGTH -> plan.length();
                     case BEAM -> plan.beam();
-                    default -> plan.offset();
+                    case OFFSET -> plan.offset();
+                    default -> plan.tower() ? 1 : 0;
                 };
             }
 
@@ -72,7 +78,7 @@ public class BerthMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 4;
+                return DATA;
             }
         });
     }
@@ -86,7 +92,8 @@ public class BerthMenu extends AbstractContainerMenu {
 
     /** The plan as last synced. */
     public BerthPlan plan() {
-        return new BerthPlan(Lie.byIndex(data.get(LIE)), data.get(LENGTH), data.get(BEAM), data.get(OFFSET));
+        return new BerthPlan(Lie.byIndex(data.get(LIE)), data.get(LENGTH), data.get(BEAM), data.get(OFFSET),
+                data.get(TOWER) != 0);
     }
 
     /** The button that adds {@code STEPS[step]} to {@code setting}. */
@@ -98,6 +105,9 @@ public class BerthMenu extends AbstractContainerMenu {
     public static BerthPlan pressed(BerthPlan plan, int button) {
         if (button >= BUTTON_LIE && button < BUTTON_LIE + Lie.values().length) {
             return plan.withLie(Lie.byIndex(button - BUTTON_LIE));
+        }
+        if (button == BUTTON_WATER || button == BUTTON_TOWER) {
+            return plan.withTower(button == BUTTON_TOWER);
         }
         int i = button - BUTTON_STEP;
         if (i < 0 || i >= 3 * STEPS.length) {

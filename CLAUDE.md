@@ -6,7 +6,7 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.1.0-beta.20 — airships, cargo hoists, ferries, home berths and routes, berths and docking, launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.1.0-beta.21 — tower berths, airships, cargo hoists, ferries, home berths and routes, berths and docking, launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
 the anchor block, spinning propellers, the captain's log, sleeping in a hammock afloat)** (`mod_version`; Core pin 1.37.4).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
@@ -96,6 +96,12 @@ aboard). Drives hold `liftPerDrive` tonnes each and burn `liftEnergyRate` per to
 SINKS slowly and stays steerable, never falls. In the air `MoveRule` runs without a water test; mooring is refused; a
 ship whose chunk is not loaded waits and burns nothing. Landing needs half the keel layer on solid ground.
 
+Tower berths (0.1.0-beta.21): `BerthPlan.tower` makes a marker a berth for airships in the air; `Berth.Place` then has a
+height (the deck the helm stands on level with the marker's floor, `Place.tower()`). `Berths` guides an airborne ship only
+to towers and any other only to water berths. `Docking` moves the height first, then eases in (`CAPTURE_RISE`), and a
+climb or descend key gives the ship back. `ShipFlight.towered`: anchored in a tower berth she burns nothing and never
+sinks; it is looked at every 20 ticks and still holds while the marker's chunk is not loaded.
+
 The content set (117 blocks, 7 items) is defined once in `tools/content/design.py`; `tools/gen_textures.py` and
 `tools/gen_resources.py` write every model, texture, blockstate, loot table, recipe, unlock, tag and the English
 fragment `tools/lang/content.en_us.json` (merged into `en_us.json`; never hand-edit generated files) and the
@@ -130,7 +136,7 @@ while `Heave` raises the presented pose by a small, slow swell (`shipBobbing`). 
 draft plus `keelClearance` and tests the hull deck by deck (`MoveRule.Hull` segments). Clients get `ShipBuoy`
 (protocol 5), apply the same heave, and draw a wake behind a ship under way. The helm screen and pilot panel show
 weight, draft and an overload warning. The gallery adds a fleet basin of three multi-deck ships built from NeroShips blocks
-the holed launch and a hovering airship (`command.GalleryFleet`, `GalleryFleetLayout`, `command.fixture`).
+the holed launch and an airship docked at a tower (`command.GalleryFleet`, `GalleryFleetLayout`, `command.fixture`).
 
 Watertight hulls and flooding: the pure `ship.buoyancy.Flooding` reads a ship as a grid of EMPTY, OPEN and TIGHT cells
 (`deck.HullWater`: air; a full collision cube or a closed block in the generated tag `neroships:watertight` is tight;
@@ -173,7 +179,7 @@ in `fabric/src/gametest/resources/demo_shots.json`, images in `art/demo/`).
 | `neoforge/src/gametest/.../GalleryTests` | `/neroships gallery` builds the harbour and the content wall (every block, every item framed), launches and turns its ship, then launches the three fleet ships (afloat, heavier ones deeper) and the holed launch (taking on water); `clear` removes the fleet, moors the workboat back and leaves the whole footprint empty with no labels, frames or drops (structure `gallery_yard`, empty 126x39x53, origin 40 11 50; environment `sliced_transfers`) |
 | `neoforge/src/gametest/.../ContentTests` | Every block placed through its own item by a mock player (wall fittings on a support), facing rules, door and hammock halves, the helm tag; then the seat, the cargo crate (menu, comparator, contents dropped), the bell's cooldown, the signal lamp by use and redstone, the harbour light, the sail (furl, unfurl, dye), the pennant dye, the door, the instruments, the sea chest, the signal cannon and fog horn cooldowns, the pier nameboard lettered and cleared, the sextant and the tar bucket's remainder (structure `content_yard`: a 25x25 stone floor) |
 | `neoforge/src/gametest/.../ShipFleetTests` | A two-deck coaster launched in slices over several ticks into a v2 plot spanning chunks, sailed across a chunk border and moored with every block and item; a ballasted coaster floats deeper than a light one by its weight; launch and moor stopped mid-copy, mid-clear and after clear recover exactly (structure `fleet_yard`, flooded in code; environment `sliced_transfers`, which runs these one batch at a time) |
-| `neoforge/src/gametest/.../ShipFlightTests` | A workboat with a Lift Drive takes off, hovers, crosses the basin's wall and settles on the water; lands exactly on stone, burns nothing there, takes off, runs dry and sinks slowly while turning; moors with every block and item (structure `sailing_basin`) |
+| `neoforge/src/gametest/.../ShipFlightTests` | A workboat with a Lift Drive takes off, hovers, crosses the basin's wall and settles on the water; lands exactly on stone, burns nothing there, takes off, runs dry and sinks slowly while turning; moors with every block and item; an airship docks at a tower in the air, exactly in place, and burns nothing there (structure `sailing_basin`) |
 | `neoforge/src/gametest/.../ShipFloodTests` | The whole launch floats with its hold below the waterline, takes no water and world water where its hold lies answers as no fluid; the holed launch takes on water, floats deeper, its hold turns wet, it founders and rests on the floor, then moors (structure `fleet_yard`, flooded in code; environment `sliced_transfers`) |
 | `neoforge/src/gametest/.../ShipBerthTests` | A workboat sails off, stops near a Berth Marker's berth, docks exactly in place and lies at anchor; the course moves on, the berth becomes her home, a passenger with a ticket pays the owner and one who left does not, and mooring forgets the route (structure `sailing_basin`) |
 | `neoforge/src/gametest/.../ShipCargoTests` | A workboat docks with a load order: a redstone signal holds the hoist, then the barrel's goods and nothing else end up in her crate; a new order puts them back ashore, and her chest is never touched (structure `sailing_basin`) |
@@ -190,7 +196,7 @@ Common packages so far:
 |---------|------------------|
 | (root) | `NeroShipsCommon`: `MOD_ID`, `LOGGER`, the numbered `init()` |
 | `platform` | `PlatformInfo` (loader facts), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
-| `network` | `ShipNetwork` (channel `neroships:main`, protocol 11, payloads declared once, loaders register them), `ShipPayloads` (clientbound `ShipTrack`, `ShipMove`, `ShipForget`, `PilotState`, `PilotHud` (with `PilotFlight` for an airship), `ShipBuoy` (a ship's mass, draft and heave inputs, its water surface, local waterline, flood water and flooding/sinking flags), `ShipName` (a tracked ship's name, for plaques; sent on tracking and when it changes), `ShipNotice`, `HelmView`, `HelmRoute` (the Route page), `HelmFerry` (the Ferry page: counts, no player), `LaunchView` and `LaunchViewEnd` (the launch preview), `BerthGuide` (a berth's outline, and how the pilot's ship lies against it); serverbound `ShipReady`, `PilotInput` (flags; `RELEASE` = leave the wheel), `HelmEdit`, `PreviewAction`), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
+| `network` | `ShipNetwork` (channel `neroships:main`, protocol 12, payloads declared once, loaders register them), `ShipPayloads` (clientbound `ShipTrack`, `ShipMove`, `ShipForget`, `PilotState`, `PilotHud` (with `PilotFlight` for an airship), `ShipBuoy` (a ship's mass, draft and heave inputs, its water surface, local waterline, flood water and flooding/sinking flags), `ShipName` (a tracked ship's name, for plaques; sent on tracking and when it changes), `ShipNotice`, `HelmView`, `HelmRoute` (the Route page), `HelmFerry` (the Ferry page: counts, no player), `LaunchView` and `LaunchViewEnd` (the launch preview), `BerthGuide` (a berth's outline, and how the pilot's ship lies against it); serverbound `ShipReady`, `PilotInput` (flags; `RELEASE` = leave the wheel), `HelmEdit`, `PreviewAction`), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
 | `config` | `NeroShipsConfig` (Core `ConfigSchema`, file `config/neroships.properties`: `telemetryEnabled`, and the server keys `plotOriginX`, `plotOriginZ`, `plotBaseY`, `shipTopSpeed`, `shipTurnRate`, `minWaterDepth`, `keelClearance`, `maxShipSpan`, `maxShipHeight`, `maxShipBlocks`, `transferBlocksPerTick`, `massMultiplier`, `shipBobbing`, `shipFlooding`, `floodRate`, `maxFerryFare`, `cargoHoistRate`, `liftPerDrive`, `liftEnergyRate`, `airshipCeiling`) |
 | `telemetry` | `NeroShipsTelemetry` (opt-out Sentry, EU DSN), `SentryLogAppender`, `ForeignMixinFailure` |
 | `registry` | `ModCreativeTab` (id `neroships`, title `itemGroup.neroships`, through Core's `RegistrationProvider`), `ContentTable` (pure: every block and item row, mirroring `tools/content/manifest.json`), `ModBlocks` and `ModItems` (registered from the table by archetype, in tab order), `ModBlockEntities` (`neroships:cargo`, shared by the cargo crate, barrel rack and sea chest; `neroships:nameplate`, the nameboard and plaque; `neroships:berth`, the Berth Marker; `neroships:hoist`, the Cargo Hoist, which saves nothing), `ModEntities` (`neroships:seat`), `ModTags` (`neroships:helms`) |

@@ -17,6 +17,8 @@ import za.co.neroland.neroships.command.fixture.Coaster;
 import za.co.neroland.neroships.command.fixture.ShipPlan;
 import za.co.neroland.neroships.command.fixture.Steamer;
 import za.co.neroland.neroships.command.fixture.TallShip;
+import za.co.neroland.neroships.ship.Heading;
+import za.co.neroland.neroships.ship.berth.Berth;
 import za.co.neroland.neroships.ship.buoyancy.Hydrostatics;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.hull.HullProbe;
@@ -112,6 +114,32 @@ class GalleryFleetLayoutTest {
             assertTrue(plan.floating(200).draft() > f.draft() && !plan.floating(200).overloaded());
             lastTonnes = tonnes;
             lastDraft = f.draft();
+        }
+    }
+
+    @Test
+    void theAirshipLiesAtItsTowerClearOfTheStoneAndTheOtherShips() {
+        Offset at = GalleryFleetLayout.towerMarker();
+        GalleryFleetLayout.Slot slot = GalleryFleetLayout.slots().get(4);
+        Berth berth = new Berth(new Cell(at.dx(), at.dy(), at.dz()), Heading.NORTH, GalleryFleetLayout.TOWER_PLAN);
+        ShipPlan plan = slot.plan();
+        Berth.Place place = berth.place(new Cell(plan.length(), plan.height(), plan.beam()), plan.helm(), Heading.EAST);
+        assertEquals(0, place.turns());
+        int dx = (int) Math.floor(place.x()) - slot.helm().dx();
+        int dy = (int) Math.floor(place.y()) - slot.helm().dy();
+        int dz = (int) Math.floor(place.z()) - slot.helm().dz();
+        assertEquals(0, dx, "the tower stands beside where she is launched");
+        assertTrue(dy > 3, "she should lie well above the water");
+        for (Offset c : slot.cells()) {
+            Offset now = c.plus(dx, dy, dz);
+            assertTrue(now.dy() <= GalleryFleetLayout.CLEAR_TOP_Y);
+            assertEquals(Kind.AIR, GalleryFleetLayout.shell(now.dx(), now.dy(), now.dz()));
+            assertEquals(Kind.AIR, GalleryFleetLayout.tower(at, now.dx(), now.dy(), now.dz()), "in the tower: " + now);
+        }
+        assertEquals(Kind.QUAY, GalleryFleetLayout.tower(at, at.dx(), at.dy() - 1, at.dz()), "a floor under the marker");
+        for (Offset step : GalleryFleetLayout.towerLadder()) {
+            assertTrue(GalleryFleetLayout.inFootprint(step.dx(), step.dz()));
+            assertEquals(Kind.QUAY, GalleryFleetLayout.tower(at, step.dx(), step.dy(), step.dz() - 1));
         }
     }
 

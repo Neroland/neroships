@@ -86,8 +86,8 @@ public class BerthMarkerBlockEntity extends BlockEntity {
         }
     }
 
-    private void read(int lie, int length, int beam, int offset, String text) {
-        plan = new BerthPlan(Lie.byIndex(lie), length, beam, offset);
+    private void read(int lie, int length, int beam, int offset, boolean tower, String text) {
+        plan = new BerthPlan(Lie.byIndex(lie), length, beam, offset, tower);
         name = NameplateText.clean(text);
     }
 
@@ -97,7 +97,8 @@ public class BerthMarkerBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         BerthPlan d = BerthPlan.DEFAULT;
         read(input.getIntOr("lie", d.lie().ordinal()), input.getIntOr("length", d.length()),
-                input.getIntOr("beam", d.beam()), input.getIntOr("offset", d.offset()), input.getStringOr("name", ""));
+                input.getIntOr("beam", d.beam()), input.getIntOr("offset", d.offset()),
+                input.getIntOr("tower", 0) != 0, input.getStringOr("name", ""));
     }
 
     @Override
@@ -107,6 +108,7 @@ public class BerthMarkerBlockEntity extends BlockEntity {
         output.putInt("length", plan.length());
         output.putInt("beam", plan.beam());
         output.putInt("offset", plan.offset());
+        output.putInt("tower", plan.tower() ? 1 : 0);
         output.putString("name", name);
     }
     //?} else {
@@ -116,7 +118,7 @@ public class BerthMarkerBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         BerthPlan d = BerthPlan.DEFAULT;
         read(number(tag, "lie", d.lie().ordinal()), number(tag, "length", d.length()), number(tag, "beam", d.beam()),
-                number(tag, "offset", d.offset()), text(tag));
+                number(tag, "offset", d.offset()), number(tag, "tower", 0) != 0, text(tag));
     }
 
     @Override
@@ -126,6 +128,7 @@ public class BerthMarkerBlockEntity extends BlockEntity {
         tag.putInt("length", plan.length());
         tag.putInt("beam", plan.beam());
         tag.putInt("offset", plan.offset());
+        tag.putInt("tower", plan.tower() ? 1 : 0);
         tag.putString("name", name);
     }
     *///?}

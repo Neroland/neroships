@@ -6,12 +6,15 @@ import za.co.neroland.neroships.ship.pose.ShipPose;
 /**
  * Easing a ship into its berth. While it still has to turn, it is held off the pier by as much as its hull swings,
  * and it slides in as the turn comes off, so its ends never sweep across the pier. It slows as it closes and ends
- * exactly on the grid, square to it. Pure.
+ * exactly on the grid, square to it. At a tower berth an airship first comes to the berth's height where she is, then
+ * eases in. Pure.
  */
 public final class Docking {
 
     /** How far off its place a ship may be for the berth to take it in, in blocks. */
     public static final double CAPTURE_DISTANCE = 8.0;
+    /** How far above or below its place an airship may be, in blocks. */
+    public static final double CAPTURE_RISE = 4.0;
     /** How far off its heading it may be, in degrees. */
     public static final double CAPTURE_TURN = 30.0;
     /** The fastest it may still be moving, in blocks a tick. */
@@ -36,26 +39,33 @@ public final class Docking {
      * @param ahead blocks still to go ahead (negative: astern)
      * @param side  blocks still to go to starboard (negative: to port)
      * @param turn  degrees still to turn to starboard (negative: to port)
+     * @param up    blocks still to climb (negative: to descend); 0 on the water
      */
-    public record Offsets(double ahead, double side, double turn) {
+    public record Offsets(double ahead, double side, double turn, double up) {
 
+        /** How a ship on the water lies. */
+        public Offsets(double ahead, double side, double turn) {
+            this(ahead, side, turn, 0);
+        }
+
+        /** Blocks still to go over the ground. */
         public double distance() {
             return Math.hypot(ahead, side);
         }
 
         /** Whether the ship lies in its place. */
         public boolean there() {
-            return distance() < 0.05 && Math.abs(turn) < 0.5;
+            return distance() < 0.05 && Math.abs(up) < 0.05 && Math.abs(turn) < 0.5;
         }
 
         /** Whether the ship lies exactly in its place, on the grid and square to it. */
         public boolean arrived() {
-            return distance() < 1.0e-6 && Math.abs(turn) < 1.0e-6;
+            return distance() < 1.0e-6 && Math.abs(up) < 1.0e-6 && Math.abs(turn) < 1.0e-6;
         }
 
         /** Whether a ship moving at {@code speed} is close and square enough to be taken in. */
         public boolean inReach(double speed) {
-            return distance() <= CAPTURE_DISTANCE && Math.abs(turn) <= CAPTURE_TURN
+            return distance() <= CAPTURE_DISTANCE && Math.abs(up) <= CAPTURE_RISE && Math.abs(turn) <= CAPTURE_TURN
                     && Math.abs(speed) <= CAPTURE_SPEED;
         }
     }
@@ -69,7 +79,8 @@ public final class Docking {
         double sin = Math.sin(yaw);
         double bowX = launched.stepX() * cos - launched.stepZ() * sin;
         double bowZ = launched.stepX() * sin + launched.stepZ() * cos;
-        return new Offsets(dx * bowX + dz * bowZ, dz * bowX - dx * bowZ, turnTo(pose, place));
+        return new Offsets(dx * bowX + dz * bowZ, dz * bowX - dx * bowZ, turnTo(pose, place),
+                place.tower() ? place.y() - pose.y() : 0);
     }
 
     /** The shortest turn from {@code pose} to {@code place}'s heading, in (-180, 180]. */
@@ -83,8 +94,16 @@ public final class Docking {
         return d;
     }
 
-    /** The pose one tick closer to {@code place}; its height is left alone. The same pose once it is there. */
+    /**
+     * The pose one tick closer to {@code place}; on the water its height is left alone. The same pose once it is there.
+     */
     public static ShipPose next(ShipPose pose, Berth.Place place) {
+        if (place.tower() && pose.y() != place.y()) {
+            double up = place.y() - pose.y();
+            double rise = Math.min(SPEED, Math.max(CREEP, Math.abs(up) * 0.1));
+            return new ShipPose(pose.x(), Math.abs(up) <= rise ? place.y() : pose.y() + Math.copySign(rise, up),
+                    pose.z(), pose.yaw());
+        }
         double turn = turnTo(pose, place);
         double yaw;
         double most = Math.min(TURN, Math.toDegrees(SWING / Math.max(1, place.reach())));

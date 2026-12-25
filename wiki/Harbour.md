@@ -58,10 +58,11 @@ its screen:
 
 | Setting | What it does |
 |---------|--------------|
+| A berth for | Ships afloat, or airships in the air: see [Docking at a tower](Airships.md#docking-at-a-tower). |
 | Ships lie | Seen looking out from the marker: alongside with the bow to the left or right, or end on with the bow in or the stern in. |
 | Length | How long a ship the berth takes, 3 to 128 blocks. |
 | Beam | How wide a ship it takes, 3 to 64 blocks. |
-| Gap | Blocks of water left between the pier and the ship, 0 to 8. |
+| Gap | Blocks of water left between the pier or tower and the ship, 0 to 8. |
 
 The outline follows every change, and stays for ten seconds after you close the screen. Use a renamed item or a Name
 Tag on the marker to name the berth; the item is kept. Anyone who may use blocks where the marker stands may set it.

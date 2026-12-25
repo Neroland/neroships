@@ -79,6 +79,8 @@ docking ship never pushes through a block; if something is in the way for two se
 panel says why a berth cannot be used: another ship is in it, something is in the way, the water is too shallow, or it
 is too small. A docked ship lies square to the grid, so she moors exactly where she is.
 
+Berths on towers are for airships in the air: see [Docking at a tower](Airships.md#docking-at-a-tower).
+
 To leave, weigh anchor and sail. She docks again only once she has been under way.
 
 ## Sailing a route

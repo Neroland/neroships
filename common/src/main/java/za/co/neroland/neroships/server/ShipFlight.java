@@ -13,6 +13,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import net.minecraft.core.Direction;
 
+import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.progression.ShipMilestones;
@@ -29,7 +30,8 @@ import za.co.neroland.neroships.ship.storage.ShipStore;
  * The height of a ship with Lift Drives: she takes off from the water or from land when her pilot climbs, hovers with no
  * key held, sets down on open ground and settles on water. Every step passes the same move test as steering, in loaded
  * chunks only. In the air she burns energy; when her drives cannot hold her she sinks slowly and still answers the
- * wheel. What the ship's phase is is kept in {@link ShipStore#phase}; the rest is session memory.
+ * wheel. Lying at anchor in a tower berth she hangs from the tower: she burns nothing and does not sink. What the
+ * ship's phase is is kept in {@link ShipStore#phase}; the rest is session memory.
  */
 final class ShipFlight {
 
@@ -43,6 +45,8 @@ final class ShipFlight {
     private static final int MAX_COLUMNS = 64;
     /** The furthest a floating height may be above a descending ship for the water to be the one she comes down on. */
     private static final double SPLASH_REACH = 1.0;
+    /** Ticks between two looks at whether a tower still holds a ship. */
+    private static final int TOWER_LOOK = 20;
     /** The shares of a blocked downward step tried after the whole block below. */
     private static final double[] SMALLER = {0.5, 0.25, 0.125};
     private static final MoveRule.Water NO_WATER = new MoveRule.Water(0, 0);
@@ -52,6 +56,9 @@ final class ShipFlight {
         long lastNotice = Long.MIN_VALUE / 2;
         boolean warnedLow;
         boolean warnedFalling;
+        /** The marker of the tower berth that holds her; null when none does. */
+        BlockPos tower;
+        long nextLook;
     }
 
     private static final Map<Integer, Air> AIR = new HashMap<>();
@@ -84,6 +91,11 @@ final class ShipFlight {
             air.rise = 0;
             return;
         }
+        if (towered(level, ship, air, anchored, now)) {
+            air.rise = 0;
+            air.warnedFalling = false;
+            return;
+        }
         double rate = NeroShipsConfig.liftEnergyRate();
         long stored = LiftDrives.stored(level, buoy.lifts());
         boolean light = Flight.holds(LiftDrives.lift(buoy.lifts()), buoy.tonnes());
@@ -97,6 +109,30 @@ final class ShipFlight {
         } else if (air.rise < 0) {
             descend(store, level, ship, buoy, air, pose, order, pilot, now);
         }
+    }
+
+    /** Whether {@code ship} lies at anchor in a tower berth. A tower whose chunk is not loaded still holds her. */
+    private static boolean towered(ServerLevel level, ShipRecord ship, Air air, boolean anchored, long now) {
+        if (!anchored) {
+            air.tower = null;
+            air.nextLook = 0;
+            return false;
+        }
+        if (now >= air.nextLook) {
+            air.nextLook = now + TOWER_LOOK;
+            if (air.tower == null || level.getChunkSource().getChunkNow(air.tower.getX() >> 4, air.tower.getZ() >> 4)
+                    != null) {
+                BerthMarkerBlockEntity marker = Berths.lyingAt(level, ship);
+                air.tower = marker == null ? null : marker.getBlockPos();
+            }
+        }
+        return air.tower != null;
+    }
+
+    /** Whether the ship neither rises nor falls: only then may a berth take her in. */
+    static boolean steady(int shipId) {
+        Air air = AIR.get(shipId);
+        return air == null || air.rise == 0;
     }
 
     private static void takeOff(ShipStore store, ServerLevel level, ShipRecord ship, ShipBuoyancy.State buoy,

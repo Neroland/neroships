@@ -4,6 +4,21 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.21] - 2026-12-25
+
+### Added
+
+- **Tower berths for airships.** Put a Berth Marker on a tower and set it to Airships on its screen. An airship that stops
+  near it comes level with the tower, eases herself in and drops anchor in the air.
+- An airship docked at a tower uses no energy and never sinks.
+- The panel at the wheel also says how far up or down a tower berth is, and the ship's place is outlined in the air.
+- A tower can be a ship's home berth and a stop on her route, with ferries and Cargo Hoists as at a pier.
+- The gallery's airship is docked at a tower.
+
+### Changed
+
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0-beta.20] - 2026-12-25
 
 ### Added
