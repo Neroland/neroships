@@ -54,6 +54,7 @@ public final class ShipServer {
         Ferries.tick(server);
         CargoHoists.tick(server);
         LaunchPreviews.tick(server);
+        StarTravel.tick(server);
     }
 
     /** When the server stops: write every moving ship's pose and water, then forget all session memory. */
@@ -124,5 +125,6 @@ public final class ShipServer {
         Berths.clear();
         Ferries.clear();
         CargoHoists.clear();
+        StarTravel.clear();
     }
 }

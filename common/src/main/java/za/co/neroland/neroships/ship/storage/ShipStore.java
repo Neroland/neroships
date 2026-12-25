@@ -293,8 +293,10 @@ public final class ShipStore extends SavedData {
                 used.add(r.plotIndex());
             }
         }
-        if (journal != null && journal.ship().dimension().equals(dimension) && journal.ship().layout() == layout) {
-            used.add(journal.ship().plotIndex());
+        for (ShipRecord r : journalShips()) {
+            if (r.dimension().equals(dimension) && r.layout() == layout) {
+                used.add(r.plotIndex());
+            }
         }
         int i = 0;
         while (used.contains(i)) {
@@ -307,6 +309,14 @@ public final class ShipStore extends SavedData {
 
     public Optional<ShipJournal> journal() {
         return Optional.ofNullable(journal);
+    }
+
+    /** Every ship record the open journal entry holds: the ship, and for a journey the ship at its destination. */
+    private List<ShipRecord> journalShips() {
+        if (journal == null) {
+            return List.of();
+        }
+        return journal.target().map(t -> List.of(journal.ship(), t)).orElseGet(() -> List.of(journal.ship()));
     }
 
     public void setJournal(ShipJournal entry) {
@@ -339,7 +349,7 @@ public final class ShipStore extends SavedData {
                 return true;
             }
         }
-        return journal != null && journal.ship().crew().mentions(player);
+        return journalShips().stream().anyMatch(r -> r.crew().mentions(player));
     }
 
     /**
@@ -359,8 +369,8 @@ public final class ShipStore extends SavedData {
                 changed++;
             }
         }
-        if (journal != null && journal.ship().crew().mentions(player)) {
-            journal = journal.withShip(erased(journal.ship(), player));
+        if (journalShips().stream().anyMatch(r -> r.crew().mentions(player))) {
+            journal = journal.mapShips(r -> r.crew().mentions(player) ? erased(r, player) : r);
             changed++;
         }
         if (changed > 0) {

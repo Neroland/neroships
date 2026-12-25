@@ -507,6 +507,17 @@ block("lift_drive", "Lift Drive", "deck_fittings", "horizontal",
       behaviour="Block entity 'lift' (Core energy buffer). Use with an item of neroships:lift_fuel to add energy, "
                 "empty-handed to read its charge and what it lifts. Aboard an afloat ship every drive holds up "
                 "liftPerDrive tonnes while it has energy; the gauge is on the facing side.")
+block("star_drive", "Star Drive", "deck_fittings", "horizontal",
+      "Takes an airship to another world. Feed it coal or Neroland energy.",
+      "The Star Drive is a violet star held in brass rings; aboard an airship at the top of the sky it opens the way "
+      "to another world.",
+      STEEL, [shaped(["SVS", "HLH", "SVS"], {"H": H, "L": "neroships:lift_drive",
+                                             "S": "nerolandcore:starsteel_ingot", "V": "nerolandcore:void_crystal"})],
+      properties=FACING, facing_rule="player", shape=[[1, 0, 1, 15, 16, 15]], light=10, waterloggable=True,
+      tags=["deck_fittings"], highlight="machines", traits=["star"], block_entity="star",
+      behaviour="Block entity 'star' (Core energy buffer). Use with an item of neroships:lift_fuel to add energy, "
+                "empty-handed to read its charge and what a journey takes. Aboard an airship the helm's Stars page "
+                "lists the worlds it reaches; the gauge is on the facing side.")
 
 # ---------------------------------------------------------------------------------------------------------
 # 6. Decoration.

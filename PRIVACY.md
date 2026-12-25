@@ -22,7 +22,7 @@ saved-data recovery (which keeps one backup copy). For each ship afloat it holds
 - whether its owner **runs it as a ferry, and the fare**: a switch and a number. Visitors aboard are shown the next
   stop's name and the fare. No passenger is ever stored.
 
-It also holds the journal of a launch or mooring in progress (the blocks being moved and their contents, and a copy
+It also holds the journal of a launch, mooring or journey between worlds in progress (the blocks being moved and their contents, and a copy
 of the ship's record, cleared as soon as the transfer ends), and where the operator's gallery was built.
 
 **Why**: to decide who may steer, anchor, moor, build on and use a ship (legitimate interest in running the game the
@@ -82,6 +82,10 @@ straight after, so the erasure reaches it too.
   travelled. Never saved, exported or logged.
 - **Cargo being loaded or unloaded**: the ship, the berth, the hoists at work and a count of items. No player. It goes
   when the work ends, when the ship leaves and when the server stops. Never saved, exported or logged.
+- **A journey about to begin**: the ship, the world or station she leaves for and the seconds left. No player. It goes when
+  she leaves, when it is called off and when the server stops. Which worlds and stations a player may go to is read from
+  Nerospace each time the Stars page is shown, sent to that player alone and not kept. Where a ship has been is not kept.
+  Never saved, exported or logged.
 - **Rate limits** for the launch preview, the helm screen, the wheel and the export command, and short-lived message cooldowns: kept
   per online player for a few seconds and never saved.
 

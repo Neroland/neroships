@@ -33,6 +33,19 @@ lifts. See [Airships](Airships.md).
 - Crafting, shaped 3 by 3 (makes 1): top row Steel Hull Plating, Propeller, Steel Hull Plating; middle row Block of
   Copper, Blast Furnace, Block of Copper; bottom row Steel Hull Plating, Propeller, Steel Hull Plating.
 
+### Star Drive
+
+The Star Drive is a violet core turning in brass rings. Aboard a ship that also has Lift Drives, it takes her to another
+world.
+
+It stores 1,000,000 NF. Right-click it with coal or charcoal to add energy, or connect Neroland energy to any side.
+Right-click it with an empty hand to read its charge and what a journey takes. See [Starships](Starships.md).
+
+![A Star Drive on the deck of the gallery's airship](images/star-drive.png)
+
+- Crafting, shaped 3 by 3 (makes 1): top row Starsteel Ingot, Void Crystal, Starsteel Ingot; middle row Steel Hull
+  Plating, Lift Drive, Steel Hull Plating; bottom row Starsteel Ingot, Void Crystal, Starsteel Ingot.
+
 ### Ship's Bell
 
 The Ship's Bell hangs in a wooden frame and rings when used.

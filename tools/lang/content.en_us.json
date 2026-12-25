@@ -181,6 +181,8 @@
   "block.neroships.fog_horn.tooltip": "Use it to sound the horn.",
   "block.neroships.lift_drive": "Lift Drive",
   "block.neroships.lift_drive.tooltip": "Makes a ship an airship. Feed it coal or Neroland energy.",
+  "block.neroships.star_drive": "Star Drive",
+  "block.neroships.star_drive.tooltip": "Takes an airship to another world. Feed it coal or Neroland energy.",
   "block.neroships.seabird_figurehead": "Seabird Figurehead",
   "block.neroships.seabird_figurehead.tooltip": "A carved seabird for the bow.",
   "block.neroships.serpent_figurehead": "Serpent Figurehead",

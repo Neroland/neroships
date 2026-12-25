@@ -251,7 +251,7 @@ public final class NeroShipsDemoModule implements DemoModule {
         sign(ctx, "harbour", 9, 4, 26);
     }
 
-    // Working deck fittings: a stocked sea chest and crates, a cannon, a winch, a capstan and a Lift Drive.
+    // Working deck fittings: a stocked sea chest and crates, a cannon, a winch, a capstan, a Lift Drive and a Star Drive.
     private static void gear(DemoBuildContext ctx) {
         floor(ctx, 14, 18, 20, 23, "oiled_deck_planking");
         put(ctx, "sea_chest", 15, 1, 20, Direction.NORTH);
@@ -260,6 +260,7 @@ public final class NeroShipsDemoModule implements DemoModule {
                 item("brass_fittings", 16), item("tar_bucket", 1), item("life_ring", 4), item("ships_lantern", 8));
         put(ctx, "signal_cannon", 17, 1, 20, Direction.NORTH);
         put(ctx, "capstan", 19, 1, 20, null);
+        put(ctx, "star_drive", 18, 1, 20, Direction.NORTH);
         put(ctx, "lift_drive", 20, 1, 20, Direction.NORTH);
         put(ctx, "cargo_crate", 14, 1, 23, null);
         put(ctx, "cargo_crate", 15, 1, 23, null);

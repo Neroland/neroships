@@ -6,8 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
+import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerolandcore.data.ErasureConformance;
@@ -19,6 +22,8 @@ import za.co.neroland.neroships.ship.crew.ShipCrew;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.transfer.JournalMachine;
+import za.co.neroland.neroships.ship.transfer.ShipJournal;
 import za.co.neroland.neroships.ship.voyage.Ferry;
 import za.co.neroland.neroships.ship.voyage.Stop;
 import za.co.neroland.neroships.ship.voyage.Voyage;
@@ -70,6 +75,30 @@ class ShipDataErasureTest {
             ShipCrew second = store.ship(2).orElseThrow().crew();
             assertEquals(Role.OWNER, second.roleOf(OTHER_OWNER));
             assertEquals(Role.CREW, second.roleOf(HAND), "bystanders keep their roles");
+        } finally {
+            ShipData.useDetachedForTest(null);
+        }
+    }
+
+    /** A journey cut short holds the ship twice, here and there: both copies are scrubbed, and neither plot is given. */
+    @Test
+    void aJourneyUnderWayIsErasedAtBothEnds() {
+        ShipStore store = seeded();
+        ShipRecord here = store.ship(1).orElseThrow();
+        ShipRecord there = here.moved("minecraft:the_end", 5, new Cell(320, 0, 0), here.layout(),
+                ShipPose.atCellCentre(0, 290, 0, 0));
+        ShipJournal open = new ShipJournal(JournalMachine.Kind.JOURNEY, JournalMachine.Phase.PREPARED, here,
+                Optional.of(there), List.of());
+        assertEquals(open, ShipJournal.CODEC.parse(NbtOps.INSTANCE,
+                ShipJournal.CODEC.encodeStart(NbtOps.INSTANCE, open).result().orElseThrow()).result().orElseThrow());
+        store.setJournal(open);
+        for (int i = 0; i < 5; i++) {
+            store.put(ship(10 + i, ShipCrew.NONE));
+        }
+        ShipData.useDetachedForTest(store);
+        try {
+            store.erase(OWNER);
+            assertFalse(store.mentions(OWNER), "both ends of the journey forget the owner");
         } finally {
             ShipData.useDetachedForTest(null);
         }

@@ -5,8 +5,8 @@ import za.co.neroland.neroships.command.fixture.ShipPlan.Part;
 
 /**
  * The airship: a planked hull, 15 by 7, hung by four masts under a wool envelope with coloured bands and a tail fin,
- * the Brass Helm aft and two Lift Drives amidships. It floats on water like any ship; its drives carry it into the
- * air. Pure.
+ * the Brass Helm aft, a Star Drive before it and two Lift Drives amidships. It floats on water like any ship; its
+ * Lift Drives carry it into the air. Pure.
  */
 public final class Airship {
 
@@ -34,6 +34,7 @@ public final class Airship {
         p.set(2, TOP_Y, c, Part.HELM, Facing.EAST);
         p.set(6, TOP_Y, c, Part.DRIVE);
         p.set(8, TOP_Y, c, Part.DRIVE);
+        p.set(4, TOP_Y, c, Part.STAR_DRIVE);
         p.set(10, TOP_Y, c, Part.CHEST, Facing.WEST);
         for (int x = 0; x < LENGTH; x++) {
             for (int y = ENVELOPE_Y - 3; y <= ENVELOPE_Y + 3; y++) {

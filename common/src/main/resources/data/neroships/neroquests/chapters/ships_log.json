@@ -81,6 +81,11 @@
       "quest": "neroships:ships_log/fly",
       "x": 6,
       "y": 3
+    },
+    {
+      "quest": "neroships:ships_log/journey",
+      "x": 6,
+      "y": 5
     }
   ]
 }

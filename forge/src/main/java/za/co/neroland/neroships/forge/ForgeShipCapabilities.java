@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
 import za.co.neroland.nerolandcore.platform.ForgeEnergyLookup;
 import za.co.neroland.neroships.NeroShipsCommon;
-import za.co.neroland.neroships.block.LiftDriveBlockEntity;
+import za.co.neroland.neroships.block.DriveBlockEntity;
 
 /**
  * The Lift Drive's energy buffer on Core's shared energy capability, so any Nero machine, and through Core any Forge
@@ -24,7 +24,7 @@ import za.co.neroland.neroships.block.LiftDriveBlockEntity;
  */
 public final class ForgeShipCapabilities {
 
-    private static final Identifier LIFT_ENERGY =
+    private static final Identifier DRIVE_ENERGY =
             Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, "lift_energy");
 
     private ForgeShipCapabilities() {
@@ -43,19 +43,19 @@ public final class ForgeShipCapabilities {
     //?} else {
     /*private static void onAttachBlockEntity(AttachCapabilitiesEvent<BlockEntity> event) {
     *///?}
-        if (!(event.getObject() instanceof LiftDriveBlockEntity drive)) {
+        if (!(event.getObject() instanceof DriveBlockEntity drive)) {
             return;
         }
-        LiftEnergyProvider provider = new LiftEnergyProvider(drive);
-        event.addCapability(LIFT_ENERGY, provider);
+        DriveEnergyProvider provider = new DriveEnergyProvider(drive);
+        event.addCapability(DRIVE_ENERGY, provider);
         event.addListener(provider::invalidate);
     }
 
-    private static final class LiftEnergyProvider implements ICapabilityProvider {
+    private static final class DriveEnergyProvider implements ICapabilityProvider {
 
         private final LazyOptional<NeroEnergyStorage> energy;
 
-        LiftEnergyProvider(LiftDriveBlockEntity drive) {
+        DriveEnergyProvider(DriveBlockEntity drive) {
             this.energy = LazyOptional.of(drive::getEnergy);
         }
 

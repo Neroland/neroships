@@ -41,6 +41,7 @@ import za.co.neroland.neroships.block.HammockBlock;
 import za.co.neroland.neroships.block.HarbourLightBlock;
 import za.co.neroland.neroships.block.InstrumentBlock;
 import za.co.neroland.neroships.block.LiftDriveBlock;
+import za.co.neroland.neroships.block.StarDriveBlock;
 import za.co.neroland.neroships.block.NameboardBlock;
 import za.co.neroland.neroships.block.PennantBlock;
 import za.co.neroland.neroships.block.PlaqueBlock;
@@ -163,6 +164,9 @@ public final class ModBlocks {
         }
         if (row.has("lift")) {
             return new LiftDriveBlock(p, row);
+        }
+        if (row.has("star")) {
+            return new StarDriveBlock(p, row);
         }
         if (row.has("spins")) {
             return new PropellerBlock(p, row);

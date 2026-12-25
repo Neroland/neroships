@@ -45,7 +45,7 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   - a **holed launch** east of the coaster, 13 blocks long: a small open boat with a cobblestone bottom, caulked plank
     sides and the Brass Helm, with a hole two blocks tall in its port side below the waterline (about 90 t);
   - an **airship** docked in the air at a stone tower on the south quay, 15 blocks long: a planked hull hung by four
-    masts under a wool envelope, with the Brass Helm and two charged Lift Drives (about 76 t). A ladder leads up to
+    masts under a wool envelope, with the Brass Helm and two charged Lift Drives and a charged [Star Drive](Starships.md) (about 82 t). A ladder leads up to
     the tower's Berth Marker, and the airship lies there without using energy (see [Docking at a
     tower](Airships.md#docking-at-a-tower)).
 

@@ -579,14 +579,78 @@ public final class ShipPayloads {
     }
 
     /**
+     * The helm screen's Stars page: what the Star Drives hold and where they reach. Sent only to the ship's own
+     * people, and only for a ship with a Star Drive.
+     *
+     * @param state  {@code StarTravel.State}'s ordinal
+     * @param value  blocks still to climb, or seconds to the departure
+     * @param charge what the Star Drives hold, in percent
+     * @param cost   what one journey takes, in percent of what they can hold
+     * @param bound  the name of the world she is about to leave for (empty: none), as in {@link World}
+     */
+    public record HelmStars(int containerId, int state, int value, int charge, int cost, String bound,
+            boolean boundLiteral, List<World> worlds) implements CustomPacketPayload {
+        public static final int MAX_WORLDS = 64;
+
+        /** A world she may set off for: its name is a lang key unless {@code literal}. */
+        public record World(String key, String name, boolean literal, boolean airless) {
+        }
+
+        public HelmStars {
+            worlds = List.copyOf(worlds);
+        }
+
+        public static final Type<HelmStars> TYPE = payloadType("helm_stars");
+        public static final StreamCodec<FriendlyByteBuf, HelmStars> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.containerId);
+                    b.writeVarInt(p.state);
+                    b.writeVarInt(p.value);
+                    b.writeVarInt(p.charge);
+                    b.writeVarInt(p.cost);
+                    b.writeUtf(p.bound, 128);
+                    b.writeBoolean(p.boundLiteral);
+                    b.writeVarInt(p.worlds.size());
+                    for (World w : p.worlds) {
+                        b.writeUtf(w.key, 128);
+                        b.writeUtf(w.name, 128);
+                        b.writeBoolean(w.literal);
+                        b.writeBoolean(w.airless);
+                    }
+                },
+                b -> {
+                    int container = b.readVarInt();
+                    int state = b.readVarInt();
+                    int value = b.readVarInt();
+                    int charge = b.readVarInt();
+                    int cost = b.readVarInt();
+                    String bound = b.readUtf(128);
+                    boolean literal = b.readBoolean();
+                    int n = Math.min(MAX_WORLDS, b.readVarInt());
+                    List<World> worlds = new ArrayList<>(n);
+                    for (int i = 0; i < n; i++) {
+                        worlds.add(new World(b.readUtf(128), b.readUtf(128), b.readBoolean(), b.readBoolean()));
+                    }
+                    return new HelmStars(container, state, value, charge, cost, bound, literal, worlds);
+                });
+
+        @Override
+        public Type<HelmStars> type() {
+            return TYPE;
+        }
+    }
+
+    /**
      * One edit on the open helm screen: rename, add a captain or crew member by an online player's name, or remove one
-     * by their place on the list; or a change to the ship's home berth, route or ferry service. The server
+     * by their place on the list; or a change to the ship's home berth, route or ferry service, or an order to
+     * another world. The server
      * re-checks the open menu, the ship, the sender's rights and its rate limit.
      *
      * @param op    {@code HelmEdit.*}
      * @param index the list place for a removal; the stop for {@link #REMOVE_STOP} and {@link #SET_COURSE}, where
      *              {@code Voyage.HOME} is the home berth and {@code Voyage.NONE} clears the course
-     * @param text  the new name, or the player name to add (at most {@value #MAX_TEXT} characters)
+     * @param text  the new name, or the player name to add or the world to
+     *              set off for (at most {@value #MAX_TEXT} characters)
      */
     public record HelmEdit(int containerId, int op, int index, String text) implements CustomPacketPayload {
         public static final int RENAME = 0;
@@ -606,6 +670,10 @@ public final class ShipPayloads {
         public static final int FERRY_FARE = 10;
         /** Steps the cargo order of the stop at {@code index} (or {@code Voyage.HOME}) to the next one. */
         public static final int STOP_CARGO = 11;
+        /** Sets off for the world whose key is {@code text} (the Stars page). */
+        public static final int STAR_GO = 12;
+        /** Calls a journey off while it counts down. */
+        public static final int STAR_STAY = 13;
         public static final int MAX_TEXT = 64;
         public static final Type<HelmEdit> TYPE = payloadType("helm_edit");
         public static final StreamCodec<FriendlyByteBuf, HelmEdit> STREAM_CODEC = StreamCodec.of(

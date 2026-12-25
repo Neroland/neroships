@@ -2,6 +2,7 @@ package za.co.neroland.neroships.ship.transfer;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,13 +18,14 @@ import za.co.neroland.neroships.ship.hull.Cell;
  * states and block-entity data, and the ship's record (whose crew is erased with the store, see
  * {@code ShipStore#erase}).
  *
- * @param kind  launch or mooring
+ * @param kind  launch, mooring or journey
  * @param phase how far the transfer got
  * @param ship  the ship's record as it was when the entry was opened (for a launch, the record being created)
+ * @param target for a journey, the ship's record at its destination; empty otherwise
  * @param blocks every block that moves, in the order it is copied
  */
 public record ShipJournal(JournalMachine.Kind kind, JournalMachine.Phase phase, ShipRecord ship,
-        List<Block> blocks) {
+        Optional<ShipRecord> target, List<Block> blocks) {
 
     /**
      * One moving block.
@@ -52,15 +54,26 @@ public record ShipJournal(JournalMachine.Kind kind, JournalMachine.Phase phase, 
             JournalMachine.Kind.CODEC.fieldOf("kind").forGetter(ShipJournal::kind),
             JournalMachine.Phase.CODEC.fieldOf("phase").forGetter(ShipJournal::phase),
             ShipRecord.CODEC.fieldOf("ship").forGetter(ShipJournal::ship),
+            ShipRecord.CODEC.optionalFieldOf("target").forGetter(ShipJournal::target),
             Block.CODEC.listOf().fieldOf("blocks").forGetter(ShipJournal::blocks)).apply(i, ShipJournal::new));
 
     public ShipJournal {
         blocks = List.copyOf(blocks);
     }
 
-    /** This entry with its ship record replaced (erasure scrubs the crew it holds). */
-    public ShipJournal withShip(ShipRecord next) {
-        return new ShipJournal(kind, phase, next, blocks);
+    /** A launch or a mooring. */
+    public ShipJournal(JournalMachine.Kind kind, JournalMachine.Phase phase, ShipRecord ship, List<Block> blocks) {
+        this(kind, phase, ship, Optional.empty(), blocks);
+    }
+
+    /** This entry with every ship record in it changed (erasure scrubs the crew they hold). */
+    public ShipJournal mapShips(UnaryOperator<ShipRecord> change) {
+        return new ShipJournal(kind, phase, change.apply(ship), target.map(change), blocks);
+    }
+
+    /** The ship's record at the end {@code how} brings about. */
+    public ShipRecord shipAfter(JournalMachine.Recovery how) {
+        return how == JournalMachine.Recovery.COMPLETE ? target.orElse(ship) : ship;
     }
 
     /** This entry advanced to {@code next}; refuses an illegal step. */
@@ -68,6 +81,6 @@ public record ShipJournal(JournalMachine.Kind kind, JournalMachine.Phase phase, 
         if (!JournalMachine.canAdvance(phase, next)) {
             throw new IllegalStateException("illegal journal step " + phase + " -> " + next);
         }
-        return new ShipJournal(kind, next, ship, blocks);
+        return new ShipJournal(kind, next, ship, target, blocks);
     }
 }

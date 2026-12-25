@@ -166,7 +166,8 @@ public final class ShipTracking {
             Tracked t = v.ships.get(ship.id());
             boolean should = TrackingRange.shouldTrack(t != null, player.getX(), player.getZ(), pose.x(), pose.z(),
                     range);
-            if (!should) {
+            // A ship that came out elsewhere in the same world lies in another plot: she is told of afresh next tick.
+            if (!should || t != null && t.chunks[0] != plotKey(ship)) {
                 continue;
             }
             seen.add(ship.id());
@@ -214,6 +215,12 @@ public final class ShipTracking {
         // A plot chunk inside the player's own view is vanilla's to send and forget.
         v.delivered.removeIf((long key) -> player.getChunkTrackingView().contains(ChunkPos.getX(key),
                 ChunkPos.getZ(key)));
+    }
+
+    /** The first of the ship's plot chunks, as {@link Tracked#chunks} lists them. */
+    private static long plotKey(ShipRecord ship) {
+        int[] xz = PlotLayout.hullChunks(ship.plotOrigin(), ship.size());
+        return ChunkPos.pack(xz[0], xz[1]);
     }
 
     /** Sends the ship's weight to a tracking player when it is new or has changed. */

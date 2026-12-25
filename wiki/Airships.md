@@ -78,6 +78,10 @@ A tower can be her home berth or a stop on her [route](Sailing.md#sailing-a-rout
 [Cargo Hoists](Harbour.md#cargo-hoist) and the ferry work there as at a pier. A ship in the air never docks at a berth
 for ships afloat, and a ship on the water never docks at a tower.
 
+## To other worlds
+
+With a Star Drive aboard as well, she can leave from the top of the sky for another world: see [Starships](Starships.md).
+
 ## Energy
 
 Flying uses energy. Sailing, standing on land and lying at a [tower](#docking-at-a-tower) do not. A Lift Drive holds 400,000 NF. Fill it in either of two ways:

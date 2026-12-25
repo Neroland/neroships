@@ -122,25 +122,32 @@ public final class ShipTransfer {
     /** The open transfer, or a launch waiting for its plot to load. */
     private static final class Job {
         final MinecraftServer server;
+        /** Where the blocks come from. */
         final ServerLevel level;
+        /** Where they go: the same level, but for a journey. */
+        final ServerLevel target;
         final StopAt stop;
         final Consumer<Result> onDone;
         // Waiting for the plot (entry == null).
         final BlockPos helmPos;
         final ServerPlayer launcher;
+        // A journey (null otherwise).
+        Journey journey;
         HullOptions options = HullOptions.NONE;
         int waited;
         int[] chunks;
         // Running.
         ShipJournal entry;
         List<ShipJournal.Block> removal;
-        final LongOpenHashSet locked = new LongOpenHashSet();
+        final LongOpenHashSet lockedFrom = new LongOpenHashSet();
+        final LongOpenHashSet lockedTo = new LongOpenHashSet();
         int cursor;
 
-        Job(MinecraftServer server, ServerLevel level, StopAt stop, Consumer<Result> onDone, BlockPos helmPos,
-                ServerPlayer launcher) {
+        Job(MinecraftServer server, ServerLevel level, ServerLevel target, StopAt stop, Consumer<Result> onDone,
+                BlockPos helmPos, ServerPlayer launcher) {
             this.server = server;
             this.level = level;
+            this.target = target;
             this.stop = stop;
             this.onDone = onDone;
             this.helmPos = helmPos;
@@ -171,16 +178,17 @@ public final class ShipTransfer {
     /** Whether block {@code pos} of {@code level} is moved by the open transfer (no player may touch it meanwhile). */
     public static boolean locked(Level level, BlockPos pos) {
         Job j = job;
-        return j != null && j.entry != null && j.level == level && j.locked.contains(pos.asLong());
+        return j != null && j.entry != null && (j.level == level && j.lockedFrom.contains(pos.asLong())
+                || j.target == level && j.lockedTo.contains(pos.asLong()));
     }
 
     /**
      * Whether a ship's plot is the ship's whole copy to draw and collide with: afloat, mooring (until the transfer
-     * ends), or launching once every block has been written to the plot.
+     * ends), travelling (its record names the old plot until every block has been written to the new one), or launching once every block has been written to the plot.
      */
     public static boolean present(ShipStore store, ShipRecord ship) {
         return switch (ship.state()) {
-            case AFLOAT, MOORING -> true;
+            case AFLOAT, MOORING, TRAVELLING -> true;
             case LAUNCHING -> store.journal().filter(e -> e.ship().id() == ship.id()
                     && e.phase() != JournalMachine.Phase.PREPARED).isPresent();
         };
@@ -191,11 +199,11 @@ public final class ShipTransfer {
         Job j = job;
         job = null;
         if (j != null && j.entry == null) {
-            // A launch still waiting for its plot: nothing was written, so its tickets go.
+            // A launch or journey still waiting for its plot: nothing was written, so its tickets go.
             try {
-                PlotChunks.unforce(j.level, j.chunks);
+                PlotChunks.unforce(j.target, j.chunks);
             } catch (RuntimeException e) {
-                NeroShipsCommon.LOGGER.debug("[NeroShips] plot tickets of a waiting launch not dropped", e);
+                NeroShipsCommon.LOGGER.debug("[NeroShips] plot tickets of a waiting transfer not dropped", e);
             }
         }
     }
@@ -240,7 +248,7 @@ public final class ShipTransfer {
         if (PlotChunks.loaded(level, plan.chunks)) {
             return prepareLaunch(server, level, plan, stop, launcher, onDone);
         }
-        Job waiting = new Job(server, level, stop, onDone, helmPos.immutable(), launcher);
+        Job waiting = new Job(server, level, level, stop, onDone, helmPos.immutable(), launcher);
         waiting.chunks = plan.chunks;
         waiting.options = options;
         job = waiting;
@@ -373,7 +381,7 @@ public final class ShipTransfer {
         if (stop == StopAt.AFTER_PREPARE) {
             return done(onDone, Result.stopped(ship.id()));
         }
-        return start(server, level, entry, stop, onDone);
+        return start(server, level, level, entry, null, stop, onDone);
     }
 
     // ---- mooring ----------------------------------------------------------------------------------------------
@@ -445,7 +453,112 @@ public final class ShipTransfer {
         if (stop == StopAt.AFTER_PREPARE) {
             return done(onDone, Result.stopped(ship.id()));
         }
-        return start(server, level, entry, stop, onDone);
+        return start(server, level, level, entry, null, stop, onDone);
+    }
+
+    // ---- journeys ---------------------------------------------------------------------------------------------
+
+    /** What the one who asked for a journey does on the way. */
+    public interface JourneyHooks {
+
+        /**
+         * The new plot is ready and the ship is about to be recorded: settle its pose, get everyone out of beds and
+         * seats, pay for the trip. {@code false} calls the journey off, with nothing changed.
+         */
+        boolean ready();
+
+        /** Every block is written to the new plot and the ship's record is there: bring over everyone aboard. */
+        void arrived(ShipRecord from, ShipRecord to);
+    }
+
+    /** A journey: which ship, to which pose of which world. */
+    private record Journey(int shipId, ShipPose pose, PlotLayout layout, int plotIndex, JourneyHooks hooks) {
+    }
+
+    /**
+     * Takes ship {@code shipId} to {@code pose} in {@code target}: its blocks move from its plot into a fresh plot of
+     * that world (which may be the one it is in), journalled and sliced like a launch. Nothing at the ship's place in
+     * either world is touched.
+     */
+    public static Result journey(MinecraftServer server, int shipId, ServerLevel target, ShipPose pose, StopAt stop,
+            JourneyHooks hooks, Consumer<Result> onDone) {
+        ShipStore store = ShipStore.get(server);
+        if (busy(server)) {
+            return done(onDone, Result.fail("neroships.transfer.busy"));
+        }
+        ShipRecord ship = store.ship(shipId).filter(r -> r.state() == ShipLifecycle.AFLOAT).orElse(null);
+        ServerLevel level = ship == null ? null : levelOf(server, ship.dimension());
+        if (level == null) {
+            return done(onDone, Result.fail("neroships.command.no_ship"));
+        }
+        PlotLayout layout = PlotLayout.fromBlocks(PlotLayout.CURRENT, NeroShipsConfig.plotOriginX(),
+                NeroShipsConfig.plotOriginZ(), NeroShipsConfig.plotBaseY());
+        if (!layout.fitsHeight(target.getMinY(), target.getMaxY(), ship.size().y())) {
+            return done(onDone, Result.fail("neroships.launch.no_plot"));
+        }
+        int index = store.freePlotIndex(target.dimension().identifier().toString(), layout.version());
+        Journey journey = new Journey(shipId, pose, layout, index, hooks);
+        int[] chunks = PlotLayout.hullChunks(layout.origin(index), ship.size());
+        PlotChunks.force(target, chunks, chunks.length / 2 <= PlotChunks.LOAD_NOW_CHUNKS);
+        if (PlotChunks.loaded(target, chunks)) {
+            return prepareJourney(server, level, target, journey, chunks, stop, onDone);
+        }
+        Job waiting = new Job(server, level, target, stop, onDone, null, null);
+        waiting.journey = journey;
+        waiting.chunks = chunks;
+        job = waiting;
+        return Result.started("neroships.journey.loading", shipId);
+    }
+
+    private static Result prepareJourney(MinecraftServer server, ServerLevel level, ServerLevel target,
+            Journey journey, int[] chunks, StopAt stop, Consumer<Result> onDone) {
+        ShipStore store = ShipStore.get(server);
+        boolean ready = store.ship(journey.shipId()).filter(r -> r.state() == ShipLifecycle.AFLOAT
+                && levelOf(server, r.dimension()) == level).isPresent() && journey.hooks().ready();
+        ShipRecord ship = store.ship(journey.shipId()).orElse(null);
+        if (!ready || ship == null) {
+            PlotChunks.unforce(target, chunks);
+            return done(onDone, Result.fail("neroships.journey.called_off"));
+        }
+        PlotChunks.claim(level, ship);
+        Cell origin = journey.layout().origin(journey.plotIndex());
+        PlotChunks.clear(target, origin, ship.size());
+        List<ShipJournal.Block> blocks = new ArrayList<>();
+        Cell size = ship.size();
+        for (int y = 0; y < size.y(); y++) {
+            for (int x = 0; x < size.x(); x++) {
+                for (int z = 0; z < size.z(); z++) {
+                    Cell local = new Cell(x, y, z);
+                    Cell from = ship.plotOrigin().plus(local);
+                    BlockPos at = ShipBlocks.pos(from);
+                    BlockState state = level.getBlockState(at);
+                    if (state.isAir()) {
+                        continue;
+                    }
+                    Cell to = origin.plus(local);
+                    CompoundTag tag = NbtUtils.writeBlockState(state);
+                    blocks.add(new ShipJournal.Block(from, to, tag, tag,
+                            NbtUtils.writeBlockState(target.getBlockState(ShipBlocks.pos(to))),
+                            Optional.ofNullable(BlockMoves.saveBlockEntity(level, at))));
+                }
+            }
+        }
+        if (blocks.isEmpty()) {
+            PlotChunks.unforce(target, chunks);
+            return done(onDone, Result.fail("neroships.command.no_ship"));
+        }
+        ShipRecord leaving = ship.withState(ShipLifecycle.TRAVELLING);
+        ShipRecord arriving = leaving.moved(target.dimension().identifier().toString(), journey.plotIndex(), origin,
+                journey.layout().version(), journey.pose());
+        ShipJournal entry = new ShipJournal(JournalMachine.Kind.JOURNEY, JournalMachine.Phase.PREPARED, leaving,
+                Optional.of(arriving), blocks);
+        store.put(leaving);
+        store.setJournal(entry);
+        ShipStore.saveNow(server);
+        if (stop == StopAt.AFTER_PREPARE) {
+            return done(onDone, Result.stopped(ship.id()));
+        }
+        return start(server, level, target, entry, journey, stop, onDone);
     }
 
     /** {@code null} when a hull block may be written at {@code dest}, else the refusal naming the cell. */
@@ -487,15 +600,16 @@ public final class ShipTransfer {
     // ---- the shared sliced run --------------------------------------------------------------------------------
 
     /** Seals the sources, opens the job and runs its first slice now. */
-    private static Result start(MinecraftServer server, ServerLevel level, ShipJournal entry, StopAt stop,
-            Consumer<Result> onDone) {
-        Job j = new Job(server, level, stop, onDone, null, null);
+    private static Result start(MinecraftServer server, ServerLevel level, ServerLevel target, ShipJournal entry,
+            Journey journey, StopAt stop, Consumer<Result> onDone) {
+        Job j = new Job(server, level, target, stop, onDone, null, null);
+        j.journey = journey;
         j.entry = entry;
         j.removal = new ArrayList<>(entry.blocks());
         j.removal.sort((a, b) -> Integer.compare(b.from().y(), a.from().y()));
         for (ShipJournal.Block b : entry.blocks()) {
-            j.locked.add(ShipBlocks.pos(b.from()).asLong());
-            j.locked.add(ShipBlocks.pos(b.to()).asLong());
+            j.lockedFrom.add(ShipBlocks.pos(b.from()).asLong());
+            j.lockedTo.add(ShipBlocks.pos(b.to()).asLong());
             if (b.blockEntity().isPresent()) {
                 // The contents are in the snapshot: an open source container could otherwise be emptied (or
                 // filled by a hopper) between the copy and its removal.
@@ -510,13 +624,11 @@ public final class ShipTransfer {
         if (result != null) {
             return result;
         }
-        String key = entry.kind() == JournalMachine.Kind.LAUNCH ? "neroships.launch.started"
-                : "neroships.moor.started";
-        return Result.started(key, entry.ship().id());
+        return Result.started(message(entry.kind(), "started"), entry.ship().id());
     }
 
     /**
-     * One tick of the open transfer: a launch waiting for its plot checks its chunks; a running one does its next
+     * One tick of the open transfer: a launch or journey waiting for its plot checks its chunks; a running one does its next
      * slices. Called from the server tick.
      */
     public static void tick(MinecraftServer server) {
@@ -529,8 +641,12 @@ public final class ShipTransfer {
             return;
         }
         if (j.entry == null) {
-            if (PlotChunks.loaded(j.level, j.chunks)) {
+            if (PlotChunks.loaded(j.target, j.chunks)) {
                 job = null;
+                if (j.journey != null) {
+                    prepareJourney(server, j.level, j.target, j.journey, j.chunks, j.stop, j.onDone);
+                    return;
+                }
                 if (ShipStore.get(server).journal().isPresent()) {
                     PlotChunks.unforce(j.level, j.chunks);
                     done(j.onDone, Result.fail("neroships.transfer.busy"));
@@ -553,8 +669,9 @@ public final class ShipTransfer {
                 prepareLaunch(server, j.level, plan, j.stop, j.launcher, j.onDone);
             } else if (++j.waited > LOAD_TIMEOUT) {
                 job = null;
-                PlotChunks.unforce(j.level, j.chunks);
-                done(j.onDone, Result.fail("neroships.launch.unloaded"));
+                PlotChunks.unforce(j.target, j.chunks);
+                done(j.onDone, Result.fail(j.journey != null ? "neroships.journey.called_off"
+                        : "neroships.launch.unloaded"));
             }
             return;
         }
@@ -571,7 +688,7 @@ public final class ShipTransfer {
                 case WRITE -> {
                     for (int i = step.from(); i < step.to(); i++) {
                         ShipJournal.Block b = j.entry.blocks().get(i);
-                        BlockMoves.place(j.level, ShipBlocks.pos(b.to()), BlockMoves.readState(j.level, b.toState()),
+                        BlockMoves.place(j.target, ShipBlocks.pos(b.to()), BlockMoves.readState(j.target, b.toState()),
                                 b.blockEntity().orElse(null));
                     }
                     j.cursor = step.to();
@@ -605,10 +722,10 @@ public final class ShipTransfer {
                 }
                 case FINISH -> {
                     job = null;
-                    Result result = finish(j.server, j.level, ShipStore.get(j.server), j.entry,
+                    Result result = finish(j.server, j.level, j.target, ShipStore.get(j.server), j.entry,
                             JournalMachine.Recovery.COMPLETE);
-                    NeroShipsCommon.LOGGER.info("[NeroShips] ship {} {} ({} blocks)", j.entry.ship().id(),
-                            j.entry.kind() == JournalMachine.Kind.LAUNCH ? "launched" : "moored", total);
+                    NeroShipsCommon.LOGGER.info("[NeroShips] ship {}: {} of {} blocks done", j.entry.ship().id(),
+                            noun(j.entry.kind()), total);
                     return done(j.onDone, result);
                 }
             }
@@ -619,15 +736,43 @@ public final class ShipTransfer {
     }
 
     private static void advance(Job j, JournalMachine.Phase next) {
-        j.entry = j.entry.advance(next);
-        j.cursor = 0;
         ShipStore store = ShipStore.get(j.server);
+        // The stored entry, not the job's: an erasure in between has scrubbed it.
+        ShipRecord left = j.entry.ship();
+        j.entry = store.journal().orElse(j.entry).advance(next);
+        j.cursor = 0;
         store.setJournal(j.entry);
+        boolean copied = next == JournalMachine.Phase.COPIED;
+        if (copied) {
+            // From now on the ship is where the journey ends, whatever happens.
+            j.entry.target().ifPresent(store::put);
+        }
         ShipStore.saveNow(j.server);
-        if (next == JournalMachine.Phase.COPIED) {
+        if (copied) {
             // A launching ship is drawn and stood on from its plot from now on.
             ServerShipBodies.refresh(j.server);
+            if (j.journey != null && j.entry.target().isPresent()) {
+                j.journey.hooks().arrived(left, j.entry.target().get());
+            }
         }
+    }
+
+    /** The lang key of a transfer's {@code what} for its kind. */
+    private static String message(JournalMachine.Kind kind, String what) {
+        return switch (kind) {
+            case LAUNCH -> "neroships.launch." + what;
+            case MOOR -> "neroships.moor." + what;
+            case JOURNEY -> "neroships.journey." + what;
+        };
+    }
+
+    /** A transfer's kind for the log. */
+    private static String noun(JournalMachine.Kind kind) {
+        return switch (kind) {
+            case LAUNCH -> "launch";
+            case MOOR -> "mooring";
+            case JOURNEY -> "journey";
+        };
     }
 
     private static Result stopHere(Job j) {
@@ -675,7 +820,7 @@ public final class ShipTransfer {
 
     /** What a source cell holds once its block has gone: the plot is left as air; the world keeps any water. */
     private static BlockState vacated(ServerLevel level, JournalMachine.Kind kind, ShipJournal.Block b) {
-        if (kind == JournalMachine.Kind.MOOR) {
+        if (kind != JournalMachine.Kind.LAUNCH) {
             return Blocks.AIR.defaultBlockState();
         }
         return BlockMoves.readState(level, b.fromState()).getFluidState().createLegacyBlock();
@@ -685,33 +830,39 @@ public final class ShipTransfer {
      * The last check and the end of a transfer that is at its end state ({@code how}): checks every block, sends the
      * held-back neighbour updates, settles the record and the plot ticket, deletes the entry.
      */
-    private static Result finish(MinecraftServer server, ServerLevel level, ShipStore store, ShipJournal entry,
-            JournalMachine.Recovery how) {
+    private static Result finish(MinecraftServer server, ServerLevel level, ServerLevel target, ShipStore store,
+            ShipJournal entry, JournalMachine.Recovery how) {
         boolean complete = how == JournalMachine.Recovery.COMPLETE;
         int mismatched = 0;
-        Set<BlockPos> changed = new LinkedHashSet<>();
+        ServerLevel there = complete ? target : level;
+        Set<BlockPos> settled = new LinkedHashSet<>();
+        Set<BlockPos> vacated = new LinkedHashSet<>();
         for (ShipJournal.Block b : entry.blocks()) {
             BlockPos placed = ShipBlocks.pos(complete ? b.to() : b.from());
-            BlockState expected = BlockMoves.readState(level, complete ? b.toState() : b.fromState());
-            if (level.getBlockState(placed) != expected
-                    || b.blockEntity().isPresent() != (level.getBlockEntity(placed) != null)) {
+            BlockState expected = BlockMoves.readState(there, complete ? b.toState() : b.fromState());
+            if (there.getBlockState(placed) != expected
+                    || b.blockEntity().isPresent() != (there.getBlockEntity(placed) != null)) {
                 mismatched++;
             }
-            changed.add(placed);
-            changed.add(ShipBlocks.pos(complete ? b.from() : b.to()));
+            settled.add(placed);
+            // One world: its sources and destinations are settled together, each cell once.
+            (level == target ? settled : vacated).add(ShipBlocks.pos(complete ? b.from() : b.to()));
         }
         ShipBuoyancy.forget(entry.ship().id());
         if (mismatched > 0) {
             NeroShipsCommon.LOGGER.warn("[NeroShips] ship {}: {} of {} blocks did not check out after a {}",
-                    entry.ship().id(), mismatched, entry.blocks().size(),
-                    entry.kind() == JournalMachine.Kind.LAUNCH ? "launch" : "mooring");
+                    entry.ship().id(), mismatched, entry.blocks().size(), noun(entry.kind()));
         }
-        BlockMoves.settle(level, changed);
+        BlockMoves.settle(there, settled);
+        if (!vacated.isEmpty()) {
+            BlockMoves.settle(complete ? level : target, vacated);
+        }
 
-        ShipRecord ship = entry.ship();
+        ShipRecord ship = entry.shipAfter(how);
         if (JournalMachine.outcome(entry.kind(), how) == JournalMachine.RecordOutcome.AFLOAT) {
             store.put(ship.withState(ShipLifecycle.AFLOAT));
-            PlotChunks.hold(level, ship);
+            entry.target().ifPresent(t -> PlotChunks.release(complete ? level : target, complete ? entry.ship() : t));
+            PlotChunks.hold(there, ship);
         } else {
             store.remove(ship.id());
             PlotChunks.release(level, ship);
@@ -720,9 +871,11 @@ public final class ShipTransfer {
         ShipStore.saveNow(server);
         ServerShipBodies.refresh(server);
 
-        String key = entry.kind() == JournalMachine.Kind.LAUNCH
-                ? (complete ? "neroships.launch.launched" : "neroships.launch.rolled_back")
-                : (complete ? "neroships.moor.moored" : "neroships.moor.rolled_back");
+        String key = message(entry.kind(), !complete ? "rolled_back" : switch (entry.kind()) {
+            case LAUNCH -> "launched";
+            case MOOR -> "moored";
+            case JOURNEY -> "arrived";
+        });
         return new Result(true, Component.translatable(key, ship.id(), entry.blocks().size()), ship.id(),
                 Optional.empty());
     }
@@ -741,28 +894,29 @@ public final class ShipTransfer {
             return Optional.empty();
         }
         ServerLevel level = levelOf(server, entry.ship().dimension());
-        if (level == null) {
+        ServerLevel target = entry.target().map(t -> levelOf(server, t.dimension())).orElse(level);
+        if (level == null || target == null) {
             NeroShipsCommon.LOGGER.warn("[NeroShips] ship {}: unfinished transfer kept, its dimension is not loaded",
                     entry.ship().id());
             return Optional.empty();
         }
         PlotChunks.claim(level, entry.ship());
+        entry.target().ifPresent(t -> PlotChunks.claim(target, t));
         for (ShipJournal.Block b : entry.blocks()) {
             level.getChunk(Math.floorDiv(b.from().x(), 16), Math.floorDiv(b.from().z(), 16));
-            level.getChunk(Math.floorDiv(b.to().x(), 16), Math.floorDiv(b.to().z(), 16));
+            target.getChunk(Math.floorDiv(b.to().x(), 16), Math.floorDiv(b.to().z(), 16));
         }
-        JournalMachine.Recovery how = JournalMachine.recoveryFor(entry.phase());
+        JournalMachine.Recovery how = JournalMachine.recoveryFor(entry.kind(), entry.phase());
         if (how == JournalMachine.Recovery.COMPLETE) {
-            writeDestinations(level, entry);
+            writeDestinations(target, entry);
             removeSources(level, entry);
         } else {
-            restoreDestinations(level, entry);
+            restoreDestinations(target, entry);
             restoreSources(level, entry);
         }
-        finish(server, level, store, entry, how);
+        finish(server, level, target, store, entry, how);
         NeroShipsCommon.LOGGER.info("[NeroShips] ship {}: unfinished {} {}", entry.ship().id(),
-                entry.kind() == JournalMachine.Kind.LAUNCH ? "launch" : "mooring",
-                how == JournalMachine.Recovery.COMPLETE ? "completed" : "rolled back");
+                noun(entry.kind()), how == JournalMachine.Recovery.COMPLETE ? "completed" : "rolled back");
         return Optional.of(how);
     }
 

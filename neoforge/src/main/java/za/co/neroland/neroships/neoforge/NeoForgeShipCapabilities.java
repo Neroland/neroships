@@ -25,6 +25,10 @@ public final class NeoForgeShipCapabilities {
                 NeoForgeEnergyLookup.ENERGY,
                 ModBlockEntities.LIFT.get(),
                 (drive, side) -> drive.getEnergy());
+        event.registerBlockEntity(
+                NeoForgeEnergyLookup.ENERGY,
+                ModBlockEntities.STAR.get(),
+                (drive, side) -> drive.getEnergy());
     }
 }
 //?} else {
@@ -42,7 +46,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerolandcore.platform.NeoForgeEnergyLookup;
 import za.co.neroland.neroships.NeroShipsCommon;
-import za.co.neroland.neroships.block.LiftDriveBlockEntity;
+import za.co.neroland.neroships.block.DriveBlockEntity;
 import za.co.neroland.neroships.registry.ModBlockEntities;
 
 // NeoForge 20.2: the Forge-style attach system (before the 20.3 capability rework). The Lift Drive answers
@@ -59,8 +63,7 @@ public final class NeoForgeShipCapabilities {
     }
 
     private static void attach(AttachCapabilitiesEvent<BlockEntity> event) {
-        if (event.getObject().getType() == ModBlockEntities.LIFT.get()
-                && event.getObject() instanceof LiftDriveBlockEntity drive) {
+        if (event.getObject() instanceof DriveBlockEntity drive) {
             LazyOptional<?> energy = LazyOptional.of(drive::getEnergy);
             event.addCapability(ID, new ICapabilityProvider() {
                 @Override

@@ -83,6 +83,8 @@ BLOCK["glow_warm"] = lambda: glow(WARM, 41)
 BLOCK["glow_azure"] = lambda: glow(AZURE, 42)
 BLOCK["glow_red"] = lambda: glow(RED[1:] + [(255, 190, 170)], 43)
 BLOCK["glow_green"] = lambda: glow(GREEN[1:] + [(200, 255, 214)], 44)
+BLOCK["glow_violet"] = lambda: glow([(62, 34, 128), (84, 46, 168), (112, 66, 208), (150, 102, 240),
+                                             (196, 160, 255), (240, 226, 255)], 45)
 
 
 @block("fender")

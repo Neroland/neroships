@@ -118,6 +118,16 @@ public final class NeroShipsConfig {
             "airshipCeiling", 300, -64, 4_000, true,
             "the greatest height an airship's keel climbs to");
 
+    private static final ConfigValue<Integer> STAR_ENERGY = SCHEMA.intRange(
+            "starEnergyPerTonne", 1_000, 0, 100_000, true,
+            "energy a journey to another world takes out of the Star Drives for every tonne the ship weighs, at least "
+                    + "50000 in all; 0 makes journeys free");
+
+    private static final ConfigValue<Boolean> STAR_VISITED = SCHEMA.bool(
+            "starVisitedWorldsOnly", true, true,
+            "whether a Star Drive reaches only the Nerospace worlds the one at the helm has been to before; false "
+                    + "lists every world");
+
     private NeroShipsConfig() {
     }
 
@@ -214,6 +224,16 @@ public final class NeroShipsConfig {
     /** The greatest height of an airship's keel. */
     public static int airshipCeiling() {
         return AIRSHIP_CEILING.get();
+    }
+
+    /** Energy a journey between worlds takes per tonne; 0 is free. */
+    public static int starEnergyPerTonne() {
+        return STAR_ENERGY.get();
+    }
+
+    /** Whether a Star Drive reaches only worlds its pilot has been to. */
+    public static boolean starVisitedOnly() {
+        return STAR_VISITED.get();
     }
 
     /** How much ships afloat bob, 0 to 1. */

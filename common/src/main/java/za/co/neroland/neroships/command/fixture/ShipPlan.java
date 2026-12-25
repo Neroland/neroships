@@ -62,6 +62,8 @@ public final class ShipPlan {
         ENVELOPE_BAND,
         /** A Lift Drive, built fully charged. */
         DRIVE,
+        /** A Star Drive, built fully charged. */
+        STAR_DRIVE,
         HELM;
 
         /** Whether the part is a container (its filled slots add cargo weight). */

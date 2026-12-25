@@ -12,9 +12,11 @@ plugins {
 val node = nerolandNode
 val mc = node.mc
 
-// NeroLogistics, compileOnly against its public API (compat/nerologistics); never shipped or required.
+// NeroLogistics and Nerospace, compileOnly against their public APIs (compat/nerologistics, compat/nerospace); never
+// shipped or required.
 dependencies {
     node.siblingCompileOnly("nerologistics", rootProject.property("nerologistics_version").toString())
+    node.siblingCompileOnly("nerospace", rootProject.property("nerospace_version").toString())
 }
 
 // Client game test harness (Fabric API fabric-client-gametest-api-v1) - the 26.4 Fabric cell only.

@@ -560,6 +560,25 @@ def build():
         box(6, 0.75, 0.5, 10, 2.25, 1, "glow_azure"), box(5, 13.75, 0.5, 11, 15.25, 1, BR),
     ], ST)
 
+    # star drive: a faceted violet star on a stepped steel base, two brass rings around it, four claws over it
+    ring = ("z", 22.5, [8, 9, 8])
+    m["star_drive"] = model([
+        box(1, 0, 1, 15, 2, 15, IR), box(2, 2, 2, 14, 3.5, 14, ST), box(4, 3.5, 4, 12, 4.5, 12, BR),
+        box(6, 5.5, 6, 10, 12.5, 10, "glow_violet"), box(4.75, 7, 6.5, 11.25, 11, 9.5, "glow_violet"),
+        box(6.5, 7, 4.75, 9.5, 11, 11.25, "glow_violet"),
+        box(2.5, 8.5, 2.5, 13.5, 9.5, 3.5, BR), box(2.5, 8.5, 12.5, 13.5, 9.5, 13.5, BR),
+        box(2.5, 8.5, 3.5, 3.5, 9.5, 12.5, BR), box(12.5, 8.5, 3.5, 13.5, 9.5, 12.5, BR),
+        box(3.75, 13, 7.5, 12.25, 13.75, 8.5, "gilt", rot=ring), box(3.75, 4.25, 7.5, 12.25, 5, 8.5, "gilt", rot=ring),
+        box(3, 5, 7.5, 3.75, 13, 8.5, "gilt", rot=ring), box(12.25, 5, 7.5, 13, 13, 8.5, "gilt", rot=ring),
+        box(1.5, 3.5, 1.5, 3, 14, 3, ST), box(13, 3.5, 1.5, 14.5, 14, 3, ST),
+        box(1.5, 3.5, 13, 3, 14, 14.5, ST), box(13, 3.5, 13, 14.5, 14, 14.5, ST),
+        box(1.5, 14, 1.5, 6, 15, 3, ST), box(10, 14, 1.5, 14.5, 15, 3, ST),
+        box(1.5, 14, 13, 6, 15, 14.5, ST), box(10, 14, 13, 14.5, 15, 14.5, ST),
+        box(1.25, 15, 1.25, 3.25, 16, 3.25, BR), box(12.75, 15, 1.25, 14.75, 16, 3.25, BR),
+        box(1.25, 15, 12.75, 3.25, 16, 14.75, BR), box(12.75, 15, 12.75, 14.75, 16, 14.75, BR),
+        box(6, 0.5, 0.5, 10, 1.75, 1, "glow_violet"),
+    ], ST)
+
     # dolphin figurehead: a leaping dolphin, tail flukes against the hull, head and beak diving toward the bow
     DP = "figurehead_dolphin"
     head = ("x", -22.5, [8, 10, 5])

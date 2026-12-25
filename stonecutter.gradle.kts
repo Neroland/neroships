@@ -12,8 +12,8 @@ stonecutter active "26.4.1"
 
 neroland {
     dependsOnCore = true
-    // Optional sibling (compileOnly, never bundled or required): mavenLocal() or its GitHub Packages repository.
-    siblings("nerologistics")
+    // Optional siblings (compileOnly, never bundled or required): mavenLocal() or their GitHub Packages repositories.
+    siblings("nerologistics", "nerospace")
     // No JEI/EMI integration.
     recipeViewers = false
     // Bundle wiki/*.md (plus index.json) under assets/neroships/wiki, as the template does.
@@ -141,6 +141,8 @@ neroland {
     rename("1.21.2", """\bInteractionResult\.SUCCESS_SERVER\b""", "InteractionResult.SUCCESS")
     rename("1.21.2", """\blevel\.getMinY\(\)""", "level.getMinBuildHeight()")
     rename("1.21.2", """\blevel\.getMaxY\(\)""", "(level.getMaxBuildHeight() - 1)")
+    rename("1.21.2", """\btarget\.getMinY\(\)""", "target.getMinBuildHeight()")
+    rename("1.21.2", """\btarget\.getMaxY\(\)""", "(target.getMaxBuildHeight() - 1)")
     rename("1.21.2", """public boolean hurtServer\(ServerLevel \w+, """, "public boolean hurt(")
     rename("1.21.2", """\.isSolidRender\(\)""", ".isSolidRender(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)")
     rename("1.21.2", """\.build\(key\)\);""", ".build(key.location().toString()));")

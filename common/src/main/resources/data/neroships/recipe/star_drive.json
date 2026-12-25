@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SVS",
+    "HLH",
+    "SVS"
+  ],
+  "key": {
+    "H": "neroships:steel_hull_plating",
+    "L": "neroships:lift_drive",
+    "S": "nerolandcore:starsteel_ingot",
+    "V": "nerolandcore:void_crystal"
+  },
+  "result": {
+    "id": "neroships:star_drive",
+    "count": 1
+  }
+}

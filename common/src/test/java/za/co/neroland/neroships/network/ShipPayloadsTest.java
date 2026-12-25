@@ -70,6 +70,10 @@ class ShipPayloadsTest {
         assertEquals(r, roundTrip(ShipPayloads.HelmRoute.STREAM_CODEC, r));
         ShipPayloads.HelmFerry ferry = new ShipPayloads.HelmFerry(3, true, true, 25, 1000, true, true, "Northport", 4, 3);
         assertEquals(ferry, roundTrip(ShipPayloads.HelmFerry.STREAM_CODEC, ferry));
+        ShipPayloads.HelmStars stars = new ShipPayloads.HelmStars(3, 4, 7, 63, 20, "Home Station", true,
+                List.of(new ShipPayloads.HelmStars.World("minecraft:overworld", "neroships.star.overworld", false, false),
+                        new ShipPayloads.HelmStars.World("station/1", "Home Station", true, true)));
+        assertEquals(stars, roundTrip(ShipPayloads.HelmStars.STREAM_CODEC, stars));
         ShipPayloads.HelmEdit home = new ShipPayloads.HelmEdit(3, ShipPayloads.HelmEdit.SET_COURSE, Voyage.HOME, "");
         assertEquals(home, roundTrip(ShipPayloads.HelmEdit.STREAM_CODEC, home));
         ShipPayloads.HelmEdit e = new ShipPayloads.HelmEdit(3, ShipPayloads.HelmEdit.ADD_CREW, 0, "Anna");

@@ -139,6 +139,7 @@ public final class ContentTable {
         block("signal_cannon", "deck_fittings", "horizontal", "METAL", "METAL", 3.5F, 6.0F, 0, false, boxes(box(3, 0, 1, 13, 9, 15)), true, "player", List.of("signal_cannon"), 64, null, false, "solid"),
         block("fog_horn", "deck_fittings", "horizontal", "COPPER", "GOLD", 3.0F, 6.0F, 0, false, boxes(box(4, 0, 0, 12, 13, 16)), true, "player", List.of("fog_horn"), 64, null, false, "solid"),
         block("lift_drive", "deck_fittings", "horizontal", "METAL", "METAL", 3.5F, 6.0F, 7, false, boxes(box(1, 0, 1, 15, 16, 15)), true, "player", List.of("lift"), 64, null, false, "solid"),
+        block("star_drive", "deck_fittings", "horizontal", "METAL", "METAL", 3.5F, 6.0F, 10, false, boxes(box(1, 0, 1, 15, 16, 15)), true, "player", List.of("star"), 64, null, false, "solid"),
         block("seabird_figurehead", "decor", "horizontal", "WOOD", "WOOD", 2.0F, 3.0F, 0, false, boxes(box(4, 0, 0, 12, 16, 16)), true, "wall", List.of("needs_support"), 64, null, false, "solid"),
         block("serpent_figurehead", "decor", "horizontal", "WOOD", "WOOD", 2.0F, 3.0F, 0, false, boxes(box(4, 0, 0, 12, 16, 16)), true, "wall", List.of("needs_support"), 64, null, false, "solid"),
         block("dolphin_figurehead", "decor", "horizontal", "WOOD", "WOOD", 2.0F, 3.0F, 0, false, boxes(box(4, 0, 0, 12, 16, 16)), true, "wall", List.of("needs_support"), 64, null, false, "solid"),
