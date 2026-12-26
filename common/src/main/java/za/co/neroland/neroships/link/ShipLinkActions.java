@@ -26,8 +26,8 @@ import za.co.neroland.neroships.ship.crew.CrewRules;
  * <p>The ship is found only among the requester's own ships (owner, captain or crew), so "not yours" and "does not
  * exist" answer the same {@code NOT_OWNER}. The rule is {@link CrewRules#mayAnchor} with no operator pass (an
  * operator acts in game, never over the link), then the helm's own anchor path, which checks again. Online only.
- * At most {@link #PER_MINUTE} requests a minute per player; a repeated {@code request_id} gets the first answer back
- * without acting twice. The rate windows and the request ids are session memory, dropped on erasure.
+ * At most {@link #PER_MINUTE} requests a minute per player; a repeated {@code requestId} gets the first answer back
+ * without acting twice (the older name {@code request_id} still works). The rate windows and the request ids are session memory, dropped on erasure.
  */
 public final class ShipLinkActions implements LinkActionHandler {
 
@@ -74,9 +74,12 @@ public final class ShipLinkActions implements LinkActionHandler {
         }
         long now = clock.getAsLong();
         expire(now);
-        String requestId = string(params, "request_id");
+        String requestId = string(params, "requestId");
+        if (requestId == null) {
+            requestId = string(params, "request_id"); // the name before 0.1.0-beta.23
+        }
         if (requestId != null && (requestId.isEmpty() || requestId.length() > MAX_REQUEST_ID)) {
-            return LinkActionResult.error(LinkActionResult.Error.VALIDATION, "bad request_id");
+            return LinkActionResult.error(LinkActionResult.Error.VALIDATION, "bad requestId");
         }
         String key = requestId == null ? null : playerId + "|" + requestId;
         if (key != null) {

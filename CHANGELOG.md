@@ -4,6 +4,19 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.23] - 2026-12-26
+
+### Fixed
+
+- NeroLink: the "drop anchor" action now reads the request id the way the NeroLink app sends it (`requestId`), so a
+  repeated request gets the first answer back and does not act or count twice. The older name `request_id` still works.
+- A crash caused by another mod's broken mixin is no longer reported as a NeroShips crash when Java leaves the cause out.
+
+### Changed
+
+- Needs Neroland Core 1.38.1 or newer. Built against NeroLogistics 0.18.0, Nerospace 2.23.0 and the newest NeoForge
+  beta for Minecraft 26.4.1.
+
 ## [0.1.0-beta.22] - 2026-12-25
 
 ### Added
