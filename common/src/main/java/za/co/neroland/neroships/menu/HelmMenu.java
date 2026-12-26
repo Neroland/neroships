@@ -55,6 +55,8 @@ public class HelmMenu extends AbstractContainerMenu {
 
     private final int shipId;
     private final BlockPos helm;
+    /** Whether the screen was opened from a Chart Table, so it shows the Star Chart first. */
+    private final boolean chart;
     private final int blocks;
     private Component status = Component.empty();
     private long windowStart;
@@ -62,14 +64,18 @@ public class HelmMenu extends AbstractContainerMenu {
 
     /** The client's menu (the view arrives by payload). */
     public HelmMenu(int containerId, Inventory inventory) {
-        this(containerId, inventory, 0, BlockPos.ZERO, 0);
+        this(containerId, inventory, 0, BlockPos.ZERO, 0, false);
     }
 
-    /** The server's menu for ship {@code shipId}, whose helm is at plot position {@code helm}. */
-    public HelmMenu(int containerId, Inventory inventory, int shipId, BlockPos helm, int blocks) {
+    /**
+     * The server's menu for ship {@code shipId}, opened at plot position {@code helm}: her helm, or with {@code chart}
+     * a Chart Table aboard.
+     */
+    public HelmMenu(int containerId, Inventory inventory, int shipId, BlockPos helm, int blocks, boolean chart) {
         super(ModMenus.HELM.get(), containerId);
         this.shipId = shipId;
         this.helm = helm;
+        this.chart = chart;
         this.blocks = blocks;
     }
 
@@ -287,7 +293,7 @@ public class HelmMenu extends AbstractContainerMenu {
             ShipNetwork.send(viewer, Voyages.view(server, ship, containerId));
             ShipNetwork.send(viewer, Ferries.view(server, ship, containerId));
             if (StarTravel.fitted(ship)) {
-                ShipNetwork.send(viewer, StarTravel.view(viewer, ship, containerId));
+                ShipNetwork.send(viewer, StarTravel.view(viewer, ship, containerId, chart));
             }
         }
     }

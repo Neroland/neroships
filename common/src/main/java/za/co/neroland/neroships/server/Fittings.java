@@ -94,7 +94,10 @@ public final class Fittings {
         return fluid == Fluids.WATER ? Soundings.Under.WATER : Soundings.Under.OTHER;
     }
 
-    /** The chart table: the name and size of the ship it stands on. */
+    /**
+     * The chart table: the Star Chart of a ship with a Star Drive, for those who may see her route; otherwise the name
+     * and size of the ship it stands on.
+     */
     public static void chart(ServerLevel level, BlockPos pos, ServerPlayer player) {
         Component title = Component.translatable("neroships.chart.title");
         Optional<ShipRecord> found = ShipAccess.shipAt(level, pos);
@@ -103,6 +106,10 @@ public final class Fittings {
             return;
         }
         ShipRecord ship = found.get();
+        if (StarTravel.fitted(ship) && Voyages.maySee(player, ship)) {
+            ShipHelm.openScreen(player, ship, pos, true);
+            return;
+        }
         Component name = ship.name().isEmpty() ? Component.translatable("neroships.chart.unnamed")
                 : Component.literal(ship.name());
         ShipNotices.info(player, title, Component.translatable("neroships.chart.ship", name, ship.size().x(),

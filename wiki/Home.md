@@ -3,7 +3,7 @@
 NeroShips is the ship mod of the Neroland mod family: build a ship out of ordinary blocks and sail it as those same
 live blocks.
 
-**Current version: 0.1.0-beta.23.** A hull can be launched into ship storage with the Ship Helm, sailed on water
+**Current version: 0.1.0-beta.24.** A hull can be launched into ship storage with the Ship Helm, sailed on water
 from its helm with a six-step engine telegraph, anchored, and moored back into the world, turned to any of the four
 headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land. A
@@ -21,7 +21,7 @@ A ship with a Lift Drive aboard [flies](Airships.md) and docks at a tower, and w
 - [Sailing](Sailing.md): the wheel, the engine telegraph, the anchor, the pilot panel, what stops a ship and who
   sees it.
 - [Airships](Airships.md): Lift Drives, taking off, hovering, landing and what happens when the energy runs out.
-- [Starships](Starships.md): the Star Drive, setting off for another world, and what a journey takes.
+- [Starships](Starships.md): the Star Drive, the Star Chart, setting off for another world, routes across worlds, and what a journey takes.
 - [Weight and Draft](Weight-and-Draft.md): what a ship weighs, how deep it floats, overloading, how weight
   changes its handling, and the bob.
 - [Flooding and Sinking](Flooding-and-Sinking.md): why a whole hull stays dry, how a breach lets water in, and how a

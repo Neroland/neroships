@@ -29,10 +29,11 @@ Core is consumed per cell as `za.co.neroland.nerolandcore:nerolandcore-<loader>-
 | `config.ConfigSchema` / `ConfigManager` / `ConfigValue` | `config/neroships.properties` |
 | `energy.EnergyBuffer` / `NeroEnergyStorage`, `nerolandcore:energy` lookup | The Lift Drive's and Star Drive's buffers (insert only) and their registration on each loader |
 | `economy.CurrencyApi` / `CoreCurrencies` | Ferry fares: `hasRealProvider`, `getBalance` and one `transfer` from passenger to owner (source `neroships`, reason `ferry_fare`). With no provider, trips are free |
+| `map.MapLayerRegistry.system`, `MapBody` | The Star Chart draws the system chart Nerospace offers through Core's map API, asked as the player at the helm |
 | `registry.RegistrationProvider` | Cross-loader registration (the creative tab so far) |
 
 A Cargo Hoist also reads NeroLogistics' public API (`insertIntoNetwork`) when that mod is installed; see
-`compat/nerologistics`. The Stars page reads Nerospace's public API (its planets, the ones the player at the helm has
+`compat/nerologistics`. The Star Chart reads Nerospace's public API (its planets, the ones the player at the helm has
 visited, and the stations they own) when that mod is installed; see `compat/nerospace`. Neither is a dependency.
 
 NeroShips adds nothing to Core's creative tab and nothing to Core's network channel. `data.SavedDataRecovery`,

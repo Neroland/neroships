@@ -84,8 +84,10 @@ straight after, so the erasure reaches it too.
   when the work ends, when the ship leaves and when the server stops. Never saved, exported or logged.
 - **A journey about to begin**: the ship, the world or station she leaves for and the seconds left. No player. It goes when
   she leaves, when it is called off and when the server stops. Which worlds and stations a player may go to is read from
-  Nerospace each time the Stars page is shown, sent to that player alone and not kept. Where a ship has been is not kept.
+  Nerospace each time the Star Chart is shown, sent to that player alone and not kept. Where a ship has been is not kept.
   Never saved, exported or logged.
+- **A player's place on a deck** they are being sent, so they do not fall through it on a slow connection: kept for a few
+  seconds until their game has the ship. Never saved, exported or logged.
 - **Rate limits** for the launch preview, the helm screen, the wheel and the export command, and short-lived message cooldowns: kept
   per online player for a few seconds and never saved.
 

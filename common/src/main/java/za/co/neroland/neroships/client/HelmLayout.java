@@ -134,10 +134,6 @@ public final class HelmLayout {
     /** The switch, then the fare row, then the facts and the hint. */
     public static final int FERRY_SWITCH_Y = CREW_ADD_Y;
 
-    /** The Stars page: one row a world, with its Go button at the right. */
-    public static final int STARS_GO_W = 48;
-    public static final int STARS_GO_X = WIDTH - PAD - STARS_GO_W - 2;
-    public static final int STARS_AIR_X = STARS_GO_X - 74;
     public static final int FERRY_FARE_Y = FERRY_SWITCH_Y + ROW + ROW_GAP;
     public static final int FERRY_FACTS_Y = FERRY_FARE_Y + ROW + 10;
     public static final int FERRY_FACT = 14;
@@ -156,6 +152,15 @@ public final class HelmLayout {
     public static int fareAfter(int fare, int step, int max) {
         return Math.max(0, Math.min(max, Math.min(fare, max) + step));
     }
+
+    // ---- the Star Chart (the crew page's height) -------------------------------------------------------------
+
+    /** The state on the left of the chip row; the Star Drives' charge gets the rest. */
+    public static final int STARS_STATE_W = 154;
+    public static final int STARS_CHART_Y = CREW_CHIPS_Y + 17;
+    public static final int STARS_CHART_H = 110;
+    /** What is known of the chosen world, with the Set off button at its right. */
+    public static final int STARS_INFO_Y = STARS_CHART_Y + STARS_CHART_H + 6;
 
     /** The crew, route and ferry pages' fixed height. */
     public static final int CREW_HEIGHT = footerY(CREW_DIVIDER) + ROW + PAD;

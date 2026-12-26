@@ -117,6 +117,14 @@ public final class HelmStyle {
         graphics.text(font, text, x + 5, y + 2, color, false);
     }
 
+    /** A filled disc {@code r} pixels about its middle. */
+    public static void disc(GuiGraphicsExtractor graphics, int x, int y, int r, int color) {
+        for (int dy = -r; dy <= r; dy++) {
+            int half = (int) Math.round(Math.sqrt(r * r + r * 0.8 - dy * dy));
+            graphics.fill(x - half, y + dy, x + half + 1, y + dy + 1, color);
+        }
+    }
+
     /** An on/off switch: the track with its knob at the right when on. */
     public static void switchTrack(GuiGraphicsExtractor graphics, int x, int y, boolean on) {
         int track = on ? ACCENT : SLATE;
@@ -141,22 +149,19 @@ public final class HelmStyle {
         SWITCH
     }
 
-    /**
-     * A flat button: vanilla's {@link Button} (click, sound, keyboard focus, narration) with its own drawing only.
-     */
-    public static final class Flat extends Button {
+    /** A button that draws itself, on every Minecraft line. */
+    public abstract static class Painted extends Button {
 
-        private final Kind kind;
-        private final boolean on;
-
-        public Flat(int x, int y, int w, int h, Component label, Kind kind, boolean on, OnPress onPress) {
+        protected Painted(int x, int y, int w, int h, Component label, OnPress onPress) {
             super(x, y, w, h, label, onPress, DEFAULT_NARRATION);
-            this.kind = kind;
-            this.on = on;
         }
 
-        public Flat(int x, int y, int w, int h, Component label, Kind kind, OnPress onPress) {
-            this(x, y, w, h, label, kind, false, onPress);
+        /** Draws the button where it stands. */
+        protected abstract void draw(GuiGraphicsExtractor graphics);
+
+        /** Whether the mouse is over it or the keyboard is on it. */
+        protected final boolean hot() {
+            return active && (isHovered() || isFocused());
         }
 
         //? if >=26.4 {
@@ -181,13 +186,34 @@ public final class HelmStyle {
         }
         *///?}
 
-        private void draw(GuiGraphicsExtractor graphics) {
+    }
+
+    /**
+     * A flat button: vanilla's {@link Button} (click, sound, keyboard focus, narration) with its own drawing only.
+     */
+    public static final class Flat extends Painted {
+
+        private final Kind kind;
+        private final boolean on;
+
+        public Flat(int x, int y, int w, int h, Component label, Kind kind, boolean on, OnPress onPress) {
+            super(x, y, w, h, label, onPress);
+            this.kind = kind;
+            this.on = on;
+        }
+
+        public Flat(int x, int y, int w, int h, Component label, Kind kind, OnPress onPress) {
+            this(x, y, w, h, label, kind, false, onPress);
+        }
+
+        @Override
+        protected void draw(GuiGraphicsExtractor graphics) {
             Font font = Minecraft.getInstance().font;
             int x = getX();
             int y = getY();
             int w = getWidth();
             int h = getHeight();
-            boolean hot = active && (isHovered() || isFocused());
+            boolean hot = hot();
             int fill;
             int border;
             int color = TEXT;

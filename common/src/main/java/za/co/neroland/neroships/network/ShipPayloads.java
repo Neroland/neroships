@@ -19,6 +19,7 @@ import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.star.StarChart;
 import za.co.neroland.neroships.ship.voyage.CargoOrder;
 import za.co.neroland.neroships.ship.voyage.Voyage;
 
@@ -198,11 +199,17 @@ public final class ShipPayloads {
     }
 
     /**
-     * The course on the pilot panel: the next stop's name (possibly empty), blocks to it ({@code -1} in another
-     * dimension) and its bearing in degrees from north. Not {@code set}: nothing to show.
+     * The course on the pilot panel: the next stop's name (possibly empty), and how to get there. Not {@code set}:
+     * nothing to show.
+     *
+     * @param distance blocks to it, 0 when it is in another world
+     * @param bearing  its bearing in degrees from north
+     * @param world    the other world it is in, a lang key; empty when it is in this one
+     * @param climb    for another world, how far she still climbs before she can leave for it; {@code -1} without a
+     *                 Star Drive aboard
      */
-    public record PilotCourse(boolean set, String name, float distance, float bearing) {
-        public static final PilotCourse NONE = new PilotCourse(false, "", 0f, 0f);
+    public record PilotCourse(boolean set, String name, float distance, float bearing, String world, int climb) {
+        public static final PilotCourse NONE = new PilotCourse(false, "", 0f, 0f, "", 0);
 
         static void write(FriendlyByteBuf b, PilotCourse c) {
             b.writeBoolean(c.set);
@@ -210,11 +217,14 @@ public final class ShipPayloads {
                 b.writeUtf(c.name, 64);
                 b.writeFloat(c.distance);
                 b.writeFloat(c.bearing);
+                b.writeUtf(c.world, HelmStars.MAX_NAME);
+                b.writeVarInt(c.climb + 1);
             }
         }
 
         static PilotCourse read(FriendlyByteBuf b) {
-            return b.readBoolean() ? new PilotCourse(true, b.readUtf(64), b.readFloat(), b.readFloat()) : NONE;
+            return b.readBoolean() ? new PilotCourse(true, b.readUtf(64), b.readFloat(), b.readFloat(),
+                    b.readUtf(HelmStars.MAX_NAME), b.readVarInt() - 1) : NONE;
         }
     }
 
@@ -436,21 +446,24 @@ public final class ShipPayloads {
     }
 
     /**
-     * One berth on the helm screen's Route page: its name (possibly empty), blocks to it ({@code -1} in another
-     * dimension), its bearing from north, and whether its marker is known to be gone.
+     * One berth on the helm screen's Route page: its name (possibly empty), blocks to it and its bearing from north,
+     * and whether its marker is known to be gone. {@code world} is the other world it is in (a lang key), where there
+     * is no distance; empty when it is in this one.
      */
-    public record RouteStop(String name, float distance, float bearing, boolean gone, CargoOrder cargo) {
+    public record RouteStop(String name, float distance, float bearing, String world, boolean gone,
+            CargoOrder cargo) {
         static void write(FriendlyByteBuf b, RouteStop s) {
             b.writeUtf(s.name, 64);
             b.writeFloat(s.distance);
             b.writeFloat(s.bearing);
+            b.writeUtf(s.world, HelmStars.MAX_NAME);
             b.writeBoolean(s.gone);
             b.writeByte(s.cargo.ordinal());
         }
 
         static RouteStop read(FriendlyByteBuf b) {
-            return new RouteStop(b.readUtf(64), b.readFloat(), b.readFloat(), b.readBoolean(),
-                    CargoOrder.byIndex(b.readByte()));
+            return new RouteStop(b.readUtf(64), b.readFloat(), b.readFloat(), b.readUtf(HelmStars.MAX_NAME),
+                    b.readBoolean(), CargoOrder.byIndex(b.readByte()));
         }
     }
 
@@ -579,25 +592,45 @@ public final class ShipPayloads {
     }
 
     /**
-     * The helm screen's Stars page: what the Star Drives hold and where they reach. Sent only to the ship's own
-     * people, and only for a ship with a Star Drive.
+     * The helm screen's Star Chart: what the Star Drives hold, and the sky with the worlds they reach. Sent only to
+     * the ship's own people, and only for a ship with a Star Drive. No position: a body is its name and its orbit.
      *
      * @param state  {@code StarTravel.State}'s ordinal
      * @param value  blocks still to climb, or seconds to the departure
      * @param charge what the Star Drives hold, in percent
      * @param cost   what one journey takes, in percent of what they can hold
-     * @param bound  the name of the world she is about to leave for (empty: none), as in {@link World}
+     * @param bound  the name of the world she is about to leave for (empty: none), as in {@link StarChart.Body}
+     * @param front  whether the chart was opened from a Chart Table, so the screen shows it first
      */
     public record HelmStars(int containerId, int state, int value, int charge, int cost, String bound,
-            boolean boundLiteral, List<World> worlds) implements CustomPacketPayload {
-        public static final int MAX_WORLDS = 64;
-
-        /** A world she may set off for: its name is a lang key unless {@code literal}. */
-        public record World(String key, String name, boolean literal, boolean airless) {
-        }
+            boolean boundLiteral, boolean front, List<StarChart.Body> bodies) implements CustomPacketPayload {
+        /** The longest name or key of a world. */
+        static final int MAX_NAME = 128;
 
         public HelmStars {
-            worlds = List.copyOf(worlds);
+            bodies = List.copyOf(bodies);
+        }
+
+        private static void write(FriendlyByteBuf b, StarChart.Body body) {
+            b.writeUtf(body.name(), MAX_NAME);
+            b.writeBoolean(body.literal());
+            b.writeByte(body.kind().ordinal());
+            b.writeVarInt(body.parent() + 1);
+            b.writeVarInt(body.orbit());
+            b.writeByte(body.size());
+            b.writeByte(body.status().ordinal());
+            b.writeUtf(body.key(), MAX_NAME);
+            b.writeBoolean(body.airless());
+            b.writeByte(body.stops());
+            b.writeBoolean(body.next());
+        }
+
+        private static StarChart.Body body(FriendlyByteBuf b) {
+            return new StarChart.Body(b.readUtf(MAX_NAME), b.readBoolean(),
+                    StarChart.Kind.values()[Math.min(b.readUnsignedByte(), StarChart.Kind.values().length - 1)],
+                    b.readVarInt() - 1, b.readVarInt(), b.readUnsignedByte(),
+                    StarChart.Status.values()[Math.min(b.readUnsignedByte(), StarChart.Status.values().length - 1)],
+                    b.readUtf(MAX_NAME), b.readBoolean(), b.readUnsignedByte(), b.readBoolean());
         }
 
         public static final Type<HelmStars> TYPE = payloadType("helm_stars");
@@ -608,15 +641,11 @@ public final class ShipPayloads {
                     b.writeVarInt(p.value);
                     b.writeVarInt(p.charge);
                     b.writeVarInt(p.cost);
-                    b.writeUtf(p.bound, 128);
+                    b.writeUtf(p.bound, MAX_NAME);
                     b.writeBoolean(p.boundLiteral);
-                    b.writeVarInt(p.worlds.size());
-                    for (World w : p.worlds) {
-                        b.writeUtf(w.key, 128);
-                        b.writeUtf(w.name, 128);
-                        b.writeBoolean(w.literal);
-                        b.writeBoolean(w.airless);
-                    }
+                    b.writeBoolean(p.front);
+                    b.writeVarInt(p.bodies.size());
+                    p.bodies.forEach(body -> write(b, body));
                 },
                 b -> {
                     int container = b.readVarInt();
@@ -624,14 +653,18 @@ public final class ShipPayloads {
                     int value = b.readVarInt();
                     int charge = b.readVarInt();
                     int cost = b.readVarInt();
-                    String bound = b.readUtf(128);
+                    String bound = b.readUtf(MAX_NAME);
                     boolean literal = b.readBoolean();
-                    int n = Math.min(MAX_WORLDS, b.readVarInt());
-                    List<World> worlds = new ArrayList<>(n);
-                    for (int i = 0; i < n; i++) {
-                        worlds.add(new World(b.readUtf(128), b.readUtf(128), b.readBoolean(), b.readBoolean()));
+                    boolean front = b.readBoolean();
+                    int n = b.readVarInt();
+                    if (n < 0 || n > StarChart.MAX_BODIES) {
+                        throw new IllegalArgumentException("too many bodies: " + n);
                     }
-                    return new HelmStars(container, state, value, charge, cost, bound, literal, worlds);
+                    List<StarChart.Body> bodies = new ArrayList<>(n);
+                    for (int i = 0; i < n; i++) {
+                        bodies.add(body(b));
+                    }
+                    return new HelmStars(container, state, value, charge, cost, bound, literal, front, bodies);
                 });
 
         @Override
@@ -670,7 +703,7 @@ public final class ShipPayloads {
         public static final int FERRY_FARE = 10;
         /** Steps the cargo order of the stop at {@code index} (or {@code Voyage.HOME}) to the next one. */
         public static final int STOP_CARGO = 11;
-        /** Sets off for the world whose key is {@code text} (the Stars page). */
+        /** Sets off for the world whose key is {@code text} (the Star Chart). */
         public static final int STAR_GO = 12;
         /** Calls a journey off while it counts down. */
         public static final int STAR_STAY = 13;

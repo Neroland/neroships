@@ -23,6 +23,7 @@ import za.co.neroland.neroships.server.StarTravel;
 import za.co.neroland.neroships.ship.crew.Role;
 import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.motion.Compass;
+import za.co.neroland.neroships.ship.star.StarChart;
 import za.co.neroland.neroships.ship.voyage.Voyage;
 
 import static za.co.neroland.neroships.client.HelmLayout.COLUMN;
@@ -51,6 +52,13 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
     private ShipPayloads.HelmRoute route;
     private ShipPayloads.HelmFerry ferry;
     private ShipPayloads.HelmStars stars;
+    /** The Star Chart as it is laid out, and the body picked on it. */
+    private StarChartLayout.Chart chart;
+    private String chosenName;
+    private StarChart.Kind chosenKind;
+    private HelmStyle.Flat starGo;
+    /** Whether a screen opened from a Chart Table has shown the Star Chart, which it does once. */
+    private boolean fronted;
     private Page shown = Page.MAIN;
     private int page;
     private String shape = "";
@@ -117,6 +125,10 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
             return;
         }
         stars = next;
+        if (!fronted && stars.front() && view != null) {
+            fronted = true;
+            shown = Page.STARS;
+        }
         if (!shapeOf(view).equals(shape)) {
             rebuildWidgets();
         }
@@ -128,7 +140,7 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
                 + route.home().map(ShipPayloads.RouteStop::cargo) + "/"
                 + route.stops().stream().map(ShipPayloads.RouteStop::cargo).toList()) + "/"
                 + (ferry == null ? "" : ferry.open() + "/" + ferry.fare() + "/" + ferry.maxFare())
-                + "/" + (stars == null ? "" : stars.state() + "/" + stars.worlds());
+                + "/" + (stars == null ? "" : stars.state() + "/" + stars.bodies());
     }
 
     private boolean has(int flag) {
@@ -152,6 +164,10 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         }
         if (stars == null) {
             stars = ClientHelm.stars(menu.containerId);
+        }
+        if (!fronted && stars != null && stars.front() && view != null) {
+            fronted = true;
+            shown = Page.STARS;
         }
         shape = shapeOf(view);
         nameBox = null;
@@ -350,31 +366,50 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
 
     private void initStarsPage() {
         backButton(Page.ROUTE);
+        starGo = null;
         if (stars == null) {
             return;
         }
-        boolean command = has(ShipPayloads.HelmView.CAN_COMMAND);
-        HelmStyle.Flat stay = addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(2),
-                topPos + HelmLayout.CREW_ADD_Y, COLUMN, ROW, Component.translatable("neroships.helm.button.star_stay"),
-                HelmStyle.Kind.NORMAL, b -> edit(ShipPayloads.HelmEdit.STAR_STAY, 0, "")));
-        stay.active = command && starState(StarTravel.State.LEAVING);
-        int pages = HelmLayout.pages(stars.worlds().size());
-        page = Math.min(page, pages - 1);
-        int ly = topPos + HelmLayout.CREW_LIST_Y;
-        for (ShipPayloads.HelmStars.World w : shownWorlds()) {
-            HelmStyle.Flat go = addRenderableWidget(new HelmStyle.Flat(leftPos + HelmLayout.STARS_GO_X, ly + 1,
-                    HelmLayout.STARS_GO_W, 14, Component.translatable("neroships.helm.button.star_go"),
-                    HelmStyle.Kind.NORMAL, b -> edit(ShipPayloads.HelmEdit.STAR_GO, 0, w.key())));
-            go.active = command && starState(StarTravel.State.READY);
-            ly += HelmLayout.LIST_ROW;
+        List<StarChart.Body> bodies = stars.bodies();
+        chart = StarChartLayout.lay(bodies, INNER, HelmLayout.STARS_CHART_H);
+        if (chosen() == null) {
+            choose(StarBodyButton.first(bodies));
         }
-        pager(pages);
+        for (int i = 0; i < bodies.size(); i++) {
+            StarChart.Body body = bodies.get(i);
+            if (body.status() != StarChart.Status.NONE) {
+                addRenderableWidget(new StarBodyButton(leftPos + PAD, topPos + HelmLayout.STARS_CHART_Y,
+                        chart.spots().get(i), body, () -> body.equals(chosen()), b -> choose(body)));
+            }
+        }
+        boolean leaving = starState(StarTravel.State.LEAVING);
+        starGo = addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(2), topPos + HelmLayout.STARS_INFO_Y,
+                COLUMN, ROW, Component.translatable(leaving ? "neroships.helm.button.star_stay"
+                        : "neroships.helm.button.star_go"), HelmStyle.Kind.PRIMARY, b -> {
+                    if (leaving) {
+                        edit(ShipPayloads.HelmEdit.STAR_STAY, 0, "");
+                    } else if (chosen() != null) {
+                        edit(ShipPayloads.HelmEdit.STAR_GO, 0, chosen().key());
+                    }
+                }));
+        choose(chosen());
     }
 
-    private List<ShipPayloads.HelmStars.World> shownWorlds() {
-        List<ShipPayloads.HelmStars.World> all = stars.worlds();
-        return all.subList(Math.min(all.size(), page * HelmLayout.PER_PAGE),
-                Math.min(all.size(), (page + 1) * HelmLayout.PER_PAGE));
+    /** The body picked on the Star Chart, or null. Found by its name, so a fresh chart keeps it. */
+    private StarChart.Body chosen() {
+        return stars == null || chosenName == null ? null : stars.bodies().stream()
+                .filter(b -> b.status() != StarChart.Status.NONE && b.name().equals(chosenName)
+                        && b.kind() == chosenKind).findFirst().orElse(null);
+    }
+
+    private void choose(StarChart.Body body) {
+        chosenName = body == null ? null : body.name();
+        chosenKind = body == null ? null : body.kind();
+        if (starGo != null) {
+            starGo.active = has(ShipPayloads.HelmView.CAN_COMMAND) && (starState(StarTravel.State.LEAVING)
+                    || starState(StarTravel.State.READY) && body != null
+                    && body.status() == StarChart.Status.REACHABLE);
+        }
     }
 
     private void initCrewPage() {
@@ -573,10 +608,12 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         if (playerBox != null && playerFieldW > 0) {
             HelmStyle.field(graphics, x + playerFieldX, y + playerFieldY, playerFieldW, ROW, playerBox.isFocused());
         }
-        if (view != null && (shown == Page.CREW || shown == Page.ROUTE
-                || shown == Page.STARS && stars != null)) {
-            int all = shown == Page.CREW ? entries().size() : shown == Page.ROUTE ? calls().size()
-                    : stars.worlds().size();
+        if (view != null && shown == Page.STARS && stars != null && chart != null
+                && chart.spots().size() == stars.bodies().size()) {
+            StarBodyButton.sky(graphics, chart, stars.bodies(), x + PAD, y + HelmLayout.STARS_CHART_Y);
+        }
+        if (view != null && (shown == Page.CREW || shown == Page.ROUTE)) {
+            int all = shown == Page.CREW ? entries().size() : calls().size();
             int rows = Math.min(HelmLayout.PER_PAGE, all - page * HelmLayout.PER_PAGE);
             for (int i = 0; i < rows; i++) {
                 if (i % 2 == 1) {
@@ -816,36 +853,38 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
             case LEAVING -> Component.translatable("neroships.helm.stars.state.leaving",
                     world(stars.bound(), stars.boundLiteral()), stars.value()).getString();
         };
-        HelmStyle.chip(graphics, font, HelmLayout.ellipsize(said, INNER - HelmStyle.chipWidth(font, ""), font::width),
+        // While she counts down there is nothing to say about the charge, and the state gets the whole row.
+        boolean leaving = state == StarTravel.State.LEAVING;
+        HelmStyle.chip(graphics, font, HelmLayout.ellipsize(said,
+                (leaving ? INNER : HelmLayout.STARS_STATE_W) - HelmStyle.chipWidth(font, ""), font::width),
                 PAD, HelmLayout.CREW_CHIPS_Y, HelmStyle.SLATE,
-                state == StarTravel.State.READY || state == StarTravel.State.LEAVING ? HelmStyle.ACCENT
+                state == StarTravel.State.READY || leaving ? HelmStyle.ACCENT
                         : HelmStyle.WARN);
-        HelmStyle.divider(graphics, PAD, HelmLayout.CREW_ADD_Y - 5, INNER);
-        HelmStyle.fitted(graphics, font, Component.translatable("neroships.helm.stars.charge", stars.charge())
-                .getString(), columnX(0), HelmLayout.CREW_ADD_Y + 6, COLUMN,
-                state == StarTravel.State.LOW_ENERGY ? HelmStyle.WARN : HelmStyle.TEXT, HelmStyle.Align.LEFT);
-        HelmStyle.fitted(graphics, font, Component.translatable("neroships.helm.stars.cost", stars.cost())
-                .getString(), columnX(1), HelmLayout.CREW_ADD_Y + 6, COLUMN, HelmStyle.SUBTLE, HelmStyle.Align.LEFT);
-        int ly = HelmLayout.CREW_LIST_Y;
-        if (stars.worlds().isEmpty()) {
-            for (String line : HelmLayout.wrap(Component.translatable("neroships.helm.stars.empty").getString(),
-                    INNER - 8, 3, font::width)) {
-                graphics.text(font, line, PAD + 4, ly + 4, HelmStyle.SUBTLE, false);
-                ly += 10;
-            }
+        if (!leaving) {
+            HelmStyle.fitted(graphics, font, Component.translatable("neroships.helm.stars.charge", stars.charge(),
+                    stars.cost()).getString(), PAD + HelmLayout.STARS_STATE_W + 6, HelmLayout.CREW_CHIPS_Y + 2,
+                    INNER - HelmLayout.STARS_STATE_W - 6,
+                    state == StarTravel.State.LOW_ENERGY ? HelmStyle.WARN : HelmStyle.SUBTLE, HelmStyle.Align.RIGHT);
+        }
+        if (chart == null || chart.spots().size() != stars.bodies().size()) {
             return;
         }
-        for (ShipPayloads.HelmStars.World w : shownWorlds()) {
-            HelmStyle.fitted(graphics, font, world(w.name(), w.literal()), PAD + 4, ly + 4,
-                    HelmLayout.STARS_AIR_X - PAD - 10, HelmStyle.TEXT, HelmStyle.Align.LEFT);
-            if (w.airless()) {
-                HelmStyle.fitted(graphics, font, Component.translatable("neroships.helm.stars.airless").getString(),
-                        HelmLayout.STARS_AIR_X, ly + 4, HelmLayout.STARS_GO_X - HelmLayout.STARS_AIR_X - 6,
-                        HelmStyle.WARN, HelmStyle.Align.LEFT);
-            }
-            ly += HelmLayout.LIST_ROW;
+        StarBodyButton.names(graphics, font, chart, stars.bodies(), chosen(), PAD, HelmLayout.STARS_CHART_Y, INNER,
+                HelmLayout.STARS_CHART_H);
+        StarChart.Body body = chosen();
+        if (body == null) {
+            return;
         }
-        pagerLabel(graphics, HelmLayout.pages(stars.worlds().size()));
+        int ty = HelmLayout.STARS_INFO_Y;
+        HelmStyle.fitted(graphics, font, StarBodyButton.name(body), PAD, ty, span(2), HelmStyle.TEXT,
+                HelmStyle.Align.LEFT);
+        String about = StarBodyButton.about(body);
+        List<String> lines = HelmLayout.wrap(about, span(2), 2, font::width);
+        for (int i = 0; i < lines.size(); i++) {
+            graphics.text(font, lines.get(i), PAD, ty + 11 + i * 10,
+                    body.airless() && body.status() == StarChart.Status.REACHABLE ? HelmStyle.WARN : HelmStyle.SUBTLE,
+                    false);
+        }
     }
 
     /** One "label, value" line of the ferry page; returns the next line's y. */
@@ -861,8 +900,8 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         if (stop.gone()) {
             return Component.translatable("neroships.helm.route.gone");
         }
-        if (stop.distance() < 0) {
-            return Component.translatable("neroships.helm.route.elsewhere");
+        if (!stop.world().isEmpty()) {
+            return Component.translatable(stop.world());
         }
         return Component.translatable("neroships.helm.route.way",
                 String.format(Locale.ROOT, "%,d", Math.round(stop.distance())),

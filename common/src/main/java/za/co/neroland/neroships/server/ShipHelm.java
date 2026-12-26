@@ -90,10 +90,15 @@ public final class ShipHelm {
 
     /** Opens the helm screen for {@code ship}, whose helm is at plot position {@code helm}. */
     public static void openScreen(ServerPlayer player, ShipRecord ship, BlockPos helm) {
+        openScreen(player, ship, helm, false);
+    }
+
+    /** Opens the helm screen for {@code ship} at plot position {@code at}, on the Star Chart with {@code chart}. */
+    public static void openScreen(ServerPlayer player, ShipRecord ship, BlockPos at, boolean chart) {
         ServerLevel level = ShipTransfer.levelOf(player.level().getServer(), ship.dimension());
         int blocks = level == null ? 0 : countBlocks(level, ship);
         MenuOpener.open(player, new SimpleMenuProvider(
-                (id, inventory, p) -> new HelmMenu(id, inventory, ship.id(), helm.immutable(), blocks),
+                (id, inventory, p) -> new HelmMenu(id, inventory, ship.id(), at.immutable(), blocks, chart),
                 Component.translatable("container.neroships.helm")));
         if (player.containerMenu instanceof HelmMenu menu && menu.shipId() == ship.id()) {
             menu.sendView(player);

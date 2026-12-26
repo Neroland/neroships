@@ -15,6 +15,7 @@ import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.voyage.CargoOrder;
+import za.co.neroland.neroships.ship.star.StarChart;
 import za.co.neroland.neroships.ship.voyage.Voyage;
 
 class ShipPayloadsTest {
@@ -60,19 +61,21 @@ class ShipPayloadsTest {
                 ShipPayloads.PilotCourse.NONE, ShipPayloads.PilotFlight.NONE);
         assertEquals(h, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, h));
         ShipPayloads.PilotHud bound = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.UNDER_WAY, 3.5f, 271.25f,
-                new ShipPayloads.PilotCourse(true, "Northport", 812.5f, 45f),
+                new ShipPayloads.PilotCourse(true, "Northport", 812.5f, 45f, "neroships.star.end", 40),
                 new ShipPayloads.PilotFlight(true, Flight.Phase.AIRBORNE, -12, -1, 87, 200));
         assertEquals(bound, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, bound));
-        ShipPayloads.RouteStop port = new ShipPayloads.RouteStop("Northport", 812.5f, 45f, false,
+        ShipPayloads.RouteStop port = new ShipPayloads.RouteStop("Northport", 812.5f, 45f, "", false,
                 CargoOrder.UNLOAD);
         ShipPayloads.HelmRoute r = new ShipPayloads.HelmRoute(3, true, "Home", Voyage.HOME, Optional.of(port),
-                List.of(port, new ShipPayloads.RouteStop("", -1f, 0f, true, CargoOrder.NONE)));
+                List.of(port, new ShipPayloads.RouteStop("", 0f, 0f, "neroships.star.end", true, CargoOrder.NONE)));
         assertEquals(r, roundTrip(ShipPayloads.HelmRoute.STREAM_CODEC, r));
         ShipPayloads.HelmFerry ferry = new ShipPayloads.HelmFerry(3, true, true, 25, 1000, true, true, "Northport", 4, 3);
         assertEquals(ferry, roundTrip(ShipPayloads.HelmFerry.STREAM_CODEC, ferry));
-        ShipPayloads.HelmStars stars = new ShipPayloads.HelmStars(3, 4, 7, 63, 20, "Home Station", true,
-                List.of(new ShipPayloads.HelmStars.World("minecraft:overworld", "neroships.star.overworld", false, false),
-                        new ShipPayloads.HelmStars.World("station/1", "Home Station", true, true)));
+        ShipPayloads.HelmStars stars = new ShipPayloads.HelmStars(3, 4, 7, 63, 20, "Home Station", true, true,
+                List.of(new StarChart.Body("neroships.star.overworld", false, StarChart.Kind.PLANET, -1, 0, 5,
+                                StarChart.Status.HERE, "", false, 2, false),
+                        new StarChart.Body("Home Station", true, StarChart.Kind.STATION, 0, 1, 1,
+                                StarChart.Status.REACHABLE, "station:1", true, 1, true)));
         assertEquals(stars, roundTrip(ShipPayloads.HelmStars.STREAM_CODEC, stars));
         ShipPayloads.HelmEdit home = new ShipPayloads.HelmEdit(3, ShipPayloads.HelmEdit.SET_COURSE, Voyage.HOME, "");
         assertEquals(home, roundTrip(ShipPayloads.HelmEdit.STREAM_CODEC, home));

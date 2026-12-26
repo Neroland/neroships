@@ -34,6 +34,7 @@ import za.co.neroland.neroships.server.StarTravel;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.berth.BerthPlan;
 import za.co.neroland.neroships.ship.berth.Lie;
+import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.motion.Steering;
 import za.co.neroland.neroships.ship.motion.Throttle;
@@ -43,6 +44,8 @@ import za.co.neroland.neroships.ship.star.StarWorld;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.JournalMachine;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.ship.voyage.Stop;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 /** A workboat with a Lift Drive takes off, flies over the basin's wall, comes down on water, lands and glides down. */
 final class ShipFlightTests {
@@ -156,8 +159,12 @@ final class ShipFlightTests {
 
         /** Where the pilot stands, seen from the helm. */
         Vec3 footing() {
+            return footing(pilot);
+        }
+
+        Vec3 footing(ServerPlayer player) {
             ShipPose p = pose();
-            return pilot.position().subtract(p.x(), p.y(), p.z());
+            return player.position().subtract(p.x(), p.y(), p.z());
         }
 
         boolean keys(int flags) {
@@ -394,13 +401,25 @@ final class ShipFlightTests {
         t.star = true;
         StarWorld end = world("minecraft:the_end");
         StarWorld home = world("minecraft:overworld");
-        Vec3[] footing = new Vec3[1];
-        Steps.of(helper).cleanup(t::leave)
+        Vec3[] footing = new Vec3[3];
+        // The next stop of her route is a berth in the other world, some way off from right below her.
+        BlockPos berth = t.origin.offset(200, 0, 120);
+        ServerPlayer[] riders = {helper.makeMockServerPlayerInLevel(), helper.makeMockServerPlayerInLevel()};
+        Steps.of(helper).cleanup(() -> {
+            t.leave();
+            for (ServerPlayer rider : riders) {
+                t.server.getPlayerList().remove(rider);
+            }
+        })
                 .then(t::launch)
                 .then(() -> t.atLeast(5) && t.keys(Steering.STOP))
                 .then(() -> t.pose().y() > t.start.y() + 5)
                 .then(() -> {
                     t.keys(0);
+                    ShipStore.get(t.server).setVoyage(t.id, Voyage.EMPTY
+                            .with(new Stop(end.dimension(), new Cell(berth.getX(), berth.getY(), berth.getZ()),
+                                    "Far Pier"))
+                            .with(new Stop(home.dimension(), new Cell(0, 0, 0), "Home Pier")).headingFor(0));
                     helper.assertTrue(!StarTravel.depart(t.server, t.ship(), end).ok(), "she is far too low to leave");
                     ShipPose p = t.pose();
                     t.pilot.teleportTo(p.x() - 1, p.y() - 0.5, p.z());
@@ -411,6 +430,10 @@ final class ShipFlightTests {
                 .then(() -> {
                     helper.assertTrue(StarTravel.depart(t.server, t.ship(), end).ok(), "she should be ready to leave");
                     footing[0] = t.footing();
+                    for (int i = 0; i < riders.length; i++) {
+                        riders[i].teleportTo(t.pilot.getX() - i, t.pilot.getY(), t.pilot.getZ() + 0.5);
+                        footing[i + 1] = t.footing(riders[i]);
+                    }
                     t.mark = t.starDrive().stored();
                     return true;
                 })
@@ -424,6 +447,16 @@ final class ShipFlightTests {
                             "the pilot should have come along");
                     helper.assertTrue(t.footing().distanceTo(footing[0]) < 0.6,
                             "the pilot should stand where they stood: " + t.footing() + ", was " + footing[0]);
+                    for (int i = 0; i < riders.length; i++) {
+                        helper.assertTrue(riders[i].level() == t.pilot.level()
+                                && t.footing(riders[i]).distanceTo(footing[i + 1]) < 0.6,
+                                "passenger " + i + " should have come along where they stood: " + t.footing(riders[i])
+                                        + ", was " + footing[i + 1]);
+                    }
+                    helper.assertTrue(Math.hypot(t.pose().x() - berth.getX(), t.pose().z() - berth.getZ()) < 48,
+                            "she should come out near the berth of her next stop: " + t.pose());
+                    helper.assertTrue(ShipStore.get(t.server).voyage(t.id).target().orElseThrow().dimension()
+                            .equals(end.dimension()), "the course moves on when she docks, not when she arrives");
                     helper.assertTrue(t.ship().anchored() && t.phase() == Flight.Phase.AIRBORNE,
                             "she should lie at anchor in the sky");
                     helper.assertTrue(ShipPilots.pilotOf(t.id).isEmpty(), "the wheel is let go");

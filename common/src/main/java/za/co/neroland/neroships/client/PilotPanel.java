@@ -181,8 +181,12 @@ public final class PilotPanel {
         Component name = c.name().isEmpty() ? Component.translatable("neroships.pilot.panel.berth")
                 : Component.literal(c.name());
         line(graphics, font, Component.translatable("neroships.pilot.panel.course", name), x, y, ACCENT);
-        if (c.distance() < 0) {
-            line(graphics, font, Component.translatable("neroships.helm.route.elsewhere"), x, y + LINE, SUBTLE);
+        if (!c.world().isEmpty()) {
+            Component world = Component.translatable(c.world());
+            line(graphics, font, c.climb() < 0 ? world
+                    : c.climb() == 0 ? Component.translatable("neroships.pilot.panel.course.leave", world)
+                    : Component.translatable("neroships.pilot.panel.course.climb", c.climb(), world), x, y + LINE,
+                    c.climb() < 0 ? SUBTLE : TEXT);
             return;
         }
         int turn = (int) Math.round(Compass.turn(bearing, c.bearing()));

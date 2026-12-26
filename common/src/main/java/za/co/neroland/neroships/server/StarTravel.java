@@ -1,6 +1,7 @@
 package za.co.neroland.neroships.server;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,13 +32,16 @@ import za.co.neroland.neroships.ship.pose.Box3;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.pose.ShipTransform;
+import za.co.neroland.neroships.ship.star.StarChart;
 import za.co.neroland.neroships.ship.star.StarRules;
 import za.co.neroland.neroships.ship.star.StarWorld;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
+import za.co.neroland.neroships.ship.voyage.Stop;
+import za.co.neroland.neroships.ship.voyage.Voyage;
 
 /**
- * Journeys between worlds. The one at the helm picks a world on the Stars page; from the top of the sky (or anywhere
+ * Journeys between worlds. The one at the helm picks a world on the Star Chart; from the top of the sky (or anywhere
  * in the void the stations float in) the ship gives everyone aboard ten seconds' warning, spends her Star Drives'
  * energy and moves, as one journalled transfer ({@link ShipTransfer#journey}), to the top of the other world's sky or
  * to a station's side, with everyone aboard. {@link StarRules} holds the numbers.
@@ -73,13 +77,15 @@ public final class StarTravel {
     private static final Map<Integer, Trip> TRIPS = new HashMap<>();
     /** How often the far side's chunk ticket is renewed; it lapses by itself after 300 ticks. */
     private static final int TICKET_EVERY = 40;
+    /** How far from a station's middle a berth still belongs to it. */
+    private static final int STATION_REACH = 512;
 
     private StarTravel() {
     }
 
     // ---- the helm ---------------------------------------------------------------------------------------------
 
-    /** Whether {@code ship} has a Star Drive aboard, so her helm has a Stars page. */
+    /** Whether {@code ship} has a Star Drive aboard, so her helm has a Star Chart. */
     public static boolean fitted(ShipRecord ship) {
         ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
         return buoy != null && !buoy.stars().isEmpty();
@@ -95,14 +101,61 @@ public final class StarTravel {
      * reached and the stations they own; never the world she is in.
      */
     public static List<StarWorld> destinations(ServerPlayer pilot, ShipRecord ship) {
+        List<StarWorld> all = places(pilot);
+        all.removeIf(w -> liesAt(ship, w));
+        return all;
+    }
+
+    /** Everywhere {@code pilot} may take a ship, wherever she is now. */
+    private static List<StarWorld> places(ServerPlayer pilot) {
         String home = Level.OVERWORLD.identifier().toString();
         List<StarWorld> all = new ArrayList<>();
-        all.add(new StarWorld(home, home, "neroships.star.overworld", false, false, Optional.empty()));
+        all.add(new StarWorld(home, home, worldName(home), false, false, Optional.empty()));
         all.addAll(NerospaceCompat.destinations(pilot, NeroShipsConfig.starVisitedOnly()));
-        ShipPose at = ShipSailing.pose(ship);
-        all.removeIf(w -> w.dimension().equals(ship.dimension())
-                && w.station().map(s -> beside(s, at, reach(ship))).orElse(true));
         return all;
+    }
+
+    private static boolean liesAt(ShipRecord ship, StarWorld world) {
+        return world.dimension().equals(ship.dimension())
+                && world.station().map(s -> beside(s, ShipSailing.pose(ship), reach(ship))).orElse(true);
+    }
+
+    /** What the world {@code dimension} is called, a lang key. */
+    static String worldName(String dimension) {
+        if (dimension.equals(Level.OVERWORLD.identifier().toString())) {
+            return "neroships.star.overworld";
+        }
+        if (dimension.equals(Level.NETHER.identifier().toString())) {
+            return "neroships.star.nether";
+        }
+        if (dimension.equals(Level.END.identifier().toString())) {
+            return "neroships.star.end";
+        }
+        String known = NerospaceCompat.worldName(dimension);
+        return known.isEmpty() ? "neroships.star.elsewhere" : known;
+    }
+
+    /**
+     * Where {@code stop} is on the chart: its world, or in the void the stations float in the one of {@code places}
+     * it belongs to.
+     */
+    private static String place(Stop stop, List<StarWorld> places) {
+        if (!NerospaceCompat.isVoid(stop.dimension())) {
+            return stop.dimension();
+        }
+        return places.stream().filter(w -> w.station().isPresent() && stationDistance(stop, w) <= STATION_REACH)
+                .min(Comparator.comparingDouble(w -> stationDistance(stop, w))).map(StarChart::place)
+                .orElse(stop.dimension());
+    }
+
+    private static double stationDistance(Stop stop, StarWorld station) {
+        return stop.distance(station.station().get().x(), station.station().get().z());
+    }
+
+    /** The berth {@code ship} makes for when she comes out at {@code to}: her next stop, when it is there. */
+    private static Optional<Stop> berthAt(MinecraftServer server, ShipRecord ship, StarWorld to) {
+        return ShipStore.get(server).voyage(ship.id()).target().filter(stop -> to.dimension().equals(stop.dimension())
+                && (to.station().isEmpty() || stationDistance(stop, to) <= STATION_REACH));
     }
 
     /** Whether a ship at {@code at} already lies beside the station at {@code middle}. */
@@ -111,7 +164,7 @@ public final class StarTravel {
         return Math.abs(middle.x() - at.x()) < room && Math.abs(middle.z() - at.z()) < room;
     }
 
-    /** An order from the helm screen's Stars page: set off for the world {@code key}, or call it off. */
+    /** An order from the helm screen's Star Chart: set off for the world {@code key}, or call it off. */
     public static ShipHelm.Outcome edit(ServerPlayer player, ShipRecord ship, int op, String key) {
         if (!ShipAccess.mayPilot(player, ship)) {
             return ShipHelm.Outcome.no("neroships.refuse.pilot");
@@ -184,17 +237,26 @@ public final class StarTravel {
         return LiftDrives.stored(level, buoy.stars()) < cost(buoy) ? State.LOW_ENERGY : State.READY;
     }
 
+    /** How far {@code ship} still climbs before she can leave this world; {@code -1} without a Star Drive aboard. */
+    static int climb(ShipRecord ship) {
+        ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
+        return buoy == null || buoy.hull() == null || buoy.stars().isEmpty() ? -1 : climb(ship, buoy);
+    }
+
     private static int climb(ShipRecord ship, ShipBuoyancy.State buoy) {
         return StarRules.climb(ShipFlight.bottom(ship, buoy, ShipSailing.pose(ship)),
                 NeroShipsConfig.airshipCeiling(), NerospaceCompat.isVoid(ship.dimension()));
     }
 
-    /** {@code ship}'s Stars page for {@code viewer}'s helm screen {@code containerId}. */
-    public static ShipPayloads.HelmStars view(ServerPlayer viewer, ShipRecord ship, int containerId) {
+    /**
+     * {@code ship}'s Star Chart for {@code viewer}'s helm screen {@code containerId}; {@code front} when it was opened
+     * from a Chart Table.
+     */
+    public static ShipPayloads.HelmStars view(ServerPlayer viewer, ShipRecord ship, int containerId, boolean front) {
         ServerLevel level = viewer.level().getServer().getLevel(viewer.level().dimension());
         ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
         if (level == null || buoy == null) {
-            return new ShipPayloads.HelmStars(containerId, 0, 0, 0, 0, "", false, List.of());
+            return new ShipPayloads.HelmStars(containerId, 0, 0, 0, 0, "", false, front, List.of());
         }
         State state = state(level, ship);
         Trip trip = TRIPS.get(ship.id());
@@ -205,15 +267,22 @@ public final class StarTravel {
             case LEAVING -> Math.max(0, (trip.left + 19) / 20);
             default -> 0;
         };
-        List<ShipPayloads.HelmStars.World> worlds = new ArrayList<>();
-        for (StarWorld w : destinations(viewer, ship)) {
-            if (worlds.size() < ShipPayloads.HelmStars.MAX_WORLDS) {
-                worlds.add(new ShipPayloads.HelmStars.World(w.key(), w.name(), w.literal(), w.airless()));
-            }
-        }
         return new ShipPayloads.HelmStars(containerId, state.ordinal(), value,
                 LiftDrives.share(LiftDrives.stored(level, buoy.stars()), room), LiftDrives.share(cost(buoy), room),
-                trip == null ? "" : trip.to.name(), trip != null && trip.to.literal(), worlds);
+                trip == null ? "" : trip.to.name(), trip != null && trip.to.literal(), front, chart(viewer, ship));
+    }
+
+    /** The sky as {@code viewer} may see it, with where {@code ship} is, where they may take her and her route. */
+    static List<StarChart.Body> chart(ServerPlayer viewer, ShipRecord ship) {
+        List<StarWorld> places = places(viewer);
+        Voyage voyage = ShipStore.get(viewer.level().getServer()).voyage(ship.id());
+        Map<String, Integer> stops = new HashMap<>();
+        voyage.stops().forEach(stop -> stops.merge(place(stop, places), 1, Integer::sum));
+        String here = places.stream().filter(w -> liesAt(ship, w)).findFirst().map(StarChart::place)
+                .orElse(ship.dimension());
+        return StarChart.build(NerospaceCompat.sky(viewer), places, Level.OVERWORLD.identifier().toString(),
+                new StarChart.Ship(here, worldName(ship.dimension()), NerospaceCompat.stationVoid(), stops,
+                        voyage.target().map(stop -> place(stop, places)).orElse("")));
     }
 
     // ---- under way --------------------------------------------------------------------------------------------
@@ -375,15 +444,19 @@ public final class StarTravel {
 
     private static List<ShipPose> choices(ServerLevel target, ShipRecord ship, StarWorld to) {
         ShipPose now = ShipSailing.pose(ship);
+        Optional<Stop> berth = berthAt(target.getServer(), ship, to);
+        double x = berth.map(stop -> stop.marker().x() + 0.5).orElse(now.x());
+        double z = berth.map(stop -> stop.marker().z() + 0.5).orElse(now.z());
         if (to.station().isPresent()) {
             Point3 s = to.station().get();
-            return StarRules.besideStation(s.x(), s.y(), s.z(), now.yaw(), reach(ship));
+            return StarRules.besideStation(s.x(), s.y(), s.z(), now.yaw(), reach(ship), berth.isPresent() ? x : s.x(),
+                    berth.isPresent() ? z : s.z());
         }
         ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
         double keelToHelm = buoy == null || buoy.hull() == null ? ship.pivot().y()
                 : ship.pivot().y() - buoy.hull().bottomY();
         double limit = Math.max(0, target.getWorldBorder().getSize() / 2 - reach(ship) - 16);
-        return StarRules.overWorld(now.x(), now.z(), now.yaw(), NeroShipsConfig.airshipCeiling(), keelToHelm, limit);
+        return StarRules.overWorld(x, z, now.yaw(), NeroShipsConfig.airshipCeiling(), keelToHelm, limit);
     }
 
     private static ShipPose first(ServerLevel target, ShipRecord ship, StarWorld to) {

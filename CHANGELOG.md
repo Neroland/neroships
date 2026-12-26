@@ -4,6 +4,30 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.24] - 2026-12-27
+
+### Added
+
+- **Star Chart.** The list of worlds on the helm screen is now a chart of the sky: suns, planets, moons and your own
+  stations on their orbits. Pick one with the mouse or the keyboard to see whether it has air and which stops of your
+  route are there, then set off. Worlds you have not visited yet are drawn dim. With Nerospace installed it shows
+  Nerospace's own sky.
+- A Chart Table aboard a ship with a Star Drive opens the Star Chart.
+- **Routes across worlds.** A route's stops may lie in different worlds. The Route page names the world of each stop, the
+  Star Chart marks where the route goes and picks the next stop for you, and the panel at the wheel says how far to climb
+  before you can set off for it.
+- A ship on her way to a stop in another world comes out over that stop's berth, or on the side of the station it is on.
+
+### Fixed
+
+- A player on a slow connection could fall through the deck when they logged in, teleported or arrived in another world
+  aboard a ship, because the ship's blocks reach them a moment later. They are now kept on deck until they have them.
+
+### Changed
+
+- Players and servers both need this version: the network protocol changed.
+- Built against NeroLogistics 0.19.1 and Nerospace 2.23.1.
+
 ## [0.1.0-beta.23] - 2026-12-26
 
 ### Fixed

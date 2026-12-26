@@ -100,7 +100,8 @@ far it is, its compass direction and how far to turn.
 - A course for the home berth ends when you dock there.
 - Near the berth itself, the docking guide takes over from the course.
 - **Clear course** stops the guidance and keeps the route. **X** takes a berth off the list.
-- *Marker gone* means the berth marker is no longer there; *Another world* means the berth is in another dimension.
+- *Marker gone* means the berth marker is no longer there; a world's name means the berth is there, and a
+  [starship](Starships.md#routes-across-worlds) can take the route to it.
 
 The ship's owner and captains may change the route, and her crew can see it. Nobody else can. The home berth and
 route last as long as the ship is afloat: [mooring](Mooring-and-Ship-Storage.md) forgets them.

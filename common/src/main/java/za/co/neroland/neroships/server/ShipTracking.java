@@ -25,6 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.deck.DeckHold;
 import za.co.neroland.neroships.ship.motion.TrackingRange;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.PlotLayout;
@@ -44,6 +45,8 @@ import za.co.neroland.neroships.ship.transfer.ShipTransfer;
  * {@link ShipPayloads.ShipForget} and a chunk forget when the player leaves the range or the dimension, the ship
  * moors, or the player respawns; a player who logs out is simply forgotten.
  *
+ * <p>A player who is aboard when tracking starts is kept on the deck until they have it ({@link DeckPlaces}).
+ *
  * <p>Only a tracking player is sent a ship's pose or blocks. Session memory only: nothing here is saved or logged.
  */
 public final class ShipTracking {
@@ -54,6 +57,10 @@ public final class ShipTracking {
         ShipPayloads.ShipBuoy buoy;
         String name;
         boolean ready;
+        /** Whether every plot chunk has gone out once. */
+        boolean complete;
+        /** The player's place aboard until they have the ship's blocks and stand on them; null when not needed. */
+        DeckHold hold;
 
         Tracked(long[] chunks, ShipPose sent) {
             this.chunks = chunks;
@@ -181,6 +188,7 @@ public final class ShipTracking {
                         chunks[i] = ChunkPos.pack(xz[2 * i], xz[2 * i + 1]);
                     }
                     t = new Tracked(chunks, pose);
+                    t.hold = DeckPlaces.begin(player, ship, pose);
                     v.ships.put(ship.id(), t);
                     sendBuoy(player, t, ship, bobbing);
                     sendName(player, t, ship);
@@ -200,6 +208,14 @@ public final class ShipTracking {
                     }
                 }
             }
+            if (t.hold != null || !t.complete) {
+                t.complete = t.ready && sentAll(v, t);
+                if (t.hold == null) {
+                    t.hold = DeckPlaces.begin(player, ship, pose); // came aboard before her blocks had all gone out
+                } else if (!DeckPlaces.tick(player, ship, pose, t.hold, t.complete)) {
+                    t.hold = null;
+                }
+            }
         }
         Iterator<Map.Entry<Integer, Tracked>> it = v.ships.entrySet().iterator();
         while (it.hasNext()) {
@@ -215,6 +231,17 @@ public final class ShipTracking {
         // A plot chunk inside the player's own view is vanilla's to send and forget.
         v.delivered.removeIf((long key) -> player.getChunkTrackingView().contains(ChunkPos.getX(key),
                 ChunkPos.getZ(key)));
+    }
+
+    /** Whether every plot chunk of a ship has gone to the viewer, from here or from vanilla. */
+    private static boolean sentAll(Viewer v, Tracked t) {
+        for (long key : t.chunks) {
+            if (!v.delivered.contains(key)
+                    && !v.player.getChunkTrackingView().contains(ChunkPos.getX(key), ChunkPos.getZ(key))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The first of the ship's plot chunks, as {@link Tracked#chunks} lists them. */

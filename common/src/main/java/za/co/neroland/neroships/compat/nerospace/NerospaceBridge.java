@@ -35,8 +35,8 @@ final class NerospaceBridge {
                     || visitedOnly && !visited.contains(planet)) {
                 continue;
             }
-            out.add(new StarWorld(planet.asString(), dimension(planet), "destination." + planet.id().getNamespace()
-                    + "." + planet.id().getPath(), false, NerospacePlanets.traits(planet).airless(), Optional.empty()));
+            out.add(new StarWorld(planet.asString(), dimension(planet), name(planet), false,
+                    NerospacePlanets.traits(planet).airless(), Optional.empty()));
         }
         return out;
     }
@@ -56,6 +56,20 @@ final class NerospaceBridge {
             }
         }
         return out;
+    }
+
+    /** What Nerospace calls the world {@code dimension}, a lang key; empty when it is none of its own. */
+    static String nameOf(String dimension) {
+        for (PlanetId planet : NerospacePlanets.all()) {
+            if (dimension(planet).equals(dimension)) {
+                return name(planet);
+            }
+        }
+        return "";
+    }
+
+    private static String name(PlanetId planet) {
+        return "destination." + planet.id().getNamespace() + "." + planet.id().getPath();
     }
 
     private static String dimension(PlanetId planet) {
