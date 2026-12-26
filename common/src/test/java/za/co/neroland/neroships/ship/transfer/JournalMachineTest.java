@@ -31,9 +31,21 @@ class JournalMachineTest {
 
     @Test
     void onlyAClearedEntryIsCompletedEverythingEarlierRollsBack() {
-        assertEquals(Recovery.ROLL_BACK, JournalMachine.recoveryFor(Phase.PREPARED));
-        assertEquals(Recovery.ROLL_BACK, JournalMachine.recoveryFor(Phase.COPIED));
-        assertEquals(Recovery.COMPLETE, JournalMachine.recoveryFor(Phase.CLEARED));
+        for (Kind k : new Kind[] {Kind.LAUNCH, Kind.MOOR}) {
+            assertEquals(Recovery.ROLL_BACK, JournalMachine.recoveryFor(k, Phase.PREPARED));
+            assertEquals(Recovery.ROLL_BACK, JournalMachine.recoveryFor(k, Phase.COPIED));
+            assertEquals(Recovery.COMPLETE, JournalMachine.recoveryFor(k, Phase.CLEARED));
+        }
+    }
+
+    @Test
+    void aJourneyIsCompletedOnceThePeopleAreAcross() {
+        assertEquals(Recovery.ROLL_BACK, JournalMachine.recoveryFor(Kind.JOURNEY, Phase.PREPARED));
+        assertEquals(Recovery.COMPLETE, JournalMachine.recoveryFor(Kind.JOURNEY, Phase.COPIED));
+        assertEquals(Recovery.COMPLETE, JournalMachine.recoveryFor(Kind.JOURNEY, Phase.CLEARED));
+        // Whichever way it ends she is afloat, in one of the two plots.
+        assertEquals(RecordOutcome.AFLOAT, JournalMachine.outcome(Kind.JOURNEY, Recovery.COMPLETE));
+        assertEquals(RecordOutcome.AFLOAT, JournalMachine.outcome(Kind.JOURNEY, Recovery.ROLL_BACK));
     }
 
     @Test
@@ -56,6 +68,7 @@ class JournalMachineTest {
     void openTransfersMarkTheRecord() {
         assertEquals(ShipLifecycle.LAUNCHING, JournalMachine.openState(Kind.LAUNCH));
         assertEquals(ShipLifecycle.MOORING, JournalMachine.openState(Kind.MOOR));
+        assertEquals(ShipLifecycle.TRAVELLING, JournalMachine.openState(Kind.JOURNEY));
         assertTrue(JournalMachine.canAdvance(Phase.PREPARED, Phase.COPIED));
     }
 }

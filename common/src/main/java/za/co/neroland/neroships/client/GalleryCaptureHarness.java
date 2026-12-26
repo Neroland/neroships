@@ -286,6 +286,7 @@ public final class GalleryCaptureHarness {
         shots.add(shot(o, "fleet_steamer", 88, 14, -24, 62, 8, -38));
         shots.add(shot(o, "airship", 84, 10, 8, 67, 8, -10));
         shots.add(shot(o, "lift_drive", 65, 11.6, -7, 68, 8.4, -10));
+        shots.add(shot(o, "star_drive", 63.5, 11.6, -7.5, 65, 8.4, -10));
         return shots;
     }
 

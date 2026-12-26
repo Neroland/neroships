@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.ships_log.journey.title",
+  "description": "quest.neroships.ships_log.journey.desc",
+  "icon": "neroships:star_drive",
+  "prerequisites": [
+    "neroships:ships_log/fly"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_journey"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 200
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerolandcore:void_crystal",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

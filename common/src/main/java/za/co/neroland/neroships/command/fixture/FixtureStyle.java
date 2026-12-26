@@ -82,12 +82,13 @@ public final class FixtureStyle {
         return new FixtureStyle("coaster", m);
     }
 
-    /** The airship: the coaster's woodwork under a white wool envelope with red bands, and Lift Drives. */
+    /** The airship: the coaster's woodwork under a white wool envelope with red bands, with Lift Drives and a Star Drive. */
     public static FixtureStyle airship() {
         EnumMap<Part, Choice> m = new EnumMap<>(coaster().choices);
         m.put(Part.ENVELOPE, new Choice("minecraft:white_wool", MassClass.LIGHT));
         m.put(Part.ENVELOPE_BAND, new Choice("minecraft:red_wool", MassClass.LIGHT));
         m.put(Part.DRIVE, heavy("lift_drive"));
+        m.put(Part.STAR_DRIVE, heavy("star_drive"));
         return new FixtureStyle("airship", m);
     }
 

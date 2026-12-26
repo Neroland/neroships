@@ -70,6 +70,7 @@ public final class ShipBuoyancy {
         Hydrostatics.Profile profile;
         ShipMass mass = ShipMass.NONE;
         List<BlockPos> lifts = List.of();
+        List<BlockPos> stars = List.of();
         Hydrostatics.Floating floating;
         double shownDraft = Double.NaN;
         boolean blocksChanged;
@@ -91,6 +92,11 @@ public final class ShipBuoyancy {
         /** Where in the plot the ship's Lift Drives are. */
         public List<BlockPos> lifts() {
             return lifts;
+        }
+
+        /** The plot cells of the ship's Star Drives; empty for a ship that never leaves her world. */
+        public List<BlockPos> stars() {
+            return stars;
         }
 
         public MoveRule.Hull hull() {
@@ -386,6 +392,13 @@ public final class ShipBuoyancy {
 
     /** A one-shot notice to every player standing on ship {@code shipId} and to its pilot. */
     static void tellAboard(ServerLevel level, int shipId, String key) {
+        for (ServerPlayer p : aboard(level, shipId)) {
+            ShipNotices.warn(p, Component.translatable(key), Component.translatable(key + ".body"));
+        }
+    }
+
+    /** Every player within ship {@code shipId}'s bounds, and its pilot. */
+    static Set<ServerPlayer> aboard(ServerLevel level, int shipId) {
         ShipBodies.Body body = null;
         for (ShipBodies.Body b : ShipBodies.bodies(level)) {
             if (b.shipId() == shipId) {
@@ -401,9 +414,7 @@ public final class ShipBuoyancy {
                 }
             }
         }
-        for (ServerPlayer p : told) {
-            ShipNotices.warn(p, Component.translatable(key), Component.translatable(key + ".body"));
-        }
+        return told;
     }
 
     /** Counts a ship: its blocks and hull when {@code blocks}, its cargo always. */
@@ -413,6 +424,7 @@ public final class ShipBuoyancy {
         if (blocks || s.hull == null) {
             List<Cell> cells = new ArrayList<>();
             List<BlockPos> lifts = new ArrayList<>();
+            List<BlockPos> stars = new ArrayList<>();
             ShipMass.Builder mass = new ShipMass.Builder();
             Flooding.Grid grid = new Flooding.Grid(size.x(), size.y(), size.z());
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -429,6 +441,8 @@ public final class ShipBuoyancy {
                             mass.add(classOf(state));
                             if (LiftDrives.is(state)) {
                                 lifts.add(p.immutable());
+                            } else if (LiftDrives.isStar(state)) {
+                                stars.add(p.immutable());
                             }
                             grid.set(x, y, z, HullWater.code(state, level, p));
                         }
@@ -437,6 +451,7 @@ public final class ShipBuoyancy {
             }
             s.hull = MoveRule.Hull.of(cells);
             s.lifts = List.copyOf(lifts);
+            s.stars = List.copyOf(stars);
             s.profile = Hydrostatics.Profile.of(cells);
             s.mass = mass.build(0);
             s.grid = grid;

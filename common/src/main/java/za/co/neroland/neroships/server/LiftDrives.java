@@ -14,13 +14,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
+import za.co.neroland.neroships.block.DriveBlockEntity;
 import za.co.neroland.neroships.block.LiftDriveBlock;
 import za.co.neroland.neroships.block.LiftDriveBlockEntity;
 import za.co.neroland.neroships.block.ShipBlockPlaces;
+import za.co.neroland.neroships.block.StarDriveBlock;
+import za.co.neroland.neroships.block.StarDriveBlockEntity;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.ship.ShipRecord;
 
-/** The Lift Drives on the server: fed and read by a player, burned by the ship they hold up. */
+/** The Lift Drives and Star Drives on the server: fed and read by a player, burned by their ship. */
 public final class LiftDrives {
 
     /** What one item of {@code neroships:lift_fuel} gives: as much as a coal generator makes of it. */
@@ -33,9 +36,13 @@ public final class LiftDrives {
         return state.getBlock() instanceof LiftDriveBlock;
     }
 
+    public static boolean isStar(BlockState state) {
+        return state.getBlock() instanceof StarDriveBlock;
+    }
+
     /** Burns one item of {@code stack} into the drive, when there is room for all it gives. */
     public static void feed(ServerLevel level, BlockPos pos, ServerPlayer player, ItemStack stack) {
-        LiftDriveBlockEntity drive = at(level, pos);
+        DriveBlockEntity drive = at(level, pos);
         if (drive == null) {
             return;
         }
@@ -49,18 +56,24 @@ public final class LiftDrives {
         }
         Vec3 seen = ShipBlockPlaces.seen(level, pos, 0, 0, 0);
         level.playSound(null, seen.x, seen.y, seen.z, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.3F);
-        player.sendOverlayMessage(Component.translatable("neroships.lift.charge", percent(drive.stored(), 1)));
+        player.sendOverlayMessage(Component.translatable("neroships.lift.charge", share(drive.stored(), drive.capacity())));
     }
 
     /** Tells the drive's charge, and aboard a ship what all her drives lift against what she weighs. */
     public static void read(ServerLevel level, BlockPos pos, ServerPlayer player) {
-        LiftDriveBlockEntity drive = at(level, pos);
+        DriveBlockEntity drive = at(level, pos);
         if (drive == null) {
             return;
         }
-        Component charge = Component.translatable("neroships.lift.charge", percent(drive.stored(), 1));
+        Component charge = Component.translatable("neroships.lift.charge", share(drive.stored(), drive.capacity()));
         Optional<ShipRecord> ship = ShipAccess.shipAt(level, pos);
         ShipBuoyancy.State buoy = ship.map(s -> ShipBuoyancy.known(s.id())).orElse(null);
+        if (drive instanceof StarDriveBlockEntity) {
+            player.sendOverlayMessage(buoy == null ? Component.translatable("neroships.star.land", charge)
+                    : Component.translatable("neroships.star.aboard", charge,
+                            share(StarTravel.cost(buoy), (long) drive.capacity() * buoy.stars().size())));
+            return;
+        }
         player.sendOverlayMessage(buoy == null
                 ? Component.translatable("neroships.lift.land", charge, NeroShipsConfig.liftPerDrive())
                 : Component.translatable("neroships.lift.aboard", charge, Math.round(lift(buoy.lifts())),
@@ -76,7 +89,7 @@ public final class LiftDrives {
     static long stored(ServerLevel level, List<BlockPos> drives) {
         long sum = 0;
         for (BlockPos pos : drives) {
-            LiftDriveBlockEntity drive = at(level, pos);
+            DriveBlockEntity drive = at(level, pos);
             sum += drive == null ? 0 : drive.stored();
         }
         return sum;
@@ -94,19 +107,23 @@ public final class LiftDrives {
     }
 
     private static int take(ServerLevel level, BlockPos pos, long amount) {
-        LiftDriveBlockEntity drive = at(level, pos);
+        DriveBlockEntity drive = at(level, pos);
         return drive == null ? 0 : drive.burn((int) Math.min(Integer.MAX_VALUE, amount));
     }
 
-    /** {@code stored} as whole percent of what {@code drives} drives hold; at least 1 while there is any. */
+    /** {@code stored} as whole percent of what {@code drives} Lift Drives hold; at least 1 while there is any. */
     static int percent(long stored, int drives) {
-        long room = (long) Math.max(1, drives) * LiftDriveBlockEntity.CAPACITY;
-        return stored <= 0 ? 0 : (int) Math.max(1, Math.min(100, stored * 100 / room));
+        return share(stored, (long) Math.max(1, drives) * LiftDriveBlockEntity.CAPACITY);
+    }
+
+    /** {@code amount} as whole percent of {@code room}; at least 1 while there is any. */
+    static int share(long amount, long room) {
+        return amount <= 0 ? 0 : (int) Math.max(1, Math.min(999, amount * 100 / Math.max(1, room)));
     }
 
     /** The drive at {@code pos} if its chunk is loaded, else null. */
-    private static LiftDriveBlockEntity at(ServerLevel level, BlockPos pos) {
+    private static DriveBlockEntity at(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-        return chunk != null && chunk.getBlockEntity(pos) instanceof LiftDriveBlockEntity drive ? drive : null;
+        return chunk != null && chunk.getBlockEntity(pos) instanceof DriveBlockEntity drive ? drive : null;
     }
 }

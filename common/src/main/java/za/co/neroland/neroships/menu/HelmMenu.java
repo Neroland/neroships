@@ -22,6 +22,7 @@ import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipHelm;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
+import za.co.neroland.neroships.server.StarTravel;
 import za.co.neroland.neroships.server.Voyages;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.Role;
@@ -149,6 +150,8 @@ public class HelmMenu extends AbstractContainerMenu {
             out = ShipHelm.rename(sender, ship, p.text());
         } else if (p.op() == ShipPayloads.HelmEdit.FERRY_OPEN || p.op() == ShipPayloads.HelmEdit.FERRY_FARE) {
             out = Ferries.edit(sender, ship, p.op(), p.index());
+        } else if (p.op() == ShipPayloads.HelmEdit.STAR_GO || p.op() == ShipPayloads.HelmEdit.STAR_STAY) {
+            out = StarTravel.edit(sender, ship, p.op(), p.text());
         } else if (p.op() >= ShipPayloads.HelmEdit.SET_HOME) {
             out = Voyages.edit(sender, ship, p.op(), p.index());
         } else if (!ShipAccess.mayManage(sender, ship)) {
@@ -283,6 +286,9 @@ public class HelmMenu extends AbstractContainerMenu {
         if (Voyages.maySee(viewer, ship)) {
             ShipNetwork.send(viewer, Voyages.view(server, ship, containerId));
             ShipNetwork.send(viewer, Ferries.view(server, ship, containerId));
+            if (StarTravel.fitted(ship)) {
+                ShipNetwork.send(viewer, StarTravel.view(viewer, ship, containerId));
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 package za.co.neroland.neroships.gametest;
 
 import java.util.List;
+import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,12 +15,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
 import za.co.neroland.nerolandcore.platform.EnergyLookup;
 import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.block.FittingBlock;
 import za.co.neroland.neroships.block.LiftDriveBlockEntity;
+import za.co.neroland.neroships.block.StarDriveBlockEntity;
 import za.co.neroland.neroships.command.Workboat;
 import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.server.LiftDrives;
@@ -27,6 +30,7 @@ import za.co.neroland.neroships.server.ShipBuoyancy;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.server.ShipServer;
+import za.co.neroland.neroships.server.StarTravel;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.berth.BerthPlan;
 import za.co.neroland.neroships.ship.berth.Lie;
@@ -34,7 +38,10 @@ import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.motion.Steering;
 import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.pose.ShipPose;
+import za.co.neroland.neroships.ship.star.StarRules;
+import za.co.neroland.neroships.ship.star.StarWorld;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.transfer.JournalMachine;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /** A workboat with a Lift Drive takes off, flies over the basin's wall, comes down on water, lands and glides down. */
@@ -42,7 +49,9 @@ final class ShipFlightTests {
 
     private static final BlockPos DECK = new BlockPos(2, 4, 6);
     private static final BlockPos DRIVE = new BlockPos(3, 1, 3);
+    private static final BlockPos STAR = new BlockPos(3, 1, 1);
     private static final int WALL_X = 22;
+    private static final int STAR_CHARGE = 400_000;
 
     /** One flight's ship, pilot and starting state. */
     private static final class Trip {
@@ -56,6 +65,7 @@ final class ShipFlightTests {
         int id;
         ServerPlayer pilot;
         ShipPose start;
+        boolean star;
         double mark;
         int ticks;
 
@@ -87,6 +97,11 @@ final class ShipFlightTests {
             helper.assertTrue(power != null && power.insert(1000, false) == 1000,
                     "the drive should take power through Core's lookup");
             charge = LiftDrives.FUEL_ENERGY + 1000;
+            if (star) {
+                BlockPos at = origin.offset(STAR);
+                level.setBlock(at, ModBlocks.block("star_drive").defaultBlockState(), Block.UPDATE_ALL);
+                ((StarDriveBlockEntity) level.getBlockEntity(at)).add(STAR_CHARGE);
+            }
             original = ShipTransferTests.Snapshot.around(level, helm);
             ShipTransfer.Result launched = ShipTransfer.launch(level, helm);
             helper.assertTrue(launched.ok(), "launch refused: " + launched.message().getString());
@@ -111,7 +126,38 @@ final class ShipFlightTests {
 
         LiftDriveBlockEntity drive() {
             BlockPos at = ShipBuoyancy.known(id).lifts().get(0);
-            return (LiftDriveBlockEntity) level.getBlockEntity(at);
+            return (LiftDriveBlockEntity) shipLevel().getBlockEntity(at);
+        }
+
+        ServerLevel shipLevel() {
+            return ShipTransfer.levelOf(server, ship().dimension());
+        }
+
+        StarDriveBlockEntity starDrive() {
+            return (StarDriveBlockEntity) shipLevel().getBlockEntity(ShipBuoyancy.known(id).stars().get(0));
+        }
+
+        /** Keeps the Lift Drive in energy, while the ship is not between worlds. */
+        void feed() {
+            ShipBuoyancy.State buoy = ShipBuoyancy.known(id);
+            if (buoy != null && !buoy.lifts().isEmpty()) {
+                drive().add(5000);
+            }
+        }
+
+        /** Puts the ship at {@code pose}, with the pilot standing where they stood on her deck. */
+        void put(ShipPose pose) {
+            ShipSailing.settle(server, id);
+            ShipPose was = pose();
+            ShipStore.get(server).put(ship().withPose(pose));
+            pilot.teleportTo(pilot.getX() + pose.x() - was.x(), pilot.getY() + pose.y() - was.y(),
+                    pilot.getZ() + pose.z() - was.z());
+        }
+
+        /** Where the pilot stands, seen from the helm. */
+        Vec3 footing() {
+            ShipPose p = pose();
+            return pilot.position().subtract(p.x(), p.y(), p.z());
         }
 
         boolean keys(int flags) {
@@ -135,6 +181,11 @@ final class ShipFlightTests {
             LiftDriveBlockEntity drive = drive();
             drive.burn(drive.stored());
             drive.add(charge);
+            if (star) {
+                StarDriveBlockEntity core = starDrive();
+                core.burn(core.stored());
+                core.add(STAR_CHARGE);
+            }
             keys(0);
             ShipPilots.release(pilot);
             ShipPose pose = pose();
@@ -146,6 +197,9 @@ final class ShipFlightTests {
             ShipTransferTests.assertNoDrops(helper, level);
             helper.assertTrue(phase() == Flight.Phase.WATER, "a moored ship's phase should be forgotten");
             level.removeBlock(newHelm.subtract(Workboat.HELM).offset(DRIVE), false);
+            if (star) {
+                level.removeBlock(newHelm.subtract(Workboat.HELM).offset(STAR), false);
+            }
             Workboat.clear(level, newHelm.subtract(Workboat.HELM));
             return true;
         }
@@ -329,5 +383,98 @@ final class ShipFlightTests {
                 })
                 .then(() -> t.phase() == Flight.Phase.WATER)
                 .then(() -> t.moor(0)).start();
+    }
+
+    /**
+     * Sets off for the End from the top of the sky and arrives with her pilot, blocks and contents; a crash on the way
+     * back leaves her in exactly one world, whichever moment it strikes; then she comes home and moors whole.
+     */
+    static void starshipVisitsAnotherWorld(GameTestHelper helper) {
+        Trip t = new Trip(helper);
+        t.star = true;
+        StarWorld end = world("minecraft:the_end");
+        StarWorld home = world("minecraft:overworld");
+        Vec3[] footing = new Vec3[1];
+        Steps.of(helper).cleanup(t::leave)
+                .then(t::launch)
+                .then(() -> t.atLeast(5) && t.keys(Steering.STOP))
+                .then(() -> t.pose().y() > t.start.y() + 5)
+                .then(() -> {
+                    t.keys(0);
+                    helper.assertTrue(!StarTravel.depart(t.server, t.ship(), end).ok(), "she is far too low to leave");
+                    ShipPose p = t.pose();
+                    t.pilot.teleportTo(p.x() - 1, p.y() - 0.5, p.z());
+                    t.put(new ShipPose(p.x(), 296, p.z(), 0));
+                    return true;
+                })
+                .then(() -> t.atLeast(5))
+                .then(() -> {
+                    helper.assertTrue(StarTravel.depart(t.server, t.ship(), end).ok(), "she should be ready to leave");
+                    footing[0] = t.footing();
+                    t.mark = t.starDrive().stored();
+                    return true;
+                })
+                .then(() -> {
+                    t.feed();
+                    return t.ship().dimension().equals(end.dimension()) && Steps.idle(t.server);
+                })
+                .then(() -> t.atLeast(5))
+                .then(() -> {
+                    helper.assertTrue(t.pilot.level().dimension().identifier().toString().equals(end.dimension()),
+                            "the pilot should have come along");
+                    helper.assertTrue(t.footing().distanceTo(footing[0]) < 0.6,
+                            "the pilot should stand where they stood: " + t.footing() + ", was " + footing[0]);
+                    helper.assertTrue(t.ship().anchored() && t.phase() == Flight.Phase.AIRBORNE,
+                            "she should lie at anchor in the sky");
+                    helper.assertTrue(ShipPilots.pilotOf(t.id).isEmpty(), "the wheel is let go");
+                    helper.assertTrue(t.starDrive().stored() == t.mark - StarRules.LEAST_COST,
+                            "the journey should cost its energy once: " + t.starDrive().stored());
+                    return true;
+                })
+                .then(() -> crash(helper, t, home, ShipTransfer.StopAt.AFTER_PREPARE, JournalMachine.Recovery.ROLL_BACK))
+                .then(() -> t.atLeast(25))
+                .then(() -> crash(helper, t, home, ShipTransfer.StopAt.AFTER_COPY, JournalMachine.Recovery.COMPLETE))
+                .then(() -> t.atLeast(25))
+                .then(() -> crash(helper, t, end, ShipTransfer.StopAt.AFTER_CLEAR, JournalMachine.Recovery.COMPLETE))
+                .then(() -> t.atLeast(25))
+                .then(() -> crash(helper, t, home, ShipTransfer.StopAt.MID_COPY, JournalMachine.Recovery.ROLL_BACK))
+                .then(() -> t.atLeast(25))
+                .then(() -> StarTravel.depart(t.server, t.ship(), home).ok())
+                .then(() -> {
+                    t.feed();
+                    return t.ship().dimension().equals(home.dimension()) && Steps.idle(t.server);
+                })
+                .then(() -> t.atLeast(5))
+                .then(() -> {
+                    t.put(new ShipPose(t.start.x(), t.start.y() + 3, t.start.z(), 0));
+                    ShipPilots.take(t.pilot, t.ship());
+                    ShipSailing.weigh(t.server, t.id);
+                    return t.keys(Steering.DESCEND);
+                })
+                .then(() -> t.phase() == Flight.Phase.WATER)
+                .then(() -> t.moor(0)).start();
+    }
+
+    private static StarWorld world(String dimension) {
+        return new StarWorld(dimension, dimension, dimension, true, false, Optional.empty());
+    }
+
+    /** Stops a journey half way as a crash would, resolves it as the next start does, and looks for one whole ship. */
+    private static boolean crash(GameTestHelper helper, Trip t, StarWorld to, ShipTransfer.StopAt stop,
+            JournalMachine.Recovery expected) {
+        ServerLevel target = ShipTransfer.levelOf(t.server, to.dimension());
+        String from = t.ship().dimension();
+        if (!Steps.idle(t.server)) {
+            return false;
+        }
+        t.feed();
+        ShipPose p = t.pose();
+        StarTravel.go(t.server, t.ship(), to, target, p, stop, null);
+        helper.assertTrue(ShipTransfer.recover(t.server).orElse(null) == expected, stop + " should " + expected);
+        helper.assertTrue(t.ship().dimension().equals(expected == JournalMachine.Recovery.COMPLETE ? to.dimension()
+                : from), "she should be in one world after " + stop + ": " + t.ship().dimension());
+        helper.assertTrue(t.pilot.level().dimension().identifier().toString().equals(t.ship().dimension()),
+                "the pilot should be with her after " + stop);
+        return true;
     }
 }

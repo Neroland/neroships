@@ -18,6 +18,7 @@ public final class NeroShipsFabric implements ModInitializer {
         NeroShipsCommon.init();
         FabricShipNetwork.registerCommon();
         FabricEnergyLookup.ENERGY.registerForBlockEntity((drive, side) -> drive.getEnergy(), ModBlockEntities.LIFT.get());
+        FabricEnergyLookup.ENERGY.registerForBlockEntity((drive, side) -> drive.getEnergy(), ModBlockEntities.STAR.get());
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> NeroShipsCommon.registerCommands(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(NeroShipsCommon::onServerStarted);

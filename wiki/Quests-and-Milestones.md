@@ -2,7 +2,7 @@
 
 ## Milestones
 
-NeroShips records ten milestones as Neroland Core player gates. They are records only: nothing in NeroShips or
+NeroShips records twelve milestones as Neroland Core player gates. They are records only: nothing in NeroShips or
 anywhere else checks them to allow or refuse anything.
 
 | Gate | Opens when |
@@ -13,6 +13,7 @@ anywhere else checks them to allow or refuse anything.
 | `neroships:first_docking` | A ship you are steering docks in a berth. |
 | `neroships:route_completed` | At the wheel, you dock at the last stop still to call at on a [route](Sailing.md#sailing-a-route) of two stops or more. |
 | `neroships:first_flight` | At the wheel, you take off in an [airship](Airships.md). |
+| `neroships:first_journey` | You are aboard a [starship](Starships.md) when she reaches another world. |
 | `neroships:first_mooring` | You moor a ship from its helm. |
 | `neroships:named_ship` | You name a ship you own. |
 | `neroships:first_crew` | You add a captain or crew member to a ship you own. |
@@ -24,7 +25,7 @@ passes 1, 10, 25, 50, 100, 250, 500 or 1,000. Its scope is a dimension id, never
 
 ## The Ship's Log chapter
 
-With NeroQuests installed, chapter **Ship's Log** (`neroships:ships_log`) adds 16 quests. NeroShips does not depend
+With NeroQuests installed, chapter **Ship's Log** (`neroships:ships_log`) adds 17 quests. NeroShips does not depend
 on NeroQuests; the chapter is plain data that NeroQuests reads.
 
 | Quest | Goal | Reward |
@@ -36,6 +37,7 @@ on NeroQuests; the chapter is plain data that NeroQuests reads.
 | Into the Berth | Dock in a berth. | 75 XP, 4 Fenders. |
 | Regular Service | Dock at every stop of a route in turn. | 150 XP, 2 Berth Markers. |
 | Off the Water | Take off in an [airship](Airships.md). | 100 XP, 16 Coal. |
+| Another Sky | Reach another world aboard a [starship](Starships.md). | 200 XP, 2 Void Crystals. |
 | Christening | Name a ship. | 50 XP. |
 | Maiden Voyage | Sail 256 blocks at the wheel. | 150 XP, a Captain's Log. |
 | Ship's Company | Add a captain or crew member. | 100 XP, 2 Hammocks. |

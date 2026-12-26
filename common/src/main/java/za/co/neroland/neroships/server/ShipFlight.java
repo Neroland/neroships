@@ -307,7 +307,7 @@ final class ShipFlight {
     }
 
     /** The keel's world height at {@code pose}. */
-    private static double bottom(ShipRecord ship, ShipBuoyancy.State buoy, ShipPose pose) {
+    static double bottom(ShipRecord ship, ShipBuoyancy.State buoy, ShipPose pose) {
         return pose.y() - ship.pivot().y() + buoy.hull().bottomY();
     }
 
@@ -315,7 +315,7 @@ final class ShipFlight {
         return new ShipPose(pose.x(), pose.y() + by, pose.z(), pose.yaw());
     }
 
-    private static boolean clear(ServerLevel level, ShipRecord ship, ShipBuoyancy.State buoy, ShipPose pose) {
+    static boolean clear(ServerLevel level, ShipRecord ship, ShipBuoyancy.State buoy, ShipPose pose) {
         return MoveRule.check(buoy.hull(), ship.pivot(), pose, NO_WATER, new LevelMoveProbe(level))
                 == MoveRule.Verdict.CLEAR;
     }
@@ -366,6 +366,11 @@ final class ShipFlight {
     /** Forgets the motion of ships that no longer exist. */
     static void prune(ShipStore store) {
         AIR.keySet().removeIf(id -> store.ship(id).isEmpty());
+    }
+
+    /** Forgets ship {@code id}'s motion: she has come out over another world, at rest. */
+    static void forget(int id) {
+        AIR.remove(id);
     }
 
     static void clear() {

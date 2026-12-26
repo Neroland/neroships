@@ -120,6 +120,9 @@ there; see [Carrying cargo](Sailing.md#carrying-cargo).
 **Ferry** on the Route page opens the Ferry page, for the owner: a switch to carry passengers and the fare; see
 [Running a ferry](Sailing.md#running-a-ferry).
 
+On a ship with a Star Drive, **Stars** on the Route page lists the worlds she can leave for; see
+[Starships](Starships.md#setting-off).
+
 Owner, captains and operators may use the wheel, the anchor and Moor, and change the route. Only the owner (or an operator) changes the
 name, the visitors setting, the crew and the ferry settings. Every button is checked by the server, which also refuses it once you are
 out of reach of the helm. The screen closes when the ship moors or sails out of your reach.

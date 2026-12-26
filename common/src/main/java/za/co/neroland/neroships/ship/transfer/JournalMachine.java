@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 
 /**
- * The write-ahead journal's state machine for one transfer (a launch or a mooring). Pure: it decides, it never
+ * The write-ahead journal's state machine for one transfer (a launch, a mooring or a journey to another world). Pure: it decides, it never
  * touches the world.
  *
  * <p>A transfer writes its journal entry, with a full snapshot of every block and block entity it will move, before
@@ -21,7 +21,10 @@ import za.co.neroland.neroships.ship.ShipLifecycle;
  * sources removed.</li>
  * </ul>
  *
- * Either way exactly one copy remains.
+ * A {@link Kind#JOURNEY} commits one step earlier: the people aboard cross over the moment every destination is
+ * written, so from {@link Phase#COPIED} on it is completed, never rolled back from under them.
+ *
+ * <p>Either way exactly one copy remains.
  */
 public final class JournalMachine {
 
@@ -30,7 +33,9 @@ public final class JournalMachine {
         /** World to plot. */
         LAUNCH,
         /** Plot to world. */
-        MOOR;
+        MOOR,
+        /** Plot to a plot of another world (or another plot of the same one). */
+        JOURNEY;
 
         public static final Codec<Kind> CODEC = Codec.STRING.xmap(Kind::valueOf, Kind::name);
     }
@@ -65,7 +70,11 @@ public final class JournalMachine {
 
     /** The lifecycle state a ship's record holds while a transfer of this kind is open. */
     public static ShipLifecycle openState(Kind kind) {
-        return kind == Kind.LAUNCH ? ShipLifecycle.LAUNCHING : ShipLifecycle.MOORING;
+        return switch (kind) {
+            case LAUNCH -> ShipLifecycle.LAUNCHING;
+            case MOOR -> ShipLifecycle.MOORING;
+            case JOURNEY -> ShipLifecycle.TRAVELLING;
+        };
     }
 
     /** The only legal next phase, or {@code null} after {@link Phase#CLEARED} (the entry is then deleted). */
@@ -82,18 +91,22 @@ public final class JournalMachine {
         return to != null && next(from) == to;
     }
 
-    /** What recovery does with an entry left in {@code phase}. */
-    public static Recovery recoveryFor(Phase phase) {
-        return phase == Phase.CLEARED ? Recovery.COMPLETE : Recovery.ROLL_BACK;
+    /** What recovery does with an entry of {@code kind} left in {@code phase}. */
+    public static Recovery recoveryFor(Kind kind, Phase phase) {
+        boolean committed = phase == Phase.CLEARED || kind == Kind.JOURNEY && phase == Phase.COPIED;
+        return committed ? Recovery.COMPLETE : Recovery.ROLL_BACK;
     }
 
     /** The record's fate when a transfer of {@code kind} ends by {@code how}. */
     public static RecordOutcome outcome(Kind kind, Recovery how) {
+        if (kind == Kind.JOURNEY) {
+            return RecordOutcome.AFLOAT;
+        }
         boolean afloat = (kind == Kind.LAUNCH) == (how == Recovery.COMPLETE);
         return afloat ? RecordOutcome.AFLOAT : RecordOutcome.REMOVED;
     }
 
-    /** Whether the plot's chunk ticket is released when a transfer of {@code kind} ends by {@code how}. */
+    /** Whether the ship's own plot ticket (for a journey, that of the world it is in at the end) is released when a transfer of {@code kind} ends by {@code how}. */
     public static boolean releasesPlot(Kind kind, Recovery how) {
         return outcome(kind, how) == RecordOutcome.REMOVED;
     }

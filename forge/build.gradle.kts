@@ -14,7 +14,9 @@ minecraft.accessTransformers.from(rootProject.file("common/src/main/resources/ME
 
 val node = nerolandNode
 
-// NeroLogistics, compileOnly against its public API (compat/nerologistics); never shipped or required.
+// NeroLogistics and Nerospace, compileOnly against their public APIs (compat/nerologistics, compat/nerospace); never
+// shipped or required.
 dependencies {
     node.siblingCompileOnly("nerologistics", rootProject.property("nerologistics_version").toString())
+    node.siblingCompileOnly("nerospace", rootProject.property("nerospace_version").toString())
 }

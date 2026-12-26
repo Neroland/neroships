@@ -41,7 +41,7 @@ class QuestPackTest {
         }
         List<Path> files = Resources.jsonFiles(pack().resolve("quests/ships_log"));
         assertEquals(files.size(), listed.size());
-        assertTrue(files.size() >= 12 && files.size() <= 16, "12 to 16 quests");
+        assertTrue(files.size() >= 12 && files.size() <= 18, "12 to 18 quests");
         for (Path f : files) {
             String id = NS + ":ships_log/" + f.getFileName().toString().replace(".json", "");
             assertTrue(listed.contains(id), id);

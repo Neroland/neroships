@@ -4,6 +4,28 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.22] - 2026-12-25
+
+### Added
+
+- **Starships.** Put a Star Drive aboard an airship, climb to the top of the sky and set off for another world. The ship,
+  her cargo and everyone on deck go together.
+- **Star Drive.** Made from a Lift Drive, Starsteel and Void Crystals. Feed it coal or charcoal, or connect Neroland
+  energy; a heavier ship needs more for each journey.
+- A **Stars page** on the helm screen, reached from the Route page. It shows the charge, the cost of a trip and the worlds
+  you can leave for, and marks those with no air.
+- With Nerospace installed, a starship reaches the planets and moons you have visited by rocket and the stations you
+  own. The way home to the Overworld is always open.
+- Everyone aboard gets ten seconds' warning, and you can call the journey off.
+- A journey is recorded like a launch: after a crash the ship is whole, in one world or the other, never in both.
+- A "first journey" milestone and the Ship's Log quest "Another Sky".
+- The server settings `starEnergyPerTonne` and `starVisitedWorldsOnly`.
+- The gallery's airship and the demo world's deck gear have a Star Drive.
+
+### Changed
+
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0-beta.21] - 2026-12-25
 
 ### Added

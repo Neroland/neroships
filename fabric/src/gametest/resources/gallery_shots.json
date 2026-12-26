@@ -155,6 +155,16 @@
       "pitch": 25.0
     },
     {
+      "slug": "star_drive",
+      "camera": [
+        67.5,
+        208.6,
+        -5.5
+      ],
+      "yaw": 155.0,
+      "pitch": 47.0
+    },
+    {
       "slug": "airship_pilot",
       "commands": [
         "gamemode spectator",

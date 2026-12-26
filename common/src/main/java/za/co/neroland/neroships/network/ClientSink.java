@@ -32,6 +32,8 @@ public interface ClientSink {
 
     default void helmFerry(ShipPayloads.HelmFerry p) { }
 
+    default void helmStars(ShipPayloads.HelmStars p) { }
+
     default void launchView(ShipPayloads.LaunchView p) { }
 
     default void launchViewEnd() { }

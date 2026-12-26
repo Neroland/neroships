@@ -119,7 +119,16 @@ public record ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigi
                 layout, next, flood, sunk);
     }
 
-    /** The pivot in ship space: the centre of the helm cell. */
+    /**
+     * This ship in another plot, at the end of a journey: in {@code nextDimension} at {@code nextPose}, in the air,
+     * so with no waterline and not sunk.
+     */
+    public ShipRecord moved(String nextDimension, int nextPlotIndex, Cell nextPlotOrigin, int nextLayout,
+            ShipPose nextPose) {
+        return new ShipRecord(id, nextDimension, nextPlotIndex, nextPlotOrigin, size, helm, nextPose, bow, state,
+                crew, name, anchored, nextLayout, Double.NaN, flood, 0);
+    }
+
     /**
      * This record with flood water {@code nextFlood} (cubic blocks aboard) and sunk depth {@code nextSunk} (blocks
      * below the draft it would float at).
@@ -129,6 +138,7 @@ public record ShipRecord(int id, String dimension, int plotIndex, Cell plotOrigi
                 layout, waterline, nextFlood, nextSunk);
     }
 
+    /** The pivot in ship space: the centre of the helm cell. */
     public Point3 pivot() {
         return new Point3(helm.x() + 0.5, helm.y() + 0.5, helm.z() + 0.5);
     }

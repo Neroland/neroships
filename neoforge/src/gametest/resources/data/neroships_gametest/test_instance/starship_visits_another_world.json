@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:starship_visits_another_world",
+  "environment": "minecraft:default",
+  "structure": "neroships_gametest:sailing_basin",
+  "max_ticks": 2400,
+  "sky_access": true
+}

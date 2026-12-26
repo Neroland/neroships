@@ -133,6 +133,11 @@ public final class HelmLayout {
 
     /** The switch, then the fare row, then the facts and the hint. */
     public static final int FERRY_SWITCH_Y = CREW_ADD_Y;
+
+    /** The Stars page: one row a world, with its Go button at the right. */
+    public static final int STARS_GO_W = 48;
+    public static final int STARS_GO_X = WIDTH - PAD - STARS_GO_W - 2;
+    public static final int STARS_AIR_X = STARS_GO_X - 74;
     public static final int FERRY_FARE_Y = FERRY_SWITCH_Y + ROW + ROW_GAP;
     public static final int FERRY_FACTS_Y = FERRY_FARE_Y + ROW + 10;
     public static final int FERRY_FACT = 14;

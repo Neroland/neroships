@@ -10,6 +10,7 @@ public final class ClientHelm {
     private static volatile ShipPayloads.HelmView view;
     private static volatile ShipPayloads.HelmRoute route;
     private static volatile ShipPayloads.HelmFerry ferry;
+    private static volatile ShipPayloads.HelmStars stars;
 
     private ClientHelm() {
     }
@@ -35,6 +36,19 @@ public final class ClientHelm {
         }
     }
 
+    public static void receive(ShipPayloads.HelmStars next) {
+        stars = next;
+        if (Minecraft.getInstance().gui.screen() instanceof HelmScreen screen) {
+            screen.onStars(next);
+        }
+    }
+
+    /** Where the Star Drives reach for helm menu {@code containerId}, or null without one aboard. */
+    public static ShipPayloads.HelmStars stars(int containerId) {
+        ShipPayloads.HelmStars s = stars;
+        return s != null && s.containerId() == containerId ? s : null;
+    }
+
     /** The ferry settings for helm menu {@code containerId}, or null when this player may not see them. */
     public static ShipPayloads.HelmFerry ferry(int containerId) {
         ShipPayloads.HelmFerry f = ferry;
@@ -57,5 +71,6 @@ public final class ClientHelm {
         view = null;
         route = null;
         ferry = null;
+        stars = null;
     }
 }
