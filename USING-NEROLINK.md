@@ -30,13 +30,14 @@ Unknown sections, and a request with no player, answer `{}`.
 
 | Action | Params | Result |
 |---|---|---|
-| `anchor` | `ship` (handle), optional `request_id` (1 to 64 characters) | `{ship, anchor: "anchoring" \| "anchored"}` |
+| `anchor` | `ship` (handle), optional `requestId` (1 to 64 characters) | `{ship, anchor: "anchoring" \| "anchored"}` |
 
 - The player must be **online** (`PLAYER_OFFLINE_REQUIRED` otherwise) and the owner or a captain of the ship (the
   helm's own rule, without the operator bypass). A ship that is not theirs, or not afloat, answers `NOT_OWNER`
   exactly like one that does not exist.
 - The anchor goes through the helm's path: a ship under way stops, then anchors.
-- A repeated `request_id` within five minutes returns the first answer without acting again.
+- A repeated `requestId` within five minutes returns the first answer without acting again. The older name
+  `request_id` still works.
 - At most six requests a minute per player (`ACTION_DISABLED` beyond that). A malformed handle is `VALIDATION`.
 
 ## Events

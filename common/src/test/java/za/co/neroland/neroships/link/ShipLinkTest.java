@@ -95,7 +95,7 @@ class ShipLinkTest {
         JsonObject p = new JsonObject();
         p.addProperty("ship", handle);
         if (requestId != null) {
-            p.addProperty("request_id", requestId);
+            p.addProperty("requestId", requestId);
         }
         return p;
     }
@@ -138,6 +138,10 @@ class ShipLinkTest {
         assertTrue(first.ok());
         assertEquals(first, again);
         assertEquals(1, fake.anchored.size(), "a repeated request id runs once");
+        JsonObject older = anchor(ShipHandles.of(1), null);
+        older.addProperty("request_id", "r1");
+        assertEquals(first, actions.execute(Fleets.OWNER, "anchor", older));
+        assertEquals(1, fake.anchored.size(), "the older parameter name still works");
         for (int i = 0; i < ShipLinkActions.PER_MINUTE; i++) {
             actions.execute(Fleets.OWNER, "anchor", anchor(ShipHandles.of(1), null));
         }
