@@ -56,8 +56,13 @@ leaps over you. It has 200 hearts, and a hit anywhere along its body counts, so 
 | Galleon, three masts and two decks | 6 | 13 |
 
 They come under black sails, circle you with their guns on you and fire round and chain shot. Close by they throw a
-grapple, and their corsairs leap across. A **captain** leads them; bosuns are stronger than deckhands. There are never more
+grapple, haul the ships together, and their corsairs leap across. A **captain** leads them; bosuns are stronger than deckhands. There are never more
 than two pirate ships in a world.
+
+They want your ship, not her wreck: once she takes on water they only slow her down and board her. A corsair who falls into
+the sea climbs back up their own ship's side.
+
+![A pirate captain on the coaster's deck](images/seas-boarded.png)
 
 To beat them, kill the whole crew, or sink the ship. Then her helm, holds and blocks are open to everybody:
 
