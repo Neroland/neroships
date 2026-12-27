@@ -105,6 +105,16 @@ public final class NeroShipsConfig {
             "cargoHoistRate", 64, 1, 1_024, true,
             "how many items a Cargo Hoist moves a second between a docked ship and the pier");
 
+    private static final ConfigValue<Boolean> COLONY_FREIGHT = SCHEMA.bool(
+            "colonyFreight", true, true,
+            "whether ships carry goods between colonies: a ship open to visitors with a saved berth in both colonies "
+                    + "takes waiting goods aboard when she docks. Off, no new goods are taken; goods aboard still "
+                    + "arrive");
+
+    private static final ConfigValue<Integer> COLONY_FREIGHT_PER_SHIP = SCHEMA.intRange(
+            "colonyFreightPerShip", 4, 1, 64, true,
+            "how many colony shipments, of up to 27 stacks each, one ship carries at a time");
+
     private static final ConfigValue<Integer> LIFT_PER_DRIVE = SCHEMA.intRange(
             "liftPerDrive", 100, 1, 100_000, true,
             "how many tonnes one Lift Drive holds in the air; a ship heavier than all her drives lift cannot fly");
@@ -209,6 +219,16 @@ public final class NeroShipsConfig {
     /** Items a Cargo Hoist moves a second. */
     public static int cargoHoistRate() {
         return CARGO_HOIST_RATE.get();
+    }
+
+    /** Whether ships carry colony freight. */
+    public static boolean colonyFreight() {
+        return COLONY_FREIGHT.get();
+    }
+
+    /** Colony shipments one ship carries at a time. */
+    public static int colonyFreightPerShip() {
+        return COLONY_FREIGHT_PER_SHIP.get();
     }
 
     /** Tonnes one Lift Drive holds in the air. */

@@ -53,6 +53,7 @@ public final class ShipServer {
         Berths.tick(server);
         Ferries.tick(server);
         CargoHoists.tick(server);
+        ShipFreight.tick(server);
         LaunchPreviews.tick(server);
         StarTravel.tick(server);
     }

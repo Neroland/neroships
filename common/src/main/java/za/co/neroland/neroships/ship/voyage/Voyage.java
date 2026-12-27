@@ -48,6 +48,13 @@ public record Voyage(Optional<Stop> home, List<Stop> stops, int course, int call
         return home.isEmpty() && stops.isEmpty();
     }
 
+    /** Every berth she knows: her home, when she has one, and the stops of her route. */
+    public List<Stop> berths() {
+        List<Stop> out = new ArrayList<>(stops);
+        home.ifPresent(out::add);
+        return out;
+    }
+
     /** The berth she is heading for. */
     public Optional<Stop> target() {
         return course == HOME ? home : course == NONE ? Optional.empty() : Optional.of(stops.get(course));

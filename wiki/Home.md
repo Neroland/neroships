@@ -3,13 +3,13 @@
 NeroShips is the ship mod of the Neroland mod family: build a ship out of ordinary blocks and sail it as those same
 live blocks.
 
-**Current version: 0.1.0-beta.24.** A hull can be launched into ship storage with the Ship Helm, sailed on water
+**Current version: 0.1.0-beta.25.** A hull can be launched into ship storage with the Ship Helm, sailed on water
 from its helm with a six-step engine telegraph, anchored, and moored back into the world, turned to any of the four
 headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land. A
 ship may be up to 64 blocks across and 48 tall, with several decks; its weight sets how deep it floats and how it
 handles, and it rises and falls gently on the water. A whole hull keeps the water out; a holed one fills and sinks.
-A ship with a Lift Drive aboard [flies](Airships.md) and docks at a tower, and with a Star Drive too she [reaches other worlds](Starships.md). It adds 118 ship blocks and 7 items to build and fit out a ship and its harbour.
+A ship can [carry goods between colonies](Sailing.md#carrying-colony-freight). A ship with a Lift Drive aboard [flies](Airships.md) and docks at a tower, and with a Star Drive too she [reaches other worlds](Starships.md). It adds 118 ship blocks and 7 items to build and fit out a ship and its harbour.
 
 ![Blocks and the item added in 0.1.0-beta.8](images/new-content-beta8.png)
 
@@ -57,7 +57,7 @@ Showcase:
 
 - Minecraft 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 or 26.4.1 (NeoForge from 1.20.2, Forge on every line but 1.20.5)
 - Fabric (with Fabric API), NeoForge or Forge
-- Neroland Core 1.38.1 or newer
+- Neroland Core 1.39.0 or newer
 
 ## Configuration
 
@@ -83,6 +83,8 @@ Showcase:
 | `floodRate` | `0.05` | Water, in blocks a tick, that comes in through each open face of a breach below the waterline (0 to 1). Server setting. |
 | `maxFerryFare` | `1000` | The highest [ferry](Sailing.md#running-a-ferry) fare an owner may ask, in credits (at most 1,000,000). `0` makes every ferry free. Server setting. |
 | `cargoHoistRate` | `64` | Items a [Cargo Hoist](Harbour.md#cargo-hoist) moves each second (1 to 1,024). Server setting. |
+| `colonyFreight` | `true` | Whether ships take [colony freight](Sailing.md#carrying-colony-freight). When off, goods already aboard still arrive. Server setting. |
+| `colonyFreightPerShip` | `4` | Shipments of colony freight one ship carries (1 to 64). Server setting. |
 | `liftPerDrive` | `100` | Tonnes one [Lift Drive](Airships.md) holds in the air (1 to 100,000). Server setting. |
 | `liftEnergyRate` | `0.5` | Energy an [airship](Airships.md) uses each tick for every tonne she weighs while hovering (0 to 100). Climbing uses three times as much, descending half; `0` makes flight free. Server setting. |
 | `airshipCeiling` | `300` | The greatest height an airship climbs to (-64 to 4,000). Server setting. |

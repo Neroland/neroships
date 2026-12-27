@@ -23,6 +23,7 @@ import za.co.neroland.neroships.registry.ModBlocks;
 import za.co.neroland.neroships.registry.ModCreativeTab;
 import za.co.neroland.neroships.registry.ModEntities;
 import za.co.neroland.neroships.registry.ModItems;
+import za.co.neroland.neroships.server.ShipFreight;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.telemetry.NeroShipsTelemetry;
 
@@ -75,6 +76,8 @@ public final class NeroShipsCommon {
         // 5. Compat detection: NeroLogistics item networks, for the Cargo Hoist.
         NeroLogisticsCompat.init();
         NerospaceCompat.init();
+        // 5b. Ships as a carrier in Core's freight contract, for colony trade lanes.
+        ShipFreight.init();
 
         // 6. Network payloads on NeroShips' own channel, neroships:main, declared once before any loader builds
         //    its channel (each loader registers them right after this init returns).

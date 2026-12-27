@@ -473,9 +473,10 @@ public final class ShipPayloads {
      *
      * @param docked whether the ship lies in a berth now, which is then {@code berth} (its name, possibly empty)
      * @param course the stop she is heading for, or {@code Voyage.NONE} or {@code Voyage.HOME}
+     * @param freight shipments of colony freight aboard
      */
     public record HelmRoute(int containerId, boolean docked, String berth, int course, Optional<RouteStop> home,
-            List<RouteStop> stops) implements CustomPacketPayload {
+            List<RouteStop> stops, int freight) implements CustomPacketPayload {
         public static final Type<HelmRoute> TYPE = payloadType("helm_route");
         public static final StreamCodec<FriendlyByteBuf, HelmRoute> STREAM_CODEC = StreamCodec.of(
                 (b, p) -> {
@@ -487,6 +488,7 @@ public final class ShipPayloads {
                     p.home.ifPresent(h -> RouteStop.write(b, h));
                     b.writeByte(p.stops.size());
                     p.stops.forEach(s -> RouteStop.write(b, s));
+                    b.writeVarInt(p.freight);
                 },
                 b -> {
                     int id = b.readVarInt();
@@ -502,7 +504,7 @@ public final class ShipPayloads {
                     for (int i = 0; i < n; i++) {
                         stops.add(RouteStop.read(b));
                     }
-                    return new HelmRoute(id, docked, berth, course, home, List.copyOf(stops));
+                    return new HelmRoute(id, docked, berth, course, home, List.copyOf(stops), b.readVarInt());
                 });
 
         @Override
