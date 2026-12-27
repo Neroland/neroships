@@ -12,6 +12,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import za.co.neroland.neroships.deck.DeckCarry;
 import za.co.neroland.neroships.deck.LevelDeckShapes;
 import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.entity.SeaMonster;
 import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.deck.DeckGeometry;
@@ -40,6 +41,7 @@ final class ShipCarry {
                 .expandTowards(0, DeckRule.AIR_REACH, 0);
         LevelDeckShapes shapes = new LevelDeckShapes(level, ship.plotOrigin(), CollisionContext.empty());
         return level.getEntities((Entity) null, area, e -> !(e instanceof Player) && !(e instanceof SeatEntity)
+                && !(e instanceof SeaMonster)
                 && !e.isPassenger() && e.isAlive()
                 && DeckRule.aboard(e.onGround(), t, ship.size(), ShipBodies.box3(e.getBoundingBox()), shapes));
     }

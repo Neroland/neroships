@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -17,8 +18,12 @@ import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.neroships.block.CannonLoad;
 import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.entity.GrasperArm;
+import za.co.neroland.neroships.entity.Tidewyrm;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.combat.CombatRules.Attacker;
+import za.co.neroland.neroships.ship.combat.GrasperRules;
+import za.co.neroland.neroships.ship.combat.WyrmRules;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.use.PlotSpace;
@@ -28,6 +33,8 @@ public final class ShotHits {
 
     /** How hard a round shot strikes; it cracks what it does not hole. */
     static final int ROUND_POWER = 2;
+    /** Points an arm is looked at in, close enough together that no shot slips between. */
+    private static final int ARM_PARTS = 9;
 
     private ShotHits() {
     }
@@ -58,6 +65,47 @@ public final class ShotHits {
                 Point3 w = PlotSpace.toWorld(body.transform(), body.plotOrigin(),
                         new Point3(hit.getLocation().x, hit.getLocation().y, hit.getLocation().z));
                 best = new ShipHit(body, hit.getBlockPos(), new Vec3(w.x(), w.y(), w.z()));
+            }
+        }
+        return best;
+    }
+
+    /** A creature on a path: which one, and where along the path. */
+    public record CreatureHit(LivingEntity creature, Vec3 at) {
+    }
+
+    /**
+     * The first Tidewyrm or Grasper arm between {@code from} and {@code to} by its real shape: the serpent's body along
+     * its trail, and an arm from its foot over to its tip. Their boxes hold only the head and the upright arm.
+     */
+    public static CreatureHit creature(ServerLevel level, Vec3 from, Vec3 to) {
+        CreatureHit best = null;
+        double first = Double.MAX_VALUE;
+        Point3 a = new Point3(from.x, from.y, from.z);
+        Point3 b = new Point3(to.x, to.y, to.z);
+        AABB way = new AABB(from, to);
+        double body = Tidewyrm.SEGMENTS * Tidewyrm.SPACING + 4;
+        for (Tidewyrm wyrm : level.getEntitiesOfClass(Tidewyrm.class, way.inflate(body), LivingEntity::isAlive)) {
+            for (int n = 0; n <= Tidewyrm.SEGMENTS; n++) {
+                Vec3 p = wyrm.part(n, 1);
+                double t = WyrmRules.meets(a, b, new Point3(p.x, p.y, p.z), WyrmRules.girth(n, Tidewyrm.SEGMENTS));
+                if (t < first) {
+                    first = t;
+                    best = new CreatureHit(wyrm, from.lerp(to, t));
+                }
+            }
+        }
+        for (GrasperArm arm : level.getEntitiesOfClass(GrasperArm.class, way.inflate(GrasperArm.LENGTH + 2),
+                LivingEntity::isAlive)) {
+            Vec3 reach = arm.reach();
+            for (int n = 0; n <= ARM_PARTS; n++) {
+                Point3 p = GrasperRules.bend(new Point3(reach.x, reach.y, reach.z), (double) n / ARM_PARTS)
+                        .plus(new Point3(arm.getX(), arm.getY(), arm.getZ()));
+                double t = WyrmRules.meets(a, b, p, 0.9);
+                if (t < first) {
+                    first = t;
+                    best = new CreatureHit(arm, from.lerp(to, t));
+                }
             }
         }
         return best;

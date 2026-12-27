@@ -52,9 +52,12 @@ public final class ShipCombat {
     /** How long a chain shot slows a ship, in ticks, and to what share of her speed. */
     private static final int SLOW_TICKS = 300;
     private static final double SLOW_FACTOR = 0.45;
+    /** How long one tick of being held counts. */
+    private static final int HOLD_TICKS = 5;
 
     private static final Map<Integer, Long> LAST_HIT = new HashMap<>();
     private static final Map<Integer, Long> SLOW_UNTIL = new HashMap<>();
+    private static final Map<Integer, Long> HELD_UNTIL = new HashMap<>();
 
     private ShipCombat() {
     }
@@ -62,6 +65,7 @@ public final class ShipCombat {
     static void clear() {
         LAST_HIT.clear();
         SLOW_UNTIL.clear();
+        HELD_UNTIL.clear();
     }
 
     /** Whether the sea is dangerous here: the server's switch, and not on Peaceful. */
@@ -132,7 +136,27 @@ public final class ShipCombat {
         SLOW_UNTIL.put(shipId, now + SLOW_TICKS);
     }
 
+    /** Something has hold of the ship. Asked each tick; she makes no way at all until it stops. */
+    static void hold(ServerLevel level, int shipId) {
+        long now = level.getServer().getTickCount();
+        LAST_HIT.put(shipId, now);
+        HELD_UNTIL.put(shipId, now + HOLD_TICKS);
+    }
+
+    /** Whether something has hold of ship {@code shipId}. */
+    public static boolean held(net.minecraft.server.MinecraftServer server, int shipId) {
+        return isHeld(shipId, server.getTickCount());
+    }
+
+    private static boolean isHeld(int shipId, long now) {
+        Long until = HELD_UNTIL.get(shipId);
+        return until != null && now < until;
+    }
+
     static double speedFactor(int shipId, long now) {
+        if (isHeld(shipId, now)) {
+            return 0;
+        }
         Long until = SLOW_UNTIL.get(shipId);
         return until != null && now < until ? SLOW_FACTOR : 1.0;
     }
