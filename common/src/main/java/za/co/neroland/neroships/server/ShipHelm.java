@@ -197,6 +197,21 @@ public final class ShipHelm {
         return Outcome.ok(on ? "neroships.helm.status.boarding_on" : "neroships.helm.status.boarding_off");
     }
 
+    /** Sails in peace or not. Not while she is in a fight: nobody switches out of one. */
+    public static Outcome togglePeace(ServerPlayer player, ShipRecord ship) {
+        if (!ShipAccess.mayManage(player, ship)) {
+            return Outcome.no("neroships.refuse.manage");
+        }
+        MinecraftServer server = player.level().getServer();
+        ShipStore store = ShipStore.get(server);
+        boolean on = !store.sea(ship.id()).peaceful();
+        if (on && ShipCombat.fighting(server, ship.id())) {
+            return Outcome.no("neroships.refuse.peace_fighting");
+        }
+        store.setSea(ship.id(), store.sea(ship.id()).withPeaceful(on));
+        return Outcome.ok(on ? "neroships.helm.status.peace_on" : "neroships.helm.status.peace_off");
+    }
+
     public static Outcome rename(ServerPlayer player, ShipRecord ship, String typed) {
         if (!ShipAccess.mayManage(player, ship)) {
             return Outcome.no("neroships.refuse.manage");

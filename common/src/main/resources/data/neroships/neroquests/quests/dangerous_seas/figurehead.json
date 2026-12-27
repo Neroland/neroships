@@ -1,0 +1,20 @@
+{
+  "title": "quest.neroships.dangerous_seas.figurehead.title",
+  "description": "quest.neroships.dangerous_seas.figurehead.desc",
+  "icon": "neroships:tidewyrm_figurehead",
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:tidewyrm_figurehead",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 150
+    }
+  ],
+  "scope": "player"
+}

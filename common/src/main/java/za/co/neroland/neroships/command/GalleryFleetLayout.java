@@ -8,11 +8,13 @@ import za.co.neroland.neroships.command.GalleryLayout.Offset;
 import za.co.neroland.neroships.command.fixture.Airship;
 import za.co.neroland.neroships.command.fixture.Coaster;
 import za.co.neroland.neroships.command.fixture.Launch;
+import za.co.neroland.neroships.command.fixture.PirateShip;
 import za.co.neroland.neroships.command.fixture.ShipPlan;
 import za.co.neroland.neroships.command.fixture.Steamer;
 import za.co.neroland.neroships.command.fixture.TallShip;
 import za.co.neroland.neroships.ship.berth.BerthPlan;
 import za.co.neroland.neroships.ship.berth.Lie;
+import za.co.neroland.neroships.ship.combat.PirateKind;
 import za.co.neroland.neroships.ship.hull.Cell;
 
 /**
@@ -20,7 +22,8 @@ import za.co.neroland.neroships.ship.hull.Cell;
  * offsets from the same origin. A deep basin of water inside a stone quay with sea lanterns, and three multi-deck ships
  * on it, bows east, three blocks of water between them and from the quay: the coaster nearest the harbour, then the
  * tall ship, then the steamer; and east of the coaster, in its lane, the holed launch, which fills and goes down.
- * East of that the airship, which docks in the air at a tower on the south quay once it is launched.
+ * East of that the airship, which docks in the air at a tower on the south quay once it is launched. North of the
+ * steamer the pirate brig, and north of her a lane for the sea monsters ({@link GalleryCreatures}).
  * Each is built with its keel already as deep as the plan says it will float, so the launch hardly moves it. Pure:
  * the build, the clear and the tests read this one plan.
  */
@@ -29,7 +32,7 @@ public final class GalleryFleetLayout {
     /** The fleet's footprint: east of the harbour's, no further south than it. */
     public static final int MIN_X = GalleryLayout.MAX_X + 1;
     public static final int MAX_X = MIN_X + 68;
-    public static final int MIN_Z = -49;
+    public static final int MIN_Z = -70;
     public static final int MAX_Z = GalleryLayout.MAX_Z;
 
     public static final int BASIN_MIN_X = MIN_X + 3;
@@ -40,6 +43,8 @@ public final class GalleryFleetLayout {
     public static final int BED_Y = -10;
     /** The highest layer cleared to air (above the tallest mast). */
     public static final int CLEAR_TOP_Y = 26;
+    /** The middle of the sea monsters' lane, north of the brig. */
+    public static final int MONSTERS_Z = BASIN_MIN_Z + 4;
     /** Blocks of water between ships, and between a ship and the quay. */
     public static final int GAP = 3;
     /** The airship's tower on the south quay: its middle, how far it reaches each way, and the marker's height. */
@@ -73,9 +78,9 @@ public final class GalleryFleetLayout {
     private GalleryFleetLayout() {
     }
 
-    /** The three ships, south to north, then the holed launch and the airship, with fresh plans. */
+    /** The three ships, south to north, then the holed launch, the airship and the pirate brig, with fresh plans. */
     public static List<Slot> slots() {
-        List<Slot> slots = new ArrayList<>(5);
+        List<Slot> slots = new ArrayList<>(6);
         int southEdge = BASIN_MAX_Z - GAP;
         for (ShipPlan plan : List.of(Coaster.plan(), TallShip.plan(), Steamer.plan())) {
             int z = southEdge - plan.beam() + 1;
@@ -96,6 +101,11 @@ public final class GalleryFleetLayout {
         corner = new Offset(corner.dx() + launch.length() + GAP, keelDy(airship), z);
         label = new Offset(corner.dx() + airship.length() / 2, GalleryLayout.FLOOR_Y + 3, coaster.label().dz());
         slots.add(new Slot(airship, corner, label));
+        // The brig, in her own lane north of the steamer.
+        ShipPlan brig = PirateShip.plan(PirateKind.BRIG);
+        corner = new Offset(BASIN_MIN_X + GAP, keelDy(brig), southEdge - brig.beam() + 1);
+        label = new Offset(corner.dx() + brig.length() / 2, GalleryLayout.FLOOR_Y + 3, southEdge + 2);
+        slots.add(new Slot(brig, corner, label));
         return slots;
     }
 

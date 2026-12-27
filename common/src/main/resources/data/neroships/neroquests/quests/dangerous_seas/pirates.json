@@ -1,0 +1,31 @@
+{
+  "title": "quest.neroships.dangerous_seas.pirates.title",
+  "description": "quest.neroships.dangerous_seas.pirates.desc",
+  "icon": "neroships:round_shot",
+  "prerequisites": [
+    "neroships:dangerous_seas/gunnery"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_pirate_beaten"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 250
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:round_shot",
+      "count": 16
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:tar_bucket",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

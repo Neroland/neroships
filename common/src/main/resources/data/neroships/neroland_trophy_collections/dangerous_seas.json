@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:deck_cannon",
+  "title": "collection.neroships.dangerous_seas.title",
+  "description": "collection.neroships.dangerous_seas.description",
+  "trim": "laurel_copper",
+  "members": [
+    "neroships:pirate_hunter",
+    "neroships:prize_crew",
+    "neroships:finders_keepers",
+    "neroships:cut_loose",
+    "neroships:wyrmslayer"
+  ],
+  "trophy": "neroships:sea_wolf",
+  "requires_mod": "neroships"
+}

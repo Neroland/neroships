@@ -469,6 +469,10 @@ public final class ShipPayloads {
         public static final int FLOODING = 1024;
         /** The ship is going down, or lies sunk. */
         public static final int SINKING = 2048;
+        /** The ship sails in peace: nothing comes for her and her guns are silent. */
+        public static final int PEACEFUL = 4096;
+        /** The server has dangerous seas, so sailing in peace makes a difference. */
+        public static final int DANGEROUS_SEAS = 8192;
         /** Longest name the view carries. */
         static final int MAX_NAME = 128;
         /** Most names in one list. */

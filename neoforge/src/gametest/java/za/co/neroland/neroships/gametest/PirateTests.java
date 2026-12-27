@@ -55,6 +55,7 @@ final class PirateTests {
             helper.assertFalse(ShipHelm.wheel(sea.owner, pirate).ok(), "pirates keep their wheel");
             helper.assertFalse(ShipHelm.claim(sea.owner, pirate).ok(), "she can't be claimed with a crew aboard");
             helper.assertFalse(ShipAccess.mayOpenContainers(sea.owner, pirate), "her holds are theirs");
+            helper.assertFalse(ShipHelm.togglePeace(sea.owner, sea.record()).ok(), "no peace in the middle of a fight");
             sea.owner.setGameMode(GameType.SURVIVAL);
             Grapples.attach(sea.level, pirate.id(), sea.id);
             ticks[0] = 0;

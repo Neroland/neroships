@@ -44,6 +44,7 @@ public final class ShipServer {
         ShipTransfer.tick(server);
         ShipPilots.tick(server);
         ShipBuoyancy.tick(server);
+        Dangers.tick(server);
         Pirates.tick(server);
         ShipSailing.tick(server);
         ShipSailing.prune(ShipStore.get(server));
@@ -135,5 +136,6 @@ public final class ShipServer {
         Grapples.clear();
         Pirates.clear();
         SeaMonsters.clear();
+        Dangers.clear();
     }
 }

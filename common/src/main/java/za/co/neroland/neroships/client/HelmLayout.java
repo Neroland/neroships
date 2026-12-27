@@ -76,9 +76,12 @@ public final class HelmLayout {
 
     // ---- main page height ----------------------------------------------------------------------------------
 
-    /** How many rows the SHIP section has: the name and the visitors switch for a manager, and the claim button. */
-    public static int shipRows(boolean manage, boolean claim) {
-        return (manage ? 2 : 0) + (claim ? 1 : 0);
+    /**
+     * How many rows the SHIP section has: the name and the visitors switch for a manager, the peace switch too where the
+     * seas are dangerous, and the claim button on a ship without an owner (which nobody manages).
+     */
+    public static int shipRows(boolean manage, boolean claim, boolean danger) {
+        return (manage ? danger ? 3 : 2 : 0) + (claim ? 1 : 0);
     }
 
     /** Top of the footer's divider, from the panel's top. */
@@ -164,7 +167,7 @@ public final class HelmLayout {
 
     /** The crew, route and ferry pages' fixed height. */
     public static final int CREW_HEIGHT = footerY(CREW_DIVIDER) + ROW + PAD;
-    /** The tallest the panel gets (a manager of an ownerless ship, three SHIP rows); the screen is made this size. */
+    /** The tallest the panel gets (an owner on dangerous seas, three SHIP rows); the screen is made this size. */
     public static final int MAX_HEIGHT = Math.max(mainHeight(3), CREW_HEIGHT);
 
     /** Pages needed for {@code entries} names. */

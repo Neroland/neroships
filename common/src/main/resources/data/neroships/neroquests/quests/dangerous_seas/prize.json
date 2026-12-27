@@ -1,0 +1,26 @@
+{
+  "title": "quest.neroships.dangerous_seas.prize.title",
+  "description": "quest.neroships.dangerous_seas.prize.desc",
+  "icon": "neroships:ship_helm",
+  "prerequisites": [
+    "neroships:dangerous_seas/grapple"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_prize"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 250
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:canvas_bolt",
+      "count": 8
+    }
+  ],
+  "scope": "player"
+}

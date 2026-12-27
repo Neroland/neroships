@@ -58,6 +58,9 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
+        if (Boolean.getBoolean("neroland.seas.capture")) {
+            return; // the dangerous seas run of this source set
+        }
         if (!FabricLoader.getInstance().isModLoaded(NeroShipsCommon.MOD_ID)) {
             throw new AssertionError(NeroShipsCommon.MOD_ID + " is not loaded");
         }

@@ -54,6 +54,7 @@ public final class GalleryFleet {
             FixturePalette.build(level, slot.corner().at(origin), slot.plan());
             GalleryCommands.label(level, slot.label().at(origin), slot.plan().key());
         }
+        GalleryCreatures.build(level, origin);
         launchFrom(level, origin, slots, 0);
     }
 
@@ -84,6 +85,14 @@ public final class GalleryFleet {
                         instanceof BerthMarkerBlockEntity marker) {
                     ShipSailing.dockAt(server, result.shipId(), marker.berth());
                 }
+            }
+            if (slot.plan().has(ShipPlan.Part.CANNON)) {
+                store.ship(result.shipId()).ifPresent(ship -> {
+                    ShipBuoyancy.State s = ShipBuoyancy.of(level, ship);
+                    double rest = s == null ? Double.NaN : ShipBuoyancy.restY(ship, s);
+                    GalleryCreatures.crew(level, origin, slot, Double.isNaN(rest) ? 0
+                            : rest - slot.helm().at(origin).getY() - 0.5);
+                });
             }
             launchFrom(level, origin, slots, index + 1);
         });

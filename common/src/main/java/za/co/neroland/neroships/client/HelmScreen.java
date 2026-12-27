@@ -180,8 +180,7 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         } else if (shown != Page.MAIN) {
             panelHeight = HelmLayout.CREW_HEIGHT;
         } else {
-            panelHeight = HelmLayout.mainHeight(HelmLayout.shipRows(has(ShipPayloads.HelmView.CAN_MANAGE),
-                    !has(ShipPayloads.HelmView.OWNED)));
+            panelHeight = HelmLayout.mainHeight(shipRows());
         }
         topPos = (height - panelHeight) / 2;
         if (view == null) {
@@ -199,9 +198,13 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
                 Component.translatable("gui.done"), HelmStyle.Kind.NORMAL, b -> onClose()));
     }
 
+    private int shipRows() {
+        return HelmLayout.shipRows(has(ShipPayloads.HelmView.CAN_MANAGE), !has(ShipPayloads.HelmView.OWNED),
+                has(ShipPayloads.HelmView.DANGEROUS_SEAS));
+    }
+
     private int footerDivider() {
-        return HelmLayout.footerDivider(HelmLayout.shipRows(has(ShipPayloads.HelmView.CAN_MANAGE),
-                !has(ShipPayloads.HelmView.OWNED)));
+        return HelmLayout.footerDivider(shipRows());
     }
 
     private void initMainPage() {
@@ -249,6 +252,12 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
                     Component.translatable("neroships.helm.button.crew_count", people), HelmStyle.Kind.NORMAL,
                     b -> show(Page.CREW)));
             y += ROW + ROW_GAP;
+            if (has(ShipPayloads.HelmView.DANGEROUS_SEAS)) {
+                addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(0), y, span(3), ROW,
+                        Component.translatable("neroships.helm.peace"), HelmStyle.Kind.SWITCH,
+                        has(ShipPayloads.HelmView.PEACEFUL), b -> click(HelmMenu.BUTTON_PEACE)));
+                y += ROW + ROW_GAP;
+            }
         }
         if (!has(ShipPayloads.HelmView.OWNED)) {
             menuButton("neroships.helm.button.claim", 0, 2, y, HelmMenu.BUTTON_CLAIM, HelmStyle.Kind.NORMAL,
@@ -710,7 +719,7 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
 
         HelmStyle.caption(graphics, font, Component.translatable("neroships.helm.caption.bridge"), PAD,
                 HelmLayout.BRIDGE_CAPTION_Y);
-        if (HelmLayout.shipRows(has(ShipPayloads.HelmView.CAN_MANAGE), !has(ShipPayloads.HelmView.OWNED)) > 0) {
+        if (shipRows() > 0) {
             HelmStyle.caption(graphics, font, Component.translatable("neroships.helm.caption.ship"), PAD,
                     HelmLayout.SHIP_CAPTION_Y);
         }
