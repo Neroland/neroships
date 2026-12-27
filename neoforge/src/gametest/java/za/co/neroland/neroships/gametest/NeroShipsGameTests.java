@@ -57,6 +57,9 @@ public final class NeroShipsGameTests {
         FUNCTIONS.register("sliced_transfer_recovers", () -> ShipFleetTests::slicedTransferRecovers);
         FUNCTIONS.register("intact_hull_stays_dry", () -> ShipFloodTests::intactHullStaysDry);
         FUNCTIONS.register("holed_hull_floods_and_sinks", () -> ShipFloodTests::holedHullFloodsAndSinks);
+        FUNCTIONS.register("razorfins_hunt_swimmers", () -> SeaMonsterTests::razorfinsHuntSwimmers);
+        FUNCTIONS.register("grasper_holds_a_ship", () -> SeaMonsterTests::grasperHoldsAShip);
+        FUNCTIONS.register("tidewyrm_can_be_slain", () -> SeaMonsterTests::tidewyrmCanBeSlain);
     }
 
     public NeroShipsGameTests(IEventBus modEventBus) {

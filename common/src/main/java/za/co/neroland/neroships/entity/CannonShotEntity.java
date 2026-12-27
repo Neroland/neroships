@@ -151,6 +151,11 @@ public class CannonShotEntity extends Entity implements ItemSupplier {
                 target = e;
             }
         }
+        // The serpent's body and a bent arm reach far outside their boxes.
+        ShotHits.CreatureHit part = ShotHits.creature(level, from, end);
+        if (part != null && part.at().distanceToSqr(from) <= best && mayHit(part.creature())) {
+            target = part.creature();
+        }
         if (target != null) {
             float damage = load() == CannonLoad.ROUND ? 16 : load() == CannonLoad.CHAIN ? 7 : 4;
             //? if >=1.21.2 {

@@ -180,7 +180,7 @@ final class ShipFloodTests {
     }
 
     /** Moors ship {@code id} once the slot is free, checks its helm came back, and removes the launch. */
-    private static boolean moorAndRemove(GameTestHelper helper, MinecraftServer server, ServerLevel level, int id,
+    static boolean moorAndRemove(GameTestHelper helper, MinecraftServer server, ServerLevel level, int id,
             ShipPlan plan) {
         if (!Steps.idle(server)) {
             return false;
@@ -217,20 +217,25 @@ final class ShipFloodTests {
     }
 
     /** The keel layer (structure Y) that floats {@code plan} at about its draft. */
-    private static int keel(ShipPlan plan) {
+    static int keel(ShipPlan plan) {
         return (int) Math.round(SURFACE - plan.floating(0).draft());
     }
 
     /** Floods the yard: a stone floor and wall around still water {@value #WATER_TOP} blocks deep. */
     private static void flood(GameTestHelper helper, ServerLevel level) {
+        flood(helper, level, WATER_TOP);
+    }
+
+    /** The same with {@code top} blocks of water. */
+    static void flood(GameTestHelper helper, ServerLevel level, int top) {
         BlockState stone = Blocks.STONE.defaultBlockState();
         BlockState water = Blocks.WATER.defaultBlockState();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int x = 0; x < SIZE_X; x++) {
             for (int z = 0; z < SIZE_Z; z++) {
                 boolean wall = x == 0 || z == 0 || x == SIZE_X - 1 || z == SIZE_Z - 1;
-                for (int y = 0; y <= WATER_TOP + 1; y++) {
-                    BlockState state = y == 0 || wall ? stone : y <= WATER_TOP ? water : null;
+                for (int y = 0; y <= top + 1; y++) {
+                    BlockState state = y == 0 || wall ? stone : y <= top ? water : null;
                     if (state != null) {
                         level.setBlock(cursor.set(helper.absolutePos(new BlockPos(x, y, z))), state,
                                 Block.UPDATE_CLIENTS);

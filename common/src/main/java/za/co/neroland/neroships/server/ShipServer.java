@@ -133,5 +133,6 @@ public final class ShipServer {
         Guns.clear();
         Grapples.clear();
         Pirates.clear();
+        SeaMonsters.clear();
     }
 }
