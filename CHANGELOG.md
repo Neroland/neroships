@@ -4,6 +4,13 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- For contributors: the Run, Debug and Server tasks in the workspace now build the Neroland mods they need before the game
+  starts, through `tools/launch.py`. They also cover Minecraft 26.4.1.
+
 ## [0.1.0-beta.25] - 2026-12-27
 
 ### Added
