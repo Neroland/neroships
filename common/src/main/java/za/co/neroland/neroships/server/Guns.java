@@ -133,6 +133,19 @@ public final class Guns {
     /** Fires a loaded, rested gun along {@code look}, in the space of its own blocks. */
     private static boolean fire(ServerLevel level, BlockPos pos, BlockState state, Point3 look, Entity shooter) {
         CannonLoad load = state.getValue(DeckCannonBlock.LOADED);
+        if (!fire(level, pos, state, load, look, shooter)) {
+            return false;
+        }
+        ShipBodies.Body body = ShipBodies.hullAt(level, pos);
+        if (body != null) {
+            LAST.computeIfAbsent(body.shipId(), k -> new HashMap<>()).put(pos.immutable(), load);
+        }
+        return true;
+    }
+
+    /** Fires {@code load} from a rested gun, whatever lies in it: also how pirates fire, who never run out. */
+    static boolean fire(ServerLevel level, BlockPos pos, BlockState state, CannonLoad load, Point3 look,
+            Entity shooter) {
         if (load == CannonLoad.NONE || level.getBlockTicks().hasScheduledTick(pos, state.getBlock())) {
             return false;
         }
@@ -141,9 +154,6 @@ public final class Guns {
         Point3 aim = Aim.clamp(look, side.getStepX(), side.getStepZ());
         launch(level, pos, side, load, body == null ? aim : body.transform().vectorToWorld(aim), shooter,
                 body == null ? 0 : body.shipId());
-        if (body != null) {
-            LAST.computeIfAbsent(body.shipId(), k -> new HashMap<>()).put(pos.immutable(), load);
-        }
         level.setBlock(pos, state.setValue(DeckCannonBlock.LOADED, CannonLoad.NONE), 3);
         level.scheduleTick(pos, state.getBlock(), REST_TICKS);
         return true;
@@ -178,7 +188,7 @@ public final class Guns {
         }
         ShipRecord ship = ShipStore.get(level.getServer()).ship(body.shipId()).orElse(null);
         CannonLoad want = LAST.getOrDefault(body.shipId(), Map.of()).getOrDefault(pos, CannonLoad.ROUND);
-        if (ship == null || !take(CargoHoists.holds(level, ship), want)) {
+        if (ship == null || ShipCombat.sea(level, ship.id()).hostile() || !take(CargoHoists.holds(level, ship), want)) {
             return;
         }
         load(level, pos, state, want);

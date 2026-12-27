@@ -116,7 +116,9 @@ public final class ShipStore extends SavedData {
             Route.CODEC.listOf().optionalFieldOf("voyages", List.of()).forGetter(ShipStore::routes),
             Service.CODEC.listOf().optionalFieldOf("ferries", List.of()).forGetter(ShipStore::services),
             Flying.CODEC.listOf().optionalFieldOf("flying", List.of()).forGetter(ShipStore::flying),
-            Sea.CODEC.listOf().optionalFieldOf("seas", List.of()).forGetter(ShipStore::seaRows))
+            Sea.CODEC.listOf().optionalFieldOf("seas", List.of()).forGetter(ShipStore::seaRows),
+            Codec.INT.optionalFieldOf("pirates_sent", 0).forGetter(s -> s.piratesSent),
+            Codec.INT.optionalFieldOf("pirates_beaten", 0).forGetter(s -> s.piratesBeaten))
             .apply(i, ShipStore::new));
 
     private int nextId = 1;
@@ -127,6 +129,9 @@ public final class ShipStore extends SavedData {
     private final Map<Integer, Flight.Phase> flights = new TreeMap<>();
     /** Peace, hull damage and pirates; a ship that is not here has none of them. */
     private final Map<Integer, SeaLife> seas = new TreeMap<>();
+    /** World totals: pirate ships that ever came, and those that were beaten. */
+    private int piratesSent;
+    private int piratesBeaten;
     private ShipJournal journal;
     private GallerySite gallery;
 
@@ -135,7 +140,9 @@ public final class ShipStore extends SavedData {
 
     private ShipStore(int schema, int nextId, List<ShipRecord> ships, Optional<ShipJournal> journal,
             Optional<GallerySite> gallery, List<Route> voyages, List<Service> ferries, List<Flying> flying,
-            List<Sea> seas) {
+            List<Sea> seas, int piratesSent, int piratesBeaten) {
+        this.piratesSent = piratesSent;
+        this.piratesBeaten = piratesBeaten;
         this.nextId = Math.max(1, nextId);
         for (ShipRecord r : ships) {
             this.ships.put(r.id(), r);
@@ -216,9 +223,24 @@ public final class ShipStore extends SavedData {
         return nextId++;
     }
 
-    /** Ships ever launched in this world (ids handed out): the {@code neroships:ships_launched} channel's value. */
+    /**
+     * Ships ever launched in this world (ids handed out, pirate ships left out): the {@code neroships:ships_launched}
+     * channel's value.
+     */
     public int launches() {
-        return nextId - 1;
+        return nextId - 1 - piratesSent;
+    }
+
+    /** A fresh id for a pirate ship, which nobody launched. */
+    public int claimPirateId() {
+        piratesSent++;
+        return claimId();
+    }
+
+    /** Counts a beaten pirate ship: the {@code neroships:pirates_beaten} channel's value. */
+    public int countPirateBeaten() {
+        setDirty();
+        return ++piratesBeaten;
     }
 
     public Optional<ShipRecord> ship(int id) {

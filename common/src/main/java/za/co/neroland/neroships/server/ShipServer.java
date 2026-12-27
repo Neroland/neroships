@@ -44,6 +44,7 @@ public final class ShipServer {
         ShipTransfer.tick(server);
         ShipPilots.tick(server);
         ShipBuoyancy.tick(server);
+        Pirates.tick(server);
         ShipSailing.tick(server);
         ShipSailing.prune(ShipStore.get(server));
         ServerShipBodies.refresh(server);

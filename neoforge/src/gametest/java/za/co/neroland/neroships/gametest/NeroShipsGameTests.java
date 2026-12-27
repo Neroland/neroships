@@ -59,6 +59,8 @@ public final class NeroShipsGameTests {
         FUNCTIONS.register("holed_hull_floods_and_sinks", () -> ShipFloodTests::holedHullFloodsAndSinks);
         FUNCTIONS.register("razorfins_hunt_swimmers", () -> SeaMonsterTests::razorfinsHuntSwimmers);
         FUNCTIONS.register("grasper_holds_a_ship", () -> SeaMonsterTests::grasperHoldsAShip);
+        FUNCTIONS.register("pirates_board_and_are_beaten", () -> PirateTests::piratesBoardAndAreBeaten);
+        FUNCTIONS.register("pirates_sink_and_are_salvaged", () -> PirateTests::piratesSinkAndAreSalvaged);
         FUNCTIONS.register("tidewyrm_can_be_slain", () -> SeaMonsterTests::tidewyrmCanBeSlain);
     }
 

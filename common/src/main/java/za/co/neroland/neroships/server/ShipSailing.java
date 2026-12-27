@@ -23,6 +23,7 @@ import za.co.neroland.neroships.ship.berth.Berth;
 import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.berth.Docking;
 import za.co.neroland.neroships.ship.buoyancy.Handling;
+import za.co.neroland.neroships.ship.combat.Helmsman;
 import za.co.neroland.neroships.ship.motion.Compass;
 import za.co.neroland.neroships.ship.motion.Conn;
 import za.co.neroland.neroships.ship.motion.Flight;
@@ -258,7 +259,7 @@ public final class ShipSailing {
                             Component.translatable("neroships.notice.at_anchor.body"));
                 }
             } else if (!conn.anchored() && !conn.anchoring()) {
-                Pirates.Order order = Pirates.steer(ship.id());
+                Helmsman.Order order = Pirates.steer(ship.id());
                 if (order == null) {
                     conn.release();
                 } else {

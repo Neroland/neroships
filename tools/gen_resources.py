@@ -207,6 +207,37 @@ def legacy_loot(e):
     return {"type": table["type"], "pools": [walk(p) for p in table["pools"]], "random_sequence": table["random_sequence"]}
 
 
+# What lies in a pirate ship's hold, by table: rolls, then (item, weight, least, most).
+CHESTS = {
+    "pirate_hold": ((4, 7), [
+        ("neroships:round_shot", 10, 4, 12), ("neroships:chain_shot", 5, 2, 6), ("neroships:grapple_shot", 3, 1, 3),
+        ("minecraft:gunpowder", 8, 3, 10), ("minecraft:iron_ingot", 8, 3, 9), ("minecraft:gold_ingot", 5, 2, 6),
+        ("minecraft:string", 5, 4, 12), ("minecraft:cooked_cod", 6, 3, 9), ("minecraft:bread", 6, 2, 6),
+        ("minecraft:lapis_lazuli", 4, 4, 12), ("minecraft:redstone", 4, 4, 12),
+        ("nerolandcore:ferronickel_ingot", 4, 2, 5)]),
+    "pirate_captain": ((5, 8), [
+        ("minecraft:gold_ingot", 10, 4, 10), ("minecraft:emerald", 8, 2, 7), ("minecraft:diamond", 3, 1, 3),
+        ("minecraft:golden_apple", 3, 1, 1), ("minecraft:ender_pearl", 4, 1, 3), ("minecraft:spyglass", 2, 1, 1),
+        ("minecraft:experience_bottle", 4, 2, 6), ("minecraft:heart_of_the_sea", 1, 1, 1),
+        ("neroships:grapple_shot", 4, 2, 4), ("nerolandcore:iridium_ingot", 3, 1, 3)]),
+}
+
+
+def chest(name, legacy):
+    """A chest table in the format of Minecraft 26.3 and newer, or the one before it."""
+    (least, most), items = CHESTS[name]
+    uniform = lambda a, b: a if a == b else {"type": "minecraft:uniform", "min": a, "max": b}
+    entries = []
+    for item, weight, a, b in items:
+        entry = {"type": "minecraft:item", "name": item, "weight": weight}
+        if b > 1 and legacy:
+            entry["functions"] = [{"function": "minecraft:set_count", "count": uniform(a, b)}]
+        elif b > 1:
+            entry["modifier"] = {"type": "minecraft:set_count", "count": uniform(a, b)}
+        entries.append(entry)
+    return {"type": "minecraft:chest", "pools": [{"rolls": uniform(least, most), "entries": entries}]}
+
+
 def recipes(e):
     """{file name: recipe JSON} for one entry."""
     out = {}
@@ -332,6 +363,10 @@ def expected():
     put(DATA / "neroships/tags/block/cargo_holds.json", {"replace": False, "values": list(design.CARGO_HOLDS)})
     put(DATA / "neroships/tags/item/lift_fuel.json", {"replace": False, "values": list(design.LIFT_FUEL)})
     put(TOOLS / "lang" / "content.en_us.json", lang)
+    for name in CHESTS:
+        put(DATA / NS / "loot_table" / "chests" / (name + ".json"), chest(name, True))
+        put(RES_26_3 / "data" / NS / "loot_table" / "chests" / (name + ".json"), chest(name, False))
+    put(DATA / "neroland" / "tags" / "entity_type" / "raiders.json", {"replace": False, "values": [NS + ":corsair"]})
     put(TOOLS / "content" / "manifest.json", manifest(entries))
     return files
 

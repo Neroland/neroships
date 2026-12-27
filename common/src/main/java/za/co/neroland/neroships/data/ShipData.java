@@ -16,6 +16,7 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.server.Ferries;
 import za.co.neroland.neroships.server.LaunchPreviews;
+import za.co.neroland.neroships.server.Pirates;
 import za.co.neroland.neroships.server.SeaMonsters;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.CrewExport;
@@ -67,6 +68,7 @@ public final class ShipData {
             LaunchPreviews.forget(server, player);
             Ferries.forget(player);
             SeaMonsters.forget(player);
+            Pirates.forget(player);
         }
         ShipStore store = store(server);
         if (store == null || player == null) {

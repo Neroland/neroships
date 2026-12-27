@@ -33,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 import za.co.neroland.neroships.block.CannonLoad;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.registry.ModEntities;
+import za.co.neroland.neroships.server.Pirates;
+import za.co.neroland.neroships.server.ShipCombat;
 import za.co.neroland.neroships.server.ShotHits;
 import za.co.neroland.neroships.ship.combat.Aim;
 import za.co.neroland.neroships.ship.combat.CombatRules.Attacker;
@@ -52,6 +54,7 @@ public class CannonShotEntity extends Entity implements ItemSupplier {
 
     private Entity shooter;
     private int fromShip;
+    private Attacker attacker = Attacker.PLAYER;
     private int wet;
 
     public CannonShotEntity(EntityType<? extends CannonShotEntity> type, Level level) {
@@ -66,6 +69,9 @@ public class CannonShotEntity extends Entity implements ItemSupplier {
         shot.entityData.set(LOAD, load.ordinal());
         shot.shooter = shooter;
         shot.fromShip = fromShip;
+        if (fromShip != 0 && ShipCombat.sea(level, fromShip).hostile() && !(shooter instanceof Player)) {
+            shot.attacker = Attacker.PIRATE;
+        }
         shot.setPos(from.x, from.y - shot.getBbHeight() / 2, from.z);
         shot.setDeltaMovement(aim.normalize().scale(Aim.SPEED));
         level.addFreshEntity(shot);
@@ -91,11 +97,6 @@ public class CannonShotEntity extends Entity implements ItemSupplier {
     @Override
     public ItemStack getItem() {
         return load().stack();
-    }
-
-    /** Who the hit counts as, for the rules on what may be harmed. */
-    private Attacker attacker() {
-        return shooter == null || shooter instanceof Player ? Attacker.PLAYER : Attacker.PIRATE;
     }
 
     @Override
@@ -158,6 +159,8 @@ public class CannonShotEntity extends Entity implements ItemSupplier {
         }
         if (target != null) {
             float damage = load() == CannonLoad.ROUND ? 16 : load() == CannonLoad.CHAIN ? 7 : 4;
+            // A player on deck should live through one.
+            damage *= attacker == Attacker.PIRATE ? 0.5F : 1;
             //? if >=1.21.2 {
             target.hurtServer(level, damageSources().thrown(this, shooter), damage);
             //?} else {
@@ -166,7 +169,10 @@ public class CannonShotEntity extends Entity implements ItemSupplier {
             return true;
         }
         if (ship != null) {
-            ShotHits.land(level, ship, load(), attacker(), fromShip);
+            ShotHits.land(level, ship, load(), attacker, fromShip);
+            if (shooter instanceof ServerPlayer by) {
+                Pirates.fought(level, ship.body().shipId(), by);
+            }
             return true;
         }
         if (wall.getType() != HitResult.Type.MISS) {
@@ -188,10 +194,10 @@ public class CannonShotEntity extends Entity implements ItemSupplier {
         if (shooter != null && e.getVehicle() == shooter) {
             return false;
         }
-        if (e instanceof ServerPlayer player && attacker() == Attacker.PLAYER) {
+        if (e instanceof ServerPlayer player && attacker == Attacker.PLAYER) {
             return NeroShipsConfig.shipCombat() && shooter instanceof ServerPlayer by && by.canHarmPlayer(player);
         }
-        return attacker() == Attacker.PLAYER || !(shooter != null && shooter.getType() == e.getType());
+        return attacker == Attacker.PLAYER || !(e instanceof Corsair);
     }
 
     @Override

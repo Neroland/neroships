@@ -37,6 +37,11 @@ public final class ShipHelm {
         static Outcome no(String key, Object... args) {
             return new Outcome(false, Component.translatable(key, args));
         }
+
+        /** {@code key}, or that pirates hold the ship when they do. */
+        static Outcome denied(ServerPlayer player, ShipRecord ship, String key) {
+            return no(ShipAccess.hostile(player, ship) ? "neroships.refuse.pirates" : key);
+        }
     }
 
     private ShipHelm() {
@@ -112,7 +117,7 @@ public final class ShipHelm {
             return Outcome.ok("neroships.helm.status.left_wheel");
         }
         if (!ShipAccess.mayPilot(player, ship)) {
-            return Outcome.no("neroships.refuse.pilot");
+            return Outcome.denied(player, ship, "neroships.refuse.pilot");
         }
         Optional<ServerPlayer> other = ShipPilots.pilotOf(ship.id());
         if (other.isPresent() && other.get() != player && !ShipAccess.isOperator(player)) {
@@ -127,7 +132,7 @@ public final class ShipHelm {
 
     public static Outcome anchor(ServerPlayer player, ShipRecord ship) {
         if (!ShipAccess.mayAnchor(player, ship)) {
-            return Outcome.no("neroships.refuse.anchor");
+            return Outcome.denied(player, ship, "neroships.refuse.anchor");
         }
         if (ship.anchored()) {
             return Outcome.no("neroships.helm.status.already_anchored");
@@ -139,7 +144,7 @@ public final class ShipHelm {
     /** Weighs anchor; with nobody at the wheel, {@code player} takes it (a ship nobody steers anchors again). */
     public static Outcome weigh(ServerPlayer player, ShipRecord ship) {
         if (!ShipAccess.mayAnchor(player, ship)) {
-            return Outcome.no("neroships.refuse.anchor");
+            return Outcome.denied(player, ship, "neroships.refuse.anchor");
         }
         MinecraftServer server = player.level().getServer();
         if (ShipPilots.pilotOf(ship.id()).isEmpty()) {
@@ -153,7 +158,7 @@ public final class ShipHelm {
 
     public static Outcome moor(ServerPlayer player, ShipRecord ship) {
         if (!ShipAccess.mayMoor(player, ship)) {
-            return Outcome.no("neroships.refuse.moor");
+            return Outcome.denied(player, ship, "neroships.refuse.moor");
         }
         ShipTransfer.Result result = ShipServer.moor(player.level().getServer(), ship.id(), done -> {
             if (done.ok()) {
@@ -173,9 +178,11 @@ public final class ShipHelm {
     public static Outcome claim(ServerPlayer player, ShipRecord ship) {
         ServerLevel level = ShipTransfer.levelOf(player.level().getServer(), ship.dimension());
         if (level == null || !ShipAccess.mayClaim(player, ship, level)) {
-            return Outcome.no(ship.crew().owned() ? "neroships.refuse.claim_owned" : "neroships.refuse.claim_land");
+            return Outcome.denied(player, ship, ship.crew().owned() ? "neroships.refuse.claim_owned"
+                    : "neroships.refuse.claim_land");
         }
         ShipStore.get(level.getServer()).put(ship.withCrew(ship.crew().claimedBy(player.getUUID())));
+        Pirates.claimed(level.getServer(), player, ship.id());
         ShipNotices.good(player, Component.translatable("neroships.notice.claimed"),
                 Component.translatable("neroships.notice.claimed.body"));
         return Outcome.ok("neroships.helm.status.claimed");

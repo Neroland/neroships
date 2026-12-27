@@ -202,18 +202,27 @@ final class SeaMonsterTests {
     }
 
     /** The flooded yard, a launch in the middle of it, and its owner. */
-    private static final class Sea {
+    static final class Sea {
 
-        private final GameTestHelper helper;
-        private final ServerLevel level;
-        private final MinecraftServer server;
+        final GameTestHelper helper;
+        final ServerLevel level;
+        final MinecraftServer server;
+        private final int atX;
+        private final int atZ;
         private final ShipPlan plan = Launch.plan(false);
-        private ServerPlayer owner;
+        ServerPlayer owner;
         private final int deeper;
-        private int id;
+        int id;
 
         /** {@code deeper} blocks more water than the flood tests have. */
         Sea(GameTestHelper helper, int deeper) {
+            this(helper, deeper, 24, 17);
+        }
+
+        /** The same with the launch at {@code atX}, {@code atZ} of the yard. */
+        Sea(GameTestHelper helper, int deeper, int atX, int atZ) {
+            this.atX = atX;
+            this.atZ = atZ;
             this.deeper = deeper;
             this.helper = helper;
             this.level = helper.getLevel();
@@ -221,7 +230,7 @@ final class SeaMonsterTests {
         }
 
         Steps launched() {
-            BlockPos origin = helper.absolutePos(new BlockPos(24, ShipFloodTests.keel(plan) + deeper, 17));
+            BlockPos origin = helper.absolutePos(new BlockPos(atX, ShipFloodTests.keel(plan) + deeper, atZ));
             return Steps.of(helper).then(() -> {
                 helper.assertTrue(ShipCombat.dangerous(level), "the test world has dangerous seas");
                 ShipBuoyancy.setBobbingForTests(0);
@@ -285,7 +294,7 @@ final class SeaMonsterTests {
             return ProgressionGates.isOpen(server, owner.getUUID(), gate);
         }
 
-        private AABB yard() {
+        AABB yard() {
             BlockPos a = helper.absolutePos(BlockPos.ZERO);
             return new AABB(a.getX(), a.getY() - 20, a.getZ(), a.getX() + 64, a.getY() + 60, a.getZ() + 40);
         }
