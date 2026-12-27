@@ -580,7 +580,8 @@ public final class Pirates {
 
     /** Takes a pirate ship and what is left of her crew out of the world. */
     public static void remove(MinecraftServer server, ShipStore store, ServerLevel level, ShipRecord ship) {
-        for (Corsair c : new ArrayList<>(level.getEntities(ModEntities.CORSAIR.get(), c -> c.ship() == ship.id()))) {
+        List<Corsair> crew = new ArrayList<>(level.getEntities(ModEntities.CORSAIR.get(), c -> c.ship() == ship.id()));
+        for (Corsair c : crew) {
             c.discard();
         }
         ShipPilots.pilotOf(ship.id()).ifPresent(ShipPilots::release);

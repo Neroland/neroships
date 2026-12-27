@@ -186,7 +186,7 @@ public class Corsair extends Monster {
                 //?} else {
                 /*swing(InteractionHand.MAIN_HAND);
                 *///?}
-                doHurtTarget(level, target);
+                this.doHurtTarget(level, target);
             }
             return;
         }
