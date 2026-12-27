@@ -18,7 +18,8 @@ Nothing turns into a model or a picture. Your deck is still planks, your chest s
 - 🎈 **Take to the air.** Build Lift Drives into any ship, feed them coal or power, and hold jump at the wheel. Hover, cross the mountains, land on water or open ground, or dock in the sky at your own tower.
 - 🌌 **Leave for the stars.** Add a Star Drive, climb to the top of the sky, pick another world on the Star Chart and set off with your ship, your cargo and everyone on deck. Routes can call at berths in several worlds. Install Nerospace for planets, moons and your own space stations.
 - 👥 **Crew up.** Name captains and crew, choose whether visitors may come aboard, and keep strangers off the wheel and out of your chests.
-- 🎺 **118 blocks to dress her up.** Sails, figureheads, a crow's nest, a fog horn, a signal cannon and propellers that really turn.
+- 🦑 **Fight for your life at sea.** Out on the open ocean a Grasper holds your ship fast, the Tidewyrm rams her and pirates swing across. Man the Deck Cannons, tar the holes, take their ship as your prize. Rather sail in peace? One switch on the helm, or one server setting.
+- 🎺 **121 blocks to dress her up.** Sails, figureheads, a crow's nest, a fog horn, a signal cannon and propellers that really turn.
 
 ![A holed boat filling with water and settling into the sea beside a tall ship](https://raw.githubusercontent.com/Neroland/neroships/main/art/gallery/neroships_gallery_02_holed_launch_sinking.png)
 
@@ -37,15 +38,15 @@ All of these are optional:
 - **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)** shows your ships and course on the map, to you and your crew only.
 - **[NeroEconomy](https://www.curseforge.com/minecraft/mc-mods/neroeconomy)** brings the credits your ferry passengers pay with. Without it, every trip is free.
 - **[NeroLogistics](https://www.curseforge.com/minecraft/mc-mods/nerologistics)** takes your cargo from the pier straight into its item network.
-- **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** adds Ship's Log, a chapter of 14 quests.
+- **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** adds two chapters: Ship's Log and Dangerous Seas, 27 quests in all.
 - **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)** can build a Harbour in three stages, home to a fisher.
-- **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** adds seven seafaring trophies to earn and display.
+- **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)** adds thirteen seafaring trophies to earn and display.
 
 ## Good to know
 
 - **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and up), Forge (every version except 1.20.5) and Fabric.
 - **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core), plus Fabric API on Fabric.
-- **Ships sail on water.** They turn and bob but do not tip over, and they do not collide with each other. You can sleep in a hammock aboard, even under way.
+- **Ships sail on water.** They turn and bob but do not tip over, and they bump into each other instead of passing through. You can sleep in a hammock aboard, even under way.
 - **Before you launch,** take down paintings and item frames. They do not come along.
 - **Multiplayer:** the server and every player need the same version. Land claims are respected, and owners can raise or lower the ship size limits. Ships under way are kept far out near X and Z 3,000,000, so leave that area alone.
 - **See it working:** creative operators can run `/neroships gallery` in a clear area. It replaces what is there.

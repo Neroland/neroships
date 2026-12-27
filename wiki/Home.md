@@ -3,13 +3,13 @@
 NeroShips is the ship mod of the Neroland mod family: build a ship out of ordinary blocks and sail it as those same
 live blocks.
 
-**Current version: 0.1.0.** A hull can be launched into ship storage with the Ship Helm, sailed on water
+**Current version: 0.2.0.** A hull can be launched into ship storage with the Ship Helm, sailed on water
 from its helm with a six-step engine telegraph, anchored, and moored back into the world, turned to any of the four
 headings, with every block and every item kept. Each ship has an owner, captains and crew. Players, mobs and items
 stand on a ship's deck and are carried with it, and the blocks aboard can be used, broken and placed as on land. A
 ship may be up to 64 blocks across and 48 tall, with several decks; its weight sets how deep it floats and how it
 handles, and it rises and falls gently on the water. A whole hull keeps the water out; a holed one fills and sinks.
-A ship can [carry goods between colonies](Sailing.md#carrying-colony-freight). A ship with a Lift Drive aboard [flies](Airships.md) and docks at a tower, and with a Star Drive too she [reaches other worlds](Starships.md). It adds 118 ship blocks and 7 items to build and fit out a ship and its harbour.
+A ship can [carry goods between colonies](Sailing.md#carrying-colony-freight). A ship with a Lift Drive aboard [flies](Airships.md) and docks at a tower, and with a Star Drive too she [reaches other worlds](Starships.md). Far from harbour the [seas are dangerous](Dangerous-Seas.md): sea monsters and pirate ships, against which you arm your ship, or let her sail in peace. It adds 121 ship blocks and 12 items to build and fit out a ship and its harbour.
 
 ![Some of the ship blocks](images/new-content-beta8.png)
 
@@ -26,12 +26,14 @@ A ship can [carry goods between colonies](Sailing.md#carrying-colony-freight). A
   changes its handling, and the bob.
 - [Flooding and Sinking](Flooding-and-Sinking.md): why a whole hull stays dry, how a breach lets water in, and how a
   ship sinks and is saved.
+- [Dangerous Seas](Dangerous-Seas.md): Razorfins, the Grasper, the Tidewyrm and pirates; Deck Cannons, repairs, boarding,
+  prizes and salvage; and how to sail in peace.
 - [Crew and Roles](Crew-and-Roles.md): owners, captains, crew and visitors, and what each may do.
 - [Using a Ship](Using-a-Ship.md): opening, breaking and placing blocks aboard, and the limits.
 - [Commands](Commands.md): the privacy export and the operator commands.
 - [Map Layers](Map-Layers.md): your ships and your course on a map, and the anchor alert.
 - [Companion App](Companion-App.md): what the NeroLink app shows and can do.
-- [Quests and Milestones](Quests-and-Milestones.md): milestones, the Ship's Log quest chapter and the trophies.
+- [Quests and Milestones](Quests-and-Milestones.md): milestones, the two quest chapters and the trophies.
 - [Colony Harbour](Colony-Harbour.md): the Harbour a NeroColonies colony can build.
 
 Blocks and items, with their recipes:
@@ -57,7 +59,7 @@ Showcase:
 
 - Minecraft 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 or 26.4.1 (NeoForge from 1.20.2, Forge on every line but 1.20.5)
 - Fabric (with Fabric API), NeoForge or Forge
-- Neroland Core 1.39.0 or newer
+- Neroland Core 1.39.1 or newer
 
 ## Configuration
 
@@ -89,6 +91,11 @@ Showcase:
 | `liftEnergyRate` | `0.5` | Energy an [airship](Airships.md) uses each tick for every tonne she weighs while hovering (0 to 100). Climbing uses three times as much, descending half; `0` makes flight free. Server setting. |
 | `airshipCeiling` | `300` | The greatest height an airship climbs to (-64 to 4,000). Server setting. |
 | `starEnergyPerTonne` | `1000` | Energy a [journey to another world](Starships.md) takes for every tonne the ship weighs (0 to 100,000), at least 50,000 in all. `0` makes journeys free. Server setting. |
+| `dangerousSeas`, `seaMonsters`, `pirateShips` | `true` | What [dangerous seas](Dangerous-Seas.md#sailing-in-peace) hold; `dangerousSeas=false` makes every sea a peaceful one. Server settings. |
+| `dangerRate` | `1.0` | How soon danger finds a ship far from harbour (0 to 10). Server setting. |
+| `harbourSafeRadius` | `192` | How far round a harbour the sea is safe, in blocks (0 to 2,048). Server setting. |
+| `prizeCapture` | `true` | Whether a beaten pirate ship can be claimed. Server setting. |
+| `shipCombat` | `false` | Whether players' ships can damage each other. Server setting. |
 | `starVisitedWorldsOnly` | `true` | Whether a [starship](Starships.md) only reaches Nerospace worlds the one at the helm has already visited by rocket. Server setting. |
 
 ## Privacy

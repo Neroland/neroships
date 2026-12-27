@@ -20,6 +20,8 @@ These blocks are **watertight**:
 - closed doors, closed wooden and iron trapdoors, stairs, slabs, glass panes, and anything else in the block tag
   `neroships:watertight`.
 
+A block [holed by a shot or a monster](Dangerous-Seas.md#damage-and-repairs) lets water through until it is mended.
+
 Everything else lets water through: fences and railings, ladders and rope ladders, open trapdoors and hatches, the
 deck hatch grating, carpets, torches, and air. A data pack can add blocks to `neroships:watertight`.
 
@@ -55,7 +57,7 @@ A ship that is only overloaded with cargo never sinks: only water aboard takes a
 
 ## Saving a ship
 
-Close the hole (place a watertight block in it) and the ship stops taking on water. With no breach left, the water
+Close the hole (place a watertight block in it, or mend a holed block with a Tar Bucket) and the ship stops taking on water. With no breach left, the water
 aboard is pumped out, a fifth of a block a second, and a ship that had sunk rises as it empties, back to its usual
 draft. A sunk ship can also be moored where it lies: mooring sets its blocks back into the world, and the water there
 is the world's own again.

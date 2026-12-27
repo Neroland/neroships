@@ -104,7 +104,7 @@ and reads from top to bottom:
   ship back into the world where it lies (see [Mooring and Ship Storage](Mooring-and-Ship-Storage.md)). If something
   is in the way, the screen says what and where. These are greyed out for a player who may not use them.
 - **Ship**, for the owner: a **Name** field with **Rename** (pressing Enter in the field renames too; Rename works
-  once the name is new), the **Visitors may use blocks** switch (whether players who are not crew may use the ship's
+  once the name is new), the **Sail in peace** switch (see [Dangerous Seas](Dangerous-Seas.md#sailing-in-peace)), the **Visitors may use blocks** switch (whether players who are not crew may use the ship's
   blocks) and **Crew (n)**, which opens the crew page. On a ship with no owner, **Claim**.
 - **Footer**: the outcome of your last action, and **Done**. Esc closes the screen too.
 

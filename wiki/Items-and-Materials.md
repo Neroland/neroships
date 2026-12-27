@@ -24,7 +24,39 @@ Brass Fittings are the cleats, rings and screws that brass ship parts are made f
 
 The Tar Bucket seals planks; crafting with it hands the empty bucket back.
 
+Use it on a cracked or holed part of a ship's hull to mend every block within one (see [Damage and repairs](Dangerous-Seas.md#damage-and-repairs)).
+
 - Crafting, any arrangement (makes 1): Bucket and 2 coal or charcoal.
+
+### Round Shot
+
+Round Shot is an iron ball with its powder; from a Deck Cannon it cracks and holes a hull and wounds what it hits.
+
+- Crafting, shaped 3 by 3 (makes 4): Gunpowder in the middle, an Iron Ingot above, below, left and right of it.
+
+### Chain Shot
+
+Chain Shot is two half balls on a chain; it tears at a ship's rigging and slows her for a quarter of a minute.
+
+- Crafting, shaped 3 by 3 (makes 3): top row Iron Nugget, empty, Iron Nugget; middle row Iron Ingot, Gunpowder, Iron Ingot; bottom row Iron Nugget, empty, Iron Nugget.
+
+### Grapple Shot
+
+Grapple Shot is a four-armed hook on a line; it catches in a hull and draws the two ships together for boarding.
+
+- Crafting, shaped 3 by 3 (makes 2): top row empty, Iron Ingot, empty; middle row Iron Ingot, Rope Coil, Iron Ingot; bottom row empty, Gunpowder, empty.
+
+### Boarding Line
+
+The Boarding Line is a hook on a rope; use it while you look at a deck within 20 blocks and it swings you across.
+
+It rests for three seconds after a throw, and it is never used up.
+
+- Crafting, shaped 3 by 3 (makes 1): top row empty, Iron Ingot, Iron Nugget; middle row empty, Rope Coil, Iron Ingot; bottom row Rope Coil, empty, empty.
+
+### Wyrmscale
+
+Wyrmscale is a hand-sized blue-green scale; only the [Tidewyrm](Dangerous-Seas.md#the-tidewyrm) drops it.
 
 ### Sextant
 

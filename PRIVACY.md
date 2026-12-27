@@ -22,6 +22,12 @@ saved-data recovery (which keeps one backup copy). For each ship afloat it holds
 - whether its owner **runs it as a ferry, and the fare**: a switch and a number. Visitors aboard are shown the next
   stop's name and the fare. No passenger is ever stored.
 
+For each ship it may also hold whether she **sails in peace**, the damage to her hull, and for a pirate ship her kind, how
+many of her crew are left and how the fight stands, and in all how many pirate ships came and were beaten in the world.
+None of that names a player. **Who fought** a monster or a pirate ship, who fired a shot and whom a pirate is after are
+kept in memory only while the fight lasts, to credit the milestone, and are never saved, logged, sent or shown; erasing a
+player's data takes them out of every fight.
+
 It also holds the journal of a launch, mooring or journey between worlds in progress (the blocks being moved and their contents, and a copy
 of the ship's record, cleared as soon as the transfer ends), and where the operator's gallery was built.
 

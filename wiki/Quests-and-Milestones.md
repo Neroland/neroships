@@ -19,9 +19,15 @@ anywhere else checks them to allow or refuse anything.
 | `neroships:first_crew` | You add a captain or crew member to a ship you own. |
 | `neroships:big_ship` | You own a launched ship of 2,048 blocks or more. |
 | `neroships:heavy_hauler` | You sail a ship of 300 tonnes or more that is not overloaded. |
+| `neroships:first_pirate_beaten` | A pirate ship you fought is beaten: her crew is dead or she sank. |
+| `neroships:first_prize` | You claim a beaten pirate ship. |
+| `neroships:first_salvage` | You open a [Salvage Winch](Dangerous-Seas.md#salvage) that has hauled something up. |
+| `neroships:grasper_slain` | A Grasper you hurt dies. |
+| `neroships:tidewyrm_slain` | A Tidewyrm you hurt dies. |
 
 NeroShips also fires the threshold channel `neroships:ships_launched` each time the world's total of launched ships
-passes 1, 10, 25, 50, 100, 250, 500 or 1,000. Its scope is a dimension id, never a player or a place.
+passes 1, 10, 25, 50, 100, 250, 500 or 1,000, and `neroships:pirates_beaten` in the same way for pirate ships beaten in the
+world. Their scope is a dimension id, never a player or a place.
 
 ## The Ship's Log chapter
 
@@ -51,8 +57,28 @@ on NeroQuests; the chapter is plain data that NeroQuests reads.
 The starter rigging is given through the quest hook gate `neroships:hook/starter_rigging`: it goes into your
 inventory (or at your feet if it is full) as soon as you are online.
 
+## The Dangerous Seas chapter
+
+Chapter **Dangerous Seas** (`neroships:dangerous_seas`) adds 10 quests. No quest waits for one that a server can switch off.
+
+| Quest | Goal | Reward |
+|-------|------|--------|
+| Run Out the Guns | Craft a Deck Cannon and 4 Round Shot. | 100 XP, 8 Round Shot. |
+| Damage Control | Craft a Tar Bucket. | 75 XP, a Tar Bucket. |
+| Hook and Line | Craft Grapple Shot and a Boarding Line. | 100 XP, 4 Chain Shot. |
+| Pirate Hunter | Beat a pirate ship. | 250 XP, 16 Round Shot, 2 Tar Buckets. |
+| Prize Crew | Claim a beaten pirate ship. | 250 XP, 8 Canvas Bolts. |
+| Finders, Keepers | Craft a Salvage Winch and haul something up. | 150 XP, 8 Rope Coils. |
+| Cut Loose | Help to kill a Grasper. | 300 XP, 2 Tar Buckets. |
+| Wyrmslayer | Help to kill a Tidewyrm. | 500 XP, 16 Round Shot. |
+| Something to Show for It | Craft a Tidewyrm Figurehead. | 150 XP. |
+| Safe Waters | Ten pirate ships are beaten in the world. | 300 XP. |
+
 ## Trophies
 
 With a trophy mod that reads Neroland Core's trophy data, six trophies follow the milestones (Cast Off, Maiden Voyage,
 Safe Harbour, Ship's Company, Ship of the Line, Heavy Hauler). Together they make the **Shipwright** collection, whose
 completion awards **Old Salt**.
+
+Five more follow dangerous seas (Pirate Hunter, Prize Crew, Finders, Keepers, Cut Loose, Wyrmslayer). They make the
+**Dangerous Seas** collection, whose completion awards **Sea Wolf**.

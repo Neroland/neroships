@@ -25,6 +25,8 @@ import za.co.neroland.nerolandcore.demo.DemoModule;
 import za.co.neroland.nerolandcore.demo.DemoRegistry;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.block.CannonLoad;
+import za.co.neroland.neroships.block.DeckCannonBlock;
 import za.co.neroland.neroships.block.Dyes;
 import za.co.neroland.neroships.block.NameplateBlockEntity;
 import za.co.neroland.neroships.command.fixture.Coaster;
@@ -231,6 +233,7 @@ public final class NeroShipsDemoModule implements DemoModule {
             put(ctx, y % 2 == 0 ? "white_hull_plating" : "red_hull_plating", 25, y, 29, null);
         }
         put(ctx, "harbour_light", 25, 7, 29, null);
+        put(ctx, "tidewyrm_figurehead", 25, 4, 28, Direction.NORTH);
         put(ctx, "channel_buoy_red", 4, 2, 28, null);
         put(ctx, "channel_buoy_yellow", 8, 2, 30, null);
         put(ctx, "channel_buoy_green", 15, 2, 28, null);
@@ -251,13 +254,19 @@ public final class NeroShipsDemoModule implements DemoModule {
         sign(ctx, "harbour", 9, 4, 26);
     }
 
-    // Working deck fittings: a stocked sea chest and crates, a cannon, a winch, a capstan, a Lift Drive and a Star Drive.
+    // Working deck fittings: a stocked sea chest and crates, a loaded Deck Cannon, both winches, a signal cannon, a capstan, a Lift Drive and a Star Drive.
     private static void gear(DemoBuildContext ctx) {
         floor(ctx, 14, 18, 20, 23, "oiled_deck_planking");
         put(ctx, "sea_chest", 15, 1, 20, Direction.NORTH);
         fill(ctx, ctx.at(15, 1, 20), item("sextant", 1), item("captains_log", 1), item("boatswains_whistle", 1),
                 new ItemStack(Items.SPYGLASS), item("rope_coil", 16), item("canvas_bolt", 16),
-                item("brass_fittings", 16), item("tar_bucket", 1), item("life_ring", 4), item("ships_lantern", 8));
+                item("brass_fittings", 16), item("tar_bucket", 1), item("life_ring", 4), item("ships_lantern", 8),
+                item("round_shot", 16), item("chain_shot", 16), item("grapple_shot", 16), item("boarding_line", 1),
+                item("wyrmscale", 4));
+        ctx.set(ctx.at(14, 1, 20), ModBlocks.block("deck_cannon").defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+                .setValue(DeckCannonBlock.LOADED, CannonLoad.ROUND));
+        put(ctx, "salvage_winch", 16, 1, 20, Direction.NORTH);
         put(ctx, "signal_cannon", 17, 1, 20, Direction.NORTH);
         put(ctx, "capstan", 19, 1, 20, null);
         put(ctx, "star_drive", 18, 1, 20, Direction.NORTH);
