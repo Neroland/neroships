@@ -188,6 +188,7 @@ neroland {
     rename("1.20.5", """import net\.minecraft\.network\.chat\.ComponentSerialization;\r?\n""", "")
     rename("1.20.5", """(Type<(\w+)> TYPE\s*=\s*payloadType\([^;\r\n]+)\);""", "\$1, \$2.class);")
     rename("1.20.5", """\.getOrThrow\(\)""", ".getOrThrow(false, error -> { })")
+    rename("1.20.5", """ItemStack\.isSameItemSameComponents\(""", "ItemStack.isSameItemSameTags(")
     // Creatures: the spawn reason, synced data and hurt calls of older lines.
     rename("1.21.5", """\.isDarkOutside\(\)""", ".isNight()")
     rename("1.21.2", """\.create\((\w+), EntitySpawnReason\.\w+\)""", ".create(\$1)")
