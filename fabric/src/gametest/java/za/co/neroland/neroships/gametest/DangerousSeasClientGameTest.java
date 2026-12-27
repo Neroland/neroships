@@ -34,6 +34,7 @@ import za.co.neroland.neroships.command.fixture.ShipPlan;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.registry.ModEntities;
 import za.co.neroland.neroships.registry.ModItems;
+import za.co.neroland.neroships.server.Grapples;
 import za.co.neroland.neroships.server.Pirates;
 import za.co.neroland.neroships.server.SeaMonsters;
 import za.co.neroland.neroships.server.ShipBuoyancy;
@@ -132,6 +133,11 @@ public class DangerousSeasClientGameTest implements FabricClientGameTest {
         });
         for (int n = 0; n < 8; n++) {
             ctx.waitTicks(n == 0 ? 1 : 160);
+            if (n == 4) {
+                sp.getServer().runOnServer(server -> Grapples.attach(player(server).level(),
+                        ShipStore.get(server).pirates().getFirst().id(), ship(server).id()));
+                ctx.waitTicks(10);
+            }
             view(ctx, "pirates_" + n, 0, 13, true);
         }
     }

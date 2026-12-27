@@ -150,12 +150,16 @@ public final class ShipPayloads {
         }
     }
 
-    /** The cracked and holed blocks of a tracked ship's hull, all of them, sent when tracking starts and on a change. */
-    public record HullMarks(int shipId, HullDamage damage) implements CustomPacketPayload {
+    /**
+     * The cracked and holed blocks of a tracked ship's hull, all of them, and the ship a grapple line ties her to (or 0),
+     * sent when tracking starts and on a change.
+     */
+    public record HullMarks(int shipId, HullDamage damage, int tied) implements CustomPacketPayload {
         public static final Type<HullMarks> TYPE = payloadType("hull_marks");
         public static final StreamCodec<FriendlyByteBuf, HullMarks> STREAM_CODEC = StreamCodec.of(
                 (b, p) -> {
                     b.writeVarInt(p.shipId);
+                    b.writeVarInt(p.tied);
                     b.writeVarInt(p.damage.marks().size());
                     for (HullDamage.Mark m : p.damage.marks().values()) {
                         b.writeVarInt(m.cell().x());
@@ -165,6 +169,7 @@ public final class ShipPayloads {
                     }
                 }, b -> {
                     int ship = b.readVarInt();
+                    int tied = b.readVarInt();
                     int n = b.readVarInt();
                     if (n < 0 || n > HullDamage.MAX_MARKS) {
                         throw new IllegalArgumentException("Too many hull marks: " + n);
@@ -174,7 +179,7 @@ public final class ShipPayloads {
                         marks.add(new HullDamage.Mark(new Cell(b.readVarInt(), b.readVarInt(), b.readVarInt()), 1,
                                 b.readBoolean()));
                     }
-                    return new HullMarks(ship, HullDamage.of(marks));
+                    return new HullMarks(ship, HullDamage.of(marks), tied);
                 });
 
         @Override

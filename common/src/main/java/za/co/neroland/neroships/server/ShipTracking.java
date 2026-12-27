@@ -58,6 +58,7 @@ public final class ShipTracking {
         ShipPayloads.ShipBuoy buoy;
         String name;
         HullDamage damage = HullDamage.NONE;
+        int tied;
         boolean ready;
         /** Whether every plot chunk has gone out once. */
         boolean complete;
@@ -274,11 +275,15 @@ public final class ShipTracking {
         }
     }
 
-    /** Sends the damage to the ship's hull to a tracking player when it has changed. */
+    /** Sends the damage to the ship's hull, and the ship a line ties her to, to a tracking player on a change. */
     private static void sendMarks(ServerPlayer player, Tracked t, ShipRecord ship, ShipStore store) {
         HullDamage damage = store.sea(ship.id()).damage();
-        if (!damage.equals(t.damage) && ShipNetwork.send(player, new ShipPayloads.HullMarks(ship.id(), damage))) {
+        List<Integer> lines = Grapples.tied(ship.id());
+        int tied = lines.isEmpty() ? 0 : lines.get(0);
+        if ((tied != t.tied || !damage.equals(t.damage))
+                && ShipNetwork.send(player, new ShipPayloads.HullMarks(ship.id(), damage, tied))) {
             t.damage = damage;
+            t.tied = tied;
         }
     }
 

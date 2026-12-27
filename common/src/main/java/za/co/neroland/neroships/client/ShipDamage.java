@@ -19,14 +19,17 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 
+import za.co.neroland.nerolandcore.client.tether.TetherRenderer;
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.ship.damage.HullDamage;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 
 /**
- * The cracks and holes in a ship's hull, drawn over the damaged blocks: one model part a ship, a slightly larger cube
+ * The cracks and holes in a ship's hull, drawn over the damaged blocks, and the grapple line to another ship. The marks are one model part a ship, a slightly larger cube
  * round each marked block, kept until the marks change. Called with the pose stack at the ship's pivot, turned with it.
  */
 final class ShipDamage {
@@ -59,6 +62,41 @@ final class ShipDamage {
         return (ModelPart) ship.damagePart;
     }
 
+    /** The rope's brown. */
+    private static final int ROPE = 0xFF9A7446;
+
+    /**
+     * Where a grapple line runs, in this ship's space round her pivot: from her side to the nearest side of the ship she
+     * is tied to. Drawn once, with the ship of the lower number; null for none.
+     */
+    private static Vec3[] line(ClientLevel level, ClientShips.Ship ship) {
+        if (ship.tied <= ship.id) {
+            return null;
+        }
+        ShipBodies.Body mine = null;
+        ShipBodies.Body theirs = null;
+        for (ShipBodies.Body b : ShipBodies.bodies(level)) {
+            mine = b.shipId() == ship.id ? b : mine;
+            theirs = b.shipId() == ship.tied ? b : theirs;
+        }
+        if (mine == null || theirs == null) {
+            return null;
+        }
+        Point3 from = side(mine, theirs);
+        Point3 to = mine.transform().toShip(theirs.transform().toWorld(side(theirs, mine)));
+        Point3 p = ship.pivot;
+        return new Vec3[] {new Vec3(from.x() - p.x(), from.y() - p.y(), from.z() - p.z()),
+                new Vec3(to.x() - from.x(), to.y() - from.y(), to.z() - from.z())};
+    }
+
+    /** The point of {@code of}'s size box nearest to the middle of {@code other}, at the height of her pivot's deck. */
+    private static Point3 side(ShipBodies.Body of, ShipBodies.Body other) {
+        Vec3 middle = other.bounds().getCenter();
+        Point3 at = of.transform().toShip(new Point3(middle.x, middle.y, middle.z));
+        return new Point3(Math.max(0.5, Math.min(of.size().x() - 0.5, at.x())), of.transform().pivot().y() - 1.5,
+                Math.max(0.5, Math.min(of.size().z() - 0.5, at.z())));
+    }
+
     //? if >=1.21.9 {
     static void submit(ClientLevel level, ClientShips.Ship ship, ShipPose pose, PoseStack poseStack,
             SubmitNodeCollector collector) {
@@ -68,6 +106,14 @@ final class ShipDamage {
             collector.submitModelPart(part, poseStack, type, ShipWater.light(level, pose), OverlayTexture.NO_OVERLAY,
                     null);
         }
+        Vec3[] line = line(level, ship);
+        if (line != null) {
+            poseStack.pushPose();
+            poseStack.translate(line[0].x, line[0].y, line[0].z);
+            TetherRenderer.submit(TetherRenderer.line(line[1], line[1].length() * 1.02, TetherRenderer.WIDTH * 2), ROPE,
+                    ShipWater.light(level, pose), poseStack, collector);
+            poseStack.popPose();
+        }
     }
     //?} else {
     /*static void render(ClientLevel level, ClientShips.Ship ship, ShipPose pose, PoseStack poseStack,
@@ -76,6 +122,14 @@ final class ShipDamage {
         if (part != null) {
             part.render(poseStack, buffers.getBuffer(RenderType.entityCutout(SHEET)), ShipWater.light(level, pose),
                     OverlayTexture.NO_OVERLAY);
+        }
+        Vec3[] line = line(level, ship);
+        if (line != null) {
+            poseStack.pushPose();
+            poseStack.translate(line[0].x, line[0].y, line[0].z);
+            TetherRenderer.submit(TetherRenderer.line(line[1], line[1].length() * 1.02, TetherRenderer.WIDTH * 2), ROPE,
+                    ShipWater.light(level, pose), poseStack, buffers);
+            poseStack.popPose();
         }
     }
     *///?}

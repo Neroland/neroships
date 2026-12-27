@@ -105,6 +105,7 @@ public final class ClientShips {
         /** The ship's cells for water (null until every plot chunk is here), and what follows from them. */
         /** Cracked and holed blocks, and the model part drawn for them (see {@code ShipDamage}). */
         HullDamage damage = HullDamage.NONE;
+        int tied;
         Object damagePart;
         Flooding.Grid waterGrid;
         Flooding.Breach breach;
@@ -288,9 +289,12 @@ public final class ClientShips {
     static void hullMarks(ShipPayloads.HullMarks p) {
         Ship ship = SHIPS.get(p.shipId());
         if (ship != null) {
-            ship.damage = p.damage();
-            ship.damagePart = null;
-            ship.dirty = true;
+            ship.tied = p.tied();
+            if (!p.damage().equals(ship.damage)) {
+                ship.damage = p.damage();
+                ship.damagePart = null;
+                ship.dirty = true;
+            }
         }
     }
 
