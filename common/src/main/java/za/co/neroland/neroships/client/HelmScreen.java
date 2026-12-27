@@ -767,6 +767,10 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         if (route == null) {
             return;
         }
+        if (route.freight() > 0) {
+            HelmStyle.fitted(graphics, font, Component.translatable("neroships.helm.route.freight", route.freight())
+                    .getString(), columnX(1), HelmLayout.HEADER_Y + 3, COLUMN, HelmStyle.TEXT, HelmStyle.Align.LEFT);
+        }
         String here = !route.docked() ? Component.translatable("neroships.helm.route.chip.not_docked").getString()
                 : route.berth().isEmpty() ? Component.translatable("neroships.helm.route.chip.docked").getString()
                 : Component.translatable("neroships.helm.route.chip.docked_at", route.berth()).getString();

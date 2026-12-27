@@ -7,7 +7,7 @@ longer than needed, and let every player export, erase and opt out.
 
 ### Ship records (world data with player ids)
 
-NeroShips writes one file, `data/neroships/ships.dat`, inside the world save and guarded by Neroland Core's
+NeroShips keeps its ships in one file, `data/neroships/ships.dat`, inside the world save and guarded by Neroland Core's
 saved-data recovery (which keeps one backup copy). For each ship afloat it holds:
 
 - the ship's number, dimension, where its blocks are kept in ship storage, its size, its position and heading, and
@@ -34,6 +34,15 @@ played for that long is erased as below.
 
 **Names**: player names are looked up only to show the lists on the owner's helm screen, and the owner's name to the
 players listed on the ship. They are never stored, logged or sent to anyone else.
+
+### Colony freight (world data, no player id)
+
+Goods a colony sends by ship are kept in a second file, `data/neroships/freight.dat`, guarded by Neroland Core's
+saved-data recovery in the same way. For each shipment it holds the goods, the two places (dimension, position and
+radius), when it left, its state and the number of the ship that carries it. It names no player and not who sent it. A
+shipment is deleted when its goods are collected. When a ship is moored, or her route is erased with her owner's data,
+the goods aboard go back to the colony that sent them. The one at the wheel is told only how many shipments were moved.
+Nothing about freight is logged.
 
 ### Name plates (block data, no player id)
 

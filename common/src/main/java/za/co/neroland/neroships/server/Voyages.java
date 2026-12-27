@@ -113,7 +113,8 @@ public final class Voyages {
         }
         Optional<Stop> here = lyingAt(server, ship);
         return new ShipPayloads.HelmRoute(containerId, here.isPresent(), here.map(Stop::name).orElse(""),
-                voyage.course(), voyage.home().map(h -> view(server, ship, h)), stops);
+                voyage.course(), voyage.home().map(h -> view(server, ship, h)), stops,
+                ShipFreight.aboard(server, ship.id()));
     }
 
     private static ShipPayloads.RouteStop view(MinecraftServer server, ShipRecord ship, Stop stop) {
@@ -125,7 +126,7 @@ public final class Voyages {
     }
 
     /** Whether the stop's place is loaded and no Berth Marker stands there any more. Never loads a chunk. */
-    private static boolean gone(MinecraftServer server, Stop stop) {
+    static boolean gone(MinecraftServer server, Stop stop) {
         ServerLevel level = ShipTransfer.levelOf(server, stop.dimension());
         BlockPos pos = new BlockPos(stop.marker().x(), stop.marker().y(), stop.marker().z());
         return level != null && level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)

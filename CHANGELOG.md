@@ -4,6 +4,25 @@ All notable changes to NeroShips are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.0-beta.25] - 2026-12-27
+
+### Added
+
+- **Ships carry colony freight.** When a trade lane runs between two NeroColonies colonies and a ship has a saved berth
+  in both, the lane can send its goods by ship. They wait at the pier until she docks, sail with her, and arrive when she
+  docks at the other colony. A starship can carry them to another world.
+- Any ship that visitors may use takes freight. It needs no hoist, takes no room in her holds and weighs nothing. The
+  pilot is told how many shipments came aboard or went ashore, and the Route page shows how many are aboard.
+- Goods are never lost with a ship. If she is moored, or the berth leaves her route, they go back to the colony that sent
+  them.
+- The server settings `colonyFreight` (on or off) and `colonyFreightPerShip` (how many shipments one ship carries, 4 by
+  default).
+
+### Changed
+
+- Needs Neroland Core 1.39.0 or newer.
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0-beta.24] - 2026-12-27
 
 ### Added

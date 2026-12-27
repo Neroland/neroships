@@ -67,7 +67,7 @@ class ShipPayloadsTest {
         ShipPayloads.RouteStop port = new ShipPayloads.RouteStop("Northport", 812.5f, 45f, "", false,
                 CargoOrder.UNLOAD);
         ShipPayloads.HelmRoute r = new ShipPayloads.HelmRoute(3, true, "Home", Voyage.HOME, Optional.of(port),
-                List.of(port, new ShipPayloads.RouteStop("", 0f, 0f, "neroships.star.end", true, CargoOrder.NONE)));
+                List.of(port, new ShipPayloads.RouteStop("", 0f, 0f, "neroships.star.end", true, CargoOrder.NONE)), 2);
         assertEquals(r, roundTrip(ShipPayloads.HelmRoute.STREAM_CODEC, r));
         ShipPayloads.HelmFerry ferry = new ShipPayloads.HelmFerry(3, true, true, 25, 1000, true, true, "Northport", 4, 3);
         assertEquals(ferry, roundTrip(ShipPayloads.HelmFerry.STREAM_CODEC, ferry));

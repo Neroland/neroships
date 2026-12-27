@@ -124,6 +124,28 @@ The hoists stop when there is nothing left to move or no room for it, and when s
 too heavy for her hull: see [Weight and Draft](Weight-and-Draft.md). To choose what goes aboard, put only that in the
 container beside the hoist. A home berth that is also a stop on the route follows the stop's order.
 
+## Carrying colony freight
+
+With NeroColonies, a trade lane between two colonies can send its goods by ship.
+
+1. Put a [Berth Marker](Harbour.md#berth-marker) inside each colony's claim.
+2. Save both berths on one ship's route, or one of them as her home berth.
+3. Leave **Visitors may use blocks** switched on. A ship closed to visitors takes no freight.
+4. Dock at the sending colony, then at the other one.
+
+Goods sent by ship wait at the pier until such a ship docks, and come aboard by themselves. They arrive when she docks at
+the other colony. If goods turn up while she already lies in the berth, they come aboard while someone is at the wheel. A
+notice tells you how many shipments she took or brought, and the Route page shows how many are aboard.
+
+Freight needs no hoist, takes no room in the ship's holds and adds no weight. One ship carries up to four shipments, each
+of up to 27 stacks. A [starship](Starships.md) can carry freight between worlds in the same way.
+
+Freight is never lost. It goes back to the colony that sent it when:
+
+- the ship is moored, or the berth is taken off her route;
+- she has had it aboard for seven Minecraft days;
+- it has waited five minutes with no ship that could take it.
+
 ## Running a ferry
 
 The owner of a ship can carry passengers along her route for a fare. She needs a route of two stops or more, and

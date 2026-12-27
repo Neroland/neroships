@@ -335,7 +335,8 @@ public final class ShipSailing {
             conn.settle(Steering.State.REST);
             store.ship(ship.id()).ifPresent(r -> store.put(r.withAnchored(true)));
             Optional<Stop> next = Voyages.arrived(server, ship, bridge.dockingAt, pilot);
-            Ferries.arrived(server, ship, Voyages.stop(ship.dimension(), bridge.dockingAt));
+            Stop here = Voyages.stop(ship.dimension(), bridge.dockingAt);
+            Ferries.arrived(server, ship, here);
             String berth = bridge.dockingAt.name();
             ShipNotices.good(pilot, Component.translatable("neroships.notice.docked"),
                     next.isPresent() ? Component.translatable("neroships.notice.docked.next",
@@ -343,6 +344,7 @@ public final class ShipSailing {
                             : berth.isEmpty() ? Component.translatable("neroships.notice.docked.body")
                             : Component.literal(berth));
             store.ship(ship.id()).ifPresent(r -> Voyages.handleCargo(server, r, pilot));
+            store.ship(ship.id()).ifPresent(r -> ShipFreight.docked(server, r, here));
             ShipMilestones.record(server, pilot.getUUID(), ShipMilestones.FIRST_DOCKING);
         } else if (bridge.stuck > DOCK_PATIENCE) {
             bridge.docking = null;
