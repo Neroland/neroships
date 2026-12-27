@@ -6,7 +6,14 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-28
+
+The first full release. It is everything the betas brought, and NeroShips is no longer a beta.
+
 ### Changed
+
+- Needs Neroland Core 1.39.1, which fixes chunks that failed to save on Forge 1.21.6 to 1.21.10.
+- Built against NeroLogistics 0.20.0, NeroSpace 2.24.0 and NeoForge 21.1.269 for Minecraft 1.21.1.
 
 - For contributors: the Run, Debug and Server tasks in the workspace now build the Neroland mods they need before the game
   starts, through `tools/launch.py`, and the Fabric jars Gradle asks for whichever loader you start. They also cover
