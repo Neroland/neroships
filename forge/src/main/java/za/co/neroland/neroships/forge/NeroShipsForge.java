@@ -9,6 +9,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 
+import za.co.neroland.nerolandcore.entity.EntityRegistrationSupport;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 
 import za.co.neroland.neroships.NeroShipsCommon;
@@ -24,8 +25,10 @@ public final class NeroShipsForge {
         // to our mod bus group.
         //? if >=1.21.6 {
         RegistrationProvider.attach(context.getModBusGroup());
+        EntityRegistrationSupport.attach(context.getModBusGroup());
         //?} else {
         /*RegistrationProvider.attach(context.getModEventBus());
+        EntityRegistrationSupport.attach(context.getModEventBus());
         *///?}
         ForgeShipNetwork.register();
         ForgeShipCapabilities.register();

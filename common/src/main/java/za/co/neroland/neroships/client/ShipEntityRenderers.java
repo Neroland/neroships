@@ -22,5 +22,10 @@ public final class ShipEntityRenderers {
     public static void register(Sink sink) {
         sink.accept(ModEntities.SEAT.get(), NoopRenderer::new);
         sink.accept(ModEntities.CANNON_SHOT.get(), ctx -> new ThrownItemRenderer<>(ctx, 1.0F, false));
+        sink.accept(ModEntities.CORSAIR.get(), NoopRenderer::new);
+        sink.accept(ModEntities.RAZORFIN.get(), NoopRenderer::new);
+        sink.accept(ModEntities.GRASPER.get(), NoopRenderer::new);
+        sink.accept(ModEntities.GRASPER_ARM.get(), NoopRenderer::new);
+        sink.accept(ModEntities.TIDEWYRM.get(), NoopRenderer::new);
     }
 }

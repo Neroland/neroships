@@ -12,6 +12,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 //? if >=1.20.5 {
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 //?}
+import za.co.neroland.nerolandcore.entity.EntityRegistrationSupport;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.neroships.NeroShipsCommon;
 
@@ -25,6 +26,7 @@ public final class NeroShipsNeoForge {
         // Common init created NeroShips' deferred registers through Core's registration seam; this attaches them
         // to our mod event bus.
         RegistrationProvider.attach(modEventBus);
+        EntityRegistrationSupport.attach(modEventBus);
         NeoForgeShipNetwork.register(modEventBus);
         NeoForgeShipCapabilities.register(modEventBus);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) ->
