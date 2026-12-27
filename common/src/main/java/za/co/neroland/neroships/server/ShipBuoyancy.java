@@ -148,7 +148,8 @@ public final class ShipBuoyancy {
 
         /** Whether the water aboard takes the ship down: it is swamped, or its hull can no longer hold it up. */
         boolean goingDown() {
-            return flood > 1.0e-6 && (floating.overloaded() || Flooding.swamped(flood, breach, localWaterline()));
+            return flood > 1.0e-6 && (floating.overloaded() || Flooding.founders(flood, breach, localWaterline(),
+                    mass.total(NeroShipsConfig.massMultiplier())));
         }
 
         /** The water's surface in ship space: its shown draft plus however far it has sunk. */

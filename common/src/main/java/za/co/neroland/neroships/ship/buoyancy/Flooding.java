@@ -50,7 +50,15 @@ public final class Flooding {
     /** How close to full, in blocks of water, a breached hull counts as swamped. */
     public static final double SWAMP_MARGIN = 0.05;
 
+    /** The least water that takes a swamped ship down, as a share of her own weight: a pocket in a solid hull doesn't. */
+    public static final double FOUNDER_SHARE = 0.06;
+
     private Flooding() {
+    }
+
+    /** Whether a ship of {@code tonnes} (without the water) founders: swamped, and by enough water to matter. */
+    public static boolean founders(double volume, Breach breach, double wl, double tonnes) {
+        return swamped(volume, breach, wl) && volume >= FOUNDER_SHARE * tonnes;
     }
 
     /** A ship's cells by code, in ship space; index {@code (y * sx + x) * sz + z}. */
@@ -268,7 +276,8 @@ public final class Flooding {
 
     /**
      * Whether a breached ship is swamped: the water aboard stands as high as the water outside (within
-     * {@link #SWAMP_MARGIN} of what the breached cells hold below waterline {@code wl}). A swamped ship founders.
+     * {@link #SWAMP_MARGIN} of what the breached cells hold below waterline {@code wl}). A swamped ship founders once the
+     * water weighs enough ({@link #founders}).
      */
     public static boolean swamped(double volume, Breach breach, double wl) {
         return volume > 0 && breach != null && breach.any() && volume >= breach.capacity(wl) - SWAMP_MARGIN;

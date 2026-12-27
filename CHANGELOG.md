@@ -35,6 +35,7 @@ and server can opt out.
 
 ### Changed
 
+- A hole that lets in only a few blocks of water no longer sinks a large ship.
 - Ships bump into each other and stop instead of passing through.
 - Players and servers both need this version: the network protocol changed.
 

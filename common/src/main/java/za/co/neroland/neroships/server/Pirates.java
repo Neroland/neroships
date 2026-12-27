@@ -142,6 +142,12 @@ public final class Pirates {
         return fight == null ? null : fight.order;
     }
 
+    /** Pirates know their ships: with a crew aboard a heavy one still keeps up with her prey. */
+    static double pace(int shipId) {
+        Fight fight = FIGHTS.get(shipId);
+        return fight == null || fight.order == null ? 1 : 1.8;
+    }
+
     // ---- coming --------------------------------------------------------------------------------------------------
 
     /**

@@ -144,6 +144,9 @@ class FloodingTest {
         assertFalse(Flooding.swamped(cap / 2, b, 2.5));
         assertTrue(Flooding.swamped(cap - Flooding.SWAMP_MARGIN / 2, b, 2.5));
         assertFalse(Flooding.swamped(0, b, 2.5));
+        // A full pocket takes a small boat down, and leaves a big ship afloat.
+        assertTrue(Flooding.founders(cap, b, 2.5, cap * 5));
+        assertFalse(Flooding.founders(cap, b, 2.5, cap * 50));
         assertFalse(Flooding.swamped(5, Flooding.breach(hull(5, 4, 5), 3), 2.5), "no breach, no foundering");
     }
 

@@ -229,8 +229,9 @@ public final class ShipSailing {
                 continue;
             }
             Handling.Scales scales = airborne ? Handling.scales(buoy.tonnes(), false) : buoy.scales();
-            double top = baseTop * scales.speed() * ShipCombat.speedFactor(ship.id(), now);
-            double rate = baseRate * scales.turn();
+            double top = baseTop * scales.speed() * ShipCombat.speedFactor(ship.id(), now)
+                    * Pirates.pace(ship.id());
+            double rate = baseRate * scales.turn() * Pirates.pace(ship.id());
             MoveRule.Water water = airborne ? new MoveRule.Water(0, 0)
                     : Double.isNaN(ship.waterline()) ? MoveRule.Water.ofDepth(depth)
                     : new MoveRule.Water(buoy.shownDraft(),

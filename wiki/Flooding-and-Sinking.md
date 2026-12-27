@@ -44,7 +44,7 @@ pilot panel shows how many blocks of water are aboard.
 
 ## Sinking
 
-A breached ship founders once the water inside stands as high as the sea outside, or once its hull can no longer carry
+A breached ship founders once the water inside stands as high as the sea outside and weighs at least a sixteenth of the ship, or once its hull can no longer carry
 its weight with the water aboard. It then sinks slowly, a fifth of a block a second, taking in more water as it goes,
 until its keel rests on the bottom. While it waits for more water to come in through a small hole it stays where it
 is, so a ship with a small hole goes down more slowly than one with a big hole.
@@ -52,6 +52,8 @@ is, so a ship with a small hole goes down more slowly than one with a big hole.
 A sinking ship cannot be steered: its telegraph is set to Stop and it ignores the wheel. Everyone aboard is told once
 that it is sinking, the helm screen warns *Sinking*, and the pilot panel says so. Players and everything else on deck
 go down with it.
+
+A hole that opens on nothing but a small pocket, such as one in the side of a solid bottom, fills up and does no more harm.
 
 A ship that is only overloaded with cargo never sinks: only water aboard takes a ship down.
 

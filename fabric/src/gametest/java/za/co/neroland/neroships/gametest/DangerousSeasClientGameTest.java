@@ -130,9 +130,9 @@ public class DangerousSeasClientGameTest implements FabricClientGameTest {
                         "a corsair fell through the deck: " + e.getY() + ", helm at " + pirate.pose().y());
             }
         });
-        for (int n = 0; n < 7; n++) {
+        for (int n = 0; n < 8; n++) {
             ctx.waitTicks(n == 0 ? 1 : 160);
-            view(ctx, "pirates_" + n, n == 0 ? 52 : 40, 13, true);
+            view(ctx, "pirates_" + n, 0, 13, true);
         }
     }
 
@@ -161,12 +161,14 @@ public class DangerousSeasClientGameTest implements FabricClientGameTest {
             ShipBodies.Body[] bodies = ShipBodies.bodies(mc.level);
             Vec3 at = bodies[0].bounds().getCenter();
             Vec3 way = new Vec3(0.35, 0, 1);
+            double back = far;
             if (both && bodies.length > 1) {
                 Vec3 other = bodies[1].bounds().getCenter();
                 way = new Vec3(at.z - other.z, 0, other.x - at.x);
                 at = at.add(other).scale(0.5);
+                back = 14 + Math.hypot(way.x, way.z) * 0.6;
             }
-            Vec3 from = new Vec3(at.x, SEA, at.z).add(way.normalize().scale(far)).add(0, up, 0);
+            Vec3 from = new Vec3(at.x, SEA, at.z).add(way.normalize().scale(back)).add(0, up, 0);
             Vec3 d = new Vec3(at.x, SEA + 3, at.z).subtract(from);
             Display.BlockDisplay camera = EntityTypes.BLOCK_DISPLAY.create(mc.level, EntitySpawnReason.COMMAND);
             camera.snapTo(from.x, from.y, from.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)),
