@@ -49,6 +49,8 @@ public class Corsair extends Monster {
     private static final int LEAP_REST = 90;
     /** Ticks in the water, or without a ship, before one is lost. */
     private static final int LOST = 240;
+    /** Ticks in the water before one has climbed back up the side of their ship. */
+    private static final int SWIM = 100;
 
     private int ship;
     private Player foe;
@@ -135,6 +137,14 @@ public class Corsair extends Monster {
         nextLeap--;
         boolean gone = isInWater() || ship != 0 && !Boarders.sails(level, ship);
         lost = gone ? lost + 1 : 0;
+        if (isInWater() && lost == SWIM) {
+            Vec3 aboard = Boarders.backAboard(level, ship);
+            if (aboard != null) {
+                snapTo(aboard.x, aboard.y, aboard.z, getYRot(), 0);
+                setDeltaMovement(Vec3.ZERO);
+                return;
+            }
+        }
         if (lost > LOST) {
             discard();
             return;
