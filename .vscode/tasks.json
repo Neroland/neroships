@@ -1,16 +1,31 @@
 {
-	"//": "Run/build/debug tasks for the FLATTENED cross-loader build (Stonecutter nodes). RUN tasks launch a cell's client via Gradle (no debugger). DEBUG tasks suspend the forked client JVM on :5005 and are BACKGROUND tasks whose problemMatcher signals 'ready' on the JVM's 'Listening for transport dt_socket' line — the matching 'Debug: ...' entries in launch.json use them as preLaunchTask, then attach to :5005. Re-run './gradlew eclipse' after dependency changes.",
+	"//": "Run/build/debug tasks for the FLATTENED cross-loader build (Stonecutter nodes). RUN, DEBUG and SERVER tasks go through tools/launch.py, which first builds the Neroland mods that cell needs and is missing. RUN tasks launch a cell's client (no debugger). DEBUG tasks suspend the forked client JVM on :5005 and are BACKGROUND tasks whose problemMatcher signals 'ready' on the JVM's 'Listening for transport dt_socket' line — the matching 'Debug: ...' entries in launch.json use them as preLaunchTask, then attach to :5005. Re-run './gradlew eclipse' after dependency changes.",
 	"version": "2.0.0",
 	"tasks": [
 		{
 			"label": "ML: Run NeoForge Client - 26.4",
 			"type": "process",
-			"command": "${workspaceFolder}/gradlew",
-			"windows": {
-				"command": "${workspaceFolder}/gradlew.bat"
-			},
+			"command": "python",
 			"args": [
-				":neoforge:26.4:runClient"
+				"tools/launch.py",
+				"neoforge",
+				"26.4"
+			],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"clear": true
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "ML: Run NeoForge Client - 26.4.1",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/launch.py",
+				"neoforge",
+				"26.4.1"
 			],
 			"presentation": {
 				"reveal": "always",
@@ -22,12 +37,27 @@
 		{
 			"label": "ML: Run Fabric Client - 26.4",
 			"type": "process",
-			"command": "${workspaceFolder}/gradlew",
-			"windows": {
-				"command": "${workspaceFolder}/gradlew.bat"
-			},
+			"command": "python",
 			"args": [
-				":fabric:26.4:runClient"
+				"tools/launch.py",
+				"fabric",
+				"26.4"
+			],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"clear": true
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "ML: Run Fabric Client - 26.4.1",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/launch.py",
+				"fabric",
+				"26.4.1"
 			],
 			"presentation": {
 				"reveal": "always",
@@ -39,12 +69,27 @@
 		{
 			"label": "ML: Run Forge Client - 26.4",
 			"type": "process",
-			"command": "${workspaceFolder}/gradlew",
-			"windows": {
-				"command": "${workspaceFolder}/gradlew.bat"
-			},
+			"command": "python",
 			"args": [
-				":forge:26.4:runClient"
+				"tools/launch.py",
+				"forge",
+				"26.4"
+			],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"clear": true
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "ML: Run Forge Client - 26.4.1",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/launch.py",
+				"forge",
+				"26.4.1"
 			],
 			"presentation": {
 				"reveal": "always",
@@ -56,13 +101,43 @@
 		{
 			"label": "ML: Debug NeoForge Client - 26.4",
 			"type": "process",
-			"command": "${workspaceFolder}/gradlew",
-			"windows": {
-				"command": "${workspaceFolder}/gradlew.bat"
-			},
+			"command": "python",
 			"args": [
-				":neoforge:26.4:runClient",
-				"-PneroshipsDebug"
+				"tools/launch.py",
+				"neoforge",
+				"26.4",
+				"--debug"
+			],
+			"isBackground": true,
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"clear": true
+			},
+			"problemMatcher": {
+				"pattern": {
+					"regexp": "^____never____$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"message": 4
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": ".",
+					"endsPattern": "Listening for transport dt_socket at address"
+				}
+			}
+		},
+		{
+			"label": "ML: Debug NeoForge Client - 26.4.1",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/launch.py",
+				"neoforge",
+				"26.4.1",
+				"--debug"
 			],
 			"isBackground": true,
 			"presentation": {
@@ -88,13 +163,43 @@
 		{
 			"label": "ML: Debug Fabric Client - 26.4",
 			"type": "process",
-			"command": "${workspaceFolder}/gradlew",
-			"windows": {
-				"command": "${workspaceFolder}/gradlew.bat"
-			},
+			"command": "python",
 			"args": [
-				":fabric:26.4:runClient",
-				"--debug-jvm"
+				"tools/launch.py",
+				"fabric",
+				"26.4",
+				"--debug"
+			],
+			"isBackground": true,
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"clear": true
+			},
+			"problemMatcher": {
+				"pattern": {
+					"regexp": "^____never____$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"message": 4
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": ".",
+					"endsPattern": "Listening for transport dt_socket at address"
+				}
+			}
+		},
+		{
+			"label": "ML: Debug Fabric Client - 26.4.1",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/launch.py",
+				"fabric",
+				"26.4.1",
+				"--debug"
 			],
 			"isBackground": true,
 			"presentation": {
@@ -120,13 +225,43 @@
 		{
 			"label": "ML: Debug Forge Client - 26.4",
 			"type": "process",
-			"command": "${workspaceFolder}/gradlew",
-			"windows": {
-				"command": "${workspaceFolder}/gradlew.bat"
-			},
+			"command": "python",
 			"args": [
-				":forge:26.4:runClient",
-				"-PneroshipsDebug"
+				"tools/launch.py",
+				"forge",
+				"26.4",
+				"--debug"
+			],
+			"isBackground": true,
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"clear": true
+			},
+			"problemMatcher": {
+				"pattern": {
+					"regexp": "^____never____$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"message": 4
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": ".",
+					"endsPattern": "Listening for transport dt_socket at address"
+				}
+			}
+		},
+		{
+			"label": "ML: Debug Forge Client - 26.4.1",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/launch.py",
+				"forge",
+				"26.4.1",
+				"--debug"
 			],
 			"isBackground": true,
 			"presentation": {
@@ -152,12 +287,12 @@
 		{
 			"label": "ML: Run Server (pick loader+MC)",
 			"type": "process",
-			"command": "${workspaceFolder}/gradlew",
-			"windows": {
-				"command": "${workspaceFolder}/gradlew.bat"
-			},
+			"command": "python",
 			"args": [
-				":${input:mlLoader}:${input:mlMcVersion}:runServer"
+				"tools/launch.py",
+				"${input:mlLoader}",
+				"${input:mlMcVersion}",
+				"--server"
 			],
 			"presentation": {
 				"reveal": "always",
@@ -167,7 +302,7 @@
 			"problemMatcher": []
 		},
 		{
-			"label": "ML: Build all 3 cells",
+			"label": "ML: Build all 6 cells",
 			"type": "process",
 			"command": "${workspaceFolder}/gradlew",
 			"windows": {
@@ -175,8 +310,11 @@
 			},
 			"args": [
 				":neoforge:26.4:build",
+				":neoforge:26.4.1:build",
 				":forge:26.4:build",
-				":fabric:26.4:build"
+				":forge:26.4.1:build",
+				":fabric:26.4:build",
+				":fabric:26.4.1:build"
 			],
 			"group": "build",
 			"presentation": {
@@ -210,9 +348,10 @@
 			"type": "pickString",
 			"description": "Minecraft version",
 			"options": [
-				"26.4"
+				"26.4",
+				"26.4.1"
 			],
-			"default": "26.4"
+			"default": "26.4.1"
 		},
 		{
 			"id": "mlLoader",
