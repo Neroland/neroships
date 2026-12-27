@@ -25,6 +25,7 @@ import za.co.neroland.nerolandcore.data.SavedDataRecovery;
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.combat.SeaLife;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.transfer.ShipJournal;
@@ -98,6 +99,14 @@ public final class ShipStore extends SavedData {
                 .apply(i, Flying::new));
     }
 
+    /** What dangerous seas left on one ship. */
+    private record Sea(int ship, SeaLife life) {
+        static final Codec<Sea> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("ship").forGetter(Sea::ship),
+                SeaLife.MAP_CODEC.forGetter(Sea::life))
+                .apply(i, Sea::new));
+    }
+
     public static final Codec<ShipStore> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("schema", SCHEMA).forGetter(s -> SCHEMA),
             Codec.INT.optionalFieldOf("next_id", 1).forGetter(s -> s.nextId),
@@ -106,7 +115,8 @@ public final class ShipStore extends SavedData {
             GallerySite.CODEC.optionalFieldOf("gallery").forGetter(s -> Optional.ofNullable(s.gallery)),
             Route.CODEC.listOf().optionalFieldOf("voyages", List.of()).forGetter(ShipStore::routes),
             Service.CODEC.listOf().optionalFieldOf("ferries", List.of()).forGetter(ShipStore::services),
-            Flying.CODEC.listOf().optionalFieldOf("flying", List.of()).forGetter(ShipStore::flying))
+            Flying.CODEC.listOf().optionalFieldOf("flying", List.of()).forGetter(ShipStore::flying),
+            Sea.CODEC.listOf().optionalFieldOf("seas", List.of()).forGetter(ShipStore::seaRows))
             .apply(i, ShipStore::new));
 
     private int nextId = 1;
@@ -115,6 +125,8 @@ public final class ShipStore extends SavedData {
     private final Map<Integer, Ferry> ferries = new TreeMap<>();
     /** Ships in the air or on land; a ship that is not here floats. */
     private final Map<Integer, Flight.Phase> flights = new TreeMap<>();
+    /** Peace, hull damage and pirates; a ship that is not here has none of them. */
+    private final Map<Integer, SeaLife> seas = new TreeMap<>();
     private ShipJournal journal;
     private GallerySite gallery;
 
@@ -122,7 +134,8 @@ public final class ShipStore extends SavedData {
     }
 
     private ShipStore(int schema, int nextId, List<ShipRecord> ships, Optional<ShipJournal> journal,
-            Optional<GallerySite> gallery, List<Route> voyages, List<Service> ferries, List<Flying> flying) {
+            Optional<GallerySite> gallery, List<Route> voyages, List<Service> ferries, List<Flying> flying,
+            List<Sea> seas) {
         this.nextId = Math.max(1, nextId);
         for (ShipRecord r : ships) {
             this.ships.put(r.id(), r);
@@ -145,6 +158,17 @@ public final class ShipStore extends SavedData {
                 this.flights.put(f.ship(), f.landed() ? Flight.Phase.LANDED : Flight.Phase.AIRBORNE);
             }
         }
+        for (Sea s : seas) {
+            if (this.ships.containsKey(s.ship())) {
+                this.seas.put(s.ship(), s.life());
+            }
+        }
+    }
+
+    private List<Sea> seaRows() {
+        List<Sea> out = new ArrayList<>();
+        seas.forEach((ship, life) -> out.add(new Sea(ship, life)));
+        return out;
     }
 
     private List<Flying> flying() {
@@ -219,6 +243,7 @@ public final class ShipStore extends SavedData {
         voyages.remove(id);
         ferries.remove(id);
         flights.remove(id);
+        seas.remove(id);
         if (ships.remove(id) != null) {
             setDirty();
         }
@@ -278,6 +303,35 @@ public final class ShipStore extends SavedData {
             flights.put(id, phase);
         }
         setDirty();
+    }
+
+    /** Peace, hull damage and pirate state of ship {@code id}. */
+    public SeaLife sea(int id) {
+        return seas.getOrDefault(id, SeaLife.NONE);
+    }
+
+    /** Keeps {@code life} for ship {@code id} (nothing for a ship that is not stored). */
+    public void setSea(int id, SeaLife life) {
+        if (!ships.containsKey(id) || life.equals(sea(id))) {
+            return;
+        }
+        if (life.plain()) {
+            seas.remove(id);
+        } else {
+            seas.put(id, life);
+        }
+        setDirty();
+    }
+
+    /** Every ship with a pirate state, whatever its stage. */
+    public List<ShipRecord> pirates() {
+        List<ShipRecord> out = new ArrayList<>();
+        seas.forEach((id, life) -> {
+            if (life.pirate().isPresent()) {
+                out.add(ships.get(id));
+            }
+        });
+        return out;
     }
 
     /** The lowest first-layout plot index no record in {@code dimension} uses. */

@@ -15,6 +15,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.item.BoardingLineItem;
 import za.co.neroland.neroships.item.BuoyItem;
 import za.co.neroland.neroships.item.CaptainsLogItem;
 import za.co.neroland.neroships.item.SextantItem;
@@ -88,6 +89,7 @@ public final class ModItems {
         return switch (row.id()) {
             case "sextant" -> new SextantItem(p);
             case "captains_log" -> new CaptainsLogItem(p);
+            case "boarding_line" -> new BoardingLineItem(p);
             case "boatswains_whistle" -> new WhistleItem(p);
             default -> new ShipItem(p);
         };

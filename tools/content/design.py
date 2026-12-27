@@ -488,6 +488,24 @@ block("signal_cannon", "Signal Cannon", "deck_fittings", "horizontal", "Use it w
                 "particles at the muzzle (the facing side, 3 pixels beyond the block, y 7.5/16), 40-tick "
                 "cooldown per block. Without gunpowder: an overlay hint. No projectile, no damage, no block "
                 "change. Aboard a ship the sound and smoke play at the ship's world position.")
+block("deck_cannon", "Deck Cannon", "deck_fittings", "horizontal", "Load it with a shot, then use it to fire.",
+      "The Deck Cannon is a heavy iron gun on an oak truck carriage; load it with round, chain or grapple shot and it fires where you look, over the side it faces.",
+      STEEL, [shaped(["  H", "HHH", "BDB"], {"H": "minecraft:iron_block", "B": B, "D": D})],
+      properties={"facing": FACING["facing"], "loaded": ["none", "round", "chain", "grapple"]}, facing_rule="player",
+      shape=[[2, 0, 0, 14, 13, 16]], waterloggable=True, tags=["deck_fittings"], highlight="machines",
+      traits=["deck_cannon"],
+      behaviour="Using it with a shot loads it (one shot, taken outside creative); using it loaded fires along the "
+                "player's look, within 35 degrees of the facing side and -10 to +35 degrees up. A rising redstone edge "
+                "fires it straight ahead. It rests 80 ticks, then a gun aboard a ship takes the same shot again from "
+                "the ship's cargo holds. Shots never break blocks of the world.")
+block("salvage_winch", "Salvage Winch", "deck_fittings", "horizontal", "Brings up goods from wrecks below.",
+      "The Salvage Winch lowers a hook over the side and brings up, item by item, what lies in sunken ships and in wrecks nobody has opened yet.",
+      STEEL, [shaped(["IIR", "IBR", "LHL"], {"I": I, "R": R, "B": B, "L": L, "H": "minecraft:hopper"})],
+      properties=FACING, facing_rule="player", shape=[[1, 0, 1, 15, 4, 15], [4, 4, 4, 12, 16, 12]], waterloggable=True,
+      tags=["deck_fittings"], highlight="machines", traits=["winch"], block_entity="salvage_winch",
+      behaviour="Block entity 'salvage_winch' with nine slots. Aboard a ship at rest, or on land, it looks for a wreck "
+                "within 8 blocks and 48 down, in loaded chunks only, and moves one stack every 40 ticks. Never a "
+                "container a player owns: only beaten ships' holds and chests whose loot nobody has rolled.")
 block("fog_horn", "Fog Horn", "deck_fittings", "horizontal", "Use it to sound the horn.",
       "The Fog Horn is a brass trumpet on a bracket; use it, or power it, to sound a long low note.",
       BRASS, [shaped(["BB ", "BBG", " S "], {"B": B, "G": "minecraft:copper_block", "S": S})],
@@ -532,6 +550,12 @@ for key, label, extra, desc in (("seabird", "Seabird", "minecraft:feather", "a w
           properties=FACING, facing_rule="wall", shape=[[4, 0, 0, 12, 16, 16]], waterloggable=True,
           tags=["figureheads"], traits=["needs_support"],
           behaviour="facing is the way it looks; it is placed on the side of a block and needs that block behind it.")
+block("tidewyrm_figurehead", "Tidewyrm Figurehead", "decor", "horizontal", "Carved round a scale of the Tidewyrm.",
+      "The Tidewyrm Figurehead is the horned head of the great sea wyrm with its jaws wide open, for a ship that has beaten one.",
+      WOOD, [shaped(["XX ", "LLL", " L "], {"X": "neroships:wyrmscale", "L": L})],
+      properties=FACING, facing_rule="wall", shape=[[2, 0, 0, 14, 16, 16]], waterloggable=True,
+      tags=["figureheads"], traits=["needs_support"],
+      behaviour="facing is the way it looks; it is placed on the side of a block and needs that block behind it.")
 block("propeller", "Propeller", "decor", "horizontal", "A brass four-blade propeller.",
       "The Propeller is a brass four-blade screw on a shaft, mounted on the stern; aboard a ship that is under way it spins.",
       BRASS, [shaped([" I ", "IBI", " I "], {"I": I, "B": B})],
@@ -692,6 +716,22 @@ item("tar_bucket", "Tar Bucket", "Crafting material: tar for sealing planks. Giv
      "The Tar Bucket seals planks; crafting with it hands the empty bucket back.",
      [shapeless(["minecraft:bucket", "#minecraft:coals", "#minecraft:coals"])], stack_size=16,
      craft_remainder="minecraft:bucket", behaviour="Item with craftRemainder minecraft:bucket.")
+item("round_shot", "Round Shot", "For a Deck Cannon. Breaks hulls and hurts what it hits.",
+     "Round Shot is an iron ball with its powder; from a Deck Cannon it cracks and holes a hull and wounds what it hits.",
+     [shaped([" I ", "IGI", " I "], {"I": I, "G": "minecraft:gunpowder"}, 4)], stack_size=16, tags=["cannon_shots"])
+item("chain_shot", "Chain Shot", "For a Deck Cannon. Slows the ship it hits.",
+     "Chain Shot is two half balls on a chain; it tears at a ship's rigging and slows her for a quarter of a minute.",
+     [shaped(["N N", "IGI", "N N"], {"I": I, "N": N, "G": "minecraft:gunpowder"}, 3)], stack_size=16, tags=["cannon_shots"])
+item("grapple_shot", "Grapple Shot", "For a Deck Cannon. Pulls two ships together.",
+     "Grapple Shot is a four-armed hook on a line; it catches in a hull and draws the two ships together for boarding.",
+     [shaped([" I ", "IRI", " G "], {"I": I, "R": R, "G": "minecraft:gunpowder"}, 2)], stack_size=16, tags=["cannon_shots"])
+item("boarding_line", "Boarding Line", "Use it at a deck up to 20 blocks away to swing across.",
+     "The Boarding Line is a hook on a rope; use it while you look at a deck within 20 blocks and it swings you across.",
+     [shaped([" IN", " RI", "R  "], {"I": I, "N": N, "R": R})], stack_size=1, tags=[], highlight="tools",
+     behaviour="On use: finds the ship block looked at within 20 blocks and throws the player there in one arc. No fall "
+               "damage on landing. 60-tick cooldown.")
+item("wyrmscale", "Wyrmscale", "A scale of the Tidewyrm. Crafting material.",
+     "Wyrmscale is a hand-sized blue-green scale; only the Tidewyrm drops it.", [], stack_size=64)
 item("sextant", "Sextant", "Use it to read your heading. Shows no coordinates.",
      "The Sextant reads the heading you face as degrees and a compass point; it never shows coordinates.",
      [shaped(["B G", " B ", "BBB"], {"B": B, "G": G})], stack_size=1, tags=[], highlight="tools", traits=["shows_heading"],

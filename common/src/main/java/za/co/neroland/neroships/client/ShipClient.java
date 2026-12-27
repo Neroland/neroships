@@ -46,6 +46,9 @@ public final class ShipClient implements ClientSink {
         if (mc.gui.screen() == null && mc.options.keyShift.isDown()) {
             flags |= Steering.RELEASE;
         }
+        if (mc.gui.screen() == null && ShipKeys.BROADSIDE.isDown()) {
+            flags |= Steering.FIRE;
+        }
         if (flags != lastSent) {
             Services.NETWORK.sendToServer(new ShipPayloads.PilotInput(flags));
             lastSent = flags;
@@ -115,6 +118,11 @@ public final class ShipClient implements ClientSink {
     @Override
     public void buoy(ShipPayloads.ShipBuoy p) {
         ClientShips.buoy(p);
+    }
+
+    @Override
+    public void hullMarks(ShipPayloads.HullMarks p) {
+        ClientShips.hullMarks(p);
     }
 
     @Override

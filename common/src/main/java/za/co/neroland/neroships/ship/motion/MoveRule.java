@@ -41,7 +41,18 @@ public final class MoveRule {
 
     /** Why a pose is or is not clear. */
     public enum Verdict {
-        CLEAR, BLOCKED, SHALLOW, UNLOADED
+        CLEAR, BLOCKED, SHALLOW, UNLOADED,
+        /** Another ship is in the way. */
+        SHIP
+    }
+
+    /** What stands in the way besides the world: the other ships. */
+    @FunctionalInterface
+    public interface Obstacles {
+        Obstacles NONE = pose -> false;
+
+        /** Whether the ship may not move to {@code pose}. */
+        boolean refuse(ShipPose pose);
     }
 
     /** Which candidate {@link #resolve} took. */
@@ -167,10 +178,16 @@ public final class MoveRule {
     /** {@link #resolve} with the water test for a ship floating at a draft. */
     public static Outcome resolve(Hull hull, Point3 pivot, ShipPose from, ShipPose to, Water minWaterDepth,
             MoveProbe probe) {
+        return resolve(hull, pivot, from, to, minWaterDepth, probe, Obstacles.NONE);
+    }
+
+    /** {@link #resolve} that also keeps clear of {@code others}. */
+    public static Outcome resolve(Hull hull, Point3 pivot, ShipPose from, ShipPose to, Water minWaterDepth,
+            MoveProbe probe, Obstacles others) {
         if (same(from, to)) {
             return new Outcome(from, Kind.NONE, Verdict.CLEAR);
         }
-        Verdict steered = check(hull, pivot, to, minWaterDepth, probe);
+        Verdict steered = others.refuse(to) ? Verdict.SHIP : check(hull, pivot, to, minWaterDepth, probe);
         if (steered == Verdict.CLEAR) {
             return new Outcome(to, Kind.FULL, steered);
         }
@@ -191,7 +208,8 @@ public final class MoveRule {
             kinds.add(Kind.SLIDE_Z);
         }
         for (int i = 0; i < poses.size(); i++) {
-            if (check(hull, pivot, poses.get(i), minWaterDepth, probe) == Verdict.CLEAR) {
+            if (!others.refuse(poses.get(i))
+                    && check(hull, pivot, poses.get(i), minWaterDepth, probe) == Verdict.CLEAR) {
                 return new Outcome(poses.get(i), kinds.get(i), steered);
             }
         }

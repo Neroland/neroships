@@ -286,6 +286,22 @@ def build():
         box(7.6, 10.9, 0.3, 8.4, 11.4, 2.5, "paint_red"),
     ], SP)
 
+    # tidewyrm: a broad horned head with the jaws wide open, frills at the neck
+    TW, TB = "figurehead_tidewyrm", "wyrm_belly"
+    m["tidewyrm_figurehead"] = model([
+        box(4, 1, 11, 12, 12, 16, TW), box(5, 0, 12, 11, 1, 16, TB),
+        box(4.5, 7, 6, 11.5, 13.5, 11, TW), box(4, 9.5, 1, 12, 13.5, 6, TW), box(5, 9.75, 0, 11, 12.5, 1, TW),
+        box(4.5, 4, 1.5, 11.5, 6, 10.5, TB, rot=("x", -22.5, [8, 6, 10])),
+        box(5, 8.75, 0.5, 5.75, 9.75, 1.25, "paint_white"), box(10.25, 8.75, 0.5, 11, 9.75, 1.25, "paint_white"),
+        box(4.5, 8.5, 3, 5.25, 9.5, 3.75, "paint_white"), box(10.75, 8.5, 3, 11.5, 9.5, 3.75, "paint_white"),
+        box(6.5, 6.25, 3, 9.5, 7, 9, "paint_red"),
+        box(3.6, 11, 3, 4.1, 12.5, 4.75, "glow_warm"), box(11.9, 11, 3, 12.4, 12.5, 4.75, "glow_warm"),
+        box(4.5, 13, 6, 5.75, 16, 9, "limed_horn", rot=("x", 22.5, [5, 13, 7])),
+        box(10.25, 13, 6, 11.5, 16, 9, "limed_horn", rot=("x", 22.5, [11, 13, 7])),
+        box(2, 4, 11, 4, 13, 11.75, "sail_cyan"), box(12, 4, 11, 14, 13, 11.75, "sail_cyan"),
+        box(7.5, 13, 5, 8.5, 15, 15, "sail_cyan"),
+    ], TW)
+
     # --- rigging ---
     m["flagpole"] = model([box(7, 0, 7, 9, 16, 9, "steel_mast_side")], "steel_mast_side")
     for name, side, endt in (("wooden_mast", "wooden_mast_side", "wooden_mast_end"),
@@ -524,6 +540,26 @@ def build():
     # signal cannon: an iron gun on a stepped wooden truck carriage; the muzzle is on the facing side
     def truck(x, z):
         return [box(x, 0, z, x + 1, 4, z + 4, W), box(x - 0.25, 1.5, z + 1.5, x + 1.25, 2.5, z + 2.5, IR)]
+    # deck cannon: a heavy gun with brass rings on a stepped oak carriage, its muzzle over the facing side
+    m["deck_cannon"] = model([
+        box(3, 2, 4, 5, 8, 16, W), box(11, 2, 4, 13, 8, 16, W), box(3, 8, 4, 5, 9.5, 11, W), box(11, 8, 4, 13, 9.5, 11, W),
+        box(5, 2, 5, 11, 4, 15, W), box(2.75, 5, 13, 13.25, 6, 14, IR),
+        box(5.25, 6, 0, 10.75, 11.5, 10, IR), box(4.5, 5.25, 9, 11.5, 12.25, 14, IR),
+        box(4.75, 5.5, -3, 11.25, 12, 0, IR), box(6.25, 7, -3.1, 9.75, 10.5, -3, PK, only=("north",)),
+        box(5, 5.75, 2, 11, 11.75, 3, BR), box(5, 5.75, 7, 11, 11.75, 8, BR), box(4.25, 5, 13, 11.75, 12.5, 14, BR),
+        box(2.5, 7.75, 6.5, 13.5, 9.75, 8.5, IR), box(7, 8, 14, 9, 10, 16, IR), box(7.5, 12.25, 12, 8.5, 13, 13, BR),
+    ] + [box(x, 0, z, x + 1.5, 4, z + 4, W) for x in (1.5, 13) for z in (4.5, 11.5)]
+      + [box(x, 1.5, z + 1.5, x + 0.5, 2.5, z + 2.5, IR) for x in (1.1, 14.4) for z in (4.5, 11.5)], IR)
+    # salvage winch: a drum of rope between two iron cheeks and a jib with a pulley and hook over the facing side
+    m["salvage_winch"] = model([
+        box(1, 0, 1, 15, 2, 15, W), box(1.5, 2, 2, 14.5, 3, 14, IR),
+        box(2.5, 3, 5, 4, 13, 13, "marker_stripes"), box(12, 3, 5, 13.5, 13, 13, "marker_stripes"),
+        box(4, 5, 6, 12, 11, 12, RP), box(4, 4.5, 6.5, 12, 11.5, 11.5, RP), box(4, 4, 5.5, 4.75, 12, 12.5, BR),
+        box(11.25, 4, 5.5, 12, 12, 12.5, BR), box(13.5, 7.5, 8.5, 15, 8.5, 9.5, IR), box(14.5, 7.5, 8.5, 15.5, 12, 9.5, IR),
+        box(7, 11, 9, 9, 13, 11, IR), box(6.75, 12.5, -4, 9.25, 15, 13, IR), box(6.25, 11.5, -5, 9.75, 15.5, -3, BR),
+        box(7.6, 3, -4.4, 8.4, 11.5, -3.6, RP), box(7, 1.5, -5, 9, 3, -3, BR), box(7.5, 0, -4.5, 8.5, 1.5, -3.5, IR),
+        box(7.5, 0, -3.5, 8.5, 1, -2, IR),
+    ], IR)
     m["signal_cannon"] = model([
         box(4.5, 2, 4, 6, 6.5, 14, W), box(10, 2, 4, 11.5, 6.5, 14, W),
         box(4.5, 6.5, 4, 6, 7.5, 9, W), box(10, 6.5, 4, 11.5, 7.5, 9, W),

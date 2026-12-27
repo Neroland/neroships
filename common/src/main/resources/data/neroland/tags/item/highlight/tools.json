@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "neroships:boarding_line",
     "neroships:sextant",
     "neroships:captains_log",
     "neroships:boatswains_whistle"

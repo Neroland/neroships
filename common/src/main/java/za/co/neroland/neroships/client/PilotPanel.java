@@ -39,6 +39,8 @@ public final class PilotPanel {
     private static final int BERTH_HEIGHT = 3 + 3 * LINE;
     /** Added below for a ship with Lift Drives: a rule, her height, the room under her and the drives' charge. */
     private static final int FLIGHT_HEIGHT = 3 + 3 * LINE;
+    /** Added below for a ship with Deck Cannons: a rule and her loaded guns to each side. */
+    private static final int GUNS_HEIGHT = 3 + LINE;
     /** The drives' charge below which the panel warns, in percent. */
     private static final int LOW_ENERGY = (int) (Flight.LOW_ENERGY * 100);
     /** Room for a line: the width less the text's left inset and a right margin. */
@@ -97,6 +99,9 @@ public final class PilotPanel {
         if (h.flight().set()) {
             height += FLIGHT_HEIGHT;
         }
+        if (h.guns().set()) {
+            height += GUNS_HEIGHT;
+        }
         bottom = y + height;
         graphics.fill(x, y, x + WIDTH, y + height, PANEL);
         graphics.fill(x, y, x + WIDTH, y + 1, EDGE);
@@ -149,6 +154,13 @@ public final class PilotPanel {
             graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);
             flight(graphics, font, h.flight(), tx, ty + 3);
             ty += FLIGHT_HEIGHT;
+        }
+        if (h.guns().set()) {
+            graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);
+            boolean ready = h.guns().port() + h.guns().starboard() > 0;
+            line(graphics, font, Component.translatable("neroships.pilot.panel.guns", h.guns().port(),
+                    h.guns().starboard()), tx, ty + 3, ready ? TEXT : SUBTLE);
+            ty += GUNS_HEIGHT;
         }
         if (h.course().set()) {
             graphics.fill(tx, ty, x + WIDTH - 5, ty + 1, EDGE);

@@ -101,6 +101,7 @@ public final class ShipRenderer {
             }
             submitBlockEntities(level, ship, pose, camera, partialTick, blockEntities, poseStack, collector, state);
             ShipWater.submit(level, ship, pose, poseStack, collector);
+            ShipDamage.submit(level, ship, pose, poseStack, collector);
             poseStack.popPose();
         }
     }
@@ -143,6 +144,7 @@ public final class ShipRenderer {
             }
             renderBlockEntities(level, ship, pose, camera, partialTick, blockEntities, poseStack, buffers);
             ShipWater.render(level, ship, pose, poseStack, buffers);
+            ShipDamage.render(level, ship, pose, poseStack, buffers);
             poseStack.popPose();
         }
     }

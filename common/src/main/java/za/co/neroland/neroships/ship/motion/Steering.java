@@ -28,6 +28,8 @@ public final class Steering {
     public static final int MASK = FORWARD | BACK | LEFT | RIGHT | STOP | DESCEND;
     /** Input flag outside {@link #MASK}: leave the wheel (the sneak key). */
     public static final int RELEASE = 32;
+    /** The broadside key: never held as steering, answered once per press. */
+    public static final int FIRE = 128;
 
     /** Ticks from rest to top speed. */
     public static final int ACCEL_TICKS = 40;

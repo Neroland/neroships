@@ -31,16 +31,16 @@ public final class GalleryContentLayout {
     record Segment(String group, int from, int to) {
     }
 
-    /** Each column's segments, top (north) to bottom; the hull and the deck fittings are split over two columns. */
+    /** Each column's segments, top (north) to bottom; the hull and the deck fittings are split over more than one column. */
     static final List<List<Segment>> PLAN = List.of(
             List.of(all("helms"), all("rigging")),
             List.of(all("planking")),
             List.of(new Segment("hull", 0, 19)),
-            List.of(new Segment("hull", 19, 24), all("decor")),
+            List.of(new Segment("hull", 19, 24), all("harbour")),
             List.of(all("access")),
-            List.of(new Segment("deck_fittings", 0, 19)),
-            List.of(new Segment("deck_fittings", 19, 24), all("harbour")),
-            List.of(all("items")));
+            List.of(all("items"), new Segment("deck_fittings", 0, 6)),
+            List.of(new Segment("deck_fittings", 6, 25)),
+            List.of(new Segment("deck_fittings", 25, 26), all("decor")));
 
     /**
      * One exhibit: a block or an item frame at {@code at}, in {@code column}. {@code cells} are every cell the exhibit

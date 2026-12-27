@@ -58,11 +58,12 @@ class ShipPayloadsTest {
     @Test
     void pilotPayloadsRoundTrip() {
         ShipPayloads.PilotHud h = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.ANCHORING, 3.5f, 271.25f,
-                ShipPayloads.PilotCourse.NONE, ShipPayloads.PilotFlight.NONE);
+                ShipPayloads.PilotCourse.NONE, ShipPayloads.PilotFlight.NONE, ShipPayloads.PilotGuns.NONE);
         assertEquals(h, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, h));
         ShipPayloads.PilotHud bound = new ShipPayloads.PilotHud(4, 5, ShipPayloads.PilotHud.UNDER_WAY, 3.5f, 271.25f,
                 new ShipPayloads.PilotCourse(true, "Northport", 812.5f, 45f, "neroships.star.end", 40),
-                new ShipPayloads.PilotFlight(true, Flight.Phase.AIRBORNE, -12, -1, 87, 200));
+                new ShipPayloads.PilotFlight(true, Flight.Phase.AIRBORNE, -12, -1, 87, 200),
+                new ShipPayloads.PilotGuns(8, 3, 4));
         assertEquals(bound, roundTrip(ShipPayloads.PilotHud.STREAM_CODEC, bound));
         ShipPayloads.RouteStop port = new ShipPayloads.RouteStop("Northport", 812.5f, 45f, "", false,
                 CargoOrder.UNLOAD);

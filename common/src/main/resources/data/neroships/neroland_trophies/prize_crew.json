@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:grapple_shot",
+  "tier": "gold",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroships:first_prize"
+  },
+  "hidden": false,
+  "title": "trophy.neroships.prize_crew.title",
+  "description": "trophy.neroships.prize_crew.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 90
+}

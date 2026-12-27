@@ -16,6 +16,7 @@ import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.ship.Heading;
 import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.crew.ShipNames;
+import za.co.neroland.neroships.ship.damage.HullDamage;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -149,6 +150,39 @@ public final class ShipPayloads {
         }
     }
 
+    /** The cracked and holed blocks of a tracked ship's hull, all of them, sent when tracking starts and on a change. */
+    public record HullMarks(int shipId, HullDamage damage) implements CustomPacketPayload {
+        public static final Type<HullMarks> TYPE = payloadType("hull_marks");
+        public static final StreamCodec<FriendlyByteBuf, HullMarks> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.shipId);
+                    b.writeVarInt(p.damage.marks().size());
+                    for (HullDamage.Mark m : p.damage.marks().values()) {
+                        b.writeVarInt(m.cell().x());
+                        b.writeVarInt(m.cell().y());
+                        b.writeVarInt(m.cell().z());
+                        b.writeBoolean(m.hole());
+                    }
+                }, b -> {
+                    int ship = b.readVarInt();
+                    int n = b.readVarInt();
+                    if (n < 0 || n > HullDamage.MAX_MARKS) {
+                        throw new IllegalArgumentException("Too many hull marks: " + n);
+                    }
+                    List<HullDamage.Mark> marks = new ArrayList<>(n);
+                    for (int i = 0; i < n; i++) {
+                        marks.add(new HullDamage.Mark(new Cell(b.readVarInt(), b.readVarInt(), b.readVarInt()), 1,
+                                b.readBoolean()));
+                    }
+                    return new HullMarks(ship, HullDamage.of(marks));
+                });
+
+        @Override
+        public Type<HullMarks> type() {
+            return TYPE;
+        }
+    }
+
     /** Which ship the receiving player now pilots; {@code 0} when none. */
     public record PilotState(int shipId) implements CustomPacketPayload {
         public static final Type<PilotState> TYPE = payloadType("pilot_state");
@@ -261,6 +295,31 @@ public final class ShipPayloads {
     }
 
     /**
+     * A ship's Deck Cannons as her pilot sees them.
+     *
+     * @param aboard    how many she has; 0 when she carries none
+     * @param port      how many stand loaded to port
+     * @param starboard how many stand loaded to starboard
+     */
+    public record PilotGuns(int aboard, int port, int starboard) {
+        public static final PilotGuns NONE = new PilotGuns(0, 0, 0);
+
+        public boolean set() {
+            return aboard > 0;
+        }
+
+        static void write(FriendlyByteBuf b, PilotGuns g) {
+            b.writeVarInt(g.aboard);
+            b.writeVarInt(g.port);
+            b.writeVarInt(g.starboard);
+        }
+
+        static PilotGuns read(FriendlyByteBuf b) {
+            return new PilotGuns(b.readVarInt(), b.readVarInt(), b.readVarInt());
+        }
+    }
+
+    /**
      * The pilot panel, sent to the pilot a few times a second.
      *
      * @param throttle the telegraph step's ordinal ({@code ship.motion.Throttle})
@@ -270,9 +329,10 @@ public final class ShipPayloads {
      * @param bearing  the bow's bearing, clockwise degrees from north
      * @param course   the way to the next stop
      * @param flight   height and energy, for a ship that flies
+     * @param guns     the ship's Deck Cannons
      */
     public record PilotHud(int shipId, int throttle, int anchor, float speed, float bearing, PilotCourse course,
-            PilotFlight flight) implements CustomPacketPayload {
+            PilotFlight flight, PilotGuns guns) implements CustomPacketPayload {
         public static final int UNDER_WAY = 0;
         public static final int ANCHORING = 1;
         public static final int ANCHORED = 2;
@@ -286,9 +346,10 @@ public final class ShipPayloads {
                     b.writeFloat(p.bearing);
                     PilotCourse.write(b, p.course);
                     PilotFlight.write(b, p.flight);
+                    PilotGuns.write(b, p.guns);
                 },
                 b -> new PilotHud(b.readVarInt(), b.readUnsignedByte(), b.readUnsignedByte(), b.readFloat(),
-                        b.readFloat(), PilotCourse.read(b), PilotFlight.read(b)));
+                        b.readFloat(), PilotCourse.read(b), PilotFlight.read(b), PilotGuns.read(b)));
 
         @Override
         public Type<PilotHud> type() {

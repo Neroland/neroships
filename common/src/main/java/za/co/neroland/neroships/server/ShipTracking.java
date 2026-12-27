@@ -25,6 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import za.co.neroland.neroships.network.ShipNetwork;
 import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.damage.HullDamage;
 import za.co.neroland.neroships.ship.deck.DeckHold;
 import za.co.neroland.neroships.ship.motion.TrackingRange;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -56,6 +57,7 @@ public final class ShipTracking {
         ShipPose sent;
         ShipPayloads.ShipBuoy buoy;
         String name;
+        HullDamage damage = HullDamage.NONE;
         boolean ready;
         /** Whether every plot chunk has gone out once. */
         boolean complete;
@@ -156,7 +158,7 @@ public final class ShipTracking {
                 v = new Viewer(player);
                 VIEWERS.put(player.getUUID(), v);
             }
-            update(v, ships, range, bobbing);
+            update(v, store, ships, range, bobbing);
             if (v.ships.isEmpty() && v.delivered.isEmpty()) {
                 VIEWERS.remove(player.getUUID());
             }
@@ -165,7 +167,7 @@ public final class ShipTracking {
         refreshFastPath();
     }
 
-    private static void update(Viewer v, List<ShipRecord> ships, double range, float bobbing) {
+    private static void update(Viewer v, ShipStore store, List<ShipRecord> ships, double range, float bobbing) {
         ServerPlayer player = v.player;
         Set<Integer> seen = new HashSet<>();
         for (ShipRecord ship : ships) {
@@ -192,11 +194,13 @@ public final class ShipTracking {
                     v.ships.put(ship.id(), t);
                     sendBuoy(player, t, ship, bobbing);
                     sendName(player, t, ship);
+                    sendMarks(player, t, ship, store);
                 }
                 continue;
             }
             sendBuoy(player, t, ship, bobbing);
             sendName(player, t, ship);
+            sendMarks(player, t, ship, store);
             if (!samePose(t.sent, pose)) {
                 ShipNetwork.send(player, new ShipPayloads.ShipMove(ship.id(), pose));
                 t.sent = pose;
@@ -267,6 +271,14 @@ public final class ShipTracking {
                 (float) (Math.round(s.localWaterline() * 20) / 20.0), (float) flood);
         if (!now.equals(t.buoy) && ShipNetwork.send(player, now)) {
             t.buoy = now;
+        }
+    }
+
+    /** Sends the damage to the ship's hull to a tracking player when it has changed. */
+    private static void sendMarks(ServerPlayer player, Tracked t, ShipRecord ship, ShipStore store) {
+        HullDamage damage = store.sea(ship.id()).damage();
+        if (!damage.equals(t.damage) && ShipNetwork.send(player, new ShipPayloads.HullMarks(ship.id(), damage))) {
+            t.damage = damage;
         }
     }
 

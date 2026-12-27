@@ -33,6 +33,7 @@ public final class ShipPilots {
         final ServerPlayer player;
         final int shipId;
         int flags;
+        boolean firing;
         long windowStart;
         int inWindow;
 
@@ -124,6 +125,11 @@ public final class ShipPilots {
         if (++s.inWindow > INPUTS_PER_SECOND) {
             return;
         }
+        boolean fire = (payload.flags() & Steering.FIRE) != 0;
+        if (fire && !s.firing) {
+            Guns.broadside(sender);
+        }
+        s.firing = fire;
         s.flags = payload.flags() & Steering.MASK;
     }
 

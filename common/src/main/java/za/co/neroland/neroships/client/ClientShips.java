@@ -34,6 +34,7 @@ import za.co.neroland.neroships.platform.Services;
 import za.co.neroland.neroships.ship.buoyancy.Flooding;
 import za.co.neroland.neroships.ship.buoyancy.Heave;
 import za.co.neroland.neroships.ship.fitting.PropellerSpin;
+import za.co.neroland.neroships.ship.damage.HullDamage;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Box3;
 import za.co.neroland.neroships.ship.pose.Point3;
@@ -102,6 +103,9 @@ public final class ClientShips {
         boolean dirty = true;
         int loadedChunks = -1;
         /** The ship's cells for water (null until every plot chunk is here), and what follows from them. */
+        /** Cracked and holed blocks, and the model part drawn for them (see {@code ShipDamage}). */
+        HullDamage damage = HullDamage.NONE;
+        Object damagePart;
         Flooding.Grid waterGrid;
         Flooding.Breach breach;
         int breachLayers = -1;
@@ -278,6 +282,15 @@ public final class ClientShips {
         if (ship != null) {
             ship.buoy = p;
             ship.swell = Heave.swell(ship.id, p.tonnes());
+        }
+    }
+
+    static void hullMarks(ShipPayloads.HullMarks p) {
+        Ship ship = SHIPS.get(p.shipId());
+        if (ship != null) {
+            ship.damage = p.damage();
+            ship.damagePart = null;
+            ship.dirty = true;
         }
     }
 
@@ -596,7 +609,9 @@ public final class ClientShips {
                 for (int z = 0; z < sz; z++) {
                     BlockState state = grid[(y * sx + x) * sz + z];
                     if (!state.isAir()) {
-                        water.set(x, y, z, HullWater.code(state, level, at.set(o.x() + x, o.y() + y, o.z() + z)));
+                        byte code = HullWater.code(state, level, at.set(o.x() + x, o.y() + y, o.z() + z));
+                        water.set(x, y, z, code == Flooding.TIGHT && ship.damage.holed(new Cell(x, y, z))
+                                ? Flooding.HOLE : code);
                     }
                 }
             }

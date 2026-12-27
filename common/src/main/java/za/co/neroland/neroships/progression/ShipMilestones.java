@@ -35,10 +35,16 @@ public final class ShipMilestones {
     public static final Identifier FIRST_CREW = gate("first_crew");
     public static final Identifier BIG_SHIP = gate("big_ship");
     public static final Identifier HEAVY_HAULER = gate("heavy_hauler");
+    public static final Identifier FIRST_PIRATE_BEATEN = gate("first_pirate_beaten");
+    public static final Identifier FIRST_PRIZE = gate("first_prize");
+    public static final Identifier FIRST_SALVAGE = gate("first_salvage");
+    public static final Identifier GRASPER_SLAIN = gate("grasper_slain");
+    public static final Identifier TIDEWYRM_SLAIN = gate("tidewyrm_slain");
 
     /** Every record gate, in the order the wiki lists them. */
     public static final List<Identifier> ALL = List.of(FIRST_LAUNCH, WEIGHED_ANCHOR, FIRST_VOYAGE, FIRST_MOORING,
-            FIRST_DOCKING, FIRST_FLIGHT, FIRST_JOURNEY, ROUTE_COMPLETED, NAMED_SHIP, FIRST_CREW, BIG_SHIP, HEAVY_HAULER);
+            FIRST_DOCKING, FIRST_FLIGHT, FIRST_JOURNEY, ROUTE_COMPLETED, NAMED_SHIP, FIRST_CREW, BIG_SHIP, HEAVY_HAULER,
+            FIRST_PIRATE_BEATEN, FIRST_PRIZE, FIRST_SALVAGE, GRASPER_SLAIN, TIDEWYRM_SLAIN);
 
     /** Blocks sailed as pilot in one server session for {@link #FIRST_VOYAGE}. */
     public static final double VOYAGE_BLOCKS = 256.0;

@@ -217,7 +217,7 @@ public final class CargoHoists {
     // ---- containers --------------------------------------------------------------------------------------------
 
     /** The ship's holds: the containers aboard whose block is in {@code neroships:cargo_holds}, in a fixed order. */
-    private static List<Container> holds(ServerLevel level, ShipRecord ship) {
+    static List<Container> holds(ServerLevel level, ShipRecord ship) {
         Cell o = ship.plotOrigin();
         Cell size = ship.size();
         List<BlockEntity> found = new ArrayList<>();

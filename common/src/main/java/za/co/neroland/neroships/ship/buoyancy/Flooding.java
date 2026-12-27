@@ -7,9 +7,10 @@ import java.util.ArrayDeque;
  * stands aboard, and when the ship sinks. Pure rules over a grid of the ship's cells in ship space; the world side is
  * {@code ShipBuoyancy} (server) and {@code ClientShips} (client).
  * <p>
- * Each cell is {@link #EMPTY} (air), {@link #OPEN} (a block water passes through: a fence, a slab, an open hatch) or
- * {@link #TIGHT} (a full block, or a closed watertight fitting). The <em>hull</em> of a column is every cell at or above
- * its lowest tight block; a cell below that, in a column with no tight block (a rope ladder hanging over the side), or
+ * Each cell is {@link #EMPTY} (air), {@link #OPEN} (a block water passes through: a fence, a slab, an open hatch),
+ * {@link #TIGHT} (a full block, or a closed watertight fitting) or a {@link #HOLE} (a tight block shot through: water
+ * passes it, and it is still part of the hull). The <em>hull</em> of a column is every cell at or above its lowest
+ * tight or holed block; a cell below that, in a column with no tight block (a rope ladder hanging over the side), or
  * beyond the ship's box is outside. The waterline {@code wl} is in ship space: the height of the water's surface over
  * the ship's lowest layer. A cell below it is submerged.
  * <p>
@@ -30,6 +31,7 @@ public final class Flooding {
     public static final byte EMPTY = 0;
     public static final byte OPEN = 1;
     public static final byte TIGHT = 2;
+    public static final byte HOLE = 3;
 
     /** Cell classes. */
     public static final byte OUTSIDE = 0;
@@ -102,10 +104,11 @@ public final class Flooding {
             return inside(x, y, z) ? codes[index(x, y, z)] : EMPTY;
         }
 
-        /** The lowest tight block's y in column {@code (x, z)}, or -1 for a column without one. */
+        /** The lowest tight (or holed) block's y in column {@code (x, z)}, or -1 for a column without one. */
         int lowest(int x, int z) {
             for (int y = 0; y < sy; y++) {
-                if (codes[index(x, y, z)] == TIGHT) {
+                byte code = codes[index(x, y, z)];
+                if (code == TIGHT || code == HOLE) {
                     return y;
                 }
             }
@@ -299,7 +302,8 @@ public final class Flooding {
             for (int x = 0; x < grid.sx(); x++) {
                 for (int z = 0; z < grid.sz(); z++) {
                     int i = grid.index(x, y, z);
-                    if (grid.code(x, y, z) == TIGHT) {
+                    byte code = grid.code(x, y, z);
+                    if (code == TIGHT || code == HOLE) {
                         out[i] = SOLID;
                     } else if (!breach.hull()[i]) {
                         out[i] = OUTSIDE;

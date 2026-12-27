@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:salvage_winch",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroships:first_salvage"
+  },
+  "hidden": false,
+  "title": "trophy.neroships.finders_keepers.title",
+  "description": "trophy.neroships.finders_keepers.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 100
+}

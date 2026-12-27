@@ -138,6 +138,31 @@ public final class NeroShipsConfig {
             "whether a Star Drive reaches only the Nerospace worlds the one at the helm has been to before; false "
                     + "lists every world");
 
+    private static final ConfigValue<Boolean> DANGEROUS_SEAS = SCHEMA.bool(
+            "dangerousSeas", true, true,
+            "sea monsters and pirate ships far from harbour; false makes every sea a peaceful one (as Peaceful does)");
+
+    private static final ConfigValue<Boolean> SEA_MONSTERS = SCHEMA.bool(
+            "seaMonsters", true, true, "whether dangerous seas have Razorfins, Graspers and the Tidewyrm");
+
+    private static final ConfigValue<Boolean> PIRATE_SHIPS = SCHEMA.bool(
+            "pirateShips", true, true, "whether dangerous seas have pirate ships");
+
+    private static final ConfigValue<Double> DANGER_RATE = SCHEMA.doubleRange(
+            "dangerRate", 1.0, 0.0, 10.0, true,
+            "how soon danger finds a ship far from harbour; 2 is twice as soon, 0 never");
+
+    private static final ConfigValue<Integer> HARBOUR_SAFE_RADIUS = SCHEMA.intRange(
+            "harbourSafeRadius", 192, 0, 2048, true,
+            "how far round a Berth Marker and the world spawn the sea is safe, in blocks");
+
+    private static final ConfigValue<Boolean> PRIZE_CAPTURE = SCHEMA.bool(
+            "prizeCapture", true, true, "whether a beaten pirate ship can be claimed at her helm");
+
+    private static final ConfigValue<Boolean> SHIP_COMBAT = SCHEMA.bool(
+            "shipCombat", false, true,
+            "whether cannons may damage other players' ships and, where players may hurt each other, players");
+
     private NeroShipsConfig() {
     }
 
@@ -254,6 +279,39 @@ public final class NeroShipsConfig {
     /** Whether a Star Drive reaches only worlds its pilot has been to. */
     public static boolean starVisitedOnly() {
         return STAR_VISITED.get();
+    }
+
+    /** Whether the seas hold any danger at all. */
+    public static boolean dangerousSeas() {
+        return DANGEROUS_SEAS.get();
+    }
+
+    public static boolean seaMonsters() {
+        return SEA_MONSTERS.get();
+    }
+
+    public static boolean pirateShips() {
+        return PIRATE_SHIPS.get();
+    }
+
+    /** The multiplier on how fast danger builds up on the open sea. */
+    public static double dangerRate() {
+        return DANGER_RATE.get();
+    }
+
+    /** How far round a harbour the sea is safe, in blocks. */
+    public static int harbourSafeRadius() {
+        return HARBOUR_SAFE_RADIUS.get();
+    }
+
+    /** Whether a beaten pirate ship can be claimed. */
+    public static boolean prizeCapture() {
+        return PRIZE_CAPTURE.get();
+    }
+
+    /** Whether players' cannons may harm other players' ships. */
+    public static boolean shipCombat() {
+        return SHIP_COMBAT.get();
     }
 
     /** How much ships afloat bob, 0 to 1. */
