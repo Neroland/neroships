@@ -140,7 +140,7 @@ public class Corsair extends Monster {
         if (isInWater() && lost == SWIM) {
             Vec3 aboard = Boarders.backAboard(level, ship);
             if (aboard != null) {
-                snapTo(aboard.x, aboard.y, aboard.z, getYRot(), 0);
+                this.snapTo(aboard.x, aboard.y, aboard.z, getYRot(), 0);
                 setDeltaMovement(Vec3.ZERO);
                 return;
             }
