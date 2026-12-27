@@ -87,6 +87,7 @@ if (nerolandNode.mc == "26.4.1") {
 
     // Dangerous seas on an open ocean: every monster and a pirate ship against a coaster, with pictures.
     //   ./gradlew :fabric:26.4.1:captureSeas          (shots go to build/seas-capture/)
+    //   -Pseas=pirates: only the pirate ship
     val seasOutDir = layout.buildDirectory.dir("seas-capture")
     tasks.register("captureSeas") {
         group = "gallery"
@@ -98,6 +99,7 @@ if (nerolandNode.mc == "26.4.1") {
         if (hasTask(captureSeasPath)) {
             tasks.named<JavaExec>("runClientGameTest").configure {
                 systemProperty("neroland.seas.capture", "true")
+                systemProperty("neroland.seas.pirates", findProperty("seas") == "pirates")
                 systemProperty("neroland.seas.outDir", seasOutDir.get().asFile.absolutePath)
             }
         }

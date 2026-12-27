@@ -20,6 +20,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
@@ -32,13 +33,17 @@ import za.co.neroland.neroships.command.fixture.FixturePalette;
 import za.co.neroland.neroships.command.fixture.ShipPlan;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.registry.ModEntities;
+import za.co.neroland.neroships.registry.ModItems;
 import za.co.neroland.neroships.server.Pirates;
 import za.co.neroland.neroships.server.SeaMonsters;
+import za.co.neroland.neroships.server.ShipBuoyancy;
+import za.co.neroland.neroships.server.ShipCombat;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.ship.ShipBlocks;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.combat.PirateKind;
+import za.co.neroland.neroships.ship.damage.HullDamage;
 import za.co.neroland.neroships.ship.motion.Throttle;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
@@ -58,8 +63,7 @@ public class DangerousSeasClientGameTest implements FabricClientGameTest {
         if (!Boolean.getBoolean("neroland.seas.capture")) {
             return;
         }
-        ctx.getInput().resizeWindow(1600, 900);
-        ctx.runOnClient(mc -> mc.options.renderDistance().set(7));
+        ctx.getInput().resizeWindow(854, 480);
         try (TestSingleplayerContext sp = ctx.worldBuilder().adjustSettings(ui -> {
             // The player starts on the sea bed: creative, so that nobody drowns while the chunks are drawn.
             ui.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
@@ -73,7 +77,9 @@ public class DangerousSeasClientGameTest implements FabricClientGameTest {
                 return dims.replaceOverworldGenerator(registries, new FlatLevelSource(flat));
             });
         }).create()) {
-            sp.getConnection().waitForChunksRender(true, 6000);
+            ctx.waitTicks(40);
+            ctx.runOnClient(mc -> mc.options.renderDistance().set(8));
+            ctx.waitTicks(160);
             sp.getServer().runCommand("time set 2000");
             sp.getServer().runCommand("difficulty normal");
             sp.getServer().runCommand("effect give @a minecraft:resistance infinite 255 true");
@@ -90,16 +96,43 @@ public class DangerousSeasClientGameTest implements FabricClientGameTest {
                 ShipSailing.weigh(server, ship(server).id());
                 ShipSailing.setThrottle(server, ship(server).id(), Throttle.SLOW_AHEAD);
             });
+            if (Boolean.getBoolean("neroland.seas.pirates")) {
+                pirates(ctx, sp);
+                return;
+            }
             monster(ctx, sp, SeaMonsters.Kind.RAZORFIN, ModEntities.RAZORFIN.get(), new int[] {60, 60}, 16, 5);
             monster(ctx, sp, SeaMonsters.Kind.GRASPER, ModEntities.GRASPER_ARM.get(), new int[] {120, 80, 100}, 26, 12);
             monster(ctx, sp, SeaMonsters.Kind.TIDEWYRM, ModEntities.TIDEWYRM.get(), new int[] {100, 80, 80, 80}, 34, 14);
-            sp.getServer().runOnServer(server -> check(Pirates.send(player(server).level(), PirateKind.GALLEON,
-                    ship(server)), "a galleon finds room"));
-            ctx.waitFor(mc -> count(mc, ModEntities.CORSAIR.get()) > 0, 400);
-            for (int n = 0; n < 7; n++) {
-                ctx.waitTicks(n == 0 ? 60 : 160);
-                view(ctx, "pirates_" + n, n == 0 ? 60 : 34, 16, true);
+            // What her crew would do after a fight: tar on every mark, and time to pump.
+            sp.getServer().runOnServer(server -> {
+                ShipRecord ship = ship(server);
+                for (HullDamage.Mark mark : ShipStore.get(server).sea(ship.id()).damage().list()) {
+                    ShipCombat.mend(player(server), player(server).level(), ShipBlocks.pos(ship.plotOrigin())
+                            .offset(ShipBlocks.pos(mark.cell())), new ItemStack(ModItems.item("tar_bucket")));
+                }
+            });
+            ctx.waitTicks(300);
+            pirates(ctx, sp);
+        }
+    }
+
+    private static void pirates(ClientGameTestContext ctx, TestSingleplayerContext sp) {
+        sp.getServer().runOnServer(server -> check(Pirates.send(player(server).level(), PirateKind.GALLEON,
+                ship(server)), "a galleon finds room; flood " + ShipBuoyancy.known(ship(server).id()).flood() + ", sunk "
+                + ShipBuoyancy.known(ship(server).id()).sunk() + ", waterline " + ship(server).waterline()));
+        ctx.waitFor(mc -> count(mc, ModEntities.CORSAIR.get()) > 0, 400);
+        ctx.waitTicks(60);
+        // Her crew stands on her deck, not in her hold.
+        sp.getServer().runOnServer(server -> {
+            ShipRecord pirate = ShipStore.get(server).pirates().getFirst();
+            for (Entity e : player(server).level().getAllEntities()) {
+                check(e.getType() != ModEntities.CORSAIR.get() || e.getY() > pirate.pose().y() - 5.5,
+                        "a corsair fell through the deck: " + e.getY() + ", helm at " + pirate.pose().y());
             }
+        });
+        for (int n = 0; n < 7; n++) {
+            ctx.waitTicks(n == 0 ? 1 : 160);
+            view(ctx, "pirates_" + n, n == 0 ? 52 : 40, 13, true);
         }
     }
 

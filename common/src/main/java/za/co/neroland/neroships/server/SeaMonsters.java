@@ -28,6 +28,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import za.co.neroland.neroships.block.ShipBlockPlaces;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.entity.SeaMonster;
@@ -403,6 +404,14 @@ public final class SeaMonsters {
      */
     public static void batter(ServerLevel level, ShipRecord ship, BlockPos pos, int power, float beside) {
         if (!allowed(level) || !ShipCombat.mayDamage(level, ship, Attacker.MONSTER, 0)) {
+            return;
+        }
+        // Once she leaks most blows only shake her, so that her crew has a chance to mend.
+        ShipBuoyancy.State buoy = ShipBuoyancy.known(ship.id());
+        if (buoy != null && buoy.flooding() && level.getRandom().nextInt(3) != 0) {
+            Vec3 at = ShipBlockPlaces.seen(level, pos, 0.5);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.HOSTILE, 1.6F,
+                    0.7F);
             return;
         }
         ShipCombat.strike(level, ship, pos, power);

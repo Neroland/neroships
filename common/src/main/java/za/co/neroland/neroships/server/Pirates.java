@@ -253,7 +253,13 @@ public final class Pirates {
         store.put(ship);
         store.setSea(ship.id(), store.sea(ship.id()).withPirate(
                 new PirateState(c.kind.id(), Stage.SAILING, c.kind.crew())));
-        ShipBuoyancy.of(level, ship);
+        // At the height her real weight gives her: her crew would sink into a deck that rose under them.
+        ShipBuoyancy.State buoy = ShipBuoyancy.of(level, ship);
+        double rest = buoy == null ? Double.NaN : ShipBuoyancy.restY(ship, buoy);
+        if (!Double.isNaN(rest)) {
+            ship = ship.withPose(new ShipPose(c.pose.x(), rest, c.pose.z(), c.pose.yaw()));
+            store.put(ship);
+        }
         ServerShipBodies.refresh(server);
         Fight fight = new Fight();
         fight.prey = c.prey;
@@ -264,7 +270,7 @@ public final class Pirates {
     }
 
     private static void crew(ServerLevel level, ShipRecord ship, PirateKind kind) {
-        ShipTransform at = new ShipTransform(ship.pose(), ship.pivot());
+        ShipTransform at = new ShipTransform(ShipSailing.presented(ship, level.getGameTime()), ship.pivot());
         List<Cell> stations = PirateShip.stations(kind);
         for (int n = 0; n < kind.crew() && n < stations.size(); n++) {
             Corsair one = ModEntities.CORSAIR.get().create(level, EntitySpawnReason.EVENT);
@@ -272,7 +278,7 @@ public final class Pirates {
                 return;
             }
             Cell c = stations.get(n);
-            Point3 p = at.toWorld(new Point3(c.x() + 0.5, c.y() + 0.05, c.z() + 0.5));
+            Point3 p = at.toWorld(new Point3(c.x() + 0.5, c.y() + 0.1, c.z() + 0.5));
             one.snapTo(p.x(), p.y(), p.z(), (float) ship.pose().yaw() - 90, 0);
             one.enlist(ship.id(), n == 0 ? Corsair.Role.CAPTAIN
                     : n <= kind.bosuns() ? Corsair.Role.BOSUN : Corsair.Role.DECKHAND);
@@ -453,7 +459,8 @@ public final class Pirates {
         if (gap < GRAPPLE_RANGE && now >= fight.nextGrapple && !Grapples.joined(ship.id(), prey.shipId())) {
             load = CannonLoad.GRAPPLE;
             fight.nextGrapple = now + GRAPPLE_REST / 3;
-        } else if (level.getRandom().nextInt(4) == 0) {
+        } else if (level.getRandom().nextInt(4) == 0 || leaking(prey.shipId())) {
+            // They want her, not her wreck: a ship that takes on water is only slowed and boarded.
             load = CannonLoad.CHAIN;
         }
         if (Grapples.joined(ship.id(), prey.shipId())) {
@@ -461,6 +468,11 @@ public final class Pirates {
         }
         Point3 look = body.transform().vectorToShip(Aim.lob(world(body, pos), mark));
         return Guns.fire(level, pos, level.getBlockState(pos), load, look, null);
+    }
+
+    private static boolean leaking(int shipId) {
+        ShipBuoyancy.State buoy = ShipBuoyancy.known(shipId);
+        return buoy != null && buoy.flooding();
     }
 
     private static Point3 world(ShipBodies.Body body, BlockPos pos) {
