@@ -41,11 +41,19 @@ class StarRulesTest {
     @Test
     void sheKeepsClearOfAStation() {
         double reach = 12;
-        for (ShipPose p : StarRules.besideStation(100, 70, 200, 45, reach)) {
+        for (ShipPose p : StarRules.besideStation(100, 70, 200, 45, reach, 100, 200)) {
             assertTrue(Math.max(Math.abs(p.x() - 100), Math.abs(p.z() - 200)) >= StarRules.BERTHING + reach);
             assertEquals(70, p.y());
             assertTrue(Math.abs(p.x() - 100) / 16 < 10 && Math.abs(p.z() - 200) / 16 < 10, "within the ticket");
         }
+    }
+
+    @Test
+    void sheComesOutOnTheSideOfTheStationHerBerthIsOn() {
+        ShipPose west = StarRules.besideStation(100, 70, 200, 0, 12, 60, 205).get(0);
+        assertTrue(west.x() < 100 && west.z() == 200, "west of it: " + west);
+        ShipPose south = StarRules.besideStation(100, 70, 200, 0, 12, 90, 240).get(0);
+        assertTrue(south.z() > 200 && south.x() == 100, "south of it: " + south);
     }
 
     @Test

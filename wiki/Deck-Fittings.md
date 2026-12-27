@@ -72,7 +72,7 @@ Aboard a launched ship it reads the water under the ship's keel below the sounde
 
 ### Chart Table
 
-The Chart Table is a navigator's table with a chart, a course line and dividers on top; used aboard, it reads out the ship's name, size and block count.
+The Chart Table is a navigator's table with a chart, a course line and dividers on top; used aboard, it reads out the ship's name, size and block count. On a ship with a [Star Drive](#star-drive) it opens the [Star Chart](Starships.md#reading-the-star-chart) for her owner, captains and crew.
 
 Aboard a launched ship it shows the ship's name (or that it has none), its length, height and width, and how many blocks it is made of. On land it shows a notice.
 

@@ -146,7 +146,7 @@
   "block.neroships.depth_sounder": "Depth Sounder",
   "block.neroships.depth_sounder.tooltip": "Reads the water depth under the keel.",
   "block.neroships.chart_table": "Chart Table",
-  "block.neroships.chart_table.tooltip": "A navigator's table. Use it aboard to read the ship's name and size.",
+  "block.neroships.chart_table.tooltip": "A navigator's table. Use it aboard to read the ship's name and size, or a starship's Star Chart.",
   "block.neroships.ticket_box": "Ticket Box",
   "block.neroships.ticket_box.tooltip": "Aboard a ferry: use it twice to take a ticket to the next stop.",
   "block.neroships.captains_chair": "Captain's Chair",

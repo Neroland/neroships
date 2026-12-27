@@ -119,8 +119,9 @@ public final class Voyages {
     private static ShipPayloads.RouteStop view(MinecraftServer server, ShipRecord ship, Stop stop) {
         ShipPose at = ShipSailing.pose(ship);
         boolean near = stop.dimension().equals(ship.dimension());
-        return new ShipPayloads.RouteStop(stop.name(), near ? (float) stop.distance(at.x(), at.z()) : -1f,
-                near ? (float) stop.bearing(at.x(), at.z()) : 0f, gone(server, stop), stop.cargo());
+        return new ShipPayloads.RouteStop(stop.name(), near ? (float) stop.distance(at.x(), at.z()) : 0f,
+                near ? (float) stop.bearing(at.x(), at.z()) : 0f,
+                near ? "" : StarTravel.worldName(stop.dimension()), gone(server, stop), stop.cargo());
     }
 
     /** Whether the stop's place is loaded and no Berth Marker stands there any more. Never loads a chunk. */
@@ -190,10 +191,11 @@ public final class Voyages {
         }
         Stop to = target.get();
         if (!to.dimension().equals(ship.dimension())) {
-            return new ShipPayloads.PilotCourse(true, to.name(), -1f, 0f);
+            return new ShipPayloads.PilotCourse(true, to.name(), 0f, 0f, StarTravel.worldName(to.dimension()),
+                    StarTravel.climb(ship));
         }
         ShipPose at = ShipSailing.pose(ship);
         return new ShipPayloads.PilotCourse(true, to.name(), (float) to.distance(at.x(), at.z()),
-                (float) to.bearing(at.x(), at.z()));
+                (float) to.bearing(at.x(), at.z()), "", 0);
     }
 }

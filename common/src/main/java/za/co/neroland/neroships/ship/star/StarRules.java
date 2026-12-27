@@ -1,6 +1,7 @@
 package za.co.neroland.neroships.ship.star;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 
@@ -71,13 +72,18 @@ public final class StarRules {
     /**
      * Where a ship may come out beside a station whose middle is ({@code x}, {@code y}, {@code z}), best first: on each
      * side of it, {@link #BERTHING} blocks clear of the middle, then farther off. {@code reach} is the farthest any
-     * part of the ship lies from her helm.
+     * part of the ship lies from her helm. With a berth to make for ({@code towardX}, {@code towardZ}), the side
+     * nearest it comes first.
      */
-    public static List<ShipPose> besideStation(double x, double y, double z, double yaw, double reach) {
+    public static List<ShipPose> besideStation(double x, double y, double z, double yaw, double reach,
+            double towardX, double towardZ) {
+        List<int[]> sides = new ArrayList<>(List.of(SIDES));
+        // The way to the berth and a side point the same way when their product is large.
+        sides.sort(Comparator.comparingDouble(side -> -(side[0] * (towardX - x) + side[1] * (towardZ - z))));
         List<ShipPose> out = new ArrayList<>();
         for (int more = 0; more <= 2; more++) {
             double off = BERTHING + reach + more * STEP;
-            for (int[] side : SIDES) {
+            for (int[] side : sides) {
                 out.add(new ShipPose(x + side[0] * off, y, z + side[1] * off, yaw));
             }
         }

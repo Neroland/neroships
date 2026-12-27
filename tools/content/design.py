@@ -383,8 +383,8 @@ block("depth_sounder", "Depth Sounder", "deck_fittings", "horizontal", "Reads th
       tags=["deck_fittings"], highlight="machines", traits=["shows_depth"],
       behaviour="On use: overlay message with the water depth below the block (aboard: below the ship's lowest "
                 "layer, the same probe MoveRule uses; loaded chunks only). No coordinates. No block entity.")
-block("chart_table", "Chart Table", "deck_fittings", "horizontal", "A navigator's table. Use it aboard to read the ship's name and size.",
-      "The Chart Table is a navigator's table with a chart, a course line and dividers on top; used aboard, it reads out the ship's name, size and block count.",
+block("chart_table", "Chart Table", "deck_fittings", "horizontal", "A navigator's table. Use it aboard to read the ship's name and size, or a starship's Star Chart.",
+      "The Chart Table is a navigator's table with a chart, a course line and dividers on top; used aboard, it reads out the ship's name, size and block count. On a ship with a [Star Drive](#star-drive) it opens the [Star Chart](Starships.md#reading-the-star-chart) for her owner, captains and crew.",
       WOOD, [shaped(["CMC", "D D", "D D"], {"C": C, "M": "minecraft:map", "D": D})],
       properties=FACING, facing_rule="player", shape=[[0, 0, 0, 16, 14, 16]], waterloggable=True, tags=["deck_fittings"],
       behaviour="Decorative. A later phase may open the ship's own map from it.")
@@ -516,8 +516,8 @@ block("star_drive", "Star Drive", "deck_fittings", "horizontal",
       properties=FACING, facing_rule="player", shape=[[1, 0, 1, 15, 16, 15]], light=10, waterloggable=True,
       tags=["deck_fittings"], highlight="machines", traits=["star"], block_entity="star",
       behaviour="Block entity 'star' (Core energy buffer). Use with an item of neroships:lift_fuel to add energy, "
-                "empty-handed to read its charge and what a journey takes. Aboard an airship the helm's Stars page "
-                "lists the worlds it reaches; the gauge is on the facing side.")
+                "empty-handed to read its charge and what a journey takes. Aboard an airship the Star Chart "
+                "shows the worlds it reaches; the gauge is on the facing side.")
 
 # ---------------------------------------------------------------------------------------------------------
 # 6. Decoration.

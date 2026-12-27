@@ -34,7 +34,7 @@ import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
  * A journey between worlds on the real client: a workboat with a Lift Drive and a Star Drive leaves the top of the sky
- * for the End with the player on deck, and comes home on an order given on the helm's Stars page. Each time the client
+ * for the End with the player on deck, and comes home on an order given on the helm's Star Chart. Each time the client
  * has to find its player standing on the ship. Test-only; writes no player data.
  */
 @SuppressWarnings("UnstableApiUsage")

@@ -5667,8 +5667,8 @@
       "name": "Chart Table",
       "group": "deck_fittings",
       "archetype": "horizontal",
-      "tooltip": "A navigator's table. Use it aboard to read the ship's name and size.",
-      "wiki": "The Chart Table is a navigator's table with a chart, a course line and dividers on top; used aboard, it reads out the ship's name, size and block count.",
+      "tooltip": "A navigator's table. Use it aboard to read the ship's name and size, or a starship's Star Chart.",
+      "wiki": "The Chart Table is a navigator's table with a chart, a course line and dividers on top; used aboard, it reads out the ship's name, size and block count. On a ship with a [Star Drive](#star-drive) it opens the [Star Chart](Starships.md#reading-the-star-chart) for her owner, captains and crew.",
       "sound": "WOOD",
       "map_color": "WOOD",
       "hardness": 2.0,
@@ -5735,7 +5735,7 @@
       "tab_order": 73,
       "lang": {
         "block.neroships.chart_table": "Chart Table",
-        "block.neroships.chart_table.tooltip": "A navigator's table. Use it aboard to read the ship's name and size."
+        "block.neroships.chart_table.tooltip": "A navigator's table. Use it aboard to read the ship's name and size, or a starship's Star Chart."
       },
       "mineable_tag": "minecraft:mineable/axe",
       "loot_table": "data/neroships/loot_table/blocks/chart_table.json"
@@ -7192,7 +7192,7 @@
       "vanilla_tags": [],
       "highlight": "machines",
       "model": "star_drive",
-      "behaviour": "Block entity 'star' (Core energy buffer). Use with an item of neroships:lift_fuel to add energy, empty-handed to read its charge and what a journey takes. Aboard an airship the helm's Stars page lists the worlds it reaches; the gauge is on the facing side.",
+      "behaviour": "Block entity 'star' (Core energy buffer). Use with an item of neroships:lift_fuel to add energy, empty-handed to read its charge and what a journey takes. Aboard an airship the Star Chart shows the worlds it reaches; the gauge is on the facing side.",
       "requires_tool": false,
       "occludes": false,
       "recipes": [
