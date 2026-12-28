@@ -53,6 +53,8 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   - north of her the **sea monsters**, posed in the water: a Grasper, two Razorfins and the Tidewyrm. They and the
     corsairs do nothing and can't be hurt. On Peaceful difficulty Minecraft removes them.
 
+![The pirate brig and the sea monsters](https://raw.githubusercontent.com/Neroland/neroships/main/art/gallery/neroships_gallery_16_sea_monsters.png)
+
   The gallery launches them one after another, which takes a few seconds; until then they stand in the basin as
   blocks. Afloat they have no owner, so anyone may sail them, and each floats as deep as its weight makes it, the
   steamer deepest (see [Weight and Draft](Weight-and-Draft.md)). A label over each gives its name, its weight and its
