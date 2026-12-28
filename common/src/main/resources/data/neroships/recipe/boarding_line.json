@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " IN",
+    " RI",
+    "R  "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:iron_nugget",
+    "R": "neroships:rope_coil"
+  },
+  "result": {
+    "id": "neroships:boarding_line",
+    "count": 1
+  }
+}

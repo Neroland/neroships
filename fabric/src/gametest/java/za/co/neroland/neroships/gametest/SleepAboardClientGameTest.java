@@ -56,7 +56,7 @@ public class SleepAboardClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
-        if (Boolean.getBoolean("neroland.gallery.capture")) {
+        if (Boolean.getBoolean("neroland.seas.capture") || Boolean.getBoolean("neroland.gallery.capture")) {
             return; // the gallery capture run of this source set
         }
         try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {

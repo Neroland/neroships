@@ -10,7 +10,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 *///?}
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 //? if >=1.21.6 {
@@ -24,13 +25,13 @@ import za.co.neroland.neroships.client.BerthScreen;
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.ShipClient;
+import za.co.neroland.neroships.client.ShipEntityRenderers;
+import za.co.neroland.neroships.client.ShipKeys;
 import za.co.neroland.neroships.client.render.NameplateRenderer;
-import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.menu.BerthMenu;
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.menu.ModMenus;
 import za.co.neroland.neroships.registry.ModBlockEntities;
-import za.co.neroland.neroships.registry.ModEntities;
 
 /**
  * Forge client wiring: the client sink, the client tick, the gallery capture command, the helm screen and the pilot
@@ -78,26 +79,32 @@ final class ForgeClientSetup {
             }
         });
         *///?}
-        //? if <26.4 {
-        /*// Before 26.4 the seat's renderer goes through Forge's renderer event.
-        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
-        *///?}
         //? if >=1.21.9 <26.4 {
         /*EntityRenderersEvent.RegisterRenderers.BUS.addListener(event -> {
-            event.registerEntityRenderer(ModEntities.SEAT.get(), seat);
+            ShipEntityRenderers.register(event::registerEntityRenderer);
             event.registerBlockEntityRenderer(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         });
         *///?} else if >=1.21.6 <1.21.9 {
         /*// Before 1.21.9 the renderer event is on the mod bus group.
         EntityRenderersEvent.RegisterRenderers.getBus(modBusGroup).addListener(event -> {
-            event.registerEntityRenderer(ModEntities.SEAT.get(), seat);
+            ShipEntityRenderers.register(event::registerEntityRenderer);
             event.registerBlockEntityRenderer(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         });
         *///?} else if <1.21.6 {
         /*modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
-            event.registerEntityRenderer(ModEntities.SEAT.get(), seat);
+            ShipEntityRenderers.register(event::registerEntityRenderer);
             event.registerBlockEntityRenderer(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         });
+        *///?}
+        //? if >=26.1 {
+        net.minecraftforge.client.event.RegisterKeyMappingsEvent.BUS.addListener(
+                event -> ShipKeys.all().forEach(event::register));
+        //?} else if >=1.21.6 {
+        /*net.minecraftforge.client.event.RegisterKeyMappingsEvent.getBus(modBusGroup).addListener(
+                event -> ShipKeys.all().forEach(event::register));
+        *///?} else {
+        /*modBus.addListener((net.minecraftforge.client.event.RegisterKeyMappingsEvent event) ->
+                ShipKeys.all().forEach(event::register));
         *///?}
         try {
             Class.forName(ForgePilotHud.EVENT_CLASS, false, ForgeClientSetup.class.getClassLoader());
@@ -114,9 +121,7 @@ final class ForgeClientSetup {
         //? if >=26.4 {
         registerClient(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.HELM.get()), helm);
         registerClient(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.BERTH.get()), berth);
-        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
-        registerClient(BuiltInClientRegistries.ENTITY_RENDERER,
-                BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get()), seat);
+        ShipEntityRenderers.register(ForgeClientSetup::entityRenderer);
         blockEntityRenderer(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         //?} else {
         /*// Before 26.4 there are no client registries: vanilla's screen map, opened by Forge's access transformer.
@@ -126,6 +131,10 @@ final class ForgeClientSetup {
     }
 
     //? if >=26.4 {
+    private static <T extends Entity> void entityRenderer(EntityType<T> type, EntityRendererProvider<T> renderer) {
+        registerClient(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), renderer);
+    }
+
     @SuppressWarnings("unchecked")
     private static <T> void registerClient(Registry<T> registry, net.minecraft.resources.Identifier id, T value) {
         MappedRegistry<T> mapped = (MappedRegistry<T>) registry;

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  H",
+    "HHH",
+    "BDB"
+  ],
+  "key": {
+    "H": "minecraft:iron_block",
+    "B": "neroships:brass_fittings",
+    "D": "#neroships:deck_planking"
+  },
+  "result": {
+    "id": "neroships:deck_cannon",
+    "count": 1
+  }
+}

@@ -23,12 +23,14 @@ import za.co.neroland.neroships.ship.berth.Berth;
 import za.co.neroland.neroships.ship.berth.BerthState;
 import za.co.neroland.neroships.ship.berth.Docking;
 import za.co.neroland.neroships.ship.buoyancy.Handling;
+import za.co.neroland.neroships.ship.combat.Helmsman;
 import za.co.neroland.neroships.ship.motion.Compass;
 import za.co.neroland.neroships.ship.motion.Conn;
 import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.motion.MoveRule;
 import za.co.neroland.neroships.ship.motion.Steering;
 import za.co.neroland.neroships.ship.motion.Throttle;
+import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
@@ -227,8 +229,9 @@ public final class ShipSailing {
                 continue;
             }
             Handling.Scales scales = airborne ? Handling.scales(buoy.tonnes(), false) : buoy.scales();
-            double top = baseTop * scales.speed();
-            double rate = baseRate * scales.turn();
+            double top = baseTop * scales.speed() * ShipCombat.speedFactor(ship.id(), now)
+                    * Pirates.pace(ship.id());
+            double rate = baseRate * scales.turn() * Pirates.pace(ship.id());
             MoveRule.Water water = airborne ? new MoveRule.Water(0, 0)
                     : Double.isNaN(ship.waterline()) ? MoveRule.Water.ofDepth(depth)
                     : new MoveRule.Water(buoy.shownDraft(),
@@ -257,7 +260,13 @@ public final class ShipSailing {
                             Component.translatable("neroships.notice.at_anchor.body"));
                 }
             } else if (!conn.anchored() && !conn.anchoring()) {
-                conn.release();
+                Helmsman.Order order = Pirates.steer(ship.id());
+                if (order == null) {
+                    conn.release();
+                } else {
+                    conn.setThrottle(order.throttle());
+                    conn.input(order.turn());
+                }
             }
             if (now % HUD_INTERVAL == 0) {
                 bridge.approach = pilot.isEmpty() || phase == Flight.Phase.LANDED ? null
@@ -279,6 +288,7 @@ public final class ShipSailing {
                         pilot.orElse(null), now);
                 ship = store.ship(ship.id()).orElse(ship);
             }
+            haul(store, level, ship, buoy, water, now);
             floatAtDraft(store, ship, buoy);
             ship = store.ship(ship.id()).orElse(ship);
             carryRiders(level, ship);
@@ -320,7 +330,8 @@ public final class ShipSailing {
         Live live = LIVE.computeIfAbsent(ship.id(), k -> new Live(ship.pose()));
         live.state = Steering.State.REST;
         MoveRule.Outcome out = MoveRule.resolve(buoy.hull(), ship.pivot(), live.pose,
-                Docking.next(live.pose, bridge.docking), water, new LevelMoveProbe(level));
+                Docking.next(live.pose, bridge.docking), water, new LevelMoveProbe(level),
+                ShipContact.around(level, ship, buoy, live.pose));
         if (out.kind() == MoveRule.Kind.NONE) {
             bridge.stuck++;
         } else {
@@ -393,7 +404,7 @@ public final class ShipSailing {
         if (!live.state.atRest()) {
             ShipPose desired = Steering.advance(live.pose, ship.bow().stepX(), ship.bow().stepZ(), live.state);
             MoveRule.Outcome out = MoveRule.resolve(buoy.hull(), ship.pivot(), live.pose, desired, water,
-                    new LevelMoveProbe(level));
+                    new LevelMoveProbe(level), ShipContact.around(level, ship, buoy, live.pose));
             if (!out.translated()) {
                 live.state = live.state.withSpeed(0);
             }
@@ -510,10 +521,12 @@ public final class ShipSailing {
     /** Tells the pilot once when the ship stops against the shore or in shallow water. */
     private static void stopped(Bridge bridge, MoveRule.Outcome out, ServerPlayer pilot, long now) {
         MoveRule.Verdict v = out.translated() ? MoveRule.Verdict.CLEAR : out.steered();
-        if (v != bridge.lastStop && (v == MoveRule.Verdict.BLOCKED || v == MoveRule.Verdict.SHALLOW)
+        if (v != bridge.lastStop && (v == MoveRule.Verdict.BLOCKED || v == MoveRule.Verdict.SHALLOW
+                || v == MoveRule.Verdict.SHIP)
                 && pilot != null && now - bridge.lastNotice >= NOTICE_COOLDOWN) {
             bridge.lastNotice = now;
-            String key = v == MoveRule.Verdict.BLOCKED ? "neroships.notice.blocked" : "neroships.notice.shallow";
+            String key = v == MoveRule.Verdict.SHIP ? "neroships.notice.ship_ahead"
+                    : v == MoveRule.Verdict.BLOCKED ? "neroships.notice.blocked" : "neroships.notice.shallow";
             ShipNotices.warn(pilot, Component.translatable(key), Component.translatable(key + ".body"));
         }
         bridge.lastStop = v;
@@ -535,12 +548,29 @@ public final class ShipSailing {
                     b == null ? Throttle.STOP.ordinal() : b.conn.throttle().ordinal(), anchor,
                     (float) (speed(ship.id()) * 20.0), (float) Compass.bearing(ship.bow(), p.yaw()),
                     Voyages.course(store, ship, b == null || b.approach == null ? null : b.approach.marker()),
-                    ShipFlight.panel(store, (ServerLevel) pilot.get().level(), ship)));
+                    ShipFlight.panel(store, (ServerLevel) pilot.get().level(), ship),
+                    Guns.panel((ServerLevel) pilot.get().level(), ship)));
             if (b != null && b.approach != null) {
                 Berths.sendGuide(pilot.get(), ship, b.docking == null ? b.approach
                         : new Berths.Approach(b.approach.marker(), b.approach.berth(), b.docking, BerthState.DOCKING,
                                 Docking.offsets(p, ship.bow(), b.docking)));
             }
+        }
+    }
+
+    /** Draws a ship at the end of a grapple line toward the other; a ship at anchor holds her ground. */
+    private static void haul(ShipStore store, ServerLevel level, ShipRecord ship, ShipBuoyancy.State buoy,
+            MoveRule.Water water, long now) {
+        Point3 pull = Grapples.pull(level, ship, now);
+        if (pull == null || ship.anchored()) {
+            return;
+        }
+        ShipPose at = pose(ship);
+        MoveRule.Outcome out = MoveRule.resolve(buoy.hull(), ship.pivot(), at,
+                new ShipPose(at.x() + pull.x(), at.y(), at.z() + pull.z(), at.yaw()), water,
+                new LevelMoveProbe(level), ShipContact.around(level, ship, buoy, at));
+        if (out.kind() != MoveRule.Kind.NONE) {
+            moveTo(store, ship, out.pose());
         }
     }
 

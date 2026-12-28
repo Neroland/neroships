@@ -11,6 +11,7 @@ import net.minecraft.server.permissions.Permissions;
 
 import za.co.neroland.nerolandcore.protection.ClaimChecks;
 
+import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.crew.CrewRules;
@@ -50,28 +51,39 @@ public final class ShipAccess {
         return Optional.empty();
     }
 
+    /** Whether pirates still hold {@code ship}. Operators pass, as everywhere. */
+    public static boolean hostile(ServerPlayer player, ShipRecord ship) {
+        return ShipStore.get(player.level().getServer()).sea(ship.id()).hostile() && !isOperator(player);
+    }
+
+    /** Not a pirate ship with a crew, nor a beaten one on a server that lets nobody take prizes. */
+    private static boolean free(ServerPlayer player, ShipRecord ship) {
+        return !hostile(player, ship) && (NeroShipsConfig.prizeCapture() || isOperator(player)
+                || ShipStore.get(player.level().getServer()).sea(ship.id()).pirate().isEmpty());
+    }
+
     public static Role role(ServerPlayer player, ShipRecord ship) {
         return ship.crew().roleOf(player.getUUID());
     }
 
     public static boolean mayPilot(ServerPlayer player, ShipRecord ship) {
-        return CrewRules.mayPilot(ship.crew(), player.getUUID(), isOperator(player));
+        return free(player, ship) && CrewRules.mayPilot(ship.crew(), player.getUUID(), isOperator(player));
     }
 
     public static boolean mayAnchor(ServerPlayer player, ShipRecord ship) {
-        return CrewRules.mayAnchor(ship.crew(), player.getUUID(), isOperator(player));
+        return free(player, ship) && CrewRules.mayAnchor(ship.crew(), player.getUUID(), isOperator(player));
     }
 
     public static boolean mayMoor(ServerPlayer player, ShipRecord ship) {
-        return CrewRules.mayMoor(ship.crew(), player.getUUID(), isOperator(player));
+        return free(player, ship) && CrewRules.mayMoor(ship.crew(), player.getUUID(), isOperator(player));
     }
 
     public static boolean mayEdit(ServerPlayer player, ShipRecord ship) {
-        return CrewRules.mayEdit(ship.crew(), player.getUUID(), isOperator(player));
+        return free(player, ship) && CrewRules.mayEdit(ship.crew(), player.getUUID(), isOperator(player));
     }
 
     public static boolean mayOpenContainers(ServerPlayer player, ShipRecord ship) {
-        return CrewRules.mayOpenContainers(ship.crew(), player.getUUID(), isOperator(player));
+        return !hostile(player, ship) && CrewRules.mayOpenContainers(ship.crew(), player.getUUID(), isOperator(player));
     }
 
     public static boolean mayUseBlocks(ServerPlayer player, ShipRecord ship) {
@@ -87,7 +99,7 @@ public final class ShipAccess {
      * interact where the ship's helm is in the world (operators pass).
      */
     public static boolean mayClaim(ServerPlayer player, ShipRecord ship, ServerLevel level) {
-        if (!CrewRules.mayClaim(ship.crew())) {
+        if (!free(player, ship) || !CrewRules.mayClaim(ship.crew())) {
             return false;
         }
         if (isOperator(player) || !ClaimChecks.active()) {

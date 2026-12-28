@@ -25,6 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.FluidState;
 
 import za.co.neroland.neroships.NeroShipsCommon;
+import za.co.neroland.neroships.block.DeckCannonBlock;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.deck.HullWater;
 import za.co.neroland.neroships.deck.ShipBodies;
@@ -37,7 +38,9 @@ import za.co.neroland.neroships.ship.buoyancy.Hydrostatics;
 import za.co.neroland.neroships.ship.buoyancy.MassClass;
 import za.co.neroland.neroships.ship.buoyancy.ShipMass;
 import za.co.neroland.neroships.ship.buoyancy.Waterline;
+import za.co.neroland.neroships.ship.damage.HullDamage;
 import za.co.neroland.neroships.ship.hull.Cell;
+import za.co.neroland.neroships.ship.motion.HullContact;
 import za.co.neroland.neroships.ship.motion.MoveRule;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -67,10 +70,12 @@ public final class ShipBuoyancy {
     /** One ship's buoyancy, as last counted. */
     public static final class State {
         MoveRule.Hull hull;
+        private HullContact.Columns columns;
         Hydrostatics.Profile profile;
         ShipMass mass = ShipMass.NONE;
         List<BlockPos> lifts = List.of();
         List<BlockPos> stars = List.of();
+        List<BlockPos> guns = List.of();
         Hydrostatics.Floating floating;
         double shownDraft = Double.NaN;
         boolean blocksChanged;
@@ -97,6 +102,19 @@ public final class ShipBuoyancy {
         /** The plot cells of the ship's Star Drives; empty for a ship that never leaves her world. */
         public List<BlockPos> stars() {
             return stars;
+        }
+
+        /** Plot positions of the Deck Cannons aboard. */
+        public List<BlockPos> guns() {
+            return guns;
+        }
+
+        /** The hull by column, for the contact test between ships. */
+        HullContact.Columns columns() {
+            if (columns == null && hull != null) {
+                columns = new HullContact.Columns(hull);
+            }
+            return columns;
         }
 
         public MoveRule.Hull hull() {
@@ -130,7 +148,8 @@ public final class ShipBuoyancy {
 
         /** Whether the water aboard takes the ship down: it is swamped, or its hull can no longer hold it up. */
         boolean goingDown() {
-            return flood > 1.0e-6 && (floating.overloaded() || Flooding.swamped(flood, breach, localWaterline()));
+            return flood > 1.0e-6 && (floating.overloaded() || Flooding.founders(flood, breach, localWaterline(),
+                    mass.total(NeroShipsConfig.massMultiplier())));
         }
 
         /** The water's surface in ship space: its shown draft plus however far it has sunk. */
@@ -264,10 +283,16 @@ public final class ShipBuoyancy {
         }
         ShipBodies.Body body = ShipBodies.plotBodyAt(level, pos.getX(), pos.getY(), pos.getZ(), 0);
         if (body != null) {
-            State s = STATES.get(body.shipId());
-            if (s != null) {
-                s.blocksChanged = true;
-            }
+            recount(body.shipId());
+            ShipCombat.blockChanged(level, body, pos);
+        }
+    }
+
+    /** Ship {@code shipId}'s blocks are read again, at most a second from now. */
+    static void recount(int shipId) {
+        State s = STATES.get(shipId);
+        if (s != null) {
+            s.blocksChanged = true;
         }
     }
 
@@ -425,8 +450,10 @@ public final class ShipBuoyancy {
             List<Cell> cells = new ArrayList<>();
             List<BlockPos> lifts = new ArrayList<>();
             List<BlockPos> stars = new ArrayList<>();
+            List<BlockPos> guns = new ArrayList<>();
             ShipMass.Builder mass = new ShipMass.Builder();
             Flooding.Grid grid = new Flooding.Grid(size.x(), size.y(), size.z());
+            HullDamage damage = ShipStore.get(level.getServer()).sea(ship.id()).damage();
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             for (int x = 0; x < size.x(); x++) {
                 for (int z = 0; z < size.z(); z++) {
@@ -443,15 +470,21 @@ public final class ShipBuoyancy {
                                 lifts.add(p.immutable());
                             } else if (LiftDrives.isStar(state)) {
                                 stars.add(p.immutable());
+                            } else if (state.getBlock() instanceof DeckCannonBlock) {
+                                guns.add(p.immutable());
                             }
-                            grid.set(x, y, z, HullWater.code(state, level, p));
+                            byte code = HullWater.code(state, level, p);
+                            grid.set(x, y, z, code == Flooding.TIGHT && damage.holed(new Cell(x, y, z))
+                                    ? Flooding.HOLE : code);
                         }
                     }
                 }
             }
             s.hull = MoveRule.Hull.of(cells);
+            s.columns = null;
             s.lifts = List.copyOf(lifts);
             s.stars = List.copyOf(stars);
+            s.guns = List.copyOf(guns);
             s.profile = Hydrostatics.Profile.of(cells);
             s.mass = mass.build(0);
             s.grid = grid;

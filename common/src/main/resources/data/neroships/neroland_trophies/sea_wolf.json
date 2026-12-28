@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "icon": "neroships:tidewyrm_figurehead",
+  "tier": "nero",
+  "hidden": false,
+  "title": "trophy.neroships.sea_wolf.title",
+  "description": "trophy.neroships.sea_wolf.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 110
+}

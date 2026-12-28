@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import za.co.neroland.neroships.command.fixture.ShipPlan.Part;
 import za.co.neroland.neroships.registry.ContentTable;
 import za.co.neroland.neroships.ship.buoyancy.MassClass;
+import za.co.neroland.neroships.ship.combat.PirateKind;
 
 /**
  * Every block a gallery ship's style names exists, and the mass class the style claims for it is the one the shipped
@@ -94,7 +95,7 @@ class FixtureStyleTest {
     void everyChoiceExistsAndWeighsWhatTheTagsSay() {
         Map<String, MassClass> tagged = massOfEveryTaggedBlock();
         for (FixtureStyle style : List.of(FixtureStyle.coaster(), FixtureStyle.tallShip(), FixtureStyle.steamer(),
-                FixtureStyle.airship())) {
+                FixtureStyle.airship(), FixtureStyle.pirate())) {
             for (Map.Entry<Part, FixtureStyle.Choice> e : style.choices().entrySet()) {
                 FixtureStyle.Choice c = e.getValue();
                 assertTrue(exists(c.block()), style.name() + " " + e.getKey() + ": no block " + c.block());
@@ -106,7 +107,8 @@ class FixtureStyleTest {
 
     @Test
     void everyPartAPlanUsesHasABlock() {
-        for (ShipPlan plan : List.of(Coaster.plan(), TallShip.plan(), Steamer.plan(), Airship.plan())) {
+        for (ShipPlan plan : List.of(Coaster.plan(), TallShip.plan(), Steamer.plan(), Airship.plan(),
+                PirateShip.plan(PirateKind.GALLEON))) {
             for (ShipPlan.Piece piece : plan.cells().values()) {
                 assertNotNull(plan.style().choices().get(piece.part()), plan.key() + " has no block for " + piece.part());
             }

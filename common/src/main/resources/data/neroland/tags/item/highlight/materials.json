@@ -79,6 +79,7 @@
     "neroships:serpent_figurehead",
     "neroships:dolphin_figurehead",
     "neroships:lion_figurehead",
+    "neroships:tidewyrm_figurehead",
     "neroships:propeller",
     "neroships:funnel",
     "neroships:life_ring",
@@ -101,6 +102,10 @@
     "neroships:rope_coil",
     "neroships:canvas_bolt",
     "neroships:brass_fittings",
-    "neroships:tar_bucket"
+    "neroships:tar_bucket",
+    "neroships:round_shot",
+    "neroships:chain_shot",
+    "neroships:grapple_shot",
+    "neroships:wyrmscale"
   ]
 }

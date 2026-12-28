@@ -1,0 +1,22 @@
+{
+  "title": "quest.neroships.dangerous_seas.pirate_waters.title",
+  "description": "quest.neroships.dangerous_seas.pirate_waters.desc",
+  "icon": "neroships:pennant",
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "neroquests:custom_event",
+      "channel": "neroships:pirates_beaten",
+      "direction": "rising",
+      "min_value": 10,
+      "audience": "everyone"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 300
+    }
+  ],
+  "scope": "player"
+}

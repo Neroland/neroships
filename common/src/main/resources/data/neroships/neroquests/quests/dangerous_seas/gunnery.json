@@ -1,0 +1,30 @@
+{
+  "title": "quest.neroships.dangerous_seas.gunnery.title",
+  "description": "quest.neroships.dangerous_seas.gunnery.desc",
+  "icon": "neroships:deck_cannon",
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:deck_cannon",
+      "count": 1
+    },
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:round_shot",
+      "count": 4
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:round_shot",
+      "count": 8
+    }
+  ],
+  "scope": "player"
+}

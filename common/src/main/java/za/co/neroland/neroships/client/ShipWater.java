@@ -129,7 +129,7 @@ final class ShipWater {
     }
 
     /** Packed light at the ship's pivot in the world. */
-    private static int light(ClientLevel level, ShipPose pose) {
+    static int light(ClientLevel level, ShipPose pose) {
         BlockPos at = BlockPos.containing(pose.x(), pose.y() + 1, pose.z());
         return level.getBrightness(LightLayer.BLOCK, at) << 4 | level.getBrightness(LightLayer.SKY, at) << 20;
     }

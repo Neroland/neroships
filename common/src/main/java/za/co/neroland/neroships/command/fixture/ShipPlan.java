@@ -64,6 +64,8 @@ public final class ShipPlan {
         DRIVE,
         /** A Star Drive, built fully charged. */
         STAR_DRIVE,
+        /** A Deck Cannon, facing out over the rail. */
+        CANNON,
         HELM;
 
         /** Whether the part is a container (its filled slots add cargo weight). */

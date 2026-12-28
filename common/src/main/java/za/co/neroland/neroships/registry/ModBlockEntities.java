@@ -13,6 +13,7 @@ import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.block.CargoBlockEntity;
 import za.co.neroland.neroships.block.CargoHoistBlockEntity;
 import za.co.neroland.neroships.block.LiftDriveBlockEntity;
+import za.co.neroland.neroships.block.SalvageWinchBlockEntity;
 import za.co.neroland.neroships.block.StarDriveBlockEntity;
 import za.co.neroland.neroships.block.NameplateBlockEntity;
 
@@ -80,6 +81,15 @@ public final class ModBlockEntities {
             key -> new BlockEntityType<>(StarDriveBlockEntity::new, Set.of(ModBlocks.block("star_drive"))));
             //?} else {
             /*key -> BlockEntityType.Builder.of(StarDriveBlockEntity::new, ModBlocks.block("star_drive"))
+                    .build(null));
+            *///?}
+
+    public static final RegistryEntry<BlockEntityType<SalvageWinchBlockEntity>> WINCH =
+            BLOCK_ENTITIES.register("salvage_winch",
+            //? if >=1.21.2 {
+            key -> new BlockEntityType<>(SalvageWinchBlockEntity::new, Set.of(ModBlocks.block("salvage_winch"))));
+            //?} else {
+            /*key -> BlockEntityType.Builder.of(SalvageWinchBlockEntity::new, ModBlocks.block("salvage_winch"))
                     .build(null));
             *///?}
 

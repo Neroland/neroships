@@ -1,0 +1,29 @@
+{
+  "title": "quest.neroships.dangerous_seas.salvage.title",
+  "description": "quest.neroships.dangerous_seas.salvage.desc",
+  "icon": "neroships:salvage_winch",
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:salvage_winch",
+      "count": 1
+    },
+    {
+      "type": "neroquests:gate_open",
+      "gate": "neroships:first_salvage"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 150
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:rope_coil",
+      "count": 8
+    }
+  ],
+  "scope": "player"
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IIR",
+    "IBR",
+    "LHL"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "neroships:rope_coil",
+    "B": "neroships:brass_fittings",
+    "L": "#minecraft:logs",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "neroships:salvage_winch",
+    "count": 1
+  }
+}

@@ -32,6 +32,7 @@ import za.co.neroland.neroships.block.CapstanBlock;
 import za.co.neroland.neroships.block.CargoCrateBlock;
 import za.co.neroland.neroships.block.CargoHoistBlock;
 import za.co.neroland.neroships.block.CargoRackBlock;
+import za.co.neroland.neroships.block.DeckCannonBlock;
 import za.co.neroland.neroships.block.FaceFittingBlock;
 import za.co.neroland.neroships.block.FittingBlock;
 import za.co.neroland.neroships.block.FogHornBlock;
@@ -41,6 +42,7 @@ import za.co.neroland.neroships.block.HammockBlock;
 import za.co.neroland.neroships.block.HarbourLightBlock;
 import za.co.neroland.neroships.block.InstrumentBlock;
 import za.co.neroland.neroships.block.LiftDriveBlock;
+import za.co.neroland.neroships.block.SalvageWinchBlock;
 import za.co.neroland.neroships.block.StarDriveBlock;
 import za.co.neroland.neroships.block.NameboardBlock;
 import za.co.neroland.neroships.block.PennantBlock;
@@ -173,6 +175,12 @@ public final class ModBlocks {
         }
         if (row.has("signal_cannon")) {
             return new SignalCannonBlock(p, row);
+        }
+        if (row.has("deck_cannon")) {
+            return new DeckCannonBlock(p, row);
+        }
+        if (row.has("winch")) {
+            return new SalvageWinchBlock(p, row);
         }
         if (row.has("fog_horn")) {
             return new FogHornBlock(p, row);

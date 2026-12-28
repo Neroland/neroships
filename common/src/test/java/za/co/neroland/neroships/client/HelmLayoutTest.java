@@ -33,14 +33,14 @@ class HelmLayoutTest {
 
     @Test
     void thePanelIsAsTallAsTheRowsShown() {
-        int visitor = HelmLayout.mainHeight(HelmLayout.shipRows(false, false));
-        int owner = HelmLayout.mainHeight(HelmLayout.shipRows(true, false));
-        int claim = HelmLayout.mainHeight(HelmLayout.shipRows(false, true));
+        int visitor = HelmLayout.mainHeight(HelmLayout.shipRows(false, false, true));
+        int owner = HelmLayout.mainHeight(HelmLayout.shipRows(true, false, true));
+        int claim = HelmLayout.mainHeight(HelmLayout.shipRows(false, true, true));
         assertTrue(visitor < claim && claim < owner);
         // The footer row ends one padding above the bottom edge.
-        int divider = HelmLayout.footerDivider(2);
+        int divider = HelmLayout.footerDivider(3);
         assertEquals(owner, HelmLayout.footerY(divider) + HelmLayout.ROW + HelmLayout.PAD);
-        assertTrue(divider > HelmLayout.SHIP_Y + 2 * HelmLayout.ROW);
+        assertTrue(divider > HelmLayout.SHIP_Y + 3 * HelmLayout.ROW);
         assertTrue(HelmLayout.MAX_HEIGHT >= HelmLayout.mainHeight(3));
         assertTrue(HelmLayout.MAX_HEIGHT >= HelmLayout.CREW_HEIGHT);
         assertTrue(HelmLayout.CREW_PAGER_Y >= HelmLayout.CREW_LIST_Y + HelmLayout.PER_PAGE * HelmLayout.LIST_ROW);

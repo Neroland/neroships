@@ -1,0 +1,56 @@
+{
+  "title": "chapter.neroships.dangerous_seas.title",
+  "icon": "neroships:deck_cannon",
+  "quests": [
+    {
+      "quest": "neroships:dangerous_seas/gunnery",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "quest": "neroships:dangerous_seas/damage_control",
+      "x": 2,
+      "y": -2
+    },
+    {
+      "quest": "neroships:dangerous_seas/grapple",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "quest": "neroships:dangerous_seas/pirates",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "quest": "neroships:dangerous_seas/prize",
+      "x": 6,
+      "y": 0
+    },
+    {
+      "quest": "neroships:dangerous_seas/salvage",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "quest": "neroships:dangerous_seas/grasper",
+      "x": 4,
+      "y": -2
+    },
+    {
+      "quest": "neroships:dangerous_seas/tidewyrm",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "quest": "neroships:dangerous_seas/figurehead",
+      "x": 6,
+      "y": 2
+    },
+    {
+      "quest": "neroships:dangerous_seas/pirate_waters",
+      "x": 0,
+      "y": 2
+    }
+  ]
+}

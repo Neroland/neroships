@@ -85,6 +85,26 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
 
+    // Dangerous seas on an open ocean: every monster and a pirate ship against a coaster, with pictures.
+    //   ./gradlew :fabric:26.4.1:captureSeas          (shots go to build/seas-capture/)
+    //   -Pseas=pirates: only the pirate ship
+    val seasOutDir = layout.buildDirectory.dir("seas-capture")
+    tasks.register("captureSeas") {
+        group = "gallery"
+        description = "Opens the game (Fabric 26.4.1) and meets every danger of the sea. Local only."
+        dependsOn(prepareGalleryRun, "runClientGameTest")
+    }
+    val captureSeasPath = "${project.path}:captureSeas"
+    gradle.taskGraph.whenReady {
+        if (hasTask(captureSeasPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.seas.capture", "true")
+                systemProperty("neroland.seas.pirates", findProperty("seas") == "pirates")
+                systemProperty("neroland.seas.outDir", seasOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
+
     // The Nero Mods Demo exhibit, through the real world list, picker and demo world; same rules as captureGallery.
     //   ./gradlew :fabric:26.4.1:captureDemo          (shots go to build/demo-capture/, listed in demo_shots.json)
     val demoOutDir = layout.buildDirectory.dir("demo-capture")

@@ -66,6 +66,7 @@ public final class NeroShipsCommon {
         ModBlockEntities.init();
         ModItems.init();
         ModEntities.init();
+        ModEntities.registerAttributes();
         ModMenus.init();
         ModCreativeTab.init();
 

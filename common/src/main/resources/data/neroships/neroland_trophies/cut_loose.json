@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:boarding_line",
+  "tier": "gold",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroships:grasper_slain"
+  },
+  "hidden": false,
+  "title": "trophy.neroships.cut_loose.title",
+  "description": "trophy.neroships.cut_loose.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 110
+}

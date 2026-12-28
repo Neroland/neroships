@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N N",
+    "IGI",
+    "N N"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:iron_nugget",
+    "G": "minecraft:gunpowder"
+  },
+  "result": {
+    "id": "neroships:chain_shot",
+    "count": 3
+  }
+}

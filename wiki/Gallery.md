@@ -31,7 +31,7 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   Railings, windows and ways through, Deck fittings, Decoration, Harbour, Items). The blocks are set as placed, not
   fixed: you can use them (sit on the chair, open the crate, ring the bell, furl the sail);
 - a **fleet basin** east of the harbour and reaching north of it: a deep basin inside a stone quay with sea
-  lanterns, three larger ships with several decks, a holed launch and an airship, bows east, built from NeroShips blocks:
+  lanterns, three larger ships with several decks, a holed launch, an airship and a pirate brig, bows east, built from NeroShips blocks:
   - a **two-deck coaster**, 21 blocks long: caulked planks and a teak deck, a hold of cargo crates, a wheelhouse
     aft with brass portholes and the Brass Helm, a stern lantern, brass railings and one mast with a sail (about
     210 t);
@@ -48,6 +48,12 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
     masts under a wool envelope, with the Brass Helm and two charged Lift Drives and a charged [Star Drive](Starships.md) (about 82 t). A ladder leads up to
     the tower's Berth Marker, and the airship lies there without using energy (see [Docking at a
     tower](Airships.md#docking-at-a-tower)).
+  - a **pirate brig** north of the steamer, 31 blocks long: a dark hull, two masts with black sails and four
+    [Deck Cannons](Dangerous-Seas.md#deck-cannons) a side, with four corsairs posed on her deck;
+  - north of her the **sea monsters**, posed in the water: a Grasper, two Razorfins and the Tidewyrm. They and the
+    corsairs do nothing and can't be hurt. On Peaceful difficulty Minecraft removes them.
+
+![The pirate brig and the sea monsters](https://raw.githubusercontent.com/Neroland/neroships/main/art/gallery/neroships_gallery_16_sea_monsters.png)
 
   The gallery launches them one after another, which takes a few seconds; until then they stand in the basin as
   blocks. Afloat they have no owner, so anyone may sail them, and each floats as deep as its weight makes it, the
@@ -56,7 +62,7 @@ Stand where you want the harbour's south quay and run `/neroships gallery`. Nort
   the basin (see [Flooding and Sinking](Flooding-and-Sinking.md)).
 
 The harbour and content wall's footprint runs 39 blocks west and 15 blocks east of you, 36 blocks north and 1 block
-south, from 4 blocks below your feet to 7 above. The fleet basin's runs from 16 to 84 blocks east of you and from 49
+south, from 4 blocks below your feet to 7 above. The fleet basin's runs from 16 to 84 blocks east of you and from 70
 blocks north to 1 block south, from 10 blocks below your feet to 26 above. Running `/neroships gallery` again
 somewhere else clears the earlier gallery first.
 

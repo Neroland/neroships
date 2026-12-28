@@ -44,6 +44,8 @@ public final class ShipServer {
         ShipTransfer.tick(server);
         ShipPilots.tick(server);
         ShipBuoyancy.tick(server);
+        Dangers.tick(server);
+        Pirates.tick(server);
         ShipSailing.tick(server);
         ShipSailing.prune(ShipStore.get(server));
         ServerShipBodies.refresh(server);
@@ -77,8 +79,10 @@ public final class ShipServer {
     /** {@link #moor(MinecraftServer, int)}, telling {@code onDone} the final outcome once, whenever it comes. */
     public static ShipTransfer.Result moor(MinecraftServer server, int shipId,
             Consumer<ShipTransfer.Result> onDone) {
-        if (ShipStore.get(server).phase(shipId) == Flight.Phase.AIRBORNE) {
-            ShipTransfer.Result refused = ShipTransfer.Result.fail("neroships.moor.airborne");
+        String held = ShipStore.get(server).phase(shipId) == Flight.Phase.AIRBORNE ? "neroships.moor.airborne"
+                : ShipCombat.fighting(server, shipId) ? "neroships.moor.fighting" : null;
+        if (held != null) {
+            ShipTransfer.Result refused = ShipTransfer.Result.fail(held);
             if (onDone != null) {
                 onDone.accept(refused);
             }
@@ -127,5 +131,11 @@ public final class ShipServer {
         Ferries.clear();
         CargoHoists.clear();
         StarTravel.clear();
+        ShipCombat.clear();
+        Guns.clear();
+        Grapples.clear();
+        Pirates.clear();
+        SeaMonsters.clear();
+        Dangers.clear();
     }
 }

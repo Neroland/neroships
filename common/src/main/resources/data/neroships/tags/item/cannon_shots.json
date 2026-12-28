@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "neroships:round_shot",
+    "neroships:chain_shot",
+    "neroships:grapple_shot"
+  ]
+}

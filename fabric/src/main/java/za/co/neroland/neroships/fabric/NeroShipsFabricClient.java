@@ -18,20 +18,21 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 *///?}
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 
 import za.co.neroland.neroships.client.BerthScreen;
 import za.co.neroland.neroships.client.GalleryCaptureHarness;
 import za.co.neroland.neroships.client.HelmScreen;
 import za.co.neroland.neroships.client.PilotPanel;
 import za.co.neroland.neroships.client.ShipClient;
+import za.co.neroland.neroships.client.ShipEntityRenderers;
+import za.co.neroland.neroships.client.ShipKeys;
 import za.co.neroland.neroships.client.render.NameplateRenderer;
-import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.menu.BerthMenu;
 import za.co.neroland.neroships.menu.HelmMenu;
 import za.co.neroland.neroships.menu.ModMenus;
 import za.co.neroland.neroships.registry.ModBlockEntities;
-import za.co.neroland.neroships.registry.ModEntities;
 
 /**
  * Fabric client entry point for NeroShips: the clientbound receivers, the client sink, the client tick, the gallery
@@ -51,7 +52,11 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
                 GalleryCaptureHarness.registerClientCommands(dispatcher));
         MenuScreens.ScreenConstructor<HelmMenu, HelmScreen> helm = HelmScreen::new;
         MenuScreens.ScreenConstructor<BerthMenu, BerthScreen> berth = BerthScreen::new;
-        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
+        //? if >=26.1 {
+        ShipKeys.all().forEach(net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper::registerKeyMapping);
+        //?} else {
+        /*ShipKeys.all().forEach(net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper::registerKeyBinding);
+        *///?}
         //? if >=26.4 {
         Registry.register(BuiltInClientRegistries.MENU_SCREEN,
                 ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.HELM.get())),
@@ -59,17 +64,14 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
         Registry.register(BuiltInClientRegistries.MENU_SCREEN,
                 ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(ModMenus.BERTH.get())),
                 berth);
-        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
-                ResourceKey.create(ClientRegistries.ENTITY_RENDERER,
-                        BuiltInRegistries.ENTITY_TYPE.getKey(ModEntities.SEAT.get())),
-                seat);
+        ShipEntityRenderers.register(NeroShipsFabricClient::entityRenderer);
         blockEntityRenderer(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         HudElementRegistry.addLast(PilotPanel.ID, graphics -> PilotPanel.render(graphics));
         //?} else {
         /*// Before 26.4 there are no client registries: vanilla's maps, opened by Fabric API's transitive wideners.
         MenuScreens.register(ModMenus.HELM.get(), helm);
         MenuScreens.register(ModMenus.BERTH.get(), berth);
-        EntityRendererRegistry.register(ModEntities.SEAT.get(), seat);
+        ShipEntityRenderers.register(NeroShipsFabricClient::entityRenderer);
         BlockEntityRendererRegistry.register(ModBlockEntities.NAMEPLATE.get(), ctx -> new NameplateRenderer());
         *///?}
         //? if >=1.21.6 <26.4 {
@@ -92,4 +94,14 @@ public final class NeroShipsFabricClient implements ClientModInitializer {
                 provider);
     }
     //?}
+
+    private static <T extends Entity> void entityRenderer(EntityType<T> type, EntityRendererProvider<T> renderer) {
+        //? if >=26.4 {
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
+                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type)),
+                renderer);
+        //?} else {
+        /*EntityRendererRegistry.register(type, renderer);
+        *///?}
+    }
 }

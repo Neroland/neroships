@@ -1,0 +1,32 @@
+{
+  "title": "quest.neroships.dangerous_seas.grapple.title",
+  "description": "quest.neroships.dangerous_seas.grapple.desc",
+  "icon": "neroships:grapple_shot",
+  "prerequisites": [
+    "neroships:dangerous_seas/gunnery"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:grapple_shot",
+      "count": 1
+    },
+    {
+      "type": "neroquests:craft_item",
+      "item": "neroships:boarding_line",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 100
+    },
+    {
+      "type": "neroquests:item",
+      "item": "neroships:chain_shot",
+      "count": 4
+    }
+  ],
+  "scope": "player"
+}

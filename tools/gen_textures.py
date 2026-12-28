@@ -487,6 +487,10 @@ def scales(ramp, belly, seed):
 
 
 BLOCK["figurehead_seabird"] = lambda: scales(WHITE, WHITE, 103)
+WYRM = [mix(AZURE[i], GREEN[i], 0.55) for i in range(5)]
+BLOCK["figurehead_tidewyrm"] = lambda: scales([mix(WYRM[i], BLACK[i], 0.25) for i in range(5)], GREEN, 105)
+BLOCK["wyrm_belly"] = lambda: grain([mix(PAPER[i], WYRM[i], 0.3) for i in range(5)], 106)
+BLOCK["limed_horn"] = lambda: grain(LIMED, 107, vertical=True)
 BLOCK["figurehead_serpent"] = lambda: scales([mix(GREEN[i], AZURE[i], 0.35) for i in range(5)], GREEN, 104)
 
 
@@ -961,6 +965,97 @@ def tar_bucket():
         ".....oooooo.....",
         "................",
     ], legend(o=(IRON, 0.5), L=(STEEL, 4), S=(STEEL, 3), s=(STEEL, 2), d=(STEEL, 1), T=(BLACK, 0.6), t=(BLACK, 3.4)))
+
+
+def ball(img, cx, cy, r):
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if d <= r:
+                light = 2.6 - (x - cx + y - cy) / r * 1.3
+                img.set(x, y, at(IRON, 0) if d > r - 0.9 else at(IRON, light + 0.6))
+    return img
+
+
+@item("round_shot")
+def round_shot():
+    img = ball(Img(), 7.5, 7.5, 6)
+    for x, y in ((5, 4), (4, 5), (5, 5)):
+        img.set(x, y, at(STEEL, 4))
+    return img
+
+
+@item("chain_shot")
+def chain_shot():
+    img = Img()
+    for i in range(4, 12):
+        img.set(i, 15 - i, at(STEEL, 3.4 if i % 2 else 1.4))
+        img.set(i, 16 - i, at(STEEL, 1.0 if i % 2 else 2.8))
+    ball(img, 3.8, 11.2, 3.4)
+    ball(img, 11.2, 3.8, 3.4)
+    img.set(3, 10, at(STEEL, 4))
+    img.set(10, 3, at(STEEL, 4))
+    return img
+
+
+@item("grapple_shot")
+def grapple_shot():
+    return sprite([
+        "................",
+        "..oo...oo...oo..",
+        ".oSo..oSSo..oSo.",
+        ".osSo.oSso.oSso.",
+        "..osSooSsooSso..",
+        "...osSSSsSSso...",
+        "....oosSssoo....",
+        "......oSso......",
+        "......oSso......",
+        "......oBbo......",
+        "......orRo......",
+        ".......oRro.....",
+        "......orRo......",
+        ".....orRo.......",
+        "......oo........",
+        "................",
+    ], legend(o=(IRON, 0), S=(STEEL, 4), s=(STEEL, 2), B=(BRASS, 3), b=(BRASS, 1.6), R=(ROPE, 3.4), r=(ROPE, 1.6)))
+
+
+@item("boarding_line")
+def boarding_line():
+    return sprite([
+        "..........ooo...",
+        ".........oSSSo..",
+        "........oSo.oSo.",
+        "........oo..osSo",
+        "...........osSo.",
+        "..........osSo..",
+        ".........oBbo...",
+        "........orRo....",
+        ".......orRo.....",
+        "..ooooorRo......",
+        ".oRRRRRRo.......",
+        "oRroooorRo......",
+        "oRo....oRo......",
+        "oRroooorRo......",
+        ".oRRRRRRo.......",
+        "..oooooo........",
+    ], legend(o=(IRON, 0), S=(STEEL, 4), s=(STEEL, 2), B=(BRASS, 3), b=(BRASS, 1.6), R=(ROPE, 3.4), r=(ROPE, 1.6)))
+
+
+@item("wyrmscale")
+def wyrmscale():
+    img = Img()
+    for y in range(1, 15):
+        half = 6.2 - abs(y - 6.0) * (0.35 if y < 6 else 0.72)
+        for x in range(16):
+            d = abs(x - 7.5)
+            if d <= half:
+                edge = d > half - 1 or y in (1, 14)
+                t = 0.2 if edge else 2.6 - (x - 7.5) * 0.22 - (y - 7) * 0.12 + (0.9 if (y + int(d)) % 4 == 0 else 0)
+                img.set(x, y, at(WYRM, t))
+    img.set(5, 4, at(AZURE, 4))
+    img.set(5, 5, at(AZURE, 3.6))
+    return img
 
 
 @item("sextant")

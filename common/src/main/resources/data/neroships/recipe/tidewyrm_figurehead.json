@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX ",
+    "LLL",
+    " L "
+  ],
+  "key": {
+    "X": "neroships:wyrmscale",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "neroships:tidewyrm_figurehead",
+    "count": 1
+  }
+}

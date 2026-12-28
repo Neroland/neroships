@@ -188,6 +188,21 @@ neroland {
     rename("1.20.5", """import net\.minecraft\.network\.chat\.ComponentSerialization;\r?\n""", "")
     rename("1.20.5", """(Type<(\w+)> TYPE\s*=\s*payloadType\([^;\r\n]+)\);""", "\$1, \$2.class);")
     rename("1.20.5", """\.getOrThrow\(\)""", ".getOrThrow(false, error -> { })")
+    rename("1.20.5", """ItemStack\.isSameItemSameComponents\(""", "ItemStack.isSameItemSameTags(")
+    // Creatures: the spawn reason, synced data and hurt calls of older lines.
+    rename("1.21.5", """\.isDarkOutside\(\)""", ".isNight()")
+    rename("1.21.2", """\.create\((\w+), EntitySpawnReason\.\w+\)""", ".create(\$1)")
+    rename("1.21.2", """\.spawnAtLocation\(\w+, """, ".spawnAtLocation(")
+    rename("1.21.2", """\.doHurtTarget\(\w+, """, ".doHurtTarget(")
+    rename("1.21.2", """\.hurtServer\(\w+, """, ".hurt(")
+    rename("1.21.2", """\bEntitySpawnReason\b""", "MobSpawnType")
+    rename("1.20.5", """super\.defineSynchedData\(builder\)""", "super.defineSynchedData()")
+    rename("1.20.5", """\bbuilder\.define\((DATA_[A-Z_]+),""", "entityData.define(\$1,")
+    rename("1.20.5", """public SpawnGroupData finalizeSpawn\(([^)]*SpawnGroupData \w+)\)""", "public SpawnGroupData finalizeSpawn(\$1, net.minecraft.nbt.CompoundTag spawnData)")
+    rename("1.20.5", """super\.finalizeSpawn\(([^)]*), groupData\);""", "super.finalizeSpawn(\$1, groupData, spawnData);")
+    rename("1.20.5", """\bHolder<Attribute>""", "Attribute")
+    rename("1.20.5", """AttributeModifier\.Operation\.ADD_VALUE\b""", "AttributeModifier.Operation.ADDITION")
+    rename("1.20.5", """Value(Input|Output)\.of\((\w+), \w+\.registryAccess\(\)\)""", "Value\$1.of(\$2, null)")
     // 1.20.2 and older: TransparentBlock was AbstractGlassBlock, door and trapdoor constructors took the properties
     // first, and Containers had no dropContentsOnDestroy (compat.LegacyContainers stands in).
     rename("1.20.3", """\bTransparentBlock\b""", "AbstractGlassBlock")

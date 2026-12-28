@@ -3,6 +3,7 @@ package za.co.neroland.neroships.command.fixture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ObjIntConsumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -44,6 +46,9 @@ public final class FixturePalette {
             case YARD, SAIL -> with(state, "axis", Direction.Axis.Z);
             default -> state;
         };
+        if (style.dye() != null && (piece.part() == Part.SAIL || piece.part() == Part.PENNANT)) {
+            state = with(state, "color", DyeColor.byName(style.dye(), DyeColor.WHITE));
+        }
         if (piece.facing() != Facing.NONE) {
             state = with(state, "facing", direction(piece.facing()));
         }
@@ -90,6 +95,12 @@ public final class FixturePalette {
      * and neighbours are settled once at the end (so fences, panes and rails join up). Returns every cell placed.
      */
     public static List<BlockPos> build(ServerLevel level, BlockPos origin, ShipPlan plan) {
+        return build(level, origin, plan, FixturePalette::stock);
+    }
+
+    /** {@link #build(ServerLevel, BlockPos, ShipPlan)} with {@code cargo} for each crate and rack and its number. */
+    public static List<BlockPos> build(ServerLevel level, BlockPos origin, ShipPlan plan,
+            ObjIntConsumer<BlockEntity> cargo) {
         List<BlockPos> placed = new ArrayList<>(plan.cells().size());
         for (Map.Entry<Cell, Piece> e : plan.cells().entrySet()) {
             Cell c = e.getKey();
@@ -109,7 +120,7 @@ public final class FixturePalette {
             }
             if (e.getValue().part() == Part.CHEST || e.getValue().part() == Part.BARREL) {
                 Cell c = e.getKey();
-                stock(level.getBlockEntity(origin.offset(c.x(), c.y(), c.z())), n++);
+                cargo.accept(level.getBlockEntity(origin.offset(c.x(), c.y(), c.z())), n++);
             }
         }
         BlockMoves.settle(level, placed);

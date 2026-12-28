@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "IRI",
+    " G "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "neroships:rope_coil",
+    "G": "minecraft:gunpowder"
+  },
+  "result": {
+    "id": "neroships:grapple_shot",
+    "count": 2
+  }
+}

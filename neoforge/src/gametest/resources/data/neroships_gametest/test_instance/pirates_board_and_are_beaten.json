@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:pirates_board_and_are_beaten",
+  "environment": "neroships_gametest:sliced_transfers",
+  "structure": "neroships_gametest:fleet_yard",
+  "max_ticks": 6000
+}

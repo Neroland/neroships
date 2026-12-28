@@ -1,5 +1,6 @@
 package za.co.neroland.neroships.command;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
@@ -30,11 +31,13 @@ import net.minecraft.server.permissions.Permissions;
 import za.co.neroland.nerolandcore.command.CommandArguments;
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.data.ShipData;
+import za.co.neroland.neroships.server.Dangers;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.combat.DangerRules.Danger;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
@@ -42,7 +45,8 @@ import za.co.neroland.neroships.ship.transfer.ShipTransfer;
  * {@code /neroships}. Every player: {@code privacy export} (their own ship data, as JSON to copy). Operators only
  * (game-master level): {@code moor [ship]} moors a ship at its pose,
  * {@code pilot [ship]} / {@code pilot release} take and give up the helm (the movement keys then steer it),
- * {@code debug pose <pos> <quarterTurns> [ship]} sets where it will moor, and
+ * {@code debug pose <pos> <quarterTurns> [ship]} sets where it will moor,
+ * {@code danger <kind>} sends a danger of the sea after the ship they are aboard, and
  * {@code gallery} / {@code gallery clear} build and remove the creative showcase ({@link GalleryCommands}). Without a
  * ship id the afloat ship with
  * the lowest id is used. Output goes to the one who ran the command; nothing here logs a position.
@@ -73,9 +77,29 @@ public final class ShipCommands {
                                                 .then(Commands.argument("ship", CommandArguments.integer(1))
                                                         .executes(c -> pose(c,
                                                                 IntegerArgumentType.getInteger(c, "ship"))))))))
+                .then(danger())
                 .then(operators(Commands.literal("gallery"))
                         .executes(GalleryCommands::build)
                         .then(Commands.literal("clear").executes(GalleryCommands::clear))));
+    }
+
+    /** {@code danger <kind>}: sends one after the ship the caller is aboard, as if she had sailed long enough. */
+    private static LiteralArgumentBuilder<CommandSourceStack> danger() {
+        LiteralArgumentBuilder<CommandSourceStack> node = operators(Commands.literal("danger"));
+        for (Danger d : Danger.values()) {
+            node = node.then(Commands.literal(d.name().toLowerCase(Locale.ROOT)).executes(c -> danger(c, d)));
+        }
+        return node;
+    }
+
+    private static int danger(CommandContext<CommandSourceStack> c, Danger danger) throws CommandSyntaxException {
+        boolean sent = Dangers.sendTo(c.getSource().getPlayerOrException(), danger);
+        if (sent) {
+            c.getSource().sendSuccess(() -> Component.translatable("neroships.command.danger.sent"), false);
+        } else {
+            c.getSource().sendFailure(Component.translatable("neroships.command.danger.none"));
+        }
+        return sent ? 1 : 0;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> operators(

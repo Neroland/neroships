@@ -29,10 +29,17 @@ public final class FixtureStyle {
     private static final Choice BALLAST = new Choice("minecraft:cobblestone", MassClass.HEAVY);
 
     private final String name;
+    /** The dye of the sails and pennants, or null for the blocks' own. */
+    private final String dye;
     private final Map<Part, Choice> choices;
 
     private FixtureStyle(String name, Map<Part, Choice> choices) {
+        this(name, null, choices);
+    }
+
+    private FixtureStyle(String name, String dye, Map<Part, Choice> choices) {
         this.name = name;
+        this.dye = dye;
         this.choices = Collections.unmodifiableMap(choices);
     }
 
@@ -118,6 +125,15 @@ public final class FixtureStyle {
         return new FixtureStyle("tall_ship", m);
     }
 
+    /** The pirates: a dark hull with a tarred trim, black sails, guns, and a lion's snarl on the bow. */
+    public static FixtureStyle pirate() {
+        EnumMap<Part, Choice> m = new EnumMap<>(tallShip().choices);
+        m.put(Part.HULL_TRIM, light("oiled_deck_planking"));
+        m.put(Part.WALL, light("dark_deck_planking"));
+        m.put(Part.CANNON, heavy("deck_cannon"));
+        return new FixtureStyle("pirate", "black", m);
+    }
+
     /**
      * The steamer: a planked underbody with green steel plating above it, a white superstructure, steel fittings, a
      * yellow plated stack capped by a funnel, and the Steel Helm. (A hull plated all over would outweigh its own hull.)
@@ -144,6 +160,11 @@ public final class FixtureStyle {
 
     public String name() {
         return name;
+    }
+
+    /** The dye of the sails and pennants, by name; null for the blocks' own colour. */
+    public String dye() {
+        return dye;
     }
 
     /** The block for a part; a style that does not name the part is a programming error. */

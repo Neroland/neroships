@@ -49,7 +49,7 @@ class LaunchTest {
             Flooding.Breach b = Flooding.breach(g, Flooding.layers(g, wl));
             flood = Flooding.next(flood, b, wl, Flooding.DEFAULT_RATE, true);
             f = Hydrostatics.solve(profile, tonnes + flood);
-            boolean down = flood > 1.0e-6 && (f.overloaded() || Flooding.swamped(flood, b, f.draft() + sunk));
+            boolean down = flood > 1.0e-6 && (f.overloaded() || Flooding.founders(flood, b, f.draft() + sunk, tonnes));
             if (down && downAt < 0) {
                 downAt = t;
             }

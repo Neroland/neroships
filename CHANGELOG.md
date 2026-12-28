@@ -6,6 +6,39 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+Life on dangerous seas: far from harbour there are monsters and pirates now, and guns to meet them with. Every ship, world
+and server can opt out.
+
+### Added
+
+- **Sea monsters.** Razorfins hunt swimmers, a Grasper takes hold of a ship and crushes her hull with its arms, and the
+  Tidewyrm circles, spits, rams and leaps over her. Danger builds up while a ship makes way over open ocean, with a warning
+  ten seconds ahead, and never near a harbour, the world spawn or claimed land.
+- **Pirate ships.** A cutter, a brig or a three-masted galleon comes under black sails, fires, grapples and boards you with
+  her corsairs. Beat her crew or sink her, then claim her at the helm: she is a real ship, with her guns and a stocked hold.
+- **Deck Cannons** with Round, Chain and Grapple Shot. Aim and fire one yourself, or fire a whole broadside from the wheel
+  with a key (R). Aboard, a gun loads itself again from the ship's cargo.
+- **Hull damage.** Hits crack and hole a hull without removing blocks, and a holed block lets water in. Mend it with a Tar
+  Bucket or Neroland Core's Field Repair Kit.
+- **Boarding Line**, to swing to a deck up to 20 blocks away, and the **Salvage Winch**, which hauls up goods from beaten
+  pirate ships and from sunken chests nobody has opened.
+- The **Tidewyrm Figurehead**, carved round a Wyrmscale.
+- **Sail in peace**: a switch on the helm screen for the ship's owner. Nothing comes for her, and her guns stay silent.
+- Server settings `dangerousSeas`, `seaMonsters`, `pirateShips`, `dangerRate`, `harbourSafeRadius`, `prizeCapture` and
+  `shipCombat` (players' ships fighting each other, off by default). There is no danger on Peaceful difficulty.
+- `/neroships danger <kind>` for operators.
+- A second quest chapter, Dangerous Seas (10 quests), five milestones, six trophies and the `neroships:pirates_beaten`
+  channel for quest packs. The gallery shows a pirate brig, her corsairs and the monsters, and the demo world a Deck Cannon
+  and the Salvage Winch.
+
+### Changed
+
+- A hole that lets in only a few blocks of water no longer sinks a large ship.
+- Ships bump into each other and stop instead of passing through.
+- Players and servers both need this version: the network protocol changed.
+
 ## [0.1.0] - 2026-12-28
 
 The first full release. It is everything the betas brought, and NeroShips is no longer a beta.

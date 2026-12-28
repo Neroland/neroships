@@ -196,6 +196,22 @@ Use it with gunpowder in your hand to fire a blank: a bang and a puff of smoke a
 
 - Crafting, shaped 3 by 3 (makes 1): top row empty, empty, Iron Block; middle row Iron Block, Iron Block, Iron Block; bottom row any deck planking, empty, any deck planking.
 
+### Deck Cannon
+
+The Deck Cannon is a heavy iron gun on an oak truck carriage; load it with round, chain or grapple shot and it fires where you look, over the side it faces.
+
+Use it with a shot in your hand to load it, and use it again to fire. How it aims, what each shot does and how it loads itself from the holds is on [Dangerous Seas](Dangerous-Seas.md#deck-cannons).
+
+- Crafting, shaped 3 by 3 (makes 1): top row empty, empty, Iron Block; middle row Iron Block, Iron Block, Iron Block; bottom row Brass Fittings, any deck planking, Brass Fittings.
+
+### Salvage Winch
+
+The Salvage Winch lowers a hook over the side and brings up, item by item, what lies in sunken ships and in wrecks nobody has opened yet.
+
+It holds nine stacks; use it to take them out. See [Salvage](Dangerous-Seas.md#salvage).
+
+- Crafting, shaped 3 by 3 (makes 1): top row Iron Ingot, Iron Ingot, Rope Coil; middle row Iron Ingot, Brass Fittings, Rope Coil; bottom row any log, Hopper, any log.
+
 ### Fog Horn
 
 The Fog Horn is a brass trumpet on a bracket; use it, or power it, to sound a long low note.

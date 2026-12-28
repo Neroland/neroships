@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
 import za.co.neroland.neroships.server.LaunchPreviews;
+import za.co.neroland.neroships.server.ShipCombat;
 import za.co.neroland.neroships.use.ShipUse;
 
 /**
@@ -74,6 +75,14 @@ public abstract class ServerPlayerGameModeMixin {
         if (refused != null) {
             ShipUse.tellRefused(user, refused);
             cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
+        // A Tar Bucket or a Field Repair Kit on a damaged hull mends it, whatever block it is used on.
+        if (user.isSpectator()) {
+            return;
+        }
+        if (ShipCombat.mend(user, level, hit.getBlockPos(), stack)) {
+            cir.setReturnValue(InteractionResult.SUCCESS);
             return;
         }
         // While a launch preview is open, sneaking with an empty hand cuts a block out of the hull (or puts it back).

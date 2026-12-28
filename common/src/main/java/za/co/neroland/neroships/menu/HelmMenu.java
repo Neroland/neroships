@@ -19,6 +19,7 @@ import za.co.neroland.neroships.network.ShipPayloads;
 import za.co.neroland.neroships.server.Ferries;
 import za.co.neroland.neroships.server.ShipAccess;
 import za.co.neroland.neroships.server.ShipBuoyancy;
+import za.co.neroland.neroships.server.ShipCombat;
 import za.co.neroland.neroships.server.ShipHelm;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
@@ -45,6 +46,7 @@ public class HelmMenu extends AbstractContainerMenu {
     public static final int BUTTON_WHEEL = 3;
     public static final int BUTTON_CLAIM = 4;
     public static final int BUTTON_BOARDING = 5;
+    public static final int BUTTON_PEACE = 6;
 
     /** Most actions (buttons and edits) a viewer's menu accepts per second. */
     public static final int ACTIONS_PER_SECOND = 8;
@@ -129,6 +131,7 @@ public class HelmMenu extends AbstractContainerMenu {
             case BUTTON_WHEEL -> ShipHelm.wheel(sp, ship);
             case BUTTON_CLAIM -> ShipHelm.claim(sp, ship);
             case BUTTON_BOARDING -> ShipHelm.togglePublicBoarding(sp, ship);
+            case BUTTON_PEACE -> ShipHelm.togglePeace(sp, ship);
             default -> null;
         };
         if (out == null) {
@@ -244,6 +247,16 @@ public class HelmMenu extends AbstractContainerMenu {
         }
         if (crew.publicBoarding()) {
             flags |= ShipPayloads.HelmView.PUBLIC_BOARDING;
+        }
+        //? if >=1.21.6 {
+        if (ShipCombat.dangerous(viewer.level())) {
+        //?} else {
+        /*if (ShipCombat.dangerous(viewer.serverLevel())) {
+        *///?}
+            flags |= ShipPayloads.HelmView.DANGEROUS_SEAS;
+        }
+        if (ShipStore.get(server).sea(ship.id()).peaceful()) {
+            flags |= ShipPayloads.HelmView.PEACEFUL;
         }
         if (ship.anchored()) {
             flags |= ShipPayloads.HelmView.ANCHORED;

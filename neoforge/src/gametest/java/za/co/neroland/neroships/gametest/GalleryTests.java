@@ -27,7 +27,7 @@ import za.co.neroland.neroships.ship.motion.Flight;
 import za.co.neroland.neroships.ship.storage.ShipStore;
 
 /**
- * {@code /neroships gallery} end to end, on the empty {@code gallery_yard} structure (126 x 39 x 53: the content wall,
+ * {@code /neroships gallery} end to end, on the empty {@code gallery_yard} structure (126 x 39 x 74: the content wall,
  * the harbour and the fleet basin together): the build lays the harbour, sets the moored workboat, launches and turns
  * the second one and labels them, puts up the content wall (every block, and every item in a frame), and lays the
  * fleet basin with its three multi-deck ships and the holed launch, which launch one after the other over the next
@@ -39,11 +39,15 @@ import za.co.neroland.neroships.ship.storage.ShipStore;
 final class GalleryTests {
 
     /** The gallery origin inside the yard: the whole footprint, content wall, harbour and fleet, fits in it. */
-    private static final BlockPos ORIGIN = new BlockPos(40, 11, 50);
+    private static final BlockPos ORIGIN = new BlockPos(40, 11, 71);
     /** The three multi-deck fleet ships, in build order (coaster, tall ship, steamer); the holed launch comes after. */
     private static final int FLEET = 3;
-    /** Every fleet slot: the three ships, the holed launch and the airship. */
-    private static final int SLOTS = FLEET + 2;
+    /** The airship's place in the fleet. */
+    private static final int AIRSHIP = FLEET + 1;
+    /** Every fleet slot: the three ships, the holed launch, the airship and the pirate brig. */
+    private static final int SLOTS = FLEET + 3;
+    /** Labels over the posed sea monsters. */
+    private static final int MONSTER_LABELS = 3;
 
     private GalleryTests() {
     }
@@ -121,11 +125,11 @@ final class GalleryTests {
                             + " left a block at " + cell);
                 }
             }
-            helper.assertTrue(store.phase(fleet.get(SLOTS - 1)) == Flight.Phase.AIRBORNE, "the airship must hover");
-            helper.assertTrue(store.ship(fleet.get(SLOTS - 1)).orElseThrow().pose().y()
+            helper.assertTrue(store.phase(fleet.get(AIRSHIP)) == Flight.Phase.AIRBORNE, "the airship must hover");
+            helper.assertTrue(store.ship(fleet.get(AIRSHIP)).orElseThrow().pose().y()
                     == origin.getY() + GalleryFleetLayout.TOWER_MARKER_Y + 0.5, "the airship must lie at her tower");
             helper.assertTrue(labels(level, origin).size()
-                    == GalleryLayout.LABELS.size() + GalleryContentLayout.LABELS.size() + 2 * SLOTS,
+                    == GalleryLayout.LABELS.size() + GalleryContentLayout.LABELS.size() + 2 * SLOTS + MONSTER_LABELS,
                     "every label is up");
             return true;
         }).then(() -> {

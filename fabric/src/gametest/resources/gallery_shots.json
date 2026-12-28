@@ -12,7 +12,7 @@
   "setup": [
     "time set noon",
     "weather clear",
-    "forceload add -48 -64 100 16",
+    "forceload add -48 -96 100 16",
     "wait 20",
     "/neroships gallery",
     "wait 400",
@@ -180,6 +180,28 @@
       "pitch": 10.0,
       "hud": true,
       "settleTicks": 40
+    },
+    {
+      "slug": "pirate_brig",
+      "camera": [
+        46.0,
+        208.0,
+        -78.0
+      ],
+      "yaw": 22.0,
+      "pitch": 12.0,
+      "settleTicks": 80
+    },
+    {
+      "slug": "sea_monsters",
+      "camera": [
+        52.0,
+        209.0,
+        -80.0
+      ],
+      "yaw": 0.0,
+      "pitch": 28.0,
+      "settleTicks": 80
     }
   ]
 }

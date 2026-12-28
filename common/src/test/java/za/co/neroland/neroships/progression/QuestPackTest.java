@@ -15,6 +15,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import za.co.neroland.neroships.testkit.Resources;
 
@@ -31,25 +33,30 @@ class QuestPackTest {
         return Resources.data().resolve("neroquests");
     }
 
-    @Test
-    void chapterListsEveryQuestOnce() {
-        JsonObject chapter = Resources.object(pack().resolve("chapters/ships_log.json"));
+    @ParameterizedTest
+    @ValueSource(strings = {"ships_log", "dangerous_seas"})
+    void chapterListsEveryQuestOnce(String name) {
+        JsonObject chapter = Resources.object(pack().resolve("chapters/" + name + ".json"));
         assertFalse(chapter.has("allow_server_scope"));
         Set<String> listed = new HashSet<>();
         for (JsonElement e : chapter.getAsJsonArray("quests")) {
             assertTrue(listed.add(e.getAsJsonObject().get("quest").getAsString()));
         }
-        List<Path> files = Resources.jsonFiles(pack().resolve("quests/ships_log"));
+        List<Path> files = Resources.jsonFiles(pack().resolve("quests/" + name));
         assertEquals(files.size(), listed.size());
-        assertTrue(files.size() >= 12 && files.size() <= 18, "12 to 18 quests");
+        assertTrue(files.size() >= 10 && files.size() <= 18, "10 to 18 quests");
         for (Path f : files) {
-            String id = NS + ":ships_log/" + f.getFileName().toString().replace(".json", "");
+            String id = NS + ":" + name + "/" + f.getFileName().toString().replace(".json", "");
             assertTrue(listed.contains(id), id);
         }
     }
 
-    @Test
-    void everyQuestKeepsTheContract() {
+    /** Gates a server setting can keep shut for good: no other quest may wait for one. */
+    static final Set<String> OPTIONAL = Set.of("first_pirate_beaten", "first_prize", "grasper_slain", "tidewyrm_slain");
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ships_log", "dangerous_seas"})
+    void everyQuestKeepsTheContract(String name) {
         JsonObject lang = Resources.lang();
         Set<String> gates = new HashSet<>();
         for (Path g : Resources.jsonFiles(Resources.data().resolve("neroland_gates"))) {
@@ -57,11 +64,11 @@ class QuestPackTest {
                     .replace('\\', '/').replace(".json", ""));
         }
         Set<String> quests = new HashSet<>();
-        for (Path f : Resources.jsonFiles(pack().resolve("quests/ships_log"))) {
-            quests.add(NS + ":ships_log/" + f.getFileName().toString().replace(".json", ""));
+        for (Path f : Resources.jsonFiles(pack().resolve("quests/" + name))) {
+            quests.add(NS + ":" + name + "/" + f.getFileName().toString().replace(".json", ""));
         }
-        assertTrue(lang.has("chapter.neroships.ships_log.title"));
-        for (Path f : Resources.jsonFiles(pack().resolve("quests/ships_log"))) {
+        assertTrue(lang.has("chapter.neroships." + name + ".title"));
+        for (Path f : Resources.jsonFiles(pack().resolve("quests/" + name))) {
             JsonObject q = Resources.object(f);
             String where = f.getFileName().toString();
             for (String k : List.of("title", "description")) {
@@ -71,6 +78,9 @@ class QuestPackTest {
             assertEquals("player", q.get("scope").getAsString(), where);
             for (JsonElement p : q.getAsJsonArray("prerequisites")) {
                 assertTrue(quests.contains(p.getAsString()), where + " prerequisite " + p);
+                String before = Resources.object(pack().resolve("quests/" + p.getAsString().substring(NS.length() + 1)
+                        + ".json")).get("objectives").toString();
+                assertTrue(OPTIONAL.stream().noneMatch(before::contains), where + " waits for a danger");
             }
             for (JsonElement e : q.getAsJsonArray("objectives")) {
                 JsonObject o = e.getAsJsonObject();
@@ -83,7 +93,8 @@ class QuestPackTest {
                     assertTrue(gates.contains(o.get("gate").getAsString()), where + " gate");
                 }
                 if (type.equals("neroquests:custom_event")) {
-                    assertEquals("neroships:ships_launched", o.get("channel").getAsString());
+                    assertEquals(name.equals("ships_log") ? "neroships:ships_launched" : "neroships:pirates_beaten",
+                            o.get("channel").getAsString());
                     assertEquals("everyone", o.get("audience").getAsString());
                 }
             }
@@ -127,11 +138,14 @@ class QuestPackTest {
                         + gate.substring(NS.length() + 1) + ".json")), gate);
             }
         }
-        JsonObject c = Resources.object(Resources.data().resolve("neroland_trophy_collections/shipwright.json"));
-        for (JsonElement m : c.getAsJsonArray("members")) {
-            assertTrue(ids.contains(m.getAsString()), m.toString());
+        for (String id : List.of("shipwright", "dangerous_seas")) {
+            JsonObject c = Resources.object(Resources.data().resolve("neroland_trophy_collections/" + id + ".json"));
+            for (JsonElement m : c.getAsJsonArray("members")) {
+                assertTrue(ids.contains(m.getAsString()), m.toString());
+            }
+            assertTrue(ids.contains(c.get("trophy").getAsString()));
+            assertTrue(lang.has(c.get("title").getAsString()) && lang.has(c.get("description").getAsString()));
+            assertFalse(ids.contains(NS + ":" + id), "a collection id differs from every trophy id");
         }
-        assertTrue(ids.contains(c.get("trophy").getAsString()));
-        assertFalse(ids.contains(NS + ":shipwright"), "a collection id differs from every trophy id");
     }
 }

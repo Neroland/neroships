@@ -52,12 +52,12 @@
     {
       "id": "deck_fittings",
       "title": "Deck fittings",
-      "count": 24
+      "count": 26
     },
     {
       "id": "decor",
       "title": "Decoration",
-      "count": 13
+      "count": 14
     },
     {
       "id": "harbour",
@@ -67,10 +67,10 @@
     {
       "id": "items",
       "title": "Items",
-      "count": 7
+      "count": 12
     }
   ],
-  "count": 125,
+  "count": 133,
   "entries": [
     {
       "id": "ship_helm",
@@ -6981,6 +6981,184 @@
       "loot_table": "data/neroships/loot_table/blocks/signal_cannon.json"
     },
     {
+      "id": "deck_cannon",
+      "kind": "block",
+      "name": "Deck Cannon",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "Load it with a shot, then use it to fire.",
+      "wiki": "The Deck Cannon is a heavy iron gun on an oak truck carriage; load it with round, chain or grapple shot and it fires where you look, over the side it faces.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "loaded": [
+          "none",
+          "round",
+          "chain",
+          "grapple"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          2,
+          0,
+          0,
+          14,
+          13,
+          16
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "deck_cannon"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "deck_cannon",
+      "behaviour": "Using it with a shot loads it (one shot, taken outside creative); using it loaded fires along the player's look, within 35 degrees of the facing side and -10 to +35 degrees up. A rising redstone edge fires it straight ahead. It rests 80 ticks, then a gun aboard a ship takes the same shot again from the ship's cargo holds. Shots never break blocks of the world.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/deck_cannon.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "  H",
+            "HHH",
+            "BDB"
+          ],
+          "key": {
+            "H": "minecraft:iron_block",
+            "B": "neroships:brass_fittings",
+            "D": "#neroships:deck_planking"
+          },
+          "result": {
+            "id": "neroships:deck_cannon",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 89,
+      "lang": {
+        "block.neroships.deck_cannon": "Deck Cannon",
+        "block.neroships.deck_cannon.tooltip": "Load it with a shot, then use it to fire."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/deck_cannon.json"
+    },
+    {
+      "id": "salvage_winch",
+      "kind": "block",
+      "name": "Salvage Winch",
+      "group": "deck_fittings",
+      "archetype": "horizontal",
+      "tooltip": "Brings up goods from wrecks below.",
+      "wiki": "The Salvage Winch lowers a hook over the side and brings up, item by item, what lies in sunken ships and in wrecks nobody has opened yet.",
+      "sound": "METAL",
+      "map_color": "METAL",
+      "hardness": 3.5,
+      "resistance": 6.0,
+      "tool": "pickaxe",
+      "mass": "heavy",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": "salvage_winch",
+      "render_layer": "solid",
+      "shape": [
+        [
+          1,
+          0,
+          1,
+          15,
+          4,
+          15
+        ],
+        [
+          4,
+          4,
+          4,
+          12,
+          16,
+          12
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "player",
+      "traits": [
+        "winch"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "deck_fittings"
+      ],
+      "vanilla_tags": [],
+      "highlight": "machines",
+      "model": "salvage_winch",
+      "behaviour": "Block entity 'salvage_winch' with nine slots. Aboard a ship at rest, or on land, it looks for a wreck within 8 blocks and 48 down, in loaded chunks only, and moves one stack every 40 ticks. Never a container a player owns: only beaten ships' holds and chests whose loot nobody has rolled.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/salvage_winch.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "IIR",
+            "IBR",
+            "LHL"
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "R": "neroships:rope_coil",
+            "B": "neroships:brass_fittings",
+            "L": "#minecraft:logs",
+            "H": "minecraft:hopper"
+          },
+          "result": {
+            "id": "neroships:salvage_winch",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 90,
+      "lang": {
+        "block.neroships.salvage_winch": "Salvage Winch",
+        "block.neroships.salvage_winch.tooltip": "Brings up goods from wrecks below."
+      },
+      "mineable_tag": "minecraft:mineable/pickaxe",
+      "loot_table": "data/neroships/loot_table/blocks/salvage_winch.json"
+    },
+    {
       "id": "fog_horn",
       "kind": "block",
       "name": "Fog Horn",
@@ -7053,7 +7231,7 @@
           }
         }
       ],
-      "tab_order": 89,
+      "tab_order": 91,
       "lang": {
         "block.neroships.fog_horn": "Fog Horn",
         "block.neroships.fog_horn.tooltip": "Use it to sound the horn."
@@ -7135,7 +7313,7 @@
           }
         }
       ],
-      "tab_order": 90,
+      "tab_order": 92,
       "lang": {
         "block.neroships.lift_drive": "Lift Drive",
         "block.neroships.lift_drive.tooltip": "Makes a ship an airship. Feed it coal or Neroland energy."
@@ -7217,7 +7395,7 @@
           }
         }
       ],
-      "tab_order": 91,
+      "tab_order": 93,
       "lang": {
         "block.neroships.star_drive": "Star Drive",
         "block.neroships.star_drive.tooltip": "Takes an airship to another world. Feed it coal or Neroland energy."
@@ -7297,7 +7475,7 @@
           }
         }
       ],
-      "tab_order": 92,
+      "tab_order": 94,
       "lang": {
         "block.neroships.seabird_figurehead": "Seabird Figurehead",
         "block.neroships.seabird_figurehead.tooltip": "A carved seabird for the bow."
@@ -7377,7 +7555,7 @@
           }
         }
       ],
-      "tab_order": 93,
+      "tab_order": 95,
       "lang": {
         "block.neroships.serpent_figurehead": "Serpent Figurehead",
         "block.neroships.serpent_figurehead.tooltip": "A carved serpent for the bow."
@@ -7457,7 +7635,7 @@
           }
         }
       ],
-      "tab_order": 94,
+      "tab_order": 96,
       "lang": {
         "block.neroships.dolphin_figurehead": "Dolphin Figurehead",
         "block.neroships.dolphin_figurehead.tooltip": "A carved dolphin for the bow."
@@ -7537,13 +7715,93 @@
           }
         }
       ],
-      "tab_order": 95,
+      "tab_order": 97,
       "lang": {
         "block.neroships.lion_figurehead": "Lion Figurehead",
         "block.neroships.lion_figurehead.tooltip": "A carved lion for the bow."
       },
       "mineable_tag": "minecraft:mineable/axe",
       "loot_table": "data/neroships/loot_table/blocks/lion_figurehead.json"
+    },
+    {
+      "id": "tidewyrm_figurehead",
+      "kind": "block",
+      "name": "Tidewyrm Figurehead",
+      "group": "decor",
+      "archetype": "horizontal",
+      "tooltip": "Carved round a scale of the Tidewyrm.",
+      "wiki": "The Tidewyrm Figurehead is the horned head of the great sea wyrm with its jaws wide open, for a ship that has beaten one.",
+      "sound": "WOOD",
+      "map_color": "WOOD",
+      "hardness": 2.0,
+      "resistance": 3.0,
+      "tool": "axe",
+      "mass": "light",
+      "properties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      },
+      "light": 0,
+      "block_entity": null,
+      "render_layer": "solid",
+      "shape": [
+        [
+          2,
+          0,
+          0,
+          14,
+          16,
+          16
+        ]
+      ],
+      "waterloggable": true,
+      "facing_rule": "wall",
+      "traits": [
+        "needs_support"
+      ],
+      "item_model": "block",
+      "stack_size": 64,
+      "loot": "self",
+      "tags": [
+        "figureheads"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "model": "tidewyrm_figurehead",
+      "behaviour": "facing is the way it looks; it is placed on the side of a block and needs that block behind it.",
+      "requires_tool": false,
+      "occludes": false,
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/tidewyrm_figurehead.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "XX ",
+            "LLL",
+            " L "
+          ],
+          "key": {
+            "X": "neroships:wyrmscale",
+            "L": "#minecraft:logs"
+          },
+          "result": {
+            "id": "neroships:tidewyrm_figurehead",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 98,
+      "lang": {
+        "block.neroships.tidewyrm_figurehead": "Tidewyrm Figurehead",
+        "block.neroships.tidewyrm_figurehead.tooltip": "Carved round a scale of the Tidewyrm."
+      },
+      "mineable_tag": "minecraft:mineable/axe",
+      "loot_table": "data/neroships/loot_table/blocks/tidewyrm_figurehead.json"
     },
     {
       "id": "propeller",
@@ -7632,7 +7890,7 @@
           }
         }
       ],
-      "tab_order": 96,
+      "tab_order": 99,
       "lang": {
         "block.neroships.propeller": "Propeller",
         "block.neroships.propeller.tooltip": "A brass four-blade propeller."
@@ -7703,7 +7961,7 @@
           }
         }
       ],
-      "tab_order": 97,
+      "tab_order": 100,
       "lang": {
         "block.neroships.funnel": "Funnel",
         "block.neroships.funnel.tooltip": "A ship's funnel. Stacks; smokes when powered or under way."
@@ -7789,7 +8047,7 @@
           }
         }
       ],
-      "tab_order": 98,
+      "tab_order": 101,
       "lang": {
         "block.neroships.life_ring": "Life Ring",
         "block.neroships.life_ring.tooltip": "A red and white life ring for a wall or deck."
@@ -7869,7 +8127,7 @@
           }
         }
       ],
-      "tab_order": 99,
+      "tab_order": 102,
       "lang": {
         "block.neroships.fender": "Fender",
         "block.neroships.fender.tooltip": "A rope-netted bumper for a hull's side."
@@ -7953,7 +8211,7 @@
           }
         }
       ],
-      "tab_order": 100,
+      "tab_order": 103,
       "lang": {
         "block.neroships.ship_plaque": "Ship Plaque",
         "block.neroships.ship_plaque.tooltip": "A brass name plate. Shows the ship's name aboard."
@@ -8031,7 +8289,7 @@
           }
         }
       ],
-      "tab_order": 101,
+      "tab_order": 104,
       "lang": {
         "block.neroships.stern_lantern": "Stern Lantern",
         "block.neroships.stern_lantern.tooltip": "A tall crowned stern lamp. Stands or hangs."
@@ -8100,7 +8358,7 @@
           }
         }
       ],
-      "tab_order": 102,
+      "tab_order": 105,
       "lang": {
         "block.neroships.rope_pile": "Rope Pile",
         "block.neroships.rope_pile.tooltip": "A neat coil of heavy rope."
@@ -8185,7 +8443,7 @@
           }
         }
       ],
-      "tab_order": 103,
+      "tab_order": 106,
       "lang": {
         "block.neroships.cargo_net": "Cargo Net",
         "block.neroships.cargo_net.tooltip": "A rope net for a wall, deck or ceiling."
@@ -8265,7 +8523,7 @@
           }
         }
       ],
-      "tab_order": 104,
+      "tab_order": 107,
       "lang": {
         "block.neroships.ship_in_a_bottle": "Ship in a Bottle",
         "block.neroships.ship_in_a_bottle.tooltip": "A tiny ship under sail, in a bottle."
@@ -8335,7 +8593,7 @@
           }
         }
       ],
-      "tab_order": 105,
+      "tab_order": 108,
       "lang": {
         "block.neroships.bollard": "Bollard",
         "block.neroships.bollard.tooltip": "An iron mooring bollard for a pier."
@@ -8406,7 +8664,7 @@
           }
         }
       ],
-      "tab_order": 106,
+      "tab_order": 109,
       "lang": {
         "block.neroships.mooring_post": "Mooring Post",
         "block.neroships.mooring_post.tooltip": "A tarred post with a rope wrap."
@@ -8481,7 +8739,7 @@
           }
         }
       ],
-      "tab_order": 107,
+      "tab_order": 110,
       "lang": {
         "block.neroships.channel_buoy_red": "Red Channel Buoy",
         "block.neroships.channel_buoy_red.tooltip": "A lit red buoy. Floats on water."
@@ -8556,7 +8814,7 @@
           }
         }
       ],
-      "tab_order": 108,
+      "tab_order": 111,
       "lang": {
         "block.neroships.channel_buoy_green": "Green Channel Buoy",
         "block.neroships.channel_buoy_green.tooltip": "A lit green buoy. Floats on water."
@@ -8631,7 +8889,7 @@
           }
         }
       ],
-      "tab_order": 109,
+      "tab_order": 112,
       "lang": {
         "block.neroships.channel_buoy_yellow": "Yellow Channel Buoy",
         "block.neroships.channel_buoy_yellow.tooltip": "A lit yellow buoy. Floats on water."
@@ -8713,7 +8971,7 @@
           }
         }
       ],
-      "tab_order": 110,
+      "tab_order": 113,
       "lang": {
         "block.neroships.harbour_light": "Harbour Light",
         "block.neroships.harbour_light.tooltip": "A striped beacon. Use or power it to switch it."
@@ -8793,7 +9051,7 @@
           }
         }
       ],
-      "tab_order": 111,
+      "tab_order": 114,
       "lang": {
         "block.neroships.pier_nameboard": "Pier Nameboard",
         "block.neroships.pier_nameboard.tooltip": "An enamel board on two posts. Use a named item to letter it."
@@ -8883,7 +9141,7 @@
           }
         }
       ],
-      "tab_order": 112,
+      "tab_order": 115,
       "lang": {
         "block.neroships.berth_marker": "Berth Marker",
         "block.neroships.berth_marker.tooltip": "Marks a berth. Place it at the water's edge or on a tower, looking out; use it to set how a ship lies."
@@ -8974,7 +9232,7 @@
           }
         }
       ],
-      "tab_order": 113,
+      "tab_order": 116,
       "lang": {
         "block.neroships.cargo_hoist": "Cargo Hoist",
         "block.neroships.cargo_hoist.tooltip": "Loads and unloads the ship in a berth near it. Put a chest or barrel beside it."
@@ -9054,7 +9312,7 @@
           }
         }
       ],
-      "tab_order": 114,
+      "tab_order": 117,
       "lang": {
         "block.neroships.pier_lamp": "Pier Lamp",
         "block.neroships.pier_lamp.tooltip": "An iron lamp post for a pier."
@@ -9132,7 +9390,7 @@
           }
         }
       ],
-      "tab_order": 115,
+      "tab_order": 118,
       "lang": {
         "block.neroships.dock_cleat": "Dock Cleat",
         "block.neroships.dock_cleat.tooltip": "A two-horned iron cleat with a turn of rope."
@@ -9212,7 +9470,7 @@
           }
         }
       ],
-      "tab_order": 116,
+      "tab_order": 119,
       "lang": {
         "block.neroships.tyre_fender": "Tyre Fender",
         "block.neroships.tyre_fender.tooltip": "An old tyre hung on a pier wall."
@@ -9294,7 +9552,7 @@
           }
         }
       ],
-      "tab_order": 117,
+      "tab_order": 120,
       "lang": {
         "block.neroships.harbour_bell": "Harbour Bell",
         "block.neroships.harbour_bell.tooltip": "A bell on a post. Use it to ring it."
@@ -9337,7 +9595,7 @@
           }
         }
       ],
-      "tab_order": 118,
+      "tab_order": 121,
       "lang": {
         "item.neroships.rope_coil": "Rope Coil",
         "item.neroships.rope_coil.tooltip": "Crafting material: rope for rigging and lashings."
@@ -9380,7 +9638,7 @@
           }
         }
       ],
-      "tab_order": 119,
+      "tab_order": 122,
       "lang": {
         "item.neroships.canvas_bolt": "Canvas Bolt",
         "item.neroships.canvas_bolt.tooltip": "Crafting material: sailcloth."
@@ -9423,7 +9681,7 @@
           }
         }
       ],
-      "tab_order": 120,
+      "tab_order": 123,
       "lang": {
         "item.neroships.brass_fittings": "Brass Fittings",
         "item.neroships.brass_fittings.tooltip": "Crafting material: cleats, rings and screws."
@@ -9464,10 +9722,212 @@
           }
         }
       ],
-      "tab_order": 121,
+      "tab_order": 124,
       "lang": {
         "item.neroships.tar_bucket": "Tar Bucket",
         "item.neroships.tar_bucket.tooltip": "Crafting material: tar for sealing planks. Gives the bucket back."
+      }
+    },
+    {
+      "id": "round_shot",
+      "kind": "item",
+      "name": "Round Shot",
+      "group": "items",
+      "archetype": "item",
+      "tooltip": "For a Deck Cannon. Breaks hulls and hurts what it hits.",
+      "wiki": "Round Shot is an iron ball with its powder; from a Deck Cannon it cracks and holes a hull and wounds what it hits.",
+      "stack_size": 16,
+      "tags": [
+        "cannon_shots"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "item_model": "generated",
+      "item_texture": "item/round_shot",
+      "traits": [],
+      "behaviour": "",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/round_shot.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            " I ",
+            "IGI",
+            " I "
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "G": "minecraft:gunpowder"
+          },
+          "result": {
+            "id": "neroships:round_shot",
+            "count": 4
+          }
+        }
+      ],
+      "tab_order": 125,
+      "lang": {
+        "item.neroships.round_shot": "Round Shot",
+        "item.neroships.round_shot.tooltip": "For a Deck Cannon. Breaks hulls and hurts what it hits."
+      }
+    },
+    {
+      "id": "chain_shot",
+      "kind": "item",
+      "name": "Chain Shot",
+      "group": "items",
+      "archetype": "item",
+      "tooltip": "For a Deck Cannon. Slows the ship it hits.",
+      "wiki": "Chain Shot is two half balls on a chain; it tears at a ship's rigging and slows her for a quarter of a minute.",
+      "stack_size": 16,
+      "tags": [
+        "cannon_shots"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "item_model": "generated",
+      "item_texture": "item/chain_shot",
+      "traits": [],
+      "behaviour": "",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/chain_shot.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            "N N",
+            "IGI",
+            "N N"
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "N": "minecraft:iron_nugget",
+            "G": "minecraft:gunpowder"
+          },
+          "result": {
+            "id": "neroships:chain_shot",
+            "count": 3
+          }
+        }
+      ],
+      "tab_order": 126,
+      "lang": {
+        "item.neroships.chain_shot": "Chain Shot",
+        "item.neroships.chain_shot.tooltip": "For a Deck Cannon. Slows the ship it hits."
+      }
+    },
+    {
+      "id": "grapple_shot",
+      "kind": "item",
+      "name": "Grapple Shot",
+      "group": "items",
+      "archetype": "item",
+      "tooltip": "For a Deck Cannon. Pulls two ships together.",
+      "wiki": "Grapple Shot is a four-armed hook on a line; it catches in a hull and draws the two ships together for boarding.",
+      "stack_size": 16,
+      "tags": [
+        "cannon_shots"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "item_model": "generated",
+      "item_texture": "item/grapple_shot",
+      "traits": [],
+      "behaviour": "",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/grapple_shot.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            " I ",
+            "IRI",
+            " G "
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "R": "neroships:rope_coil",
+            "G": "minecraft:gunpowder"
+          },
+          "result": {
+            "id": "neroships:grapple_shot",
+            "count": 2
+          }
+        }
+      ],
+      "tab_order": 127,
+      "lang": {
+        "item.neroships.grapple_shot": "Grapple Shot",
+        "item.neroships.grapple_shot.tooltip": "For a Deck Cannon. Pulls two ships together."
+      }
+    },
+    {
+      "id": "boarding_line",
+      "kind": "item",
+      "name": "Boarding Line",
+      "group": "items",
+      "archetype": "item",
+      "tooltip": "Use it at a deck up to 20 blocks away to swing across.",
+      "wiki": "The Boarding Line is a hook on a rope; use it while you look at a deck within 20 blocks and it swings you across.",
+      "stack_size": 1,
+      "tags": [],
+      "vanilla_tags": [],
+      "highlight": "tools",
+      "item_model": "generated",
+      "item_texture": "item/boarding_line",
+      "traits": [],
+      "behaviour": "On use: finds the ship block looked at within 20 blocks and throws the player there in one arc. No fall damage on landing. 60-tick cooldown.",
+      "recipes": [
+        {
+          "file": "data/neroships/recipe/boarding_line.json",
+          "type": "minecraft:crafting_shaped",
+          "category": "misc",
+          "pattern": [
+            " IN",
+            " RI",
+            "R  "
+          ],
+          "key": {
+            "I": "minecraft:iron_ingot",
+            "N": "minecraft:iron_nugget",
+            "R": "neroships:rope_coil"
+          },
+          "result": {
+            "id": "neroships:boarding_line",
+            "count": 1
+          }
+        }
+      ],
+      "tab_order": 128,
+      "lang": {
+        "item.neroships.boarding_line": "Boarding Line",
+        "item.neroships.boarding_line.tooltip": "Use it at a deck up to 20 blocks away to swing across."
+      }
+    },
+    {
+      "id": "wyrmscale",
+      "kind": "item",
+      "name": "Wyrmscale",
+      "group": "items",
+      "archetype": "item",
+      "tooltip": "A scale of the Tidewyrm. Crafting material.",
+      "wiki": "Wyrmscale is a hand-sized blue-green scale; only the Tidewyrm drops it.",
+      "stack_size": 64,
+      "tags": [
+        "materials"
+      ],
+      "vanilla_tags": [],
+      "highlight": "materials",
+      "item_model": "generated",
+      "item_texture": "item/wyrmscale",
+      "traits": [],
+      "behaviour": "",
+      "recipes": [],
+      "tab_order": 129,
+      "lang": {
+        "item.neroships.wyrmscale": "Wyrmscale",
+        "item.neroships.wyrmscale.tooltip": "A scale of the Tidewyrm. Crafting material."
       }
     },
     {
@@ -9508,7 +9968,7 @@
           }
         }
       ],
-      "tab_order": 122,
+      "tab_order": 130,
       "lang": {
         "item.neroships.sextant": "Sextant",
         "item.neroships.sextant.tooltip": "Use it to read your heading. Shows no coordinates."
@@ -9548,7 +10008,7 @@
           }
         }
       ],
-      "tab_order": 123,
+      "tab_order": 131,
       "lang": {
         "item.neroships.captains_log": "Captain's Log",
         "item.neroships.captains_log.tooltip": "A bound log book. Use it to list your ships afloat."
@@ -9591,7 +10051,7 @@
           }
         }
       ],
-      "tab_order": 124,
+      "tab_order": 132,
       "lang": {
         "item.neroships.boatswains_whistle": "Boatswain's Whistle",
         "item.neroships.boatswains_whistle.tooltip": "Use it to pipe a call."

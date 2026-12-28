@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "neroships:deck_cannon",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "neroships:first_pirate_beaten"
+  },
+  "hidden": false,
+  "title": "trophy.neroships.pirate_hunter.title",
+  "description": "trophy.neroships.pirate_hunter.description",
+  "requires_mod": "neroships",
+  "category": "neroships",
+  "order": 80
+}
