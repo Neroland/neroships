@@ -34,6 +34,8 @@ The coaster belongs to nobody until it is launched. As with any ship, whoever la
 
 ![The helms and instruments](https://raw.githubusercontent.com/Neroland/neroships/main/art/demo/neroships_demo_bridge.png)
 
+![Deck gear with the Deck Cannon and the Salvage Winch](https://raw.githubusercontent.com/Neroland/neroships/main/art/demo/neroships_demo_gear.png)
+
 ![The mast and its sails](https://raw.githubusercontent.com/Neroland/neroships/main/art/demo/neroships_demo_rigging.png)
 
 To show every block and several ships in a world of your own, an operator can use the [gallery](Gallery.md).
