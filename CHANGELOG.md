@@ -6,6 +6,16 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
+### Changed
+
+- **Block textures** have new, slightly brighter shading. Every block keeps its own colours.
+  Caulked Planks, the three portholes, bottle glass, the glow of lanterns, buoys, harbour lights, drives and
+  other lit parts that share it, and the screen of the Steel Helm are unchanged.
+- For contributors: block textures are finished by `tools/neroland_style.py` (`--check`), which `tools/gen_textures.py`
+  calls for every block texture it writes.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Paint every NeroShips content texture (16x16 PNG) and the review contact sheet.
 
-Standard library only: the PNG codec, palette and painters live in ``tools/art``. Deterministic and idempotent.
+The PNG codec, palette and painters live in ``tools/art`` (standard library only). Every block texture gets the shared
+finishing step of ``tools/neroland_style.py``, which needs Pillow; item textures do not. Deterministic and idempotent.
 Writes ``common/src/main/resources/assets/neroships/textures/{block,item}/<name>.png`` and
 ``art/content_sheet.png`` (every texture at 8x with its name beneath).
 
@@ -28,6 +29,7 @@ from art.palette import (AZURE, BLACK, BOTTLE, BRASS, CANVAS, COPPER, DOLPHIN, D
 
 TEXTURES = REPO / "common" / "src" / "main" / "resources" / "assets" / "neroships" / "textures"
 SHEET = REPO / "art" / "content_sheet.png"
+MARK = b"neroland:style"                          # the PNG text key of a finished block texture
 
 BLOCK = {}
 ITEM = {}
@@ -1304,43 +1306,74 @@ def sheet(images):
     return out
 
 
+def finished(name, img):
+    """The block texture as it ships: the painter's image after the Neroland block style."""
+    from neroland_style import finish     # here, so tools that only read the names need no Pillow
+    done = finish(pillow(img), name, "neroships").tobytes()
+    out = Img(img.w, img.h)
+    out.px = [tuple(done[i:i + 4]) for i in range(0, len(done), 4)]
+    return out
+
+
+def pillow(img):
+    from PIL import Image
+    out = Image.new("RGBA", (img.w, img.h))
+    out.putdata(img.px)
+    return out
+
+
+def write(path, img, raw=None):
+    """Writes one file. A block texture passes the painter's image as raw: save_block finishes and marks it."""
+    if raw is None:
+        path.write_bytes(png.encode(img.w, img.h, img.px))
+    else:
+        from neroland_style import save_block
+        save_block(pillow(raw), str(path), "neroships")
+
+
+def matches(path, img, block_texture):
+    """The file on disk has these pixels and, for a block texture, carries the finished mark."""
+    try:
+        data = path.read_bytes()
+        return png.decode(data) == (img.w, img.h, img.px) and (not block_texture or MARK in data)
+    except Exception:                                    # a missing or corrupt file is drift, not a crash
+        return False
+
+
 def expected():
+    """({file: the image it must hold}, {block texture file: the painter's image before the finishing step})"""
     out = {}
+    raw = {}
     images = []
     for kind, table in (("block", BLOCK), ("item", ITEM)):
         for name in sorted(table):
             img = table[name]()
             if (img.w, img.h) != (16, 16):
                 raise SystemExit("%s/%s is not 16x16" % (kind, name))
-            out[TEXTURES / kind / (name + ".png")] = img
+            path = TEXTURES / kind / (name + ".png")
+            if kind == "block":
+                raw[path] = img
+                img = finished(name, img)
+            out[path] = img
             images.append((name if kind == "block" else "item/" + name, img))
     out[SHEET] = sheet(images)
-    return out
+    return out, raw
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="verify the files on disk; write nothing")
     args = parser.parse_args()
-    files = expected()
+    files, raw = expected()
     owned = {p for p in files if p != SHEET}
     orphans = [p for kind in ("block", "item") for p in sorted((TEXTURES / kind).glob("*.png")) if p not in owned]
     bad = []
     for path, img in files.items():
-        if not args.check:
+        ok = matches(path, img, path in raw)
+        if not ok and not args.check:
             path.parent.mkdir(parents=True, exist_ok=True)
-            data = png.encode(img.w, img.h, img.px)
-            if not path.exists() or path.read_bytes() != data:
-                try:
-                    same = path.exists() and png.decode(path.read_bytes()) == (img.w, img.h, img.px)
-                except (ValueError, Exception):
-                    same = False
-                if not same:
-                    path.write_bytes(data)
-        try:
-            ok = path.exists() and png.decode(path.read_bytes()) == (img.w, img.h, img.px)
-        except Exception:                                    # a corrupt file is drift, not a crash
-            ok = False
+            write(path, img, raw.get(path))
+            ok = matches(path, img, path in raw)
         if not ok:
             bad.append(path)
     rel = lambda p: p.relative_to(REPO).as_posix()

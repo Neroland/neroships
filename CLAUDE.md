@@ -6,7 +6,7 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.3.0 — ship damage in the companion app (link schema 2), dangerous seas (sea monsters, pirates, guns, hull damage, salvage), colony freight, the Star Chart and routes across worlds, starships, tower berths, airships, cargo hoists, ferries, home berths and routes, berths and docking, launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.4.0, with block textures in the Neroland block style, ship damage in the companion app (link schema 2), dangerous seas (sea monsters, pirates, guns, hull damage, salvage), colony freight, the Star Chart and routes across worlds, starships, tower berths, airships, cargo hoists, ferries, home berths and routes, berths and docking, launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
 the anchor block, spinning propellers, the captain's log, sleeping in a hammock afloat)** (`mod_version`; Core pin 1.39.2).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
@@ -432,6 +432,11 @@ Block)`) turn a false `stillValid` true for a ship block in reach; `ContainerOpe
 
 ## Conventions
 
+- **Block textures go through `tools/neroland_style.py`** (needs Pillow): `gen_textures.py` writes them with its `save_block`, and
+  `--check` fails on an unfinished one. It keeps every pixel's colour and only changes shading, with one fixed
+  tone curve for every texture. Left as painted: natural names (`caulked_planks`), see-through textures (portholes, bottle
+  glass), `glow_*` and `steel_helm_screen`. Never run a hue change over a block. After a texture change, redraw the sheets with
+  `tools/preview_models.py` (also `wiki/images/new-content-beta8.png`, with `--sheet`).
 - **Core floor is derived, never hardcoded.** `nerolandcore_version_range: "[${nerolandcoreVersion},2.0)"` in the
   NeoForge and Forge builds, `">=${nerolandcore_version} <2.0.0"` in `fabric.mod.json`. Pin `nerolandcore_version`
   to a tagged Core release.
