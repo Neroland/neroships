@@ -27,7 +27,7 @@ import za.co.neroland.neroships.telemetry.NeroShipsTelemetry;
 public final class ShipLinkModule {
 
     public static final String MODULE_ID = NeroShipsCommon.MOD_ID;
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 2;
 
     public static final String SECTION_SHIPS = "ships";
     public static final String SECTION_SUMMARY = "fleet_summary";

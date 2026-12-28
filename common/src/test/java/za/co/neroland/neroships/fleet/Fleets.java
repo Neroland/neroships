@@ -24,7 +24,7 @@ public final class Fleets {
             UUID pilot) {
         ShipCrew c = new ShipCrew(Optional.ofNullable(owner), List.of(), crew, true);
         return new FleetView(id, OVERWORLD, x, 62, z, 90.0, state, state == FleetState.SAILING ? 0.3 : 0, 11, 5, 5,
-                120, 42.5, 1.25, false, name, c, pilot);
+                120, 42.5, 1.25, false, name, c, pilot, FleetView.Trouble.NONE);
     }
 
     /** The owner's ship (crewed by CREW, piloted by OWNER), the third player's ship and an unowned ship. */
@@ -37,6 +37,12 @@ public final class Fleets {
 
     public static FleetView with(FleetView v, FleetState state, UUID pilot, int x, int z) {
         return new FleetView(v.id(), v.dimension(), x, v.y(), z, v.bearing(), state, v.speed(), v.sizeX(), v.sizeY(),
-                v.sizeZ(), v.blocks(), v.tonnes(), v.draft(), v.overloaded(), v.name(), v.crew(), pilot);
+                v.sizeZ(), v.blocks(), v.tonnes(), v.draft(), v.overloaded(), v.name(), v.crew(), pilot, v.trouble());
+    }
+
+    public static FleetView with(FleetView v, FleetView.Trouble trouble) {
+        return new FleetView(v.id(), v.dimension(), v.x(), v.y(), v.z(), v.bearing(), v.state(), v.speed(), v.sizeX(),
+                v.sizeY(), v.sizeZ(), v.blocks(), v.tonnes(), v.draft(), v.overloaded(), v.name(), v.crew(), v.pilot(),
+                trouble);
     }
 }

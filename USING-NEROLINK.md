@@ -5,7 +5,7 @@ the NeroLink app; without the bridge the module is registered but nobody reads i
 classes: it depends only on Core's `link` API. The module is registered last in `NeroShipsCommon.init()` (step 8),
 inside a try/catch, so a link problem never stops the mod loading or reaches gameplay.
 
-- **Module id:** `neroships`, schema **1**.
+- **Module id:** `neroships`, schema **2** (2 added the damage fields below to `ships`).
 - **Scope:** every section and action covers only the ships afloat on which the requesting player is the owner, a
   captain or crew. Never another player's ship, id or name, never a server-wide list, and **no coordinates or
   dimension**, not even for the requester's own ships.
@@ -21,7 +21,7 @@ inside a try/catch, so a link problem never stops the mod loading or reaches gam
 
 | Section | Contents |
 |---|---|
-| `ships` | `ships`: one row per visible ship (`ship` handle, `name`, `state` = `sailing`, `at_rest`, `anchored` or `in_transfer`, `heading` = eight-point compass, `size` {`x`,`y`,`z`}, and once weighed `blocks`, `mass_tonnes`, `draft`, `overloaded`; `crew` {`captains`,`crew`} counts, `piloted` boolean, `role` = `owner`, `captain` or `crew`, `may_anchor`), and `count`. Optional param `ship` = a handle limits the rows to that ship. |
+| `ships` | `ships`: one row per visible ship (`ship` handle, `name`, `state` = `sailing`, `at_rest`, `anchored` or `in_transfer`, `heading` = eight-point compass, `size` {`x`,`y`,`z`}, and once weighed `blocks`, `mass_tonnes`, `draft`, `overloaded`; `holes` = holed blocks in the hull, `flooding`, `sinking`, `fighting` (hit in the last half minute) and `peaceful` (her owner chose to sail in peace) booleans; `crew` {`captains`,`crew`} counts, `piloted` boolean, `role` = `owner`, `captain` or `crew`, `may_anchor`), and `count`. Optional param `ship` = a handle limits the rows to that ship. |
 | `fleet_summary` | `ships`, `owned`, `captain`, `crew`, `sailing`, `anchored` counts. |
 
 Unknown sections, and a request with no player, answer `{}`.
