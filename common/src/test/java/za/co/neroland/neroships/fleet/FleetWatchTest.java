@@ -129,7 +129,7 @@ class FleetWatchTest {
         w.tick(List.of(base), 1, log);
         ShipCrew crewed = new ShipCrew(Optional.of(Fleets.OWNER), List.of(), List.of(Fleets.CREW), true);
         FleetView next = new FleetView(1, base.dimension(), 0, 62, 0, 0, FleetState.SAILING, 0.3, 11, 5, 5, 2048,
-                320, 1.5, false, "Seabird", crewed, Fleets.OWNER);
+                320, 1.5, false, "Seabird", crewed, Fleets.OWNER, FleetView.Trouble.NONE);
         w.tick(List.of(next), 1, log);
         List<String> lines = log.take();
         assertTrue(lines.contains("gate owner named_ship"), lines.toString());

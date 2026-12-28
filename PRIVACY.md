@@ -122,7 +122,8 @@ None of these stores anything new.
 - **Anchor alert**: when a ship anchors after its pilot left the wheel, its owner alone gets a located alert on their
   map (for five minutes at most). The alert text is fixed; it names no player and no ship.
 - **Companion app** (NeroLink): the same ships, to the same people, without any position or dimension; counts of
-  captains and crew, never their ids or names. The owner is notified when their ship anchors, weighs anchor or is
+  captains and crew, never their ids or names. It shows the ship's hull damage and that she is under attack, never by
+  whom. The owner is notified when their ship anchors, weighs anchor or is
   moored, with the ship's handle and a crew count only. To stop abuse, NeroShips keeps per player, in memory only and
   for at most five minutes, the times of their recent app requests and the request ids it has answered.
 - **Milestones**: NeroShips opens Neroland Core player gates (for example "first launch") for the player concerned.

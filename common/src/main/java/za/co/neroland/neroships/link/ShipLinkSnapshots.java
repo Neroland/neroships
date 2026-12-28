@@ -91,6 +91,12 @@ public final class ShipLinkSnapshots implements LinkSnapshotProvider {
             o.addProperty("draft", round(v.draft(), 2));
             o.addProperty("overloaded", v.overloaded());
         }
+        FleetView.Trouble trouble = v.trouble();
+        o.addProperty("holes", trouble.holes());
+        o.addProperty("flooding", trouble.flooding());
+        o.addProperty("sinking", trouble.sinking());
+        o.addProperty("fighting", trouble.fighting());
+        o.addProperty("peaceful", trouble.peaceful());
         JsonObject crew = new JsonObject();
         crew.addProperty("captains", v.crew().captains().size());
         crew.addProperty("crew", v.crew().crew().size());

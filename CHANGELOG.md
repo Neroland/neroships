@@ -6,6 +6,17 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- **Ship trouble in the companion app.** With NeroLink, the app can show the holes in your ship's hull, whether she is taking
+  on water, sinking or under attack, and whether she sails in peace. Only her own crew sees it.
+
+### Changed
+
+- Needs Neroland Core 1.39.2.
+
 ## [0.2.0] - 2026-12-28
 
 Life on dangerous seas: far from harbour there are monsters and pirates now, and guns to meet them with. Every ship, world

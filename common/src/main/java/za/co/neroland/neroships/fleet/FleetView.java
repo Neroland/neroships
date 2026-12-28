@@ -31,14 +31,29 @@ import za.co.neroland.neroships.ship.crew.ShipCrew;
  * @param name      the name its owner gave it, empty for none
  * @param crew      owner, captains and crew
  * @param pilot     who has the wheel, or {@code null}
+ * @param trouble   her hull damage and dangers
  */
 public record FleetView(int id, String dimension, int x, int y, int z, double bearing, FleetState state, double speed,
         int sizeX, int sizeY, int sizeZ, int blocks, double tonnes, double draft, boolean overloaded, String name,
-        ShipCrew crew, @Nullable UUID pilot) {
+        ShipCrew crew, @Nullable UUID pilot, Trouble trouble) {
+
+    /**
+     * What dangerous seas have done to a ship.
+     *
+     * @param holes    holed blocks in her hull
+     * @param flooding whether water is coming in, or stands aboard through a breach
+     * @param sinking  whether she is going down, or lies sunk
+     * @param peaceful whether her owner chose to sail in peace
+     * @param fighting whether she was hit in the last half minute
+     */
+    public record Trouble(int holes, boolean flooding, boolean sinking, boolean peaceful, boolean fighting) {
+        public static final Trouble NONE = new Trouble(0, false, false, false, false);
+    }
 
     public FleetView {
         name = name == null ? "" : name;
         crew = crew == null ? ShipCrew.NONE : crew;
+        trouble = trouble == null ? Trouble.NONE : trouble;
     }
 
     /** Whether its mass and draft have been counted. */

@@ -91,6 +91,23 @@ class ShipLinkTest {
         assertEquals(0, snaps.snapshot(Fleets.OWNER, "unknown", Map.of()).size());
     }
 
+    @Test
+    void aShipInTroubleSaysSoToHerOwnPeopleOnly() {
+        Fake fake = new Fake();
+        fake.ships.set(0, Fleets.with(fake.ships.get(0), new FleetView.Trouble(3, true, false, false, true)));
+        fake.ships.set(1, Fleets.with(fake.ships.get(1), new FleetView.Trouble(9, true, true, false, true)));
+        ShipLinkSnapshots snaps = new ShipLinkSnapshots(fake);
+        JsonArray rows = snaps.snapshot(Fleets.CREW, "ships", Map.of()).getAsJsonArray("ships");
+        assertEquals(1, rows.size());
+        JsonObject row = rows.get(0).getAsJsonObject();
+        assertEquals(3, row.get("holes").getAsInt());
+        assertTrue(row.get("flooding").getAsBoolean());
+        assertFalse(row.get("sinking").getAsBoolean());
+        assertTrue(row.get("fighting").getAsBoolean());
+        assertFalse(row.get("peaceful").getAsBoolean());
+        assertClean(row);
+    }
+
     static JsonObject anchor(String handle, String requestId) {
         JsonObject p = new JsonObject();
         p.addProperty("ship", handle);

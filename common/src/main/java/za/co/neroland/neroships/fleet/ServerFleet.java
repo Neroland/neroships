@@ -10,10 +10,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import za.co.neroland.neroships.server.ShipBuoyancy;
+import za.co.neroland.neroships.server.ShipCombat;
 import za.co.neroland.neroships.server.ShipPilots;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.combat.SeaLife;
 import za.co.neroland.neroships.ship.motion.Compass;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.storage.ShipStore;
@@ -54,14 +56,14 @@ public final class ServerFleet {
         }
         List<FleetView> out = new ArrayList<>();
         for (ShipRecord ship : ShipStore.get(srv).snapshot()) {
-            out.add(view(ship));
+            out.add(view(srv, ship));
         }
         out.sort((a, b) -> Integer.compare(a.id(), b.id()));
         return out;
     }
 
     /** One ship's view. */
-    public static FleetView view(ShipRecord ship) {
+    public static FleetView view(MinecraftServer srv, ShipRecord ship) {
         ShipPose pose = ShipSailing.pose(ship);
         double speed = ShipSailing.speed(ship.id());
         FleetState state;
@@ -79,23 +81,33 @@ public final class ServerFleet {
         double tonnes = Double.NaN;
         double draft = Double.NaN;
         boolean overloaded = false;
+        boolean flooding = false;
+        boolean sinking = false;
         if (b != null) {
             try {
                 blocks = b.blocks();
                 tonnes = b.tonnes();
                 draft = b.shownDraft();
                 overloaded = b.overloaded();
+                flooding = b.flooding();
+                sinking = b.sinking();
             } catch (RuntimeException e) {
                 // Not counted yet (no floating solution): shown as unknown.
                 blocks = -1;
                 tonnes = Double.NaN;
                 draft = Double.NaN;
                 overloaded = false;
+                flooding = false;
+                sinking = false;
             }
         }
+        SeaLife sea = ShipStore.get(srv).sea(ship.id());
+        FleetView.Trouble trouble = new FleetView.Trouble(sea.damage().holes(), flooding, sinking, sea.peaceful(),
+                ShipCombat.fighting(srv, ship.id()));
         UUID pilot = ShipPilots.pilotOf(ship.id()).map(ServerPlayer::getUUID).orElse(null);
         return new FleetView(ship.id(), ship.dimension(), (int) Math.floor(pose.x()), (int) Math.floor(pose.y()),
                 (int) Math.floor(pose.z()), Compass.bearing(ship.bow(), pose.yaw()), state, speed, ship.size().x(),
-                ship.size().y(), ship.size().z(), blocks, tonnes, draft, overloaded, ship.name(), ship.crew(), pilot);
+                ship.size().y(), ship.size().z(), blocks, tonnes, draft, overloaded, ship.name(), ship.crew(), pilot,
+                trouble);
     }
 }
