@@ -6,9 +6,9 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.4.0, with block textures in the Neroland block style, ship damage in the companion app (link schema 2), dangerous seas (sea monsters, pirates, guns, hull damage, salvage), colony freight, the Star Chart and routes across worlds, starships, tower berths, airships, cargo hoists, ferries, home berths and routes, berths and docking, launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.5.0, with living wood that heals in a hull, block textures in the Neroland block style, ship damage in the companion app (link schema 2), dangerous seas (sea monsters, pirates, guns, hull damage, salvage), colony freight, the Star Chart and routes across worlds, starships, tower berths, airships, cargo hoists, ferries, home berths and routes, berths and docking, launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
-the anchor block, spinning propellers, the captain's log, sleeping in a hammock afloat)** (`mod_version`; Core pin 1.39.2).
+the anchor block, spinning propellers, the captain's log, sleeping in a hammock afloat)** (`mod_version`; Core pin 1.40.0).
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
 128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own
@@ -141,6 +141,9 @@ harm a ship, `DangerRules`, `Helmsman`, `Aim`, `Grapple`, `Leap`, `GrasperRules`
 - **Damage.** `ShipCombat.strike` after `ShipCombat.mayDamage`, always both. A block is never removed: a holed one is
   `Flooding.HOLE` in the hull grid until `ShipCombat.mend`. `HullMarks` sends the marks, `client.ShipDamage` draws them.
   A shot never changes a block of the world, and unowned or gallery ships take no harm.
+- **Living wood** (block tag `neroland:living_wood`, Core's, may be empty). `ship.damage.LivingHull` (pure) heals one step of one
+  mark every 600 ticks, from `ShipCombat.tick`, never in a fight and never a hole of more than four blocks. The GameTest
+  `living_wood_heals` covers it.
 - **Guns.** `Guns` loads, aims (in the ship's space) and fires; `CannonShotEntity` flies, unsaved; `ShotHits` finds what
   it hits in every ship's plot. `Grapples` holds the lines (session memory), `Salvage` works the winch, `ShipContact`
   keeps hulls apart.

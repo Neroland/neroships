@@ -8,6 +8,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,14 +30,18 @@ import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.deck.HullWater;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.registry.ModItems;
+import za.co.neroland.neroships.registry.ModTags;
+import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.buoyancy.Flooding;
 import za.co.neroland.neroships.ship.combat.CombatRules;
 import za.co.neroland.neroships.ship.combat.CombatRules.Attacker;
 import za.co.neroland.neroships.ship.combat.SeaLife;
 import za.co.neroland.neroships.ship.damage.HullDamage;
+import za.co.neroland.neroships.ship.damage.LivingHull;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.storage.ShipStore;
+import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 
 /**
  * The world side of a fight at sea: hits on hulls, what they do to the ship's flooding grid, mending, and who is in a
@@ -119,6 +124,38 @@ public final class ShipCombat {
     /** How many round shots a block takes: wood one, stone and metal two, hull plating three. */
     static int toughness(BlockState state) {
         return state.is(HULL_PLATING) ? 3 : state.is(BlockTags.MINEABLE_WITH_PICKAXE) ? 2 : 1;
+    }
+
+    /** Living wood in the hulls of ships that are afloat and not in a fight closes its marks, a step at a time. */
+    static void tick(MinecraftServer server) {
+        if (server.getTickCount() % LivingHull.HEAL_TICKS != 0) {
+            return;
+        }
+        ShipStore store = ShipStore.get(server);
+        for (ShipRecord ship : store.snapshot()) {
+            if (ship.state() == ShipLifecycle.AFLOAT && store.sea(ship.id()).damage().any()
+                    && !fighting(server, ship.id())) {
+                heal(ShipTransfer.levelOf(server, ship.dimension()), store, ship);
+            }
+        }
+    }
+
+    private static void heal(ServerLevel level, ShipStore store, ShipRecord ship) {
+        if (level == null) {
+            return;
+        }
+        SeaLife life = store.sea(ship.id());
+        Cell origin = ship.plotOrigin();
+        HullDamage next = LivingHull.heal(life.damage(), c -> {
+            BlockPos pos = new BlockPos(origin.x() + c.x(), origin.y() + c.y(), origin.z() + c.z());
+            return level.isLoaded(pos) && level.getBlockState(pos).is(ModTags.LIVING_WOOD);
+        });
+        if (next != life.damage()) {
+            store.setSea(ship.id(), life.withDamage(next));
+            if (next.holes() != life.damage().holes()) {
+                ShipBuoyancy.recount(ship.id());
+            }
+        }
     }
 
     private static void show(ServerLevel level, BlockPos pos, BlockState state) {

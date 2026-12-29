@@ -28,6 +28,8 @@ import io.sentry.protocol.SentryException;
 import io.sentry.protocol.SentryStackFrame;
 import io.sentry.protocol.SentryStackTrace;
 
+import za.co.neroland.nerolandcore.telemetry.RegistrationKnockOn;
+
 import za.co.neroland.neroships.NeroShipsCommon;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.platform.Services;
@@ -154,7 +156,8 @@ public final class NeroShipsTelemetry {
         boolean dev = Services.PLATFORM.isDevelopmentEnvironment();
         // Dev/IDE runs report under a dedicated environment so they never mix with real releases.
         SentryOptions options = baseOptions(modVersion, dev ? "development" : environmentOf(modVersion));
-        options.setBeforeSend((event, hint) -> ForeignMixinFailure.matches(event) ? null : filterAndScrub(event));
+        options.setBeforeSend((event, hint) -> ForeignMixinFailure.matches(event)
+                || RegistrationKnockOn.matches(event.getThrowable()) ? null : filterAndScrub(event));
         IScopes own = isolatedScopes(options, "neroships");
         scopes = own;
         own.configureScope(scope -> {

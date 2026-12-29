@@ -6,6 +6,20 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+### Added
+
+- **Hulls of living wood heal by themselves.** Planks of living trees (Neroland Core's block tag `neroland:living_wood`) in a
+  ship's hull slowly close cracks and small holes while the ship is afloat and out of a fight. A hole of more than four
+  blocks side by side still needs a Tar Bucket or a Field Repair Kit.
+
+### Changed
+
+- Needs Neroland Core 1.40.0.
+- Built against NeroLogistics 0.21.0 and Nerospace 2.25.0.
+- Crash reports leave out follow-up errors that another mod's failed start causes.
+
 ## [0.4.0] - 2026-12-28
 
 ### Changed
