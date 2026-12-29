@@ -21,6 +21,10 @@ public final class ModTags {
     public static final TagKey<Item> LIFT_FUEL = TagKey.create(Registries.ITEM,
             Identifier.fromNamespaceAndPath(NeroShipsCommon.MOD_ID, "lift_fuel"));
 
+    /** Planks and other blocks of living trees (Neroland Core's tag): in a hull they heal by themselves. */
+    public static final TagKey<Block> LIVING_WOOD = TagKey.create(Registries.BLOCK,
+            Identifier.fromNamespaceAndPath("neroland", "living_wood"));
+
     private ModTags() {
     }
 

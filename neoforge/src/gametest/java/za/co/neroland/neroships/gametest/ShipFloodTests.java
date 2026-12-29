@@ -11,13 +11,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import za.co.neroland.neroships.command.fixture.FixturePalette;
 import za.co.neroland.neroships.command.fixture.Launch;
 import za.co.neroland.neroships.command.fixture.ShipPlan;
+import za.co.neroland.neroships.deck.HullWater;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.server.ShipBuoyancy;
+import za.co.neroland.neroships.server.ShipCombat;
 import za.co.neroland.neroships.server.ShipSailing;
 import za.co.neroland.neroships.server.ShipServer;
 import za.co.neroland.neroships.ship.ShipBlocks;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
+import za.co.neroland.neroships.ship.buoyancy.Flooding;
+import za.co.neroland.neroships.ship.damage.HullDamage;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
@@ -160,6 +164,53 @@ final class ShipFloodTests {
         }).then(() -> moorAndRemove(helper, server, level, id[0], plan))
                 .cleanup(() -> ShipBuoyancy.setBobbingForTests(Double.NaN))
                 .start();
+    }
+
+    /**
+     * Two planks of the whole launch are shot through, one of them living wood (the tests' own data puts crimson
+     * planks in that tag). Once the fight is over the living plank closes by itself; the other stays a hole.
+     */
+    static void livingWoodHeals(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        ShipPlan plan = Launch.plan(false);
+        BlockPos origin = helper.absolutePos(new BlockPos(6, keel(plan), 6));
+        BlockPos helm = origin.offset(ShipBlocks.pos(plan.helm()));
+        int[] id = {0};
+        Cell[] hit = new Cell[2];
+
+        Steps.of(helper).then(() -> {
+            ShipBuoyancy.setBobbingForTests(0);
+            flood(helper, level);
+            FixturePalette.build(level, origin, plan);
+            return true;
+        }).then(() -> launchNow(helper, server, level, helm, id)).then(() -> {
+            ShipRecord ship = ShipStore.get(server).ship(id[0]).orElseThrow();
+            for (Cell c : plan.cells().keySet()) {
+                BlockPos at = plot(ship, c);
+                boolean high = hit[0] == null || c.y() >= hit[0].y();
+                if (high && !c.equals(plan.helm())
+                        && HullWater.code(level.getBlockState(at), level, at) == Flooding.TIGHT) {
+                    hit[1] = hit[0];
+                    hit[0] = c;
+                }
+            }
+            level.setBlock(plot(ship, hit[0]), Blocks.CRIMSON_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+            for (Cell c : hit) {
+                helper.assertTrue(ShipCombat.strike(level, ship, plot(ship, c), 6) == HullDamage.Outcome.HOLED,
+                        "the shot must go through at " + c);
+            }
+            return true;
+        }).then(() -> !ShipCombat.sea(level, id[0]).damage().holed(hit[0])).then(() -> {
+            helper.assertTrue(ShipCombat.sea(level, id[0]).damage().holed(hit[1]), "ordinary wood must stay holed");
+            return true;
+        }).then(() -> moorAndRemove(helper, server, level, id[0], plan))
+                .cleanup(() -> ShipBuoyancy.setBobbingForTests(Double.NaN))
+                .start();
+    }
+
+    private static BlockPos plot(ShipRecord ship, Cell cell) {
+        return ShipBlocks.pos(ship.plotOrigin().plus(cell));
     }
 
     // ---- helpers ------------------------------------------------------------------------------------------------

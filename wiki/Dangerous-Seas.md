@@ -99,6 +99,11 @@ the block is **holed** and [lets water in](Flooding-and-Sinking.md). Cracks show
 - Use a **Tar Bucket** on the hull to mend everything within one block. You get the bucket back.
 - Neroland Core's **Field Repair Kit** mends everything within two blocks.
 
+- **Living wood** mends itself. Planks of living trees in the hull (blocks in the tag `neroland:living_wood`, which other mods
+  fill) recover one step every 30 seconds, one plank at a time and holes first, so a single shot hole closes in
+  about a minute. It waits until half a minute after the last hit, and it still leaks until it is closed. A hole of more
+  than four blocks side by side is too wide and needs one of the repairs above.
+
 Mooring a ship mends her. For half a minute after a hit a ship can't be moored.
 
 ## Boarding

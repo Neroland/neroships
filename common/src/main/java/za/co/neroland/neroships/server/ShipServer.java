@@ -43,6 +43,7 @@ public final class ShipServer {
     public static void onServerTick(MinecraftServer server) {
         ShipTransfer.tick(server);
         ShipPilots.tick(server);
+        ShipCombat.tick(server);
         ShipBuoyancy.tick(server);
         Dangers.tick(server);
         Pirates.tick(server);

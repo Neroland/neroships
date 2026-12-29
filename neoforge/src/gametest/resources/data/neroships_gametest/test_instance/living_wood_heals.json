@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:living_wood_heals",
+  "environment": "neroships_gametest:sliced_transfers",
+  "structure": "neroships_gametest:fleet_yard",
+  "max_ticks": 8000
+}
