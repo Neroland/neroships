@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw a review sheet of the hand-designed element models: ``art/content_models.png``.
 
-A small software renderer (standard library only): each model is drawn twice in isometric view, from the front
+A small software renderer (the textures it draws need Pillow): each model is drawn twice in isometric view, from the front
 left (north-west, the side a block faces) and from the back right (south-east), with the game's auto-UV rules and
 flat face shading. It is a design aid, not the game's renderer: face ``rotation`` is ignored and translucent
 pixels are drawn solid.
@@ -105,7 +105,7 @@ def render(model, textures, flip):
 
 
 def main():
-    textures = {name: fn() for name, fn in gen_textures.BLOCK.items()}
+    textures = {name: gen_textures.finished(name, fn()) for name, fn in gen_textures.BLOCK.items()}
     built = models.build()
     if "--sheet" in sys.argv:
         at = sys.argv.index("--sheet")

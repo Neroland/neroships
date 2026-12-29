@@ -33,17 +33,20 @@ what the Java side reads to register the content.
 
 ## Commands
 
-Run from the repo root (Python 3, standard library only):
+Run from the repo root (Python 3; `gen_textures.py` and `preview_models.py` need Pillow):
 
 ```text
 python3 tools/gen_textures.py            # textures and art/content_sheet.png
 python3 tools/gen_resources.py           # manifest, blockstates, models, items, loot, recipes, unlocks, tags, lang
 python3 tools/preview_models.py          # art/content_models.png, a drawing of every element model
 python3 tools/gen_textures.py --check && python3 tools/gen_resources.py --check
+python3 -B tools/neroland_style.py --check
 ```
 
 `--check` writes nothing and fails on a missing, stale or orphaned file. Edit the Python, never the JSON or the
-PNGs. `tools/gen_recipe_unlocks.py` is the family's recipe-unlock generator; `gen_resources.py` runs it.
+PNGs. Block textures are finished by `tools/neroland_style.py` as they are written: slightly brighter shading, the same colours. `caulked_planks`, `bottle_glass`, the portholes, `glow_*` and
+`steel_helm_screen` stay as painted.
+`tools/gen_recipe_unlocks.py` is the family's recipe-unlock generator; `gen_resources.py` runs it.
 
 ## Archetypes
 
