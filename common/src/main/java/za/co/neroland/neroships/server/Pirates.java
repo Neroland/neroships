@@ -38,6 +38,7 @@ import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.entity.Corsair;
 import za.co.neroland.neroships.progression.LaunchThresholds;
+import za.co.neroland.neroships.progression.ShipDeeds;
 import za.co.neroland.neroships.progression.ShipMilestones;
 import za.co.neroland.neroships.registry.ModEntities;
 import za.co.neroland.neroships.ship.Heading;
@@ -554,6 +555,7 @@ public final class Pirates {
         String key = sinking ? "neroships.notice.pirates_sunk" : "neroships.notice.pirates_beaten";
         for (UUID player : fight.fought) {
             ShipMilestones.record(server, player, ShipMilestones.FIRST_PIRATE_BEATEN);
+            ShipDeeds.report(server, player, ShipDeeds.PIRATES_BEATEN);
             ServerPlayer online = server.getPlayerList().getPlayer(player);
             if (online != null) {
                 ShipNotices.good(online, Component.translatable(key), Component.translatable(key + ".body"));

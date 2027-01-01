@@ -82,3 +82,14 @@ completion awards **Old Salt**.
 
 Five more follow dangerous seas (Pirate Hunter, Prize Crew, Finders, Keepers, Cut Loose, Wyrmslayer). They make the
 **Dangerous Seas** collection, whose completion awards **Sea Wolf**.
+
+## Trophy Seasons
+
+On a server that runs NeroTrophies' Trophy Seasons, a season can draw these challenges:
+
+| Challenge | What counts |
+| --- | --- |
+| Dock at the next stop of a route | you are at the wheel when the ship docks at the berth her course is set for |
+| Beat pirate ships | you had a part in the fight |
+| Defeat sea monsters | you hurt the monster before it died |
+| Collect goods from a Salvage Winch | you open a winch that has brought something up since it was last opened |

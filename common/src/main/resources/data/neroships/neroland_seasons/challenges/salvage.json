@@ -1,0 +1,13 @@
+{
+  "icon": "neroships:salvage_winch",
+  "requires_mods": [
+    "neroships"
+  ],
+  "deed": "neroships:salvage_recovered",
+  "steps": [
+    2,
+    8,
+    20
+  ],
+  "daily": 4
+}

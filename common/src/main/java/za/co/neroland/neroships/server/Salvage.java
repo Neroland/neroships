@@ -22,6 +22,7 @@ import za.co.neroland.neroships.block.SalvageWinchBlockEntity;
 import za.co.neroland.neroships.block.ShipBlockPlaces;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.menu.MenuOpener;
+import za.co.neroland.neroships.progression.ShipDeeds;
 import za.co.neroland.neroships.progression.ShipMilestones;
 import za.co.neroland.neroships.ship.ShipRecord;
 import za.co.neroland.neroships.ship.combat.PirateState;
@@ -47,6 +48,7 @@ public final class Salvage {
         if (level.getBlockEntity(pos) instanceof SalvageWinchBlockEntity winch) {
             if (winch.takeHauled()) {
                 ShipMilestones.record(level.getServer(), player.getUUID(), ShipMilestones.FIRST_SALVAGE);
+                ShipDeeds.report(level.getServer(), player.getUUID(), ShipDeeds.SALVAGE_RECOVERED);
             }
             MenuOpener.open(player, winch);
         }

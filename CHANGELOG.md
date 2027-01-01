@@ -6,6 +6,18 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
+### Added
+
+- Port calls on a route, beaten pirate ships, slain sea monsters and salvage count towards NeroTrophies' Trophy Seasons:
+  four season challenges.
+
+### Changed
+
+- Needs Neroland Core 1.42.0.
+- Built against Nerospace 2.25.3.
+
 ### Fixed
 
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.

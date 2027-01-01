@@ -5,7 +5,7 @@ reaches them, only through Core's APIs and event buses.
 
 ## Version pin and floor
 
-`nerolandcore_version` in `gradle.properties` (currently **1.40.0**) is the Core version NeroShips compiles
+`nerolandcore_version` in `gradle.properties` (currently **1.42.0**) is the Core version NeroShips compiles
 against. Every manifest derives its floor from it, so the loader refuses a Core older than the one NeroShips was
 built against:
 
@@ -31,6 +31,7 @@ Core is consumed per cell as `za.co.neroland.nerolandcore:nerolandcore-<loader>-
 | `economy.CurrencyApi` / `CoreCurrencies` | Ferry fares: `hasRealProvider`, `getBalance` and one `transfer` from passenger to owner (source `neroships`, reason `ferry_fare`). With no provider, trips are free |
 | `map.MapLayerRegistry.system`, `MapBody` | The Star Chart draws the system chart Nerospace offers through Core's map API, asked as the player at the helm |
 | `freight.Freight` / `FreightProvider` / `FreightHold` | Colony freight: the carrier `neroships:ship` (`server/ShipFreight`). Goods in care are kept in a `FreightHold` in `data/neroships/freight.dat`; the GameTest runs Core's `FreightConformance` |
+| `deed.Deeds` | Tells Core each time a player docks on a route, beats pirates or a sea monster, collects salvage or makes a star journey (`progression/ShipDeeds`). Nothing is stored |
 | `registry.RegistrationProvider` | Cross-loader registration (the creative tab so far) |
 
 A Cargo Hoist also reads NeroLogistics' public API (`insertIntoNetwork`) when that mod is installed; see
