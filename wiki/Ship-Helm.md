@@ -117,7 +117,7 @@ there; see [Carrying cargo](Sailing.md#carrying-cargo).
 
 ![The Route page of the helm screen](images/helm-route.png)
 
-**Ferry** on the Route page opens the Ferry page, for the owner: a switch to carry passengers and the fare; see
+**Ferry** on the Route page opens the Ferry page, for the owner: a switch to carry passengers, the fare, and who the fares go to if you belong to a company; see
 [Running a ferry](Sailing.md#running-a-ferry).
 
 On a ship with a Star Drive, **Star Chart** on the Route page shows the worlds she can leave for; see

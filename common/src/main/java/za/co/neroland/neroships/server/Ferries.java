@@ -16,6 +16,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
+import za.co.neroland.nerolandcore.economy.Business;
+import za.co.neroland.nerolandcore.economy.Businesses;
 import za.co.neroland.nerolandcore.economy.CoreCurrencies;
 import za.co.neroland.nerolandcore.economy.CurrencyApi;
 
@@ -44,13 +46,16 @@ import za.co.neroland.neroships.ship.voyage.Voyage;
  * paid from passenger to owner, through Neroland Core's currency API, only when she docks at the ticket's stop with the
  * passenger still aboard: a trip that does not get there costs nothing. Nobody is charged without having taken a
  * ticket at that price. Tickets and who is aboard are session memory ({@link TicketBook}); nothing about a passenger is
- * saved, logged or told to anyone else, the owner's notice included, which is a sum and a count.
+ * saved, logged or told to anyone else, the owner's notice included, which is a sum and a count. The owner may let a
+ * company of theirs collect the fares instead (Core's {@link Businesses}); passengers are not told.
  */
 public final class Ferries {
 
     /** Ticks between two looks at who is aboard. */
     private static final int INTERVAL = 20;
     private static final String REASON = "ferry_fare";
+    /** The longest company name the Ferry page shows. */
+    private static final int MAX_COMPANY = 64;
 
     private static final TicketBook BOOK = new TicketBook();
     /** Visitors aboard a running ferry, and which: they have been welcomed. */
@@ -68,6 +73,18 @@ public final class Ferries {
         }
         ShipStore store = ShipStore.get(player.level().getServer());
         Ferry ferry = store.ferry(ship.id());
+        if (op == ShipPayloads.HelmEdit.FERRY_PAYEE) {
+            // Not even an operator: it is the owner's money and the owner's companies.
+            if (!owns(player, ship) || !Businesses.available()) {
+                return ShipHelm.Outcome.no("neroships.refuse.manage");
+            }
+            Ferry next = ferry.withCompany(Optional.ofNullable(
+                    Businesses.next(player.getUUID(), ferry.company().orElse(null))));
+            store.setFerry(ship.id(), next);
+            String name = company(player.getUUID(), next);
+            return name.isEmpty() ? ShipHelm.Outcome.ok("neroships.helm.ferry.status.payee_you")
+                    : ShipHelm.Outcome.ok("neroships.helm.ferry.status.payee", name);
+        }
         if (op == ShipPayloads.HelmEdit.FERRY_FARE) {
             store.setFerry(ship.id(), ferry.withFare(index, NeroShipsConfig.maxFerryFare()));
             return ShipHelm.Outcome.ok("neroships.helm.ferry.status.fare", store.ferry(ship.id()).fare());
@@ -92,15 +109,30 @@ public final class Ferries {
         };
     }
 
-    /** {@code ship}'s Ferry page for helm screen {@code containerId}: passengers and tickets are counts. */
-    public static ShipPayloads.HelmFerry view(MinecraftServer server, ShipRecord ship, int containerId) {
+    private static boolean owns(ServerPlayer player, ShipRecord ship) {
+        return ship.crew().owner().filter(player.getUUID()::equals).isPresent();
+    }
+
+    /** The name of the company {@code ferry} pays for {@code owner}; empty while the owner is paid. */
+    private static String company(UUID owner, Ferry ferry) {
+        return Businesses.chosen(owner, ferry.company().orElse(null)).map(Business::name)
+                .map(n -> n.length() > MAX_COMPANY ? n.substring(0, MAX_COMPANY) : n).orElse("");
+    }
+
+    /** {@code ship}'s Ferry page for helm screen {@code containerId}: passengers and tickets are counts.
+     * Who the fares go to is told only to her owner. */
+    public static ShipPayloads.HelmFerry view(MinecraftServer server, ShipRecord ship, int containerId,
+            ServerPlayer viewer) {
+        boolean choice = viewer != null && owns(viewer, ship) && Businesses.available()
+                && !Businesses.of(viewer.getUUID()).isEmpty();
         ShipStore store = ShipStore.get(server);
         Ferry ferry = store.ferry(ship.id());
         Voyage voyage = store.voyage(ship.id());
         int aboard = (int) WELCOMED.values().stream().filter(id -> id == ship.id()).count();
         return new ShipPayloads.HelmFerry(containerId, ferry.open(), ferry.runs(ship.crew(), voyage), ferry.fare(),
                 NeroShipsConfig.maxFerryFare(), CurrencyApi.hasRealProvider(), voyage.target().isPresent(),
-                voyage.target().map(Stop::name).orElse(""), aboard, BOOK.count(ship.id()));
+                voyage.target().map(Stop::name).orElse(""), aboard, BOOK.count(ship.id()),
+                choice, choice ? company(viewer.getUUID(), ferry) : "");
     }
 
     // ---- the Ticket Box ----------------------------------------------------------------------------------------
@@ -218,7 +250,7 @@ public final class Ferries {
 
     /**
      * {@code ship} has docked at {@code berth}: every ticket to it is used up, and each holder still aboard pays the
-     * owner. The owner, when online, is told the sum.
+     * owner, or the company the owner chose. The owner, when online, is told the sum.
      */
     static void arrived(MinecraftServer server, ShipRecord ship, Stop berth) {
         ShipStore store = ShipStore.get(server);
@@ -226,6 +258,7 @@ public final class Ferries {
         if (landed.isEmpty()) {
             return;
         }
+        UUID company = store.ferry(ship.id()).company().orElse(null);
         long total = 0;
         int paid = 0;
         for (ServerPlayer player : passengers(server, ship)) {
@@ -234,8 +267,8 @@ public final class Ferries {
                 continue;
             }
             Component title = Component.translatable("neroships.ferry.arrived", Voyages.title(berth));
-            if (CurrencyApi.hasRealProvider() && CurrencyApi.transfer(player.getUUID(), t.payee(),
-                    CoreCurrencies.CREDITS, t.price(), NeroShipsCommon.MOD_ID, REASON)) {
+            if (CurrencyApi.hasRealProvider() && CurrencyApi.transfer(player.getUUID(),
+                    Businesses.payee(t.payee(), company), CoreCurrencies.CREDITS, t.price(), NeroShipsCommon.MOD_ID, REASON)) {
                 total += t.price();
                 paid++;
                 ShipNotices.good(player, title, Component.translatable("neroships.ferry.paid", t.price()));
@@ -246,7 +279,8 @@ public final class Ferries {
         ServerPlayer owner = ship.crew().owner().map(server.getPlayerList()::getPlayer).orElse(null);
         if (paid > 0 && owner != null) {
             ShipNotices.good(owner, Component.translatable("neroships.ferry.collected"),
-                    Component.translatable("neroships.ferry.collected.body", total, paid));
+                    Component.translatable(Businesses.chosen(owner.getUUID(), company).isPresent()
+                            ? "neroships.ferry.collected.company" : "neroships.ferry.collected.body", total, paid));
         }
     }
 

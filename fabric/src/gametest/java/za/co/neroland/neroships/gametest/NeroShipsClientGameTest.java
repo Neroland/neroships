@@ -1,6 +1,7 @@
 package za.co.neroland.neroships.gametest;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -16,6 +17,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import za.co.neroland.nerolandcore.economy.Business;
+import za.co.neroland.nerolandcore.economy.BusinessProvider;
+import za.co.neroland.nerolandcore.economy.Businesses;
 import za.co.neroland.nerolandcore.economy.Currency;
 import za.co.neroland.nerolandcore.economy.CurrencyApi;
 import za.co.neroland.nerolandcore.economy.CurrencyProvider;
@@ -297,6 +301,16 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
             check(sp.getServer().computeOnServer(server -> ferry(server).running()), "the ferry should be running");
             ctx.waitTicks(20);
             ctx.takeScreenshot("helm_ferry");
+            sp.getServer().runOnServer(server -> Businesses.setProvider(new OneCompany()));
+            ctx.waitTicks(20);
+            ctx.clickScreenButton("neroships.helm.ferry.payee.you");
+            for (int i = 0; i < 100 && sp.getServer().computeOnServer(server -> ferry(server).company()).isEmpty(); i++) {
+                ctx.waitTick();
+            }
+            check(OneCompany.NAME.equals(sp.getServer().computeOnServer(server -> ferry(server).company())),
+                    "the fares should go to the company");
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("helm_ferry_company");
             ctx.setScreen(() -> null);
             // Now someone else's ship, so the player is a passenger.
             sp.getServer().runOnServer(server -> {
@@ -313,13 +327,34 @@ public class NeroShipsClientGameTest implements FabricClientGameTest {
             ctx.takeScreenshot("ticket_taken");
             check(sp.getServer().computeOnServer(server -> ferry(server).tickets()) == 1, "a ticket should be taken");
         } finally {
-            sp.getServer().runOnServer(server -> CurrencyApi.setProvider(before));
+            sp.getServer().runOnServer(server -> {
+                CurrencyApi.setProvider(before);
+                Businesses.setProvider(null);
+            });
         }
     }
 
     private static ShipPayloads.HelmFerry ferry(MinecraftServer server) {
         ShipStore store = ShipStore.get(server);
-        return Ferries.view(server, store.ship(store.gallery().orElseThrow().ship()).orElseThrow(), 0);
+        return Ferries.view(server, store.ship(store.gallery().orElseThrow().ship()).orElseThrow(), 0,
+                server.getPlayerList().getPlayers().get(0));
+    }
+
+    /** Everyone may collect for one company. */
+    private static final class OneCompany implements BusinessProvider {
+
+        static final String NAME = "Harbour Lines";
+        private static final Business COMPANY = new Business(new UUID(7, 8), NAME);
+
+        @Override
+        public List<Business> of(UUID player) {
+            return List.of(COMPANY);
+        }
+
+        @Override
+        public Optional<Business> find(UUID account) {
+            return COMPANY.account().equals(account) ? Optional.of(COMPANY) : Optional.empty();
+        }
     }
 
     /** Everyone has credits; nothing is kept. */

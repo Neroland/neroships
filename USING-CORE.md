@@ -28,7 +28,8 @@ Core is consumed per cell as `za.co.neroland.nerolandcore:nerolandcore-<loader>-
 |----------|----------|
 | `config.ConfigSchema` / `ConfigManager` / `ConfigValue` | `config/neroships.properties` |
 | `energy.EnergyBuffer` / `NeroEnergyStorage`, `nerolandcore:energy` lookup | The Lift Drive's and Star Drive's buffers (insert only) and their registration on each loader |
-| `economy.CurrencyApi` / `CoreCurrencies` | Ferry fares: `hasRealProvider`, `getBalance` and one `transfer` from passenger to owner (source `neroships`, reason `ferry_fare`). With no provider, trips are free |
+| `economy.CurrencyApi` / `CoreCurrencies` | Ferry fares: `hasRealProvider`, `getBalance` and one `transfer` from passenger to owner, or to the company the owner chose (source `neroships`, reason `ferry_fare`). With no provider, trips are free |
+| `economy.Businesses` | The companies a ship's owner may collect fares for (`server/Ferries`). Only the account number is stored; `payee` falls back to the owner |
 | `map.MapLayerRegistry.system`, `MapBody` | The Star Chart draws the system chart Nerospace offers through Core's map API, asked as the player at the helm |
 | `freight.Freight` / `FreightProvider` / `FreightHold` | Colony freight: the carrier `neroships:ship` (`server/ShipFreight`). Goods in care are kept in a `FreightHold` in `data/neroships/freight.dat`; the GameTest runs Core's `FreightConformance` |
 | `deed.Deeds` | Tells Core each time a player docks on a route, beats pirates or a sea monster, collects salvage or makes a star journey (`progression/ShipDeeds`). Nothing is stored |

@@ -48,6 +48,7 @@ public final class CrewExport {
                 Ferry ferry = ferries.apply(r.id());
                 o.addProperty("ferry", ferry.open());
                 o.addProperty("ferry_fare", ferry.fare());
+                ferry.company().ifPresent(c -> o.addProperty("ferry_company_account", c.toString()));
             }
             o.addProperty("dimension", r.dimension());
             o.addProperty("state", r.state().name().toLowerCase(Locale.ROOT));

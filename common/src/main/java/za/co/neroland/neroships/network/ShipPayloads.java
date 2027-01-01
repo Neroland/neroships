@@ -660,9 +660,12 @@ public final class ShipPayloads {
      * @param maxFare  the server's highest fare (0: every ferry is free)
      * @param currency whether the server has credits to pay with
      * @param bound    whether she has a course, which is then {@code next} (its name, possibly empty)
+     * @param choice   whether the viewer may choose who the fares go to: only ever true for her owner
+     * @param company  the company the fares go to (empty: the owner), sent only with {@code choice}
      */
     public record HelmFerry(int containerId, boolean open, boolean running, int fare, int maxFare, boolean currency,
-            boolean bound, String next, int passengers, int tickets) implements CustomPacketPayload {
+            boolean bound, String next, int passengers, int tickets, boolean choice, String company)
+            implements CustomPacketPayload {
         public static final Type<HelmFerry> TYPE = payloadType("helm_ferry");
         public static final StreamCodec<FriendlyByteBuf, HelmFerry> STREAM_CODEC = StreamCodec.of(
                 (b, p) -> {
@@ -676,9 +679,12 @@ public final class ShipPayloads {
                     b.writeUtf(p.next, 64);
                     b.writeVarInt(p.passengers);
                     b.writeVarInt(p.tickets);
+                    b.writeBoolean(p.choice);
+                    b.writeUtf(p.company, 64);
                 },
                 b -> new HelmFerry(b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readVarInt(),
-                        b.readBoolean(), b.readBoolean(), b.readUtf(64), b.readVarInt(), b.readVarInt()));
+                        b.readBoolean(), b.readBoolean(), b.readUtf(64), b.readVarInt(), b.readVarInt(), b.readBoolean(),
+                        b.readUtf(64)));
 
         @Override
         public Type<HelmFerry> type() {
@@ -802,6 +808,8 @@ public final class ShipPayloads {
         public static final int STAR_GO = 12;
         /** Calls a journey off while it counts down. */
         public static final int STAR_STAY = 13;
+        /** The fares go to the next of the owner's companies, or back to the owner. */
+        public static final int FERRY_PAYEE = 14;
         public static final int MAX_TEXT = 64;
         public static final Type<HelmEdit> TYPE = payloadType("helm_edit");
         public static final StreamCodec<FriendlyByteBuf, HelmEdit> STREAM_CODEC = StreamCodec.of(

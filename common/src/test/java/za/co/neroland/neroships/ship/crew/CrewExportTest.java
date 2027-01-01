@@ -30,7 +30,7 @@ class CrewExportTest {
     private static final Voyage VOYAGE = Voyage.EMPTY
             .withHome(Optional.of(new Stop("minecraft:overworld", new Cell(5, 63, -7), "Home Pier")))
             .with(new Stop("minecraft:overworld", new Cell(900, 63, 40), "Northport").withCargo(CargoOrder.UNLOAD));
-    private static final Ferry FERRY = new Ferry(true, 25);
+    private static final Ferry FERRY = new Ferry(true, 25).withCompany(Optional.of(new UUID(3, 4)));
 
     private static ShipRecord ship(ShipCrew crew) {
         return new ShipRecord(4, "minecraft:overworld", 0, new Cell(0, 0, 0), new Cell(11, 5, 5), new Cell(2, 1, 2),
@@ -51,6 +51,7 @@ class CrewExportTest {
         assertEquals("Home Pier", s.getAsJsonObject("home_berth").get("berth").getAsString());
         assertTrue(s.get("ferry").getAsBoolean());
         assertEquals(25, s.get("ferry_fare").getAsInt());
+        assertEquals(new UUID(3, 4).toString(), s.get("ferry_company_account").getAsString());
         assertEquals(900, s.getAsJsonArray("route").get(0).getAsJsonObject().get("x").getAsInt());
         assertEquals("unload", s.getAsJsonArray("route").get(0).getAsJsonObject().get("cargo").getAsString());
         assertEquals("none", s.getAsJsonObject("home_berth").get("cargo").getAsString());
@@ -64,7 +65,7 @@ class CrewExportTest {
         assertEquals("crew", s.get("role").getAsString());
         assertFalse(s.has("name"));
         assertFalse(s.has("home_berth") || s.has("route"), "the route is the owner's");
-        assertFalse(s.has("ferry") || s.has("ferry_fare"), "the ferry service is the owner's");
+        assertFalse(s.has("ferry") || s.has("ferry_fare") || s.has("ferry_company_account"), "the ferry service is the owner's");
         assertFalse(s.toString().contains(OWNER.toString()));
     }
 

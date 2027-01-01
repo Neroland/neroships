@@ -6,6 +6,18 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
+### Added
+
+- **A company can run your ferry.** If you belong to a company, for example one from NeroEconomy, the Ferry page at the
+  helm says who the fares go to. Press it to choose yourself or one of your companies. If the company closes or you leave
+  it, the fares come to you again.
+
+### Changed
+
+- Server and players need the same NeroShips version.
+
 ## [0.7.0] - 2027-01-01
 
 ### Added
