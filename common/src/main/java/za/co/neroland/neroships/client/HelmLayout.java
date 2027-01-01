@@ -142,6 +142,10 @@ public final class HelmLayout {
     public static final int FERRY_FACT = 14;
     public static final int FERRY_HINT_Y = FERRY_FACTS_Y + 3 * FERRY_FACT + 4;
     public static final int FERRY_HINT_LINES = 3;
+    /** Who the fares go to, where there is a choice; the hint then moves down. */
+    public static final int FERRY_PAYEE_Y = FERRY_FACTS_Y + 3 * FERRY_FACT - 1;
+    public static final int FERRY_PAYEE_H = 16;
+    public static final int FERRY_HINT_LOW_Y = FERRY_PAYEE_Y + FERRY_PAYEE_H + 4;
     /** The four fare buttons stand in the grid's second and third columns. */
     public static final int[] FERRY_STEPS = {-10, -1, 1, 10};
     public static final int FERRY_STEP_W = (span(2) - 3 * GAP) / 4;

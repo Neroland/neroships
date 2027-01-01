@@ -1,0 +1,13 @@
+{
+  "icon": "neroships:berth_marker",
+  "requires_mods": [
+    "neroships"
+  ],
+  "deed": "neroships:port_call",
+  "steps": [
+    3,
+    10,
+    25
+  ],
+  "daily": 5
+}

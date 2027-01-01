@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import za.co.neroland.neroships.block.BerthMarkerBlockEntity;
 import za.co.neroland.neroships.network.ShipPayloads;
+import za.co.neroland.neroships.progression.ShipDeeds;
 import za.co.neroland.neroships.progression.ShipMilestones;
 import za.co.neroland.neroships.ship.ShipBlocks;
 import za.co.neroland.neroships.ship.ShipRecord;
@@ -167,6 +168,9 @@ public final class Voyages {
         store.setVoyage(ship.id(), arrival.voyage());
         if (arrival.roundDone()) {
             ShipMilestones.record(server, pilot.getUUID(), ShipMilestones.ROUTE_COMPLETED);
+        }
+        if (arrival.onCourse()) {
+            ShipDeeds.report(server, pilot.getUUID(), ShipDeeds.PORT_CALL);
         }
         return arrival.onCourse() ? arrival.voyage().target() : Optional.empty();
     }

@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -79,12 +80,15 @@ public final class SleepAboard {
             return false;
         }
         Vec3 at = entity.position();
-        if (body != null && level.getBlockState(bed).getBlock() instanceof BedBlock) {
+        if (body != null && level.getBlockState(bed).getBlock() instanceof AbstractBedBlock block) {
             BlockState state = level.getBlockState(bed);
             Direction facing = state.getValue(BedBlock.FACING);
             level.setBlock(bed, state.setValue(BedBlock.OCCUPIED, false), 3);
+            //? if >=26.3 {
+            block.onStopSleeping(level, bed); // a straw bed falls apart
+            //?}
             float plotYaw = PlotSpace.yawToPlot(entity.getYRot(), body.transform().pose().yaw());
-            Vec3 plot = BedBlock.findStandUpPosition(entity.getType(), level, bed, facing, plotYaw)
+            Vec3 plot = AbstractBedBlock.findStandUpPosition(entity.getType(), level, bed, facing, plotYaw)
                     .orElseGet(() -> new Vec3(bed.getX() + 0.5, bed.getY() + 1.1, bed.getZ() + 0.5));
             Point3 stand = toWorld(body, new Point3(plot.x, plot.y, plot.z));
             Point3 from = toWorld(body, new Point3(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5));
@@ -100,13 +104,23 @@ public final class SleepAboard {
     }
 
     private static void put(LivingEntity entity, ShipBodies.Body body, BlockPos bed) {
-        VoxelShape shape = entity.level().getBlockState(bed).getShape(entity.level(), bed);
-        double height = shape.isEmpty() ? 0.5 : shape.max(Direction.Axis.Y);
-        if (entity.level().getBlockState(bed).getBlock() instanceof HammockBlock) {
-            height -= SleepRules.SAG;
-        }
-        Point3 at = toWorld(body, SleepRules.lie(bed.getX(), bed.getY(), bed.getZ(), height));
+        Point3 at = toWorld(body, SleepRules.lie(bed.getX(), bed.getY(), bed.getZ(), height(entity.level(), bed)));
         entity.setPos(at.x(), at.y(), at.z());
+    }
+
+    /** How high the mattress of the bed at {@code bed} is; a hammock's canvas hangs below the top of its posts. */
+    private static double height(Level level, BlockPos bed) {
+        BlockState state = level.getBlockState(bed);
+        if (state.getBlock() instanceof HammockBlock) {
+            VoxelShape shape = state.getShape(level, bed);
+            return shape.isEmpty() ? 0.5 : shape.max(Direction.Axis.Y) - SleepRules.SAG;
+        }
+        //? if >=26.3 {
+        if (state.getBlock() instanceof AbstractBedBlock block) {
+            return block.getSleepHeight(state, level, bed).orElse(SleepRules.BED_TOP);
+        }
+        //?}
+        return SleepRules.BED_TOP;
     }
 
     private static Point3 toWorld(ShipBodies.Body body, Point3 plot) {

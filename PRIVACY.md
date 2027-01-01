@@ -20,7 +20,8 @@ saved-data recovery (which keeps one backup copy). For each ship afloat it holds
   them. They are shown only to the ship's owner, captains and crew (on the helm screen as distances, on a map as
   places), never logged, and never sent to the companion app;
 - whether its owner **runs it as a ferry, and the fare**: a switch and a number. Visitors aboard are shown the next
-  stop's name and the fare. No passenger is ever stored.
+  stop's name and the fare. No passenger is ever stored. If the owner lets a company collect the fares, the company's
+  account number is kept too, never its name. Only the owner is shown the choice, and passengers are not told.
 
 For each ship it may also hold whether she **sails in peace**, the damage to her hull, and for a pirate ship her kind, how
 many of her crew are left and how the fight stands, and in all how many pirate ships came and were beaten in the world.
@@ -70,7 +71,7 @@ players who are sent its blocks) and is not stored on the plaque.
 
 - `/neroships privacy export` (any player) shows you, as JSON you can copy, every ship afloat that lists you: its
   number, your role, its dimension and position, its state and whether it is at anchor. If you own it, also its name,
-  the visitors setting, its home berth and route with the cargo order for each berth, whether it runs as a ferry and its fare, and how many captains and crew it lists. Never another player's id or name.
+  the visitors setting, its home berth and route with the cargo order for each berth, whether it runs as a ferry, its fare and the account of the company that collects it, and how many captains and crew it lists. Never another player's id or name.
 - Neroland Core's data export includes the same section.
 
 ### Erasure
@@ -139,9 +140,9 @@ above.
 
 ### Fares
 
-A fare is paid through Neroland Core's currency API, straight from the passenger's balance to the owner's, when the ferry
-arrives. NeroShips keeps no record of it. The mod that provides the credits (NeroEconomy, for example) may list the
-payment in both players' transaction history under its own privacy rules.
+A fare is paid through Neroland Core's currency API, straight from the passenger's balance to the owner's, or to the
+company the owner chose, when the ferry arrives. NeroShips keeps no record of it. The mod that provides the credits (NeroEconomy, for example) may list the
+payment in both sides' transaction history under its own privacy rules.
 
 ### Logs, alerts and notifications
 

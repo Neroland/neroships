@@ -139,7 +139,8 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
                 + page + "/" + (route == null ? "" : route.docked() + "/" + route.course() + "/"
                 + route.home().map(ShipPayloads.RouteStop::cargo) + "/"
                 + route.stops().stream().map(ShipPayloads.RouteStop::cargo).toList()) + "/"
-                + (ferry == null ? "" : ferry.open() + "/" + ferry.fare() + "/" + ferry.maxFare())
+                + (ferry == null ? "" : ferry.open() + "/" + ferry.fare() + "/" + ferry.maxFare() + "/" + ferry.choice()
+                        + "/" + ferry.company())
                 + "/" + (stars == null ? "" : stars.state() + "/" + stars.bodies());
     }
 
@@ -366,6 +367,14 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
                     Component.literal((step > 0 ? "+" : "") + step), HelmStyle.Kind.NORMAL,
                     x -> edit(ShipPayloads.HelmEdit.FERRY_FARE, next, "")));
             b.active = manage && next != ferry.fare();
+        }
+        if (ferry.choice()) {
+            HelmStyle.Flat payee = addRenderableWidget(new HelmStyle.Flat(leftPos + columnX(1),
+                    topPos + HelmLayout.FERRY_PAYEE_Y, span(2), HelmLayout.FERRY_PAYEE_H, ferry.company().isEmpty()
+                            ? Component.translatable("neroships.helm.ferry.payee.you")
+                            : Component.literal(ferry.company()), HelmStyle.Kind.NORMAL,
+                    b -> edit(ShipPayloads.HelmEdit.FERRY_PAYEE, 0, "")));
+            payee.setTooltip(Tooltip.create(Component.translatable("neroships.helm.ferry.payee.tooltip")));
         }
     }
 
@@ -837,7 +846,11 @@ public class HelmScreen extends AbstractContainerScreen<HelmMenu> {
         y = fact(graphics, "neroships.helm.ferry.next", next, y);
         y = fact(graphics, "neroships.helm.ferry.passengers", Integer.toString(ferry.passengers()), y);
         fact(graphics, "neroships.helm.ferry.tickets", Integer.toString(ferry.tickets()), y);
-        int hy = HelmLayout.FERRY_HINT_Y;
+        if (ferry.choice()) {
+            HelmStyle.fitted(graphics, font, Component.translatable("neroships.helm.ferry.payee").getString(), PAD,
+                    HelmLayout.FERRY_PAYEE_Y + 4, COLUMN, HelmStyle.SUBTLE, HelmStyle.Align.LEFT);
+        }
+        int hy = ferry.choice() ? HelmLayout.FERRY_HINT_LOW_Y : HelmLayout.FERRY_HINT_Y;
         for (String line : HelmLayout.wrap(Component.translatable(ferry.currency() ? "neroships.helm.ferry.hint"
                 : "neroships.helm.ferry.hint.no_currency").getString(), INNER, HelmLayout.FERRY_HINT_LINES,
                 font::width)) {

@@ -70,7 +70,8 @@ class ShipPayloadsTest {
         ShipPayloads.HelmRoute r = new ShipPayloads.HelmRoute(3, true, "Home", Voyage.HOME, Optional.of(port),
                 List.of(port, new ShipPayloads.RouteStop("", 0f, 0f, "neroships.star.end", true, CargoOrder.NONE)), 2);
         assertEquals(r, roundTrip(ShipPayloads.HelmRoute.STREAM_CODEC, r));
-        ShipPayloads.HelmFerry ferry = new ShipPayloads.HelmFerry(3, true, true, 25, 1000, true, true, "Northport", 4, 3);
+        ShipPayloads.HelmFerry ferry = new ShipPayloads.HelmFerry(3, true, true, 25, 1000, true, true, "Northport", 4, 3,
+                true, "Harbour Lines");
         assertEquals(ferry, roundTrip(ShipPayloads.HelmFerry.STREAM_CODEC, ferry));
         ShipPayloads.HelmStars stars = new ShipPayloads.HelmStars(3, 4, 7, 63, 20, "Home Station", true, true,
                 List.of(new StarChart.Body("neroships.star.overworld", false, StarChart.Kind.PLANET, -1, 0, 5,

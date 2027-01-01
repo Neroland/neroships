@@ -1,7 +1,9 @@
 package za.co.neroland.neroships.gametest;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
@@ -13,6 +15,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
+import za.co.neroland.nerolandcore.economy.Business;
+import za.co.neroland.nerolandcore.economy.BusinessProvider;
+import za.co.neroland.nerolandcore.economy.Businesses;
 import za.co.neroland.nerolandcore.economy.CoreCurrencies;
 import za.co.neroland.nerolandcore.economy.Currency;
 import za.co.neroland.nerolandcore.economy.CurrencyApi;
@@ -45,7 +50,7 @@ import za.co.neroland.neroships.ship.voyage.Voyage;
  * is set through its own screen; a workboat sails a little ahead, is stopped, eased two blocks sideways and on against
  * the wall, and lies at anchor there, exactly on the grid. The berth is on the ship's route, so the course moves on to
  * the next stop; it is saved as her home berth at the helm; and she moors from it, which forgets the route. She also
- * sails as a ferry: of two visitors with a ticket, the one still aboard when she docks pays her owner, and the one who
+ * sails as a ferry: of two visitors with a ticket, the one still aboard when she docks pays the company her owner chose, and the one who
  * left pays nothing.
  */
 final class ShipBerthTests {
@@ -83,6 +88,7 @@ final class ShipBerthTests {
         Steps.of(helper).cleanup(() -> {
             ShipPilots.release(pilot);
             CurrencyApi.setProvider(before);
+            Businesses.setProvider(null);
             server.getPlayerList().remove(pilot);
             server.getPlayerList().remove(rider);
             server.getPlayerList().remove(leaver);
@@ -121,14 +127,25 @@ final class ShipBerthTests {
                     "only the owner should open the ferry");
             helper.assertTrue(Ferries.edit(pilot, ship, ShipPayloads.HelmEdit.FERRY_FARE, FARE).ok()
                     && Ferries.edit(pilot, ship, ShipPayloads.HelmEdit.FERRY_OPEN, 1).ok(), "the ferry should open");
+            helper.assertTrue(!Ferries.view(server, ship, 0, pilot).choice()
+                    && !Ferries.edit(pilot, ship, ShipPayloads.HelmEdit.FERRY_PAYEE, 0).ok(),
+                    "without companies there is nobody else to pay");
+            Businesses.setProvider(new OneCompany(pilot.getUUID()));
+            helper.assertTrue(!Ferries.edit(rider, ship, ShipPayloads.HelmEdit.FERRY_PAYEE, 0).ok(),
+                    "only the owner should choose who is paid");
+            helper.assertTrue(Ferries.edit(pilot, ship, ShipPayloads.HelmEdit.FERRY_PAYEE, 0).ok()
+                    && Ferries.view(server, ship, 0, pilot).company().equals(OneCompany.NAME),
+                    "the owner should see the company they chose");
+            helper.assertTrue(!Ferries.view(server, ship, 0, rider).choice()
+                    && Ferries.view(server, ship, 0, rider).company().isEmpty(), "nobody else should see it");
             for (ServerPlayer visitor : new ServerPlayer[] {rider, leaver}) {
                 aboard(server, id[0], visitor);
                 ticket(level, ship, visitor);
-                helper.assertTrue(Ferries.view(server, ship, 0).tickets() == (visitor == rider ? 0 : 1),
+                helper.assertTrue(Ferries.view(server, ship, 0, pilot).tickets() == (visitor == rider ? 0 : 1),
                         "the first use should only show the price");
                 ticket(level, ship, visitor);
             }
-            helper.assertTrue(Ferries.view(server, ship, 0).tickets() == 2, "both should hold a ticket");
+            helper.assertTrue(Ferries.view(server, ship, 0, pilot).tickets() == 2, "both should hold a ticket");
             ShipPilots.take(pilot, ship);
             ShipSailing.weigh(server, id[0]);
             return true;
@@ -140,7 +157,7 @@ final class ShipBerthTests {
             if (++waited[0] <= 40) {
                 return false;
             }
-            int passengers = Ferries.view(server, ShipStore.get(server).ship(id[0]).orElseThrow(), 0).passengers();
+            int passengers = Ferries.view(server, ShipStore.get(server).ship(id[0]).orElseThrow(), 0, pilot).passengers();
             helper.assertTrue(passengers == 2, "two passengers should be aboard, not " + passengers);
             leaver.snapTo(post.getX() + 6.5, post.getY() + 1, post.getZ() + 0.5, 0.0F, 0.0F);
             return true;
@@ -156,10 +173,11 @@ final class ShipBerthTests {
             aboard(server, id[0], rider);
             return ShipStore.get(server).ship(id[0]).orElseThrow().anchored();
         }).then(() -> {
-            helper.assertTrue(bank.of(rider) == 100 - FARE && bank.of(pilot) == FARE,
-                    "the passenger aboard should have paid the owner: " + bank.of(rider) + ", " + bank.of(pilot));
+            helper.assertTrue(bank.of(rider) == 100 - FARE && bank.of(pilot) == 0
+                    && bank.getBalance(OneCompany.ACCOUNT, CoreCurrencies.CREDITS) == FARE,
+                    "the passenger aboard should have paid the company: " + bank.of(rider) + ", " + bank.of(pilot));
             helper.assertTrue(bank.of(leaver) == 100, "a passenger who left should pay nothing");
-            helper.assertTrue(Ferries.view(server, ShipStore.get(server).ship(id[0]).orElseThrow(), 0).tickets() == 0,
+            helper.assertTrue(Ferries.view(server, ShipStore.get(server).ship(id[0]).orElseThrow(), 0, pilot).tickets() == 0,
                     "arriving should use up the tickets");
             BlockPos helm = helper.absolutePos(BERTHED_DECK).offset(Workboat.HELM);
             ShipPose at = pose(server, id[0]);
@@ -198,6 +216,23 @@ final class ShipBerthTests {
     private static void ticket(ServerLevel level, ShipRecord ship, ServerPlayer player) {
         Cell o = ship.plotOrigin();
         Ferries.ticketBox(level, new BlockPos(o.x(), o.y(), o.z()), player);
+    }
+
+    /** One company that only {@code owner} may collect for. */
+    private record OneCompany(UUID owner) implements BusinessProvider {
+
+        static final UUID ACCOUNT = new UUID(7, 8);
+        static final String NAME = "Harbour Lines";
+
+        @Override
+        public List<Business> of(UUID player) {
+            return owner.equals(player) ? List.of(new Business(ACCOUNT, NAME)) : List.of();
+        }
+
+        @Override
+        public Optional<Business> find(UUID account) {
+            return ACCOUNT.equals(account) ? Optional.of(new Business(ACCOUNT, NAME)) : Optional.empty();
+        }
     }
 
     /** Credits for this test alone. */

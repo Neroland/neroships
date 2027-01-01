@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -94,6 +96,8 @@ public class SleepAboardClientGameTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> checkOnDeck(mc, head));
             ctx.takeScreenshot(TestScreenshotOptions.of("sleep_aboard_awake"));
 
+            sitOnAForeignSeat(ctx, sp, head);
+
             // The sea lifts and lowers the ship between the server's waking and the client's: wake at several moments
             // of the swell, each time onto the deck and not into it.
             for (int i = 0; i < WAKINGS; i++) {
@@ -105,6 +109,50 @@ public class SleepAboardClientGameTest implements FabricClientGameTest {
                 ctx.runOnClient(mc -> checkOnDeck(mc, head));
             }
         }
+    }
+
+    /** A seat as other mods make them, an entity at a block of the ship's plot: its rider stays on it under way. */
+    private static void sitOnAForeignSeat(ClientGameTestContext ctx, TestSingleplayerContext sp, BlockPos head) {
+        BlockPos place = head.east(3); // bare deck, with nothing beside it to land on
+        sp.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            ServerLevel level = player.level();
+            Entity seat = EntityTypes.INTERACTION.create(level, EntitySpawnReason.COMMAND);
+            seat.setPos(place.getX() + 0.5, place.getY() + 0.1, place.getZ() + 0.5);
+            level.addFreshEntity(seat);
+            check(player.startRiding(seat), "the server should let the player sit aboard");
+            ShipRecord ship = ShipStore.get(server).ships().iterator().next();
+            ShipPilots.take(player, ship);
+            ShipSailing.weigh(server, ship.id());
+            ShipSailing.setThrottle(server, ship.id(), Throttle.FULL_AHEAD);
+        });
+        ctx.waitTicks(10);
+        Vec3 before = ctx.computeOnClient(mc -> mc.player.position());
+        for (int i = 0; i < 40; i++) {
+            ctx.waitTick();
+            ctx.runOnClient(mc -> {
+                check(mc.player.isPassenger(), "the client's player should stay seated");
+                Entity seat = mc.player.getVehicle();
+                ShipBodies.Body body = ShipBodies.hullAt(mc.level, head);
+                check(body != null, "the client should know the ship");
+                Point3 at = PlotSpace.toPlot(body.transform(), body.plotOrigin(),
+                        new Point3(seat.getX(), seat.getY(), seat.getZ()));
+                double off = Math.hypot(at.x() - place.getX() - 0.5, at.z() - place.getZ() - 0.5);
+                check(off < TOLERANCE, "the client's seat is " + off + " blocks out of its place");
+                check(mc.player.distanceTo(seat) < 2, "the client's sitter should be on the seat");
+            });
+        }
+        Vec3 after = ctx.computeOnClient(mc -> mc.player.position());
+        check(after.distanceTo(before) > 1, "the sitter should have sailed with the ship (" + after.distanceTo(
+                before) + ")");
+        sp.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            Entity seat = player.getVehicle();
+            player.stopRiding();
+            seat.discard();
+        });
+        ctx.waitTicks(10);
+        ctx.runOnClient(mc -> checkOnDeck(mc, head));
     }
 
     /** Builds a workboat with a hammock on open water, launches it, turns it off the grid and puts the player aboard. */

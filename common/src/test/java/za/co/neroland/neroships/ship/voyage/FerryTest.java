@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import com.google.gson.JsonElement;
@@ -50,7 +51,8 @@ class FerryTest {
 
     @Test
     void theCodecRoundTripsAndReadsAnEmptyEntryAsClosed() {
-        Ferry f = new Ferry(true, 25);
+        Ferry f = new Ferry(true, 25).withCompany(Optional.of(new UUID(3, 4)));
+        assertEquals(f.company(), f.withOpen(false).withFare(5, 50).company(), "the payee outlasts other changes");
         JsonElement json = Ferry.CODEC.encodeStart(JsonOps.INSTANCE, f).result().orElseThrow();
         assertEquals(f, Ferry.CODEC.parse(JsonOps.INSTANCE, json).result().orElseThrow());
         assertEquals(Ferry.CLOSED,

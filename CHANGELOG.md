@@ -6,8 +6,31 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
+### Added
+
+- **Sleep in any bed aboard.** Vanilla beds and the beds of other mods, such as NeroDecor's beds and Crew Bunk, now work
+  on a ship afloat just like the hammock: you stay in bed while the ship sails and turns, and wake on the deck. Your
+  respawn point stays where it was.
+- **Chairs of other mods work aboard.** Sit on NeroDecor's chairs, sofas and stools on a ship under way and you stay on
+  them as she sails and turns.
+- **A company can run your ferry.** If you belong to a company, for example one from NeroEconomy, the Ferry page at the
+  helm says who the fares go to. Press it to choose yourself or one of your companies. If the company closes or you leave
+  it, the fares come to you again.
+- Port calls on a route, beaten pirate ships, slain sea monsters and salvage count towards NeroTrophies' Trophy Seasons:
+  four season challenges.
+
+### Changed
+
+- Needs Neroland Core 1.42.0.
+- Server and players need the same NeroShips version.
+- Built against Nerospace 2.25.3 and the newest Forge and NeoForge builds.
+
 ### Fixed
 
+- Sitting on a chair of another mod aboard no longer sends you far away from the ship.
+- Getting up from any seat on a ship, NeroShips' own chairs and benches included, puts you on the deck beside it.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
 
 ## [0.5.0] - 2026-12-29

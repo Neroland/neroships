@@ -126,6 +126,11 @@ public final class ShipClient implements ClientSink {
     }
 
     @Override
+    public void seatAboard(ShipPayloads.SeatAboard p) {
+        ClientSeats.add(p);
+    }
+
+    @Override
     public void name(ShipPayloads.ShipName p) {
         ClientShips.name(p);
     }

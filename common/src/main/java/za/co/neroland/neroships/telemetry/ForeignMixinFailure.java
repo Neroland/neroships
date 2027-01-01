@@ -65,6 +65,7 @@ final class ForeignMixinFailure {
             "net.minecraft.world.item.BlockItem",
             "net.minecraft.world.item.ItemStack",
             "net.minecraft.world.level.Level",
+            "net.minecraft.world.level.block.AbstractBedBlock",
             "net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity",
             "net.minecraft.world.level.block.entity.BlockEntity",
             "net.minecraft.world.level.block.entity.BrewingStandBlockEntity",

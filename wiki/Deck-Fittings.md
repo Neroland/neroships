@@ -112,6 +112,8 @@ It is placed along the way you face and takes two blocks. It works as a bed on l
 
 Aboard a ship afloat you can sleep in it too, at anchor or under way: you stay in the hammock as the ship moves, count towards skipping the night, and wake on the deck beside it. The usual rules apply where the ship is (it must be night or a thunderstorm, with no monsters near). Your respawn point stays where it was, because a hammock can sail away. If the ship moors while you sleep, you wake on its moored deck. Taking the hammock while at the wheel gives up the wheel.
 
+Every other bed works the same way aboard a ship afloat: vanilla beds and the beds of other mods, such as those of NeroDecor. The chairs, sofas and stools of other mods work aboard too: the seat moves with the ship, and you get up onto the deck.
+
 - Crafting, shaped 3 by 2 (makes 1): top row Rope Coil, empty, Rope Coil; bottom row Canvas Bolt, Canvas Bolt, Canvas Bolt.
 
 ### Cargo Crate

@@ -157,7 +157,8 @@ public class HelmMenu extends AbstractContainerMenu {
         ShipHelm.Outcome out;
         if (p.op() == ShipPayloads.HelmEdit.RENAME) {
             out = ShipHelm.rename(sender, ship, p.text());
-        } else if (p.op() == ShipPayloads.HelmEdit.FERRY_OPEN || p.op() == ShipPayloads.HelmEdit.FERRY_FARE) {
+        } else if (p.op() == ShipPayloads.HelmEdit.FERRY_OPEN || p.op() == ShipPayloads.HelmEdit.FERRY_FARE
+                || p.op() == ShipPayloads.HelmEdit.FERRY_PAYEE) {
             out = Ferries.edit(sender, ship, p.op(), p.index());
         } else if (p.op() == ShipPayloads.HelmEdit.STAR_GO || p.op() == ShipPayloads.HelmEdit.STAR_STAY) {
             out = StarTravel.edit(sender, ship, p.op(), p.text());
@@ -304,7 +305,7 @@ public class HelmMenu extends AbstractContainerMenu {
                 blocks, ship.size(), tonnes, draft, owner, captains, hands, status));
         if (Voyages.maySee(viewer, ship)) {
             ShipNetwork.send(viewer, Voyages.view(server, ship, containerId));
-            ShipNetwork.send(viewer, Ferries.view(server, ship, containerId));
+            ShipNetwork.send(viewer, Ferries.view(server, ship, containerId, viewer));
             if (StarTravel.fitted(ship)) {
                 ShipNetwork.send(viewer, StarTravel.view(viewer, ship, containerId, chart));
             }

@@ -26,7 +26,8 @@ import za.co.neroland.neroships.ship.use.PlotSpace;
  * The server's half of riding a ship: when a ship moves, every entity aboard it ({@link DeckRule#aboard}) is carried
  * with it ({@link DeckCarry}). Players are not: each player's own client carries them, so that what they see and what
  * they stand on agree, and the server takes the result as ordinary movement. Passengers go with their vehicle. Seats
- * ({@link SeatEntity}) put themselves at their seat block every tick, so they are left out too.
+ * ({@link SeatEntity}) put themselves at their seat block every tick, so they are left out too,
+ * and so are other mods' seats, which {@link SeatsAboard} keeps in place.
  */
 final class ShipCarry {
 
@@ -41,7 +42,7 @@ final class ShipCarry {
                 .expandTowards(0, DeckRule.AIR_REACH, 0);
         LevelDeckShapes shapes = new LevelDeckShapes(level, ship.plotOrigin(), CollisionContext.empty());
         return level.getEntities((Entity) null, area, e -> !(e instanceof Player) && !(e instanceof SeatEntity)
-                && !(e instanceof SeaMonster)
+                && !(e instanceof SeaMonster) && !SeatsAboard.holds(e)
                 && !e.isPassenger() && e.isAlive()
                 && DeckRule.aboard(e.onGround(), t, ship.size(), ShipBodies.box3(e.getBoundingBox()), shapes));
     }

@@ -23,6 +23,7 @@ import za.co.neroland.neroships.compat.nerospace.NerospaceCompat;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.entity.SeatEntity;
 import za.co.neroland.neroships.network.ShipPayloads;
+import za.co.neroland.neroships.progression.ShipDeeds;
 import za.co.neroland.neroships.progression.ShipMilestones;
 import za.co.neroland.neroships.ship.ShipLifecycle;
 import za.co.neroland.neroships.ship.ShipRecord;
@@ -384,7 +385,8 @@ public final class StarTravel {
         ShipSailing.settle(server, id);
         store.ship(id).ifPresent(r -> store.put(r.withAnchored(true)));
         ship = store.ship(id).orElse(ship);
-        HammockSleep.wakeAboard(level, ship);
+        BedSleep.wakeAboard(level, ship);
+        SeatsAboard.getOff(level, ship);
         ShipCarry.seats(level, ship, ship.pose()).forEach(SeatEntity::ejectPassengers);
         LiftDrives.burn(level, buoy.stars(), cost(buoy));
         return true;
@@ -417,6 +419,7 @@ public final class StarTravel {
                     Component.translatable(to.airless() ? "neroships.notice.star_arrived.suit"
                             : "neroships.notice.star_arrived.body"));
             ShipMilestones.record(server, p.getUUID(), ShipMilestones.FIRST_JOURNEY);
+            ShipDeeds.report(server, p.getUUID(), ShipDeeds.STAR_JOURNEY);
         }
         if (!people.isEmpty()) {
             // The ship is saved at her new place: so are they, or a crash now would leave them behind in the sky.

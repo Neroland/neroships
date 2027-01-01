@@ -11,12 +11,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 //? if >=1.21.11 {
 import net.minecraft.world.attribute.BedRule;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 //?}
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -31,22 +30,22 @@ import za.co.neroland.neroships.ship.deck.SleepRules;
 import za.co.neroland.neroships.ship.use.PlotSpace;
 
 /**
- * Sleeping in a hammock aboard a ship afloat: vanilla's rules for a bed, asked about where the hammock is seen instead
+ * Sleeping in a bed aboard a ship afloat, a hammock, a vanilla bed or any other mod's: vanilla's rules, asked about where the bed is seen instead
  * of the ship's plot (the monsters around it, the place's rule for beds). The sleeper counts towards skipping the
- * night like any other. The one difference is that the respawn point stays where it was: a hammock that sails away is
- * no place to come back to. {@link SleepAboard} keeps the sleeper in the hammock as the ship moves.
+ * night like any other. The one difference is that the respawn point stays where it was: a bed that sails away is
+ * no place to come back to. {@link SleepAboard} keeps the sleeper in the bed as the ship moves.
  *
  * <p>Nothing is stored about a sleeper beyond what vanilla keeps on the player itself.
  */
-public final class HammockSleep {
+public final class BedSleep {
 
-    private HammockSleep() {
+    private BedSleep() {
     }
 
-    /** A player used either half of the hammock at {@code pos}, one of an afloat ship's cells. */
+    /** A player used either half of the bed at {@code pos}, one of an afloat ship's cells. */
     public static void use(ServerPlayer player, ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof BedBlock) || player.isSleeping() || !player.isAlive()) {
+        if (!(state.getBlock() instanceof AbstractBedBlock bed) || player.isSleeping() || !player.isAlive()) {
             return;
         }
         Direction facing = state.getValue(BedBlock.FACING);
@@ -64,7 +63,7 @@ public final class HammockSleep {
             level.setBlock(head, headState.setValue(BedBlock.OCCUPIED, false), 3);
         }
         Vec3 seen = ShipBlockPlaces.seen(level, head, -0.5);
-        Component refusal = refusal(player, level, head, facing, seen);
+        Component refusal = refusal(player, level, bed, head, facing, seen);
         if (refusal != null) {
             player.sendOverlayMessage(refusal);
             return;
@@ -74,9 +73,13 @@ public final class HammockSleep {
         if (!player.isSleeping()) {
             return;
         }
-        player.awardStat(Stats.SLEEP_IN_BED);
+        //? if >=26.3 {
+        player.awardStat(bed.getSleptInBedStatType());
+        //?} else {
+        /*player.awardStat(net.minecraft.stats.Stats.SLEEP_IN_BED);
+        *///?}
         CriteriaTriggers.SLEPT_IN_BED.trigger(player);
-        ShipNotices.info(player, Component.translatable("block.neroships.hammock"),
+        ShipNotices.info(player, bed.getName(),
                 Component.translatable("neroships.hammock.afloat"));
         if (!level.canSleepThroughNights()) {
             player.sendOverlayMessage(Component.translatable("sleep.not_possible"));
@@ -84,15 +87,15 @@ public final class HammockSleep {
         level.updateSleepingPlayerList();
     }
 
-    private static Component refusal(ServerPlayer player, ServerLevel level, BlockPos head, Direction facing,
-            Vec3 seen) {
+    private static Component refusal(ServerPlayer player, ServerLevel level, AbstractBedBlock bed, BlockPos head,
+            Direction facing, Vec3 seen) {
         BlockPos above = head.above();
         if (level.getBlockState(above).isSuffocating(level, above)
                 || level.getBlockState(above.relative(facing.getOpposite())).isSuffocating(level,
                         above.relative(facing.getOpposite()))) {
             return Component.translatable("block.minecraft.bed.obstructed");
         }
-        Component place = placeRefusal(level, BlockPos.containing(seen));
+        Component place = placeRefusal(level, bed, BlockPos.containing(seen));
         if (place != null) {
             return place;
         }
@@ -110,16 +113,25 @@ public final class HammockSleep {
 
     // Whether the place and the time let anyone sleep: null, or why not. A place whose rule blows beds up (the Nether)
     // only refuses here: an explosion would go off in the ship's plot.
-    //? if >=1.21.11 {
-    private static Component placeRefusal(ServerLevel level, BlockPos at) {
-        BedRule rule = level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, at);
+    //? if >=26.3 {
+    private static Component placeRefusal(ServerLevel level, AbstractBedBlock bed, BlockPos at) {
+        BedRule rule = bed.getBedRule(level, at);
         if (rule.canSleep(level)) {
             return null;
         }
         return rule.errorMessage().orElseGet(() -> Component.translatable("neroships.hammock.no_rest"));
     }
-    //?} else {
-    /*private static Component placeRefusal(ServerLevel level, BlockPos at) {
+    //?} else if >=1.21.11 {
+    /*private static Component placeRefusal(ServerLevel level, AbstractBedBlock bed, BlockPos at) {
+        BedRule rule = level.environmentAttributes().getValue(
+                net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE, at);
+        if (rule.canSleep(level)) {
+            return null;
+        }
+        return rule.errorMessage().orElseGet(() -> Component.translatable("neroships.hammock.no_rest"));
+    }
+    *///?} else {
+    /*private static Component placeRefusal(ServerLevel level, AbstractBedBlock bed, BlockPos at) {
         if (!level.dimensionType().bedWorks() || !level.dimensionType().natural()) {
             return Component.translatable("neroships.hammock.no_rest");
         }
@@ -147,7 +159,7 @@ public final class HammockSleep {
     }
     *///?}
 
-    /** Each server tick, after the ships have moved: keeps every sleeper aboard in their hammock. */
+    /** Each server tick, after the ships have moved: keeps every sleeper aboard in their bed. */
     static void tick(MinecraftServer server) {
         for (ServerLevel level : server.getAllLevels()) {
             if (ShipBodies.bodies(level).length == 0) {
@@ -166,7 +178,7 @@ public final class HammockSleep {
         }
     }
 
-    /** Wakes whoever sleeps aboard {@code ship} (it is about to moor, and the hammock moves with it). */
+    /** Wakes whoever sleeps aboard {@code ship} (it is about to moor, and the bed moves with it). */
     static void wakeAboard(ServerLevel level, ShipRecord ship) {
         wake(level, bed -> PlotSpace.inHull(ship.plotOrigin(), ship.size(), bed.getX(), bed.getY(), bed.getZ()));
     }

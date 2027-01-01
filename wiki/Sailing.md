@@ -173,6 +173,15 @@ The ship's own captains and crew ride free. Fares are in credits, so they need a
 NeroEconomy; on a server without one every trip is free. The server setting `maxFerryFare` (1,000 by default) caps
 the fare. The ferry settings last as long as the ship is afloat.
 
+### Letting a company collect the fares
+
+If you belong to a company, for example one from NeroEconomy, and may manage its shops, the Ferry page has one more
+row: **Fares go to**. Press the button to choose yourself or one of your companies. Passengers pay the same and are not
+told who collects. Only the owner of the ship sees the row. If the company closes or you leave it, the fares come to you
+again.
+
+![The Ferry page with "Fares go to" and a company chosen](images/helm-ferry-company.png)
+
 ## What stops a ship
 
 Every tick the server tests where the ship would be next. Each hull block, turned to the ship's heading, must not

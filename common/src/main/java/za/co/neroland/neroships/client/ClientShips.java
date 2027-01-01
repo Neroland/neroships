@@ -382,6 +382,7 @@ public final class ClientShips {
         }
         ShipBodies.set(level, bodies);
         ShipSleepers.tick(level);
+        ClientSeats.tick(level);
     }
 
     /** Whether {@code player} can be held or settled while boarding (not riding, flying, asleep or spectating). */
@@ -655,6 +656,7 @@ public final class ClientShips {
         if (level != seenLevel) {
             SHIPS.clear();
             EXPECTED.clear();
+            ClientSeats.clear();
             ShipBodies.clearSide(true);
             if (level == null) {
                 pilotShip = 0;

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "neroships_gametest:beds_and_seats_aboard",
+  "environment": "neroships_gametest:night_rooms",
+  "structure": "neroships_gametest:sailing_basin",
+  "max_ticks": 400
+}

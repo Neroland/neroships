@@ -32,6 +32,7 @@ import za.co.neroland.neroships.block.ShipBlockPlaces;
 import za.co.neroland.neroships.config.NeroShipsConfig;
 import za.co.neroland.neroships.deck.ShipBodies;
 import za.co.neroland.neroships.entity.SeaMonster;
+import za.co.neroland.neroships.progression.ShipDeeds;
 import za.co.neroland.neroships.progression.ShipMilestones;
 import za.co.neroland.neroships.registry.ModEntities;
 import za.co.neroland.neroships.ship.ShipLifecycle;
@@ -253,6 +254,7 @@ public final class SeaMonsters {
         if (who != null && monster.milestone() != null) {
             for (UUID player : who) {
                 ShipMilestones.record(level.getServer(), player, monster.milestone());
+                ShipDeeds.report(level.getServer(), player, ShipDeeds.SEA_MONSTER_SLAIN);
             }
         }
     }
