@@ -6,9 +6,12 @@ NeroShips is the ship mod of the Neroland mod family, built on **Neroland Core**
 ordinary blocks and sails it: the ship stays a set of live blocks, drawn and collided at a moving position and
 steered by the server.
 
-**Status: 0.6.0, with beds and seats of other mods aboard, living wood that heals in a hull, block textures in the Neroland block style, ship damage in the companion app (link schema 2), dangerous seas (sea monsters, pirates, guns, hull damage, salvage), colony freight, the Star Chart and routes across worlds, starships, tower berths, airships, cargo hoists, ferries, home berths and routes, berths and docking, launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
+**Status: 0.7.0, with beds and seats of other mods aboard, deeds for Trophy Seasons, living wood that heals in a hull, block textures in the Neroland block style, ship damage in the companion app (link schema 2), dangerous seas (sea monsters, pirates, guns, hull damage, salvage), colony freight, the Star Chart and routes across worlds, starships, tower berths, airships, cargo hoists, ferries, home berths and routes, berths and docking, launch preview, launch, mooring, sailing, using blocks aboard, owners, roles, the helm and anchoring, the
 ship content set, multi-deck hulls with weight, draft and heave, and the content expansion (name plates, seats afloat,
-the anchor block, spinning propellers, the captain's log, sleeping in a hammock afloat)** (`mod_version`; Core pin 1.41.1).
+the anchor block, spinning propellers, the captain's log, sleeping in a hammock afloat)** (`mod_version`; Core pin 1.42.0).
+`progression.ShipDeeds` reports to Core's deeds each time (port calls, pirates, sea monsters, salvage, journeys; an id is
+never renamed), and `data/neroships/neroland_seasons/` ships NeroTrophies' season challenges over them (`SeasonDataTest`).
+
 The Ship Helm launches a hull (face-connected; by default at most 16,384 blocks within 64x64 and 48 tall, hard caps
 128x128x96 and 65,536) into a plot of ship storage in the same dimension, and
 `/neroships moor` puts it back, snapped to the grid and the nearest cardinal heading, blocks turned with their own

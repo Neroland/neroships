@@ -953,5 +953,9 @@
   "trophy.neroships.sea_wolf.title": "Sea Wolf",
   "trophy.neroships.sea_wolf.description": "Earn every trophy of the Dangerous Seas collection.",
   "collection.neroships.dangerous_seas.title": "Dangerous Seas",
-  "collection.neroships.dangerous_seas.description": "Beat, board, haul up and cut loose."
+  "collection.neroships.dangerous_seas.description": "Beat, board, haul up and cut loose.",
+  "season.neroships.port_calls": "Dock at the next stop of a route",
+  "season.neroships.pirates": "Beat pirate ships",
+  "season.neroships.sea_monsters": "Defeat sea monsters",
+  "season.neroships.salvage": "Collect goods from a Salvage Winch"
 }

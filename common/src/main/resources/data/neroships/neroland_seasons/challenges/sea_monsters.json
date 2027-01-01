@@ -1,0 +1,13 @@
+{
+  "icon": "neroships:wyrmscale",
+  "requires_mods": [
+    "neroships"
+  ],
+  "deed": "neroships:sea_monster_slain",
+  "steps": [
+    1,
+    3,
+    8
+  ],
+  "daily": 2
+}

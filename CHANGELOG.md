@@ -6,7 +6,7 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.6.0] - 2027-01-01
+## [0.7.0] - 2027-01-01
 
 ### Added
 
@@ -18,13 +18,28 @@ All notable changes to NeroShips are documented here. The format follows
 
 ### Changed
 
-- Needs Neroland Core 1.41.1. Server and players need the same NeroShips version.
-- Built against Nerospace 2.25.3 and the newest Forge and NeoForge builds.
+- Server and players need the same NeroShips version.
+- Built against the newest Forge and NeoForge builds.
 
 ### Fixed
 
 - Sitting on a chair of another mod aboard no longer sends you far away from the ship.
 - Getting up from any seat on a ship, NeroShips' own chairs and benches included, puts you on the deck beside it.
+
+## [0.6.0] - 2027-01-01
+
+### Added
+
+- Port calls on a route, beaten pirate ships, slain sea monsters and salvage count towards NeroTrophies' Trophy Seasons:
+  four season challenges.
+
+### Changed
+
+- Needs Neroland Core 1.42.0.
+- Built against Nerospace 2.25.3.
+
+### Fixed
+
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
 
 ## [0.5.0] - 2026-12-29
