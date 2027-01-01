@@ -6,19 +6,7 @@ All notable changes to NeroShips are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.8.0] - 2027-01-01
-
-### Added
-
-- **A company can run your ferry.** If you belong to a company, for example one from NeroEconomy, the Ferry page at the
-  helm says who the fares go to. Press it to choose yourself or one of your companies. If the company closes or you leave
-  it, the fares come to you again.
-
-### Changed
-
-- Server and players need the same NeroShips version.
-
-## [0.7.0] - 2027-01-01
+## [0.6.0] - 2027-01-01
 
 ### Added
 
@@ -27,31 +15,22 @@ All notable changes to NeroShips are documented here. The format follows
   respawn point stays where it was.
 - **Chairs of other mods work aboard.** Sit on NeroDecor's chairs, sofas and stools on a ship under way and you stay on
   them as she sails and turns.
-
-### Changed
-
-- Server and players need the same NeroShips version.
-- Built against the newest Forge and NeoForge builds.
-
-### Fixed
-
-- Sitting on a chair of another mod aboard no longer sends you far away from the ship.
-- Getting up from any seat on a ship, NeroShips' own chairs and benches included, puts you on the deck beside it.
-
-## [0.6.0] - 2027-01-01
-
-### Added
-
+- **A company can run your ferry.** If you belong to a company, for example one from NeroEconomy, the Ferry page at the
+  helm says who the fares go to. Press it to choose yourself or one of your companies. If the company closes or you leave
+  it, the fares come to you again.
 - Port calls on a route, beaten pirate ships, slain sea monsters and salvage count towards NeroTrophies' Trophy Seasons:
   four season challenges.
 
 ### Changed
 
 - Needs Neroland Core 1.42.0.
-- Built against Nerospace 2.25.3.
+- Server and players need the same NeroShips version.
+- Built against Nerospace 2.25.3 and the newest Forge and NeoForge builds.
 
 ### Fixed
 
+- Sitting on a chair of another mod aboard no longer sends you far away from the ship.
+- Getting up from any seat on a ship, NeroShips' own chairs and benches included, puts you on the deck beside it.
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.
 
 ## [0.5.0] - 2026-12-29
