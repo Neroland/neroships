@@ -5,14 +5,18 @@ import java.util.List;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import za.co.neroland.neroships.deck.SeatCarry;
 import za.co.neroland.neroships.deck.ShipBodies;
+import za.co.neroland.neroships.server.SeatsAboard;
 
 /**
  * Lets entities collide with ships. {@code collectCollidersIgnoringWorldBorder} gathers the shapes an entity's
@@ -20,9 +24,41 @@ import za.co.neroland.neroships.deck.ShipBodies;
  * the ships' block shapes there (in world space, at each ship's pose) lets vanilla's own collision resolve standing,
  * walking, jumping, stepping up and landing on a deck, on the server and on the client alike, with no second solver.
  * Every other entity, and every entity far from a ship, gets vanilla's list unchanged.
+ *
+ * <p>It also brings other mods' seats aboard to the ship: a seat in a ship's plot is taken to the ship before its rider is
+ * ({@link SeatsAboard}), and a rider set down in the plot is set down at the matching place on the deck.
  */
 @Mixin(Entity.class)
 public abstract class EntityMixin {
+
+    // Somebody is about to sit down on an entity in an afloat ship's plot: a seat another mod made at its own block.
+    //? if >=1.21.9 {
+    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At("HEAD"), cancellable = true)
+    private void neroships$sitAboard(Entity vehicle, boolean force, boolean sendEvents,
+            CallbackInfoReturnable<Boolean> cir) {
+        if (!SeatsAboard.mount(vehicle)) {
+            cir.setReturnValue(false);
+        }
+    }
+    //?} else {
+    /*@Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At("HEAD"), cancellable = true)
+    private void neroships$sitAboard(Entity vehicle, boolean force, CallbackInfoReturnable<Boolean> cir) {
+        if (!SeatsAboard.mount(vehicle)) {
+            cir.setReturnValue(false);
+        }
+    }
+    *///?}
+
+    // The place a seat sets its rider down is looked for round its block: aboard, that is in the plot.
+    @Inject(method = "dismountTo(DDD)V", at = @At("HEAD"), cancellable = true)
+    private void neroships$getOffAboard(double x, double y, double z, CallbackInfo ci) {
+        Entity self = (Entity) (Object) this;
+        Vec3 at = SeatCarry.setDown(self.level(), x, y, z);
+        if (at != null) {
+            ci.cancel();
+            self.dismountTo(at.x, at.y, at.z);
+        }
+    }
 
     // 26.2 renamed vanilla's collectColliders (same signature and body) to collectCollidersIgnoringWorldBorder.
     //? if >=26.2 {

@@ -40,6 +40,9 @@ public final class NeroShipsGameTests {
         FUNCTIONS.register("starship_visits_another_world", () -> ShipFlightTests::starshipVisitsAnotherWorld);
         FUNCTIONS.register("deck_carries_riders", () -> ShipDeckTests::deckCarriesRiders);
         FUNCTIONS.register("sleeper_sails_in_hammock", () -> ShipSleepTests::sleeperSailsInHammock);
+        FUNCTIONS.register("beds_and_seats_aboard", () -> ShipFurnitureTests::bedsAndSeatsAboard);
+        FUNCTIONS.register("nerodecor_rooms_aboard", () -> ShipFurnitureTests::neroDecorAboard);
+        FUNCTIONS.register("nerodecor_rooms_stay_whole", () -> ShipFurnitureTests::neroDecorStaysWhole);
         FUNCTIONS.register("use_ship_blocks_aboard", () -> ShipUseTests::useShipBlocksAboard);
         FUNCTIONS.register("gallery_builds_and_clears", () -> GalleryTests::galleryBuildsAndClears);
         FUNCTIONS.register("owner_pilots_and_anchors", () -> ShipCrewTests::ownerPilotsAndAnchors);

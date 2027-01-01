@@ -384,7 +384,8 @@ public final class StarTravel {
         ShipSailing.settle(server, id);
         store.ship(id).ifPresent(r -> store.put(r.withAnchored(true)));
         ship = store.ship(id).orElse(ship);
-        HammockSleep.wakeAboard(level, ship);
+        BedSleep.wakeAboard(level, ship);
+        SeatsAboard.getOff(level, ship);
         ShipCarry.seats(level, ship, ship.pose()).forEach(SeatEntity::ejectPassengers);
         LiftDrives.burn(level, buoy.stars(), cost(buoy));
         return true;

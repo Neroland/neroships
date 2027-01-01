@@ -24,7 +24,7 @@ import za.co.neroland.neroships.deck.SleepAboard;
  * block in the climbable tag is climbed on board as on land. Runs on the client (the player's own movement) and on the
  * server (other entities, and the fall a climb breaks). Never loads a chunk.
  *
- * <p>Sleeping: a sleeper's bed position is the hammock's block in the ship's plot. Where vanilla would put the sleeper
+ * <p>Sleeping: a sleeper's bed position is the bed's block in the ship's plot. Where vanilla would put the sleeper
  * at that block ({@code setPosToBed}, on both sides) or beside it on waking ({@code stopSleeping}), they are put at the
  * matching place at the ship ({@link SleepAboard}). Beds on land are left to vanilla.
  */

@@ -35,7 +35,7 @@ import za.co.neroland.neroships.ship.transfer.ShipTransfer;
 final class ShipTransferTests {
 
     /** The helm's cell inside the 20 x 8 x 20 bay: the hull fits every heading around it. */
-    private static final BlockPos HELM_IN_BAY = new BlockPos(10, 4, 10);
+    static final BlockPos HELM_IN_BAY = new BlockPos(10, 4, 10);
 
     private ShipTransferTests() {
     }
@@ -241,7 +241,8 @@ final class ShipTransferTests {
             Map<Cell, List<ItemStack>> items = new HashMap<>();
             BlockPos origin = helm.subtract(Workboat.HELM);
             for (int x = 0; x < Workboat.LENGTH; x++) {
-                for (int y = 0; y < Workboat.HEIGHT; y++) {
+                // One higher than the boat: a test may furnish her with things two blocks tall.
+                for (int y = 0; y <= Workboat.HEIGHT; y++) {
                     for (int z = 0; z < Workboat.WIDTH; z++) {
                         BlockPos p = origin.offset(x, y, z);
                         BlockState s = level.getBlockState(p);

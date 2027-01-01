@@ -51,6 +51,8 @@ neroland {
     rename("26.4", """\bBlockSetType\.DEFAULT_WOOD\b""", "BlockSetType.OAK")
     // 26.3 renamed the piston push reactions (NORMAL/DESTROY/BLOCK/IGNORE/PUSH_ONLY ->
     // PUSH_PULL/POPPED/IMMOVEABLE/IGNORE_ENTITY/PUSH).
+    // 26.3 split what all beds share out of BedBlock, for the straw bed.
+    rename("26.3", """\bAbstractBedBlock\b""", "BedBlock")
     rename("26.3", """\bPushReaction\.POPPED\b""", "PushReaction.DESTROY")
     // 26.2 moved the advancement triggers into their own package.
     rename("26.2", """net\.minecraft\.advancements\.triggers\.CriteriaTriggers\b""", "net.minecraft.advancements.CriteriaTriggers")

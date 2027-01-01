@@ -3,13 +3,15 @@ package za.co.neroland.neroships.ship.deck;
 import za.co.neroland.neroships.ship.pose.Point3;
 
 /**
- * Where a sleeper in a hammock lies and wakes: the bed's block is in the ship's plot, the sleeper is at the ship.
+ * Where a sleeper in a bed aboard lies and wakes: the bed's block is in the ship's plot, the sleeper is at the ship.
  * Points here are in plot space; {@code deck.SleepAboard} carries them to the ship. Pure.
  */
 public final class SleepRules {
 
     /** How far above the bed's top a sleeper lies (vanilla's figure). */
     public static final double ABOVE_BED = 0.125;
+    /** The top of a vanilla bed, which other mods' beds share. */
+    public static final double BED_TOP = 0.5625;
     /** How far a hammock's canvas hangs below the top of its shape, where the sleeper lies in it. */
     public static final double SAG = 0.25;
     /**

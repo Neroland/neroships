@@ -19,6 +19,7 @@ import za.co.neroland.neroships.ship.crew.ShipNames;
 import za.co.neroland.neroships.ship.damage.HullDamage;
 import za.co.neroland.neroships.ship.hull.Cell;
 import za.co.neroland.neroships.ship.motion.Flight;
+import za.co.neroland.neroships.ship.pose.Point3;
 import za.co.neroland.neroships.ship.pose.ShipPose;
 import za.co.neroland.neroships.ship.star.StarChart;
 import za.co.neroland.neroships.ship.voyage.CargoOrder;
@@ -146,6 +147,28 @@ public final class ShipPayloads {
 
         @Override
         public Type<ShipName> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * A seat of another mod in use aboard a tracked ship: the entity somebody rides, and its point in the ship's plot, so
+     * that this client keeps it on the ship as it shows her. Sent once to each player who tracks the ship.
+     */
+    public record SeatAboard(int entityId, int shipId, Point3 plot) implements CustomPacketPayload {
+        public static final Type<SeatAboard> TYPE = payloadType("seat_aboard");
+        public static final StreamCodec<FriendlyByteBuf, SeatAboard> STREAM_CODEC = StreamCodec.of(
+                (b, p) -> {
+                    b.writeVarInt(p.entityId);
+                    b.writeVarInt(p.shipId);
+                    b.writeDouble(p.plot.x());
+                    b.writeDouble(p.plot.y());
+                    b.writeDouble(p.plot.z());
+                }, b -> new SeatAboard(b.readVarInt(), b.readVarInt(),
+                        new Point3(b.readDouble(), b.readDouble(), b.readDouble())));
+
+        @Override
+        public Type<SeatAboard> type() {
             return TYPE;
         }
     }

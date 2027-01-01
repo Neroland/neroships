@@ -24,6 +24,8 @@ public interface ClientSink {
 
     default void name(ShipPayloads.ShipName p) { }
 
+    default void seatAboard(ShipPayloads.SeatAboard p) { }
+
     default void hullMarks(ShipPayloads.HullMarks p) { }
 
     default void notice(ShipPayloads.ShipNotice p) { }

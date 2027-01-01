@@ -4,13 +4,8 @@ import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.RenderShape;
 //? if <26.2 {
@@ -18,16 +13,15 @@ import net.minecraft.world.level.block.RenderShape;
 *///?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import za.co.neroland.neroships.registry.ContentTable;
-import za.co.neroland.neroships.server.HammockSleep;
+import za.co.neroland.neroships.server.BedSleep;
 
 /**
  * The Hammock: a two-cell bed slung between posts. It sleeps and sets a spawn point exactly like a bed on land and on a
- * moored ship. Aboard an afloat ship {@link HammockSleep} takes the use: the sleeper lies in the hammock at the ship and
+ * moored ship. Aboard an afloat ship {@link BedSleep} takes the use: the sleeper lies in the hammock at the ship and
  * moves with it, and the spawn point stays where it was.
  *
  * <p>The hammock has no block entity. {@link BedBlock} creates a vanilla bed block entity, whose type
@@ -55,18 +49,6 @@ public class HammockBlock extends BedBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-            BlockHitResult hit) {
-        if (ShipBlockPlaces.aboard(level, pos)) {
-            if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
-                HammockSleep.use(serverPlayer, serverLevel, pos);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return super.useWithoutItem(state, level, pos, player, hit);
     }
 
     @Override
